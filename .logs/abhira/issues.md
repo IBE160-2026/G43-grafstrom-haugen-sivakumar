@@ -61,13 +61,14 @@
 - [ ] 2026-11-26 [story-1-3-butikk-og-klokke](981-2026-11-26-21-30-00-story-1-3-butikk-og-klokke.md) — si fra til Sabrina: `LAGRINGSBANNER` og `FEILSIDE` er lagt til i `kjerne/tekster.ts` med regler i testen hennes
 - [ ] 2026-11-28 [bytte-api-nokkel](980-2026-11-28-01-11-20-bytte-api-nokkel.md) — ny `ANTHROPIC_API_KEY` utløper i slutten av desember 2026; bekreft datoen i konsollen og bytt nøkkel før den går ut
 - [ ] 2026-11-28 [bytte-api-nokkel](980-2026-11-28-01-11-20-bytte-api-nokkel.md) — bekreft at kontoen har kreditt med en ekte KI-forespørsel i appen
-- [ ] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — i story 1.7: lista får 436 px ved 1024 px (ikke 484 px som specen for 1.4 sier)
+- [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — i story 1.7: lista får 436 px ved 1024 px (ikke 484 px som specen for 1.4 sier) (løst 2026-11-28: tatt hensyn til i 1.7 (panelet ved siden av lista))
 - [ ] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — e2e får tidsavbrudd ved parallell kjøring på denne maskinen; vurder `workers` eller `navigationTimeout` i `playwright.config.ts`
 - [ ] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — gå gjennom Lenas story 1.8
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — lista på `bg-surface-base` kutter gløden med en synlig kant; vurder å myke den opp i gjennomgangen
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — Lena går gjennom story 1.5 før den settes til `done`
-- [ ] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story
+- [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story (løst 2026-11-28: avklart: Abhira tar 1.7)
 - [ ] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — i 1.7: vurder `min` på fristfeltet (år som 0001 godtas) — fortsatt utsatt i 1.7 (specen), se [story-1-7](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md)
 - [ ] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — sjekk manuelt om Esc i `datalist`/datovelger åpner forkaste-dialogen
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — 4.6: `forslag` blir stående når etikett, prioritet eller sammendrag endres i Endre
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — sjekk valgt kort og fokusring på kortet manuelt i lys og mørk modus
+- [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — Lena (eller Stine) går gjennom story 1.7 før den settes til `done`
