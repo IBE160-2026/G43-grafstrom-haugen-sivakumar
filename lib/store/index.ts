@@ -12,9 +12,13 @@ import {
 import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
 import { endretOppgave, likeUtkast, nyOppgave, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { erFastEtikett } from "@/kjerne/prosjekter";
+import { tidsstempel } from "@/lib/klokke";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
 
 export type Status = "laster" | "klar" | "for-ny" | "ugyldig";
+
+/** Snackbaren «Flyttet til Arkiv · Angre» (2.2). Ny `id` for hver avhuking. */
+export type Snackbar = { id: string; oppgaveId: string };
 
 export type Tilstand = {
   status: Status;
@@ -34,8 +38,17 @@ export type Tilstand = {
    * skjemaet «Ny oppgave» som ikke er lagret ennå (1.6), eller `null`.
    * `åpnetFraListe` er satt når et kort i lista åpnet detaljen (1.7), så
    * lukking kan gå tilbake i historikken i stedet for å legge til en ny `/`.
+   * `snackbar` er «Flyttet til Arkiv · Angre» etter siste avhuking (2.2), og
+   * `avhukes` er id-ene til kort som animeres før `fullfør`, så ringen står
+   * fylt også når kortet monteres på nytt.
    */
-  visning: { filter: Filter; utkast: Utkast | null; åpnetFraListe: boolean };
+  visning: {
+    filter: Filter;
+    utkast: Utkast | null;
+    åpnetFraListe: boolean;
+    snackbar: Snackbar | null;
+    avhukes: string[];
+  };
 
   lastInn(): void;
   settNå(nå: Date): void;
@@ -73,6 +86,27 @@ export type Tilstand = {
    * `visning.utkast`.
    */
   endreOppgave(id: string, utkast: Utkast): boolean;
+  /**
+   * Starter animasjonen før avhuking (2.2): legger `id` i `visning.avhukes`.
+   * Gir `false` (og endrer ingenting) ved ukjent eller allerede fullført
+   * oppgave, sperret skriving, før innlasting og når den alt animeres.
+   */
+  startAvhuking(id: string): boolean;
+  /**
+   * Huker av oppgaven (FR-7, 2.2): setter `fullført` til `tidsstempel()` og
+   * viser en ny snackbar. Gir `false` ved ukjent eller allerede fullført
+   * oppgave, sperret skriving og før innlasting. Fjerner alltid `id` fra
+   * `visning.avhukes`. Bare `fullført` endres, aldri øktene (AD-4/AD-12).
+   */
+  fullfør(id: string): boolean;
+  /**
+   * Gjenåpner en fullført oppgave (FR-32, 2.2; Arkiv i 2.3): `fullført: null`.
+   * Lukker snackbaren når den gjelder samme oppgave. Gir `false` når
+   * oppgaven ikke er fullført, ved ukjent id, sperret skriving og før innlasting.
+   */
+  gjenopprett(id: string): boolean;
+  /** Fjerner snackbaren. Lagres aldri. */
+  lukkSnackbar(): void;
 };
 
 export type Butikk = StoreApi<Tilstand>;
@@ -135,7 +169,7 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       nå: null,
       lagringFeilet: false,
       skrivingSperret: false,
-      visning: { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false },
+      visning: { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [] },
 
       lastInn() {
         // Kjører bare én gang, også når StrictMode kjører effekten to ganger.
@@ -258,6 +292,57 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         if (likeUtkast(utkastFra(gammel), utkastFra(ny))) return true;
         set({ dokument: { ...dokument, oppgaver: dokument.oppgaver.map((o) => (o.id === id ? ny : o)) } });
         return true;
+      },
+
+      startAvhuking(id) {
+        const dokument = redigerbart();
+        const { visning } = get();
+        if (!dokument || visning.avhukes.includes(id)) return false;
+        const oppgave = dokument.oppgaver.find((o) => o.id === id);
+        if (!oppgave || oppgave.fullført !== null) return false;
+        set({ visning: { ...visning, avhukes: [...visning.avhukes, id] } });
+        return true;
+      },
+
+      fullfør(id) {
+        const { visning } = get();
+        const avhukes = visning.avhukes.includes(id) ? visning.avhukes.filter((a) => a !== id) : visning.avhukes;
+        const dokument = redigerbart();
+        const oppgave = dokument?.oppgaver.find((o) => o.id === id);
+        if (!dokument || !oppgave || oppgave.fullført !== null) {
+          if (avhukes !== visning.avhukes) set({ visning: { ...visning, avhukes } });
+          return false;
+        }
+        const fullført = tidsstempel();
+        set({
+          dokument: {
+            ...dokument,
+            oppgaver: dokument.oppgaver.map((o) => (o.id === id ? { ...o, fullført } : o)),
+          },
+          visning: { ...visning, avhukes, snackbar: { id: crypto.randomUUID(), oppgaveId: id } },
+        });
+        return true;
+      },
+
+      gjenopprett(id) {
+        const dokument = redigerbart();
+        const oppgave = dokument?.oppgaver.find((o) => o.id === id);
+        if (!dokument || !oppgave || oppgave.fullført === null) return false;
+        const { visning } = get();
+        set({
+          dokument: {
+            ...dokument,
+            oppgaver: dokument.oppgaver.map((o) => (o.id === id ? { ...o, fullført: null } : o)),
+          },
+          visning: visning.snackbar?.oppgaveId === id ? { ...visning, snackbar: null } : visning,
+        });
+        return true;
+      },
+
+      lukkSnackbar() {
+        const { visning } = get();
+        if (visning.snackbar === null) return;
+        set({ visning: { ...visning, snackbar: null } });
       },
     };
   });

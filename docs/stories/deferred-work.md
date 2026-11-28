@@ -80,3 +80,6 @@
 ## Deferred from: code review of spec-1-6-opprette-en-oppgave (2026-11-28)
 
 - Fristfeltet godtar år som 0001 (gyldig `YYYY-MM-DD`), så en oppgave kan få en frist langt bak i tid og havne i Forfalt. Vurder `min` på feltet når skjemaet gjenbrukes i 1.7.
+- source_spec: `docs/stories/spec-2-2-huke-av-en-oppgave-og-angre.md`
+  summary: Test at fokus etter avhuking hopper over ringer som allerede animeres (to avhukinger innen 500 ms).
+  evidence: `.filter(...)` på `avhukes` i `fullførOgFlyttFokus` er ikke testet; uten den kan fokus havne på `body`.

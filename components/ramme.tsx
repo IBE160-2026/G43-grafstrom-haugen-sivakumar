@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { ArkivIkon, InnstillingerIkon, OppgaverIkon } from "@/components/ikoner";
+import { Snackbar } from "@/components/snackbar";
 import { PERSONVERN_VALG } from "@/kjerne/tekster";
 import { PERSONVERNERKLÆRING } from "@/lib/ruter";
 
@@ -112,11 +113,13 @@ export function Ramme({ children }: { children: ReactNode }) {
               <InnstillingerIkon className="size-6" />
             </Link>
           </header>
-          <main className="flex flex-1 flex-col px-margin-mobile pt-3 pb-24 md:px-margin-desktop md:pt-6 md:pb-8">
+          <main tabIndex={-1} className="flex flex-1 focus-visible:outline-none flex-col px-margin-mobile pt-3 pb-24 md:px-margin-desktop md:pt-6 md:pb-8">
             <div className="mb-8 md:mb-0">{children}</div>
             {/* Nederst på siden (mt-auto), så den aldri står på gløden, også på korte sider. */}
             <PersonvernLenke aktiv={personvernAktiv} className="mt-auto self-center md:hidden" />
           </main>
+          {/* Live-regionen står alltid her, rett etter `main` (2.2). */}
+          <Snackbar />
         </div>
       </div>
 

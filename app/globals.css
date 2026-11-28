@@ -194,6 +194,23 @@
   --text-tag--font-weight: 500;
 }
 
+/* Haken i avkrysningsringen spretter inn (2.2). */
+@theme {
+  --animate-sprett: sprett 300ms ease-out;
+
+  @keyframes sprett {
+    0% {
+      transform: scale(0);
+    }
+    60% {
+      transform: scale(1.25);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
 @layer base {
   html {
     background-color: var(--surface-base);

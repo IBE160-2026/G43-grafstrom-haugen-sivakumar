@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LåsIkon, PilVenstreIkon } from "@/components/ikoner";
-import { EndreOppgaveskjema, SEKUNDÆR } from "@/components/oppgaveskjema";
+import { HakeIkon, LåsIkon, PilVenstreIkon } from "@/components/ikoner";
+import { EndreOppgaveskjema, PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
 import type { Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
 import { useButikk } from "@/lib/store";
@@ -16,7 +16,16 @@ import { useButikk } from "@/lib/store";
  * Esc lytter på dokumentet og lukker detaljen bare når Endre og ingen
  * dialog er åpen, så én Esc aldri lukker både Endre og detaljen.
  */
-export function Oppgavedetalj({ oppgave, vedLukk }: { oppgave: Oppgave; vedLukk: () => void }) {
+export function Oppgavedetalj({
+  oppgave,
+  vedLukk,
+  vedFullfør,
+}: {
+  oppgave: Oppgave;
+  vedLukk: () => void;
+  /** *Fullfør* (2.2): lukker detaljen og huker av oppgaven. */
+  vedFullfør: (id: string) => void;
+}) {
   const [endrer, settEndrer] = useState(false);
 
   useEffect(() => {
@@ -33,7 +42,14 @@ export function Oppgavedetalj({ oppgave, vedLukk }: { oppgave: Oppgave; vedLukk:
   }, [endrer, vedLukk]);
 
   if (endrer) return <EndreOppgaveskjema oppgave={oppgave} vedLukk={() => settEndrer(false)} />;
-  return <Visning oppgave={oppgave} vedLukk={vedLukk} vedEndre={() => settEndrer(true)} />;
+  return (
+    <Visning
+      oppgave={oppgave}
+      vedLukk={vedLukk}
+      vedEndre={() => settEndrer(true)}
+      vedFullfør={() => vedFullfør(oppgave.id)}
+    />
+  );
 }
 
 /** Tomt felt: «–» for øyet og «ingen» for skjermlesere. */
@@ -59,10 +75,12 @@ function Visning({
   oppgave,
   vedLukk,
   vedEndre,
+  vedFullfør,
 }: {
   oppgave: Oppgave;
   vedLukk: () => void;
   vedEndre: () => void;
+  vedFullfør: () => void;
 }) {
   const nå = useButikk((s) => s.nå);
   const tittel = useRef<HTMLHeadingElement>(null);
@@ -96,6 +114,13 @@ function Visning({
           <LåsIkon className="size-4 shrink-0" />
           Skjult for KI
         </p>
+      )}
+
+      {oppgave.fullført === null && (
+        <button type="button" onClick={vedFullfør} className={`${PRIMÆR} mt-4 flex items-center gap-2`}>
+          <HakeIkon className="size-5" />
+          Fullfør
+        </button>
       )}
 
       <dl className="mt-5 flex flex-col gap-4">

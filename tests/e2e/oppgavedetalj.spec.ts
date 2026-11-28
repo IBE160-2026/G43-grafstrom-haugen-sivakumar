@@ -74,9 +74,11 @@ const endreKnapp = (page: Page) => page.getByRole("button", { name: "Endre", exa
 const tilbake = (page: Page) => page.getByRole("button", { name: "Tilbake" });
 const forkastDialog = (page: Page) => page.getByRole("dialog", { name: "Forkaste endringene?" });
 
-/** Trykker på kortet utenfor tittelen, så hele kortet er prøvd som trykkflate. */
+/** Trykker på kortet utenfor tittelen og ringen, så hele kortet er prøvd som trykkflate. */
 async function åpne(page: Page, tekst: string) {
-  await kort(page, tekst).click({ position: { x: 12, y: 12 } });
+  // Nede til høyre: oppe til venstre står avkrysningsringen (2.2).
+  const boks = await kort(page, tekst).boundingBox();
+  await kort(page, tekst).click({ position: { x: boks!.width - 12, y: boks!.height - 6 } });
   await expect(page).toHaveURL(/\/\?oppgave=/);
   await expect(detaljtittel(page)).toHaveText(tekst);
   await expect(detaljtittel(page)).toBeFocused();
@@ -135,7 +137,7 @@ test("PC: Enter på kortet gir panelet til høyre, lista står, og valgt kort ha
     await page.keyboard.press("Tab");
   }
   await expect(lenke).toBeFocused();
-  await expect(kort(page, "Levere oblig").locator(":scope > div")).toHaveCSS("outline-style", "solid");
+  await expect(kort(page, "Levere oblig").locator("[data-kort]")).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/\?oppgave=a$/);
@@ -195,8 +197,8 @@ test("detaljen viser alle feltene, låsen og «✦» ved sammendraget", async ({
   await expect(verdi(page, "Sammendrag")).toHaveText("✦ Oblig 2 i IBE160");
   await expect(verdi(page, "Notater")).toHaveText("Husk forsiden");
   await expect(detalj(page).getByText("Skjult for KI")).toBeVisible();
-  // Ingen Fullfør, Slett eller KI-boks ennå.
-  await expect(detalj(page).getByRole("button")).toHaveText(["", "Endre"]);
+  // Fullfør (2.2), men ingen Slett eller KI-boks ennå.
+  await expect(detalj(page).getByRole("button")).toHaveText(["", "Endre", "Fullfør"]);
 });
 
 test("tomme felt vises som «–» med «ingen» for skjermlesere", async ({ page }) => {

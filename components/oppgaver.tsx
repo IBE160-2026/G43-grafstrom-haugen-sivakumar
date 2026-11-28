@@ -40,6 +40,7 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
   );
   const klar = useButikk((s) => s.status === "klar" && s.dokument !== null);
   const detaljId = oppgave?.id ?? null;
+  const detaljFullført = oppgave !== null && oppgave.fullført !== null;
   const panelÅpent = ny || detaljId !== null;
 
   // Ukjent id (eller slettet i en annen fane): lista uten detalj, uten feilmelding.
@@ -54,6 +55,33 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
     else router.replace("/", { scroll: false });
   }, [router]);
 
+  // Detaljen som lukkes fordi oppgaven er fullført (2.2), så den bare lukkes én gang.
+  const lukker = useRef<string | null>(null);
+
+  /** *Fullfør* i detaljen: lukker detaljen først, så `fullfør`. */
+  const fullførFraDetalj = useCallback(
+    (id: string) => {
+      if (butikk.getState().skrivingSperret) return;
+      lukker.current = id;
+      lukkDetalj();
+      butikk.getState().fullfør(id);
+    },
+    [lukkDetalj],
+  );
+
+  // Fullføres oppgaven i detaljen et annet sted (ringen i lista, en annen
+  // fane), lukkes detaljen. Bare ved overgangen fra aktiv til fullført for
+  // samme oppgave: en detalj som åpnes for en alt fullført oppgave, står.
+  const forrigeDetalj = useRef<{ id: string | null; fullført: boolean }>({ id: null, fullført: false });
+  useEffect(() => {
+    const før = forrigeDetalj.current;
+    forrigeDetalj.current = { id: detaljId, fullført: detaljFullført };
+    if (detaljId === null || før.id !== detaljId || før.fullført || !detaljFullført) return;
+    if (lukker.current === detaljId) return;
+    lukker.current = detaljId;
+    lukkDetalj();
+  }, [detaljFullført, detaljId, lukkDetalj]);
+
   // Når skjemaet eller detaljen lukkes (Lagre, tilbakepil, Esc eller
   // nettleserens tilbake), går fokus til kortet som var åpent, ellers til
   // skrivefeltet fra `lg` eller den flytende knappen under. Står et nytt
@@ -62,9 +90,14 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
   useEffect(() => {
     const før = forrige.current;
     forrige.current = { ny, detaljId };
-    if (detaljId === null) butikk.getState().settÅpnetFraListe(false);
+    if (detaljId === null) {
+      butikk.getState().settÅpnetFraListe(false);
+      lukker.current = null;
+    }
     if (ny || detaljId !== null) return;
     if (!før.ny && før.detaljId === null) return;
+    // Avhukingen i lista har alt flyttet fokus til ringen på neste kort.
+    if (document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-ring-id]")) return;
     if (før.detaljId !== null) {
       const kort = document.querySelector<HTMLElement>(`a[data-oppgave-id="${CSS.escape(før.detaljId)}"]`);
       kort?.focus();
@@ -112,6 +145,7 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
         <Hilsen />
         <input
           ref={skrivefelt}
+          data-skrivefelt
           type="text"
           aria-label="Ny oppgave"
           autoComplete="off"
@@ -132,11 +166,12 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
         </section>
       ) : oppgave ? (
         <section aria-label="Oppgave" className={PANEL}>
-          <Oppgavedetalj key={oppgave.id} oppgave={oppgave} vedLukk={lukkDetalj} />
+          <Oppgavedetalj key={oppgave.id} oppgave={oppgave} vedLukk={lukkDetalj} vedFullfør={fullførFraDetalj} />
         </section>
       ) : (
         <Link
           ref={knapp}
+          data-ny-knapp
           href={NY_OPPGAVE}
           className="fixed right-margin-mobile bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] z-10 flex min-h-14 items-center gap-1 rounded-full bg-accent px-5 text-body font-medium text-text-on-pastel shadow-fab md:right-margin-desktop md:bottom-6 lg:hidden"
         >

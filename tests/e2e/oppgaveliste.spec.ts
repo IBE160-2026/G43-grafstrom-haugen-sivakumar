@@ -89,8 +89,8 @@ test("grupper, rekkefølge, antall og merkelapper", async ({ page }) => {
   await expect(kort(page, "I dag · 2").nth(1)).toContainText("✦ Les to kapitler før eksamen");
   await expect(kort(page, "Ingen frist · 1").first()).toContainText("Skjult for KI");
 
-  // Ringen er dekor, og ingen knapper på kortene.
-  await expect(kort(page, "I dag · 2").first().getByRole("button")).toHaveCount(0);
+  // Eneste knapp på kortet er avkrysningsringen (2.2).
+  await expect(kort(page, "I dag · 2").first().getByRole("button")).toHaveAccessibleName("Huk av: Svare veileder");
 
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
@@ -98,9 +98,9 @@ test("grupper, rekkefølge, antall og merkelapper", async ({ page }) => {
 
 test("forfalte kort har stripe i varselfargen, og FORFALT står i samme farge", async ({ page }) => {
   await start(page, OPPGAVER, ONSDAG);
-  const forfalt = kort(page, "Forfalt · 1").first().locator(":scope > div");
+  const forfalt = kort(page, "Forfalt · 1").first().locator("[data-kort]");
   await expect(forfalt).toHaveCSS("border-left-width", "4px");
-  const vanlig = kort(page, "I dag · 2").first().locator(":scope > div");
+  const vanlig = kort(page, "I dag · 2").first().locator("[data-kort]");
   await expect(vanlig).toHaveCSS("border-left-width", "1px");
 
   const stripe = await forfalt.evaluate((el) => getComputedStyle(el).borderLeftColor);

@@ -170,7 +170,7 @@ test("sortering: Prioritet gir flat liste, Nyeste sist opprettet først, og Fris
   // Fristmerkelapp og forfalt-markering i den flate lista.
   const kort = page.locator("li").filter({ has: page.getByText("Svare sjefen", { exact: true }) });
   await expect(kort).toContainText("Frist: i går");
-  await expect(kort.locator(":scope > div")).toHaveCSS("border-left-width", "4px");
+  await expect(kort.locator("[data-kort]")).toHaveCSS("border-left-width", "4px");
   const iDag = page.locator("li").filter({ has: page.getByText("Lese kapittel 4", { exact: true }) });
   await expect(iDag).toContainText("Frist: i dag");
 

@@ -609,7 +609,13 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
     butikk.getState().settFilter({ etikett: "Skole" });
     butikk.getState().settUtkast(UTKAST);
     butikk.getState().nullstillFilter();
-    expect(butikk.getState().visning).toEqual({ filter: TOMT_FILTER, utkast: UTKAST, åpnetFraListe: false });
+    expect(butikk.getState().visning).toEqual({
+      filter: TOMT_FILTER,
+      utkast: UTKAST,
+      åpnetFraListe: false,
+      snackbar: null,
+      avhukes: [],
+    });
   });
 
   it("en endring i utkastet kaller ikke lagring.skriv", () => {
@@ -716,5 +722,164 @@ describe("endreOppgave og visning.åpnetFraListe (1.7)", () => {
     butikk.getState().settÅpnetFraListe(false);
     expect(butikk.getState().visning.åpnetFraListe).toBe(false);
     expect(s.skrivinger).toEqual([]);
+  });
+});
+
+describe("fullfør, gjenopprett og snackbaren (2.2)", () => {
+  const NÅ = new Date("2026-11-04T11:00:00.000Z");
+  const STEMPEL = "2026-11-04T11:30:00.000Z";
+  const A: Oppgave = {
+    id: "a",
+    tekst: "Levere oblig",
+    frist: "2026-11-06",
+    prosjekt: "IBE160",
+    etikett: "Skole",
+    prioritet: "Høy",
+    sammendrag: "Oblig 2",
+    notater: "Husk forsiden",
+    skjultForKi: true,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: { felt: { etikett: { verdi: "Jobb", kilde: "ki" } }, økter: [] },
+    ventendeKall: { id: "k", type: "forslag" },
+  };
+  const B: Oppgave = { ...A, id: "b", tekst: "Handle mat", forslag: null, ventendeKall: null };
+  const FERDIG: Oppgave = { ...A, id: "c", tekst: "Ferdig", fullført: "2026-11-02T10:00:00.000Z" };
+
+  function klar() {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(STEMPEL));
+    const start = { ...nyttDokument(), oppgaver: [A, B, FERDIG] };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, start };
+  }
+
+  function sperr(s: ReturnType<typeof falskStorage>, butikk: ReturnType<typeof lagButikk>) {
+    s.kastVedLes = true;
+    butikk.getState().lastPåNytt();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("setter bare fullført til tidsstempel(), lagrer og viser snackbaren", () => {
+    const { s, butikk, start } = klar();
+    expect(butikk.getState().fullfør("a")).toBe(true);
+    const dokument = butikk.getState().dokument!;
+    expect(dokument).toEqual({ ...start, oppgaver: [{ ...A, fullført: STEMPEL }, B, FERDIG] });
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!)).toEqual(dokument);
+    expect(butikk.getState().visning.snackbar).toEqual({ id: expect.any(String), oppgaveId: "a" });
+  });
+
+  it("endrer aldri øktene", () => {
+    const { butikk } = klar();
+    const økter = butikk.getState().dokument!.økter;
+    butikk.getState().fullfør("a");
+    butikk.getState().gjenopprett("a");
+    expect(butikk.getState().dokument!.økter).toBe(økter);
+  });
+
+  it("er idempotent: allerede fullført og ukjent id gir false uten skriving", () => {
+    const { s, butikk } = klar();
+    butikk.getState().fullfør("a");
+    const etter = butikk.getState().dokument;
+    const snackbar = butikk.getState().visning.snackbar;
+    const skrivinger = s.skrivinger.length;
+    expect(butikk.getState().fullfør("a")).toBe(false);
+    expect(butikk.getState().fullfør("c")).toBe(false);
+    expect(butikk.getState().fullfør("finnes-ikke")).toBe(false);
+    expect(butikk.getState().dokument).toBe(etter);
+    expect(butikk.getState().visning.snackbar).toBe(snackbar);
+    expect(s.skrivinger).toHaveLength(skrivinger);
+  });
+
+  it("ny avhuking gir ny snackbar som erstatter den forrige", () => {
+    const { butikk } = klar();
+    butikk.getState().fullfør("a");
+    const første = butikk.getState().visning.snackbar!;
+    butikk.getState().fullfør("b");
+    const andre = butikk.getState().visning.snackbar!;
+    expect(andre.oppgaveId).toBe("b");
+    expect(andre.id).not.toBe(første.id);
+  });
+
+  it("før innlasting og med sperret skriving gir false og endrer ingenting", () => {
+    const { butikk: tom } = oppsett();
+    expect(tom.getState().fullfør("a")).toBe(false);
+    expect(tom.getState().startAvhuking("a")).toBe(false);
+    expect(tom.getState().gjenopprett("c")).toBe(false);
+
+    const { s, butikk } = klar();
+    sperr(s, butikk);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().startAvhuking("a")).toBe(false);
+    expect(butikk.getState().fullfør("a")).toBe(false);
+    expect(butikk.getState().gjenopprett("c")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.snackbar).toBeNull();
+    expect(butikk.getState().visning.avhukes).toEqual([]);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("startAvhuking legger id i avhukes én gang og skriver ikke; fullfør fjerner den", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().startAvhuking("a")).toBe(true);
+    expect(butikk.getState().startAvhuking("a")).toBe(false);
+    expect(butikk.getState().startAvhuking("c")).toBe(false);
+    expect(butikk.getState().startAvhuking("finnes-ikke")).toBe(false);
+    expect(butikk.getState().visning.avhukes).toEqual(["a"]);
+    expect(s.skrivinger).toEqual([]);
+    expect(butikk.getState().fullfør("a")).toBe(true);
+    expect(butikk.getState().visning.avhukes).toEqual([]);
+  });
+
+  it("fullfør som feiler fjerner likevel id fra avhukes", () => {
+    const { s, butikk } = klar();
+    butikk.getState().startAvhuking("a");
+    sperr(s, butikk);
+    expect(butikk.getState().fullfør("a")).toBe(false);
+    expect(butikk.getState().visning.avhukes).toEqual([]);
+  });
+
+  it("gjenopprett setter fullført: null, beholder resten og lukker snackbaren for samme oppgave", () => {
+    const { s, butikk } = klar();
+    butikk.getState().fullfør("a");
+    expect(butikk.getState().gjenopprett("a")).toBe(true);
+    expect(butikk.getState().dokument!.oppgaver[0]).toEqual(A);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver[0]).toEqual(A);
+    expect(butikk.getState().visning.snackbar).toBeNull();
+  });
+
+  it("gjenopprett av en annen oppgave lar snackbaren stå", () => {
+    const { butikk } = klar();
+    butikk.getState().fullfør("a");
+    const snackbar = butikk.getState().visning.snackbar;
+    expect(butikk.getState().gjenopprett("c")).toBe(true);
+    expect(butikk.getState().dokument!.oppgaver[2]).toEqual({ ...FERDIG, fullført: null });
+    expect(butikk.getState().visning.snackbar).toBe(snackbar);
+  });
+
+  it("gjenopprett av en aktiv eller ukjent oppgave gir false uten skriving", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().gjenopprett("b")).toBe(false);
+    expect(butikk.getState().gjenopprett("finnes-ikke")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("lukkSnackbar fjerner snackbaren og skriver ikke", () => {
+    const { s, butikk } = klar();
+    butikk.getState().fullfør("a");
+    const skrivinger = s.skrivinger.length;
+    butikk.getState().lukkSnackbar();
+    expect(butikk.getState().visning.snackbar).toBeNull();
+    butikk.getState().lukkSnackbar();
+    expect(s.skrivinger).toHaveLength(skrivinger);
   });
 });

@@ -1,16 +1,48 @@
 "use client";
 
 import Link from "next/link";
-import { LåsIkon } from "@/components/ikoner";
+import { useState } from "react";
+import { fokuser, fokuserSkrivefeltEllerKnapp, ringer } from "@/components/fokus";
+import { HakeIkon, LåsIkon } from "@/components/ikoner";
 import type { Oppgave } from "@/kjerne/skjema";
-import { butikk } from "@/lib/store";
+import { butikk, useButikk } from "@/lib/store";
+
+/** Ringen fylles og haken spretter (UX-DR8). */
+const FYLL_MS = 300;
+/** Så kollapser kortet (høyde og opasitet). Samme tid som `duration-200`. */
+const KOLLAPS_MS = 200;
+
+/**
+ * Huker av oppgaven `id` og flytter fokus når ringen hadde det: til ringen
+ * på neste kort, ellers forrige, ellers skrivefeltet eller den flytende
+ * knappen. Fokus flyttes før `fullfør`, mens kortene ennå står.
+ */
+function fullførOgFlyttFokus(id: string): boolean {
+  const alle = ringer();
+  const egen = alle.find((r) => r.dataset.ringId === id);
+  const hadde = egen !== undefined && document.activeElement === egen;
+  const { avhukes } = butikk.getState().visning;
+  const i = egen ? alle.indexOf(egen) : -1;
+  // Nabokortene står også etter `fullfør`, så de kan velges ut før.
+  const naboer = [...alle.slice(i + 1), ...alle.slice(0, Math.max(i, 0)).reverse()].filter(
+    (r) => !avhukes.includes(r.dataset.ringId ?? ""),
+  );
+  const ok = butikk.getState().fullfør(id);
+  // Fokus flyttes bare når oppgaven faktisk ble huket av.
+  if (ok && hadde && !naboer.some((r) => r.isConnected && fokuser(r))) fokuserSkrivefeltEllerKnapp();
+  return ok;
+}
 
 /**
  * Oppgavekortet (`task-card`): ring, tittel, sammendrag med «✦» og
  * merkelappene prosjekt, frist og prioritet. Hele kortet åpner detaljen
  * `/?oppgave=<id>` (1.7) gjennom én strukket lenke på tittelen, og
- * fokusringen står på kortet. Ringen er bare dekor til avhukingen kommer i
- * 2.2; da må den få `relative z-10` for å ligge over lenken.
+ * fokusringen står på kortet. Ringen (`check-ring`, 2.2) er en egen knapp
+ * med `relative z-10` over lenken: den fylles og haken spretter, så
+ * kollapser kortet, og først da kjører `fullfør`. Timerne startes i
+ * `onClick`, så avhukingen fullføres også når kortet avmonteres (ny
+ * sortering, navigering bort). `visning.avhukes` holder ringen fylt når
+ * kortet monteres på nytt.
  */
 export function Oppgavekort({
   oppgave,
@@ -31,6 +63,26 @@ export function Oppgavekort({
    */
   erstatt?: boolean;
 }) {
+  const fylt = useButikk((s) => s.visning.avhukes.includes(oppgave.id));
+  const [kollapser, settKollapser] = useState(false);
+
+  function hukAv() {
+    const id = oppgave.id;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (butikk.getState().skrivingSperret) return;
+      fullførOgFlyttFokus(id);
+      return;
+    }
+    // Sperret skriving, dobbeltklikk eller allerede fullført: ingen animasjon.
+    if (!butikk.getState().startAvhuking(id)) return;
+    setTimeout(() => {
+      settKollapser(true);
+      setTimeout(() => {
+        if (!fullførOgFlyttFokus(id)) settKollapser(false);
+      }, KOLLAPS_MS);
+    }, FYLL_MS);
+  }
+
   const merkelapper: { type: "prosjekt" | "frist" | "prioritet"; navn: string; tekst: string; høy?: boolean }[] = [];
   if (oppgave.prosjekt) merkelapper.push({ type: "prosjekt", navn: "Prosjekt", tekst: oppgave.prosjekt });
   if (frist) merkelapper.push({ type: "frist", navn: "Frist", tekst: frist });
@@ -43,55 +95,79 @@ export function Oppgavekort({
 
   return (
     <div
-      className={`relative flex items-start gap-3 rounded-lg border bg-surface-raised p-3 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent-ink ${
-        valgt ? "border-accent-ink" : "border-border-hairline"
-      } ${forfalt ? "border-l-4 border-l-warn" : ""}`}
+      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+        kollapser ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr]"
+      }`}
     >
-      <span aria-hidden="true" className="mt-0.5 size-5 shrink-0 rounded-full border-2 border-accent-ink" />
-      <div className="min-w-0 flex-1">
-        <p className="text-task-title break-words">
-          <Link
-            href={`/?oppgave=${encodeURIComponent(oppgave.id)}`}
-            scroll={false}
-            replace={erstatt}
-            aria-current={valgt ? "true" : undefined}
-            data-oppgave-id={oppgave.id}
-            onClick={(e) => {
-              // Ny fane eller nytt vindu er ikke «åpnet fra lista» i denne fanen.
-              if (erstatt || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-              butikk.getState().settÅpnetFraListe(true);
-            }}
-            className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
+      <div className={`min-h-0 ${kollapser ? "overflow-hidden" : ""}`}>
+        <div
+          data-kort
+          className={`relative flex items-start gap-3 rounded-lg border bg-surface-raised p-3 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent-ink ${
+            valgt ? "border-accent-ink" : "border-border-hairline"
+          } ${forfalt ? "border-l-4 border-l-warn" : ""}`}
+        >
+          <button
+            type="button"
+            data-ring-id={oppgave.id}
+            aria-label={`Huk av: ${oppgave.tekst}`}
+            onClick={hukAv}
+            className="relative z-10 -mx-3 -my-2.5 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
           >
-            {oppgave.tekst}
-            {oppgave.skjultForKi && (
-              <>
-                {" "}
-                <LåsIkon className="inline size-3.5 align-[-1px] text-text-muted" />
-                <span className="sr-only">Skjult for KI</span>
-              </>
-            )}
-          </Link>
-        </p>
-        {oppgave.sammendrag && (
-          <p className="mt-0.5 truncate text-meta text-accent-ink">
-            <span aria-hidden="true">✦ </span>
-            {oppgave.sammendrag}
-          </p>
-        )}
-        <ul className="mt-1.5 flex flex-wrap gap-1.5">
-          {merkelapper.map(({ type, navn, tekst, høy }) => (
-            <li
-              key={type}
-              className={`rounded-sm border bg-surface-base px-1.5 py-px text-tag ${
-                høy ? "border-warn text-warn" : "border-border-hairline text-text-muted"
+            <span
+              data-ring
+              className={`flex size-5 items-center justify-center rounded-full border-2 border-accent-ink transition-colors duration-300 ${
+                fylt ? "bg-accent" : ""
               }`}
             >
-              <span className="sr-only">{navn}: </span>
-              {tekst}
-            </li>
-          ))}
-        </ul>
+              {fylt && <HakeIkon strokeWidth={3} className="size-3.5 animate-sprett text-text-on-pastel" />}
+            </span>
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="text-task-title break-words">
+              <Link
+                href={`/?oppgave=${encodeURIComponent(oppgave.id)}`}
+                scroll={false}
+                replace={erstatt}
+                aria-current={valgt ? "true" : undefined}
+                data-oppgave-id={oppgave.id}
+                onClick={(e) => {
+                  // Ny fane eller nytt vindu er ikke «åpnet fra lista» i denne fanen.
+                  if (erstatt || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                  butikk.getState().settÅpnetFraListe(true);
+                }}
+                className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
+              >
+                {oppgave.tekst}
+                {oppgave.skjultForKi && (
+                  <>
+                    {" "}
+                    <LåsIkon className="inline size-3.5 align-[-1px] text-text-muted" />
+                    <span className="sr-only">Skjult for KI</span>
+                  </>
+                )}
+              </Link>
+            </p>
+            {oppgave.sammendrag && (
+              <p className="mt-0.5 truncate text-meta text-accent-ink">
+                <span aria-hidden="true">✦ </span>
+                {oppgave.sammendrag}
+              </p>
+            )}
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {merkelapper.map(({ type, navn, tekst, høy }) => (
+                <li
+                  key={type}
+                  className={`rounded-sm border bg-surface-base px-1.5 py-px text-tag ${
+                    høy ? "border-warn text-warn" : "border-border-hairline text-text-muted"
+                  }`}
+                >
+                  <span className="sr-only">{navn}: </span>
+                  {tekst}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   );
