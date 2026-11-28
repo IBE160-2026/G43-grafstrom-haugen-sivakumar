@@ -66,3 +66,13 @@
 - source_spec: `docs/stories/spec-1-6-opprette-en-oppgave.md`
   summary: IME-vakten (`isComposing`) på Enter i skrivefeltet i `components/oppgaver.tsx` har ingen test.
   evidence: Ingen test i diffen simulerer IME-skriving. Uten vakten ville Enter for å velge et IME-forslag åpne skjemaet med halvferdig tekst. Playwright kan ikke simulere ekte IME billig.
+
+- source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
+  summary: Story 4.2 må flytte ønskede felt som mangler i modellsvaret over til `forkastet`. `passerForespørsel` godtar et ønsket felt som verken står i `felt` eller `forkastet` ("høyst ett av stedene"), og da får feltet heller ikke noe reserveforslag.
+  evidence: Uverifisert (medium). Om dette er et reelt problem, avgjøres av hvordan 4.2 bygger `ok`-svaret: får hvert ønsket felt alltid enten en verdi eller en plass i `forkastet`? En test i 4.2 der modellen utelater et ønsket felt, vil vise det.
+- source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
+  summary: `modellsvarSkjema` krever både `felt` og `økter` og avviser `null`. Mangler den ene nøkkelen i et svar, faller hele svaret til reserve, i stedet for at felt forkastes ett og ett (FR-14).
+  evidence: Uverifisert (medium). Story 4.3 må bekrefte at strukturert utdata (`zodOutputFormat`) alltid gir begge nøklene uten `null`, eller gjøre skjemaet mildere med `.default()` eller `.nullish()`.
+- source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
+  summary: Kommentaren øverst i `kjerne/reserve.ts` sier at `ki-kontrakt.ts` «finnes ikke ennå», og at 4.1 bør importere `Feltnavn` derfra. Den er nå utdatert: 4.1 har `FELTNAVN` med typesjekk begge veier.
+  evidence: Spec 4.1 forbyr å endre `reserve.ts`. Kommentaren bør oppdateres neste gang fila endres, eller `Feltnavn` utledes av `FELTNAVN`.

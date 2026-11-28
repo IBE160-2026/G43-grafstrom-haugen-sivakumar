@@ -89,7 +89,7 @@ Eksempeløktene viser at hver case kan få minst én økt som holder FR-49.
 
 ### Mock-svar med økter
 
-Mappa `mock/` har to faste svar til Epic 6. De har formen `{ "planleggingscase": <id>, "svar": { "felt": {...}, "økter": [...] } }`. `svar` er det Claude ville returnert: `felt` med rene verdier (`etikett`, `prioritet`, `sammendrag`) og `økter` uten `id`. `type`, `forkastet` og `kilde` legges til av serveren og appen. Story 4.1 låser den endelige formen. Avviker den, justeres disse to filene.
+Mappa `mock/` har to faste svar til Epic 6. De har formen `{ "planleggingscase": <id>, "svar": { "felt": {...}, "økter": [...] } }`. `svar` er det Claude ville returnert: `felt` med rene verdier (`etikett`, `prioritet`, `sammendrag`) og `økter` uten `id`. `type`, `forkastet` og `kilde` legges til av serveren og appen. Formen er låst av `modellsvarSkjema` i `kjerne/ki-kontrakt.ts`, og `tests/kjerne/ki-kontrakt.test.ts` sjekker at begge filene passer den.
 
 Begge er kontrollert for hånd mot FR-49 (2026-11-27):
 

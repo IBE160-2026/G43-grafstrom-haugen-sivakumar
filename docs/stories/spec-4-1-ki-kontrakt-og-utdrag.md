@@ -2,7 +2,7 @@
 title: 'Story 4.1: KI-kontrakt og utdrag'
 type: 'feature'
 created: '2026-11-28'
-status: 'ready-for-dev'
+status: 'done'
 baseline_commit: '3b4a5f6c8e4bb9e9876a643a85dfe41d25220d7b'
 route: 'dispatch'
 story_key: '4-1-ki-kontrakt-og-utdrag'
@@ -82,11 +82,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/ki-kontrakt.ts` -- `FELTNAVN`, `utdragSkjema`, `forespørselSkjema` (diskriminert på `type`, med AD-9-reglene som `superRefine`), `modellsvarSkjema` (løst), `kiSvarSkjema` (`ok` strengt med `felt`, `økter`, `forkastet`, eller `reserve` med `årsak`), typer via `z.infer`, og `passerForespørsel(forespørsel, svar): boolean` etter Beslutninger.
-- [ ] `kjerne/utdrag.ts` -- `lagUtdrag(oppgave, dokument, nå, kall)`. `dokument` er `Pick<Dokument, "samtykke" | "hendelser" | "økter" | "innstillinger">` og `kall` er `{ type: "forslag"; økter: boolean } | { type: "nyTid"; øktId: string }`. Gir `Utdrag | null`, og resultatet passer `utdragSkjema`.
-- [ ] `tests/kjerne/ki-kontrakt.test.ts` -- gyldige og ugyldige forespørsler og svar, at `årsak` er lik `ÅRSAKER`, at begge mock-svarene passer `modellsvarSkjema`, og hver rad for `passerForespørsel` i matrisen.
-- [ ] `tests/kjerne/utdrag.test.ts` -- én test per rad i matrisen, pluss grensene i perioden (i dag, i dag + 13, i dag + 14, fristdagen), frist i fortiden, ingen frist med `nyTid`, og at `JSON.stringify(utdrag)` aldri inneholder fornavn, prosjekt eller id-er.
-- [ ] `tests/ki-testsett/README.md` -- bytt setningen «Story 4.1 låser den endelige formen …» med at formen er låst av `modellsvarSkjema` i `kjerne/ki-kontrakt.ts`. Lukker oppfølging b fra 5.1.
+- [x] `kjerne/ki-kontrakt.ts` -- `FELTNAVN`, `utdragSkjema`, `forespørselSkjema` (diskriminert på `type`, med AD-9-reglene som `superRefine`), `modellsvarSkjema` (løst), `kiSvarSkjema` (`ok` strengt med `felt`, `økter`, `forkastet`, eller `reserve` med `årsak`), typer via `z.infer`, og `passerForespørsel(forespørsel, svar): boolean` etter Beslutninger.
+- [x] `kjerne/utdrag.ts` -- `lagUtdrag(oppgave, dokument, nå, kall)`. `dokument` er `Pick<Dokument, "samtykke" | "hendelser" | "økter" | "innstillinger">` og `kall` er `{ type: "forslag"; økter: boolean } | { type: "nyTid"; øktId: string }`. Gir `Utdrag | null`, og resultatet passer `utdragSkjema`.
+- [x] `tests/kjerne/ki-kontrakt.test.ts` -- gyldige og ugyldige forespørsler og svar, at `årsak` er lik `ÅRSAKER`, at begge mock-svarene passer `modellsvarSkjema`, og hver rad for `passerForespørsel` i matrisen.
+- [x] `tests/kjerne/utdrag.test.ts` -- én test per rad i matrisen, pluss grensene i perioden (i dag, i dag + 13, i dag + 14, fristdagen), frist i fortiden, ingen frist med `nyTid`, og at `JSON.stringify(utdrag)` aldri inneholder fornavn, prosjekt eller id-er.
+- [x] `tests/ki-testsett/README.md` -- bytt setningen «Story 4.1 låser den endelige formen …» med at formen er låst av `modellsvarSkjema` i `kjerne/ki-kontrakt.ts`. Lukker oppfølging b fra 5.1.
 
 **Acceptance Criteria:**
 - Given `kjerne/ki-kontrakt.ts`, when forespørsler og svar fra AD-6 valideres, then godtas de gyldige formene og alle andre avvises.
@@ -95,9 +95,35 @@ context:
 
 ## Implementation Notes
 
+- **Tom periode** (frist før i dag): `periode` utelates, og `hendelser` og `opptatt` er tomme lister. Da sendes ingen periode der `fra` er etter `til`.
+- **Opptatt** tar med alle økter i `dokument.økter` (også avhukede og økter på samme oppgave), unntatt økta som flyttes ved `nyTid`.
+- **Nattevakt fra i går** gjelder bare dagen før periodens første dag (i dag), og bare når perioden ikke er tom.
+- **`nå`** valideres med `z.iso.datetime({ local: true, precision: -1 })` pluss en regex, fordi zod ellers godtar `…T09:05Z`.
+- **Forespørselsskjemaet** avviser også samme felt to ganger i `ønsker.felt`. `nyTid` krever ikke periode i utdraget.
+- **`modellsvarSkjema`** bruker `z.object` (ikke strengt, ukjente nøkler fjernes), og verdiene er bare strenger. Om formen passer `zodOutputFormat`, avgjør 4.3.
+- `lagUtdrag` tar oppgaven som `Pick<Oppgave, "tekst" | "frist" | "notater"> & Parameters<typeof kanSendes>[0]`, så feltnavnet for 🔒 ikke står i fila (akseptansekriteriet med grep).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Runde 1 (Blind Hunter, Edge Case Hunter, Verification Gap):
+
+| # | Funn | Dom | Bevis | Rute |
+|---|------|-----|-------|------|
+| 1 | Testen «hendelser og opptatt er sortert etter tid» sjekker aldri rekkefølgen på `opptatt` eller to elementer samme dag (VG + Blind) | medium | Forhåndsverifisert av VG-laget. Testen har bare hendelser og sjekker bare `dato` | patch |
+| 2 | Testen for mock-filene leser `tests/ki-testsett/mock/…` relativt til mappa testen kjøres fra | low | `readFileSync` med relativ sti. Det er en direkte retting å bruke `import.meta.url` | patch |
+| 3 | `passerForespørsel` godtar et `ok`-svar der et ønsket felt verken står i `felt` eller `forkastet`, og da får feltet heller ikke reserveforslag | maybe-false | Specen sier «høyst ett av stedene», så koden følger intensjonen. Det skader bare hvis 4.2 bygger svar uten å flytte manglende felt til `forkastet`. Det avgjøres når 4.2 lages | defer (medium, uverifisert) |
+| 4 | `modellsvarSkjema` krever både `felt` og `økter`, og avviser `null`. Svar uten den ene nøkkelen går dermed helt til reserve | maybe-false | Med strukturert utdata (`zodOutputFormat`, 4.3) kommer alle påkrevde nøkler. Det avgjøres i 4.3 | defer (medium, uverifisert) |
+| 5 | Kommentaren i `kjerne/reserve.ts` sier at `ki-kontrakt.ts` «finnes ikke ennå», og at 4.1 bør importere listene | low | Stemmer, kommentaren er utdatert. Specen forbyr å endre `reserve.ts`, og har selv bestemt `FELTNAVN` med typesjekk begge veier | defer |
+| 6 | `utdragSkjema` sjekker ikke at `fra` ≤ `til`, at elementene ligger i perioden, eller at perioden er høyst 14 dager | low | `lagUtdrag` lager aldri slike utdrag. Bare en endret klient kunne sende dem, og det er studentens egne data | avvist |
+| 7 | En forespørsel med `periode` men uten `hendelser` eller `opptatt` godtas | low | `lagUtdrag` sender alltid alle tre sammen. Det gjelder samme klientsak som 6 | avvist |
+| 8 | Ugyldig `Date` som «nå» gir `NaN` i utdraget | low | «Nå» kommer fra klokka i butikken og er aldri ugyldig. En vakt gir mer kode | avvist |
+| 9 | `nyTid` med en `øktId` som ikke finnes, lager likevel et utdrag | low | Det skjer bare ved feil hos den som kaller. En vakt gir en ny gren | avvist |
+| 10 | Gjentatte hendelser blir ikke utvidet | false | Intensjonen sier «Ingen gjentatte hendelser (5.7)» | avvist |
+| 11 | `nyTid` med passert frist sendes uten periode | low | Design Notes bestemmer at perioden er tom når fristen er passert. Om kallet skal gjøres da, avgjør 4.5 | avvist |
+| 12 | Personverntesten mangler notater med bare mellomrom, og titler ved kall med bare felt | false | Notater trimmes til `null` når oppgaven lagres (1.6). «bare felt»-testen har `sendHendelsestitler` på og forventer ingen hendelser | avvist |
+| 13 | Påstand: resultatet passer ikke `utdragSkjema` når «nå» er ugyldig | low | Samme som 8 | avvist |
 
 ## Design Notes
 
