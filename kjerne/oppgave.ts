@@ -1,7 +1,7 @@
 import { oppgaveSkjema, type Oppgave } from "./skjema";
 
 /**
- * Regler for nye oppgaver (FR-1–5, AD-1). Ren TypeScript: ingen klokke og
+ * Regler for nye og endrede oppgaver (FR-1–6, AD-1). Ren TypeScript: ingen klokke og
  * ingen `crypto`. `id` og `nå` kommer inn fra butikken.
  */
 
@@ -13,6 +13,8 @@ export type Utkast = {
   prosjekt: string;
   etikett: Oppgave["etikett"];
   prioritet: Oppgave["prioritet"];
+  /** Bare i Endre-skjemaet (1.7). Står tomt i Ny, der KI foreslår det etter lagring (FR-8). */
+  sammendrag: string;
   notater: string;
 };
 
@@ -23,19 +25,39 @@ export const TOMT_UTKAST: Utkast = {
   prosjekt: "",
   etikett: null,
   prioritet: "Middels",
+  sammendrag: "",
   notater: "",
 };
 
+/** Om to utkast har nøyaktig like felt. Mellomrom teller, så dette er «skjemaet er endret». */
+export function likeUtkast(a: Utkast, b: Utkast): boolean {
+  return (
+    a.tekst === b.tekst &&
+    a.frist === b.frist &&
+    a.prosjekt === b.prosjekt &&
+    a.etikett === b.etikett &&
+    a.prioritet === b.prioritet &&
+    a.sammendrag === b.sammendrag &&
+    a.notater === b.notater
+  );
+}
+
 /** Om utkastet er likt et tomt skjema. Tekst som bare er mellomrom teller som endring. */
 export function erTomtUtkast(utkast: Utkast): boolean {
-  return (
-    utkast.tekst === TOMT_UTKAST.tekst &&
-    utkast.frist === TOMT_UTKAST.frist &&
-    utkast.prosjekt === TOMT_UTKAST.prosjekt &&
-    utkast.etikett === TOMT_UTKAST.etikett &&
-    utkast.prioritet === TOMT_UTKAST.prioritet &&
-    utkast.notater === TOMT_UTKAST.notater
-  );
+  return likeUtkast(utkast, TOMT_UTKAST);
+}
+
+/** Endre-skjemaet utfylt med oppgavens verdier. Tomme felt (`null`) blir tom streng. */
+export function utkastFra(oppgave: Oppgave): Utkast {
+  return {
+    tekst: oppgave.tekst,
+    frist: oppgave.frist ?? "",
+    prosjekt: oppgave.prosjekt ?? "",
+    etikett: oppgave.etikett,
+    prioritet: oppgave.prioritet,
+    sammendrag: oppgave.sammendrag ?? "",
+    notater: oppgave.notater ?? "",
+  };
 }
 
 export type UtkastSjekk = { ok: true } | { ok: false; feil: "tom-tekst" | "ugyldig-frist" };
@@ -74,6 +96,7 @@ export function nyOppgave(utkast: Utkast, id: string, nå: Date): Oppgave {
     prosjekt: valgfri(utkast.prosjekt),
     etikett: utkast.etikett,
     prioritet: utkast.prioritet,
+    // Ny-skjemaet har ikke Sammendrag: KI foreslår det etter lagring (FR-8).
     sammendrag: null,
     notater: valgfri(utkast.notater),
     skjultForKi: false,
@@ -81,5 +104,24 @@ export function nyOppgave(utkast: Utkast, id: string, nå: Date): Oppgave {
     fullført: null,
     forslag: null,
     ventendeKall: null,
+  };
+}
+
+/**
+ * Oppgaven med feltene fra Endre-skjemaet (FR-6). Tekstfeltene trimmes, og
+ * tomme felt blir `null`, som i `nyOppgave`. `id`, `createdAt`, `fullført`,
+ * `skjultForKi`, `forslag` og `ventendeKall` beholdes. Sjekk utkastet med
+ * `sjekkUtkast` først.
+ */
+export function endretOppgave(oppgave: Oppgave, utkast: Utkast): Oppgave {
+  return {
+    ...oppgave,
+    tekst: utkast.tekst.trim(),
+    frist: valgfri(utkast.frist),
+    prosjekt: valgfri(utkast.prosjekt),
+    etikett: utkast.etikett,
+    prioritet: utkast.prioritet,
+    sammendrag: valgfri(utkast.sammendrag),
+    notater: valgfri(utkast.notater),
   };
 }

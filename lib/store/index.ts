@@ -10,7 +10,7 @@ import {
   type Samtykke,
 } from "@/kjerne/skjema";
 import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
-import { nyOppgave, sjekkUtkast, type Utkast } from "@/kjerne/oppgave";
+import { endretOppgave, likeUtkast, nyOppgave, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
 
@@ -32,8 +32,10 @@ export type Tilstand = {
    * Det som vises, delt av Oppgaver og Kalender (AD-17). Lagres aldri og
    * nullstilles ved omlasting. Søket (2.6) kommer hit senere. `utkast` er
    * skjemaet «Ny oppgave» som ikke er lagret ennå (1.6), eller `null`.
+   * `åpnetFraListe` er satt når et kort i lista åpnet detaljen (1.7), så
+   * lukking kan gå tilbake i historikken i stedet for å legge til en ny `/`.
    */
-  visning: { filter: Filter; utkast: Utkast | null };
+  visning: { filter: Filter; utkast: Utkast | null; åpnetFraListe: boolean };
 
   lastInn(): void;
   settNå(nå: Date): void;
@@ -62,6 +64,15 @@ export type Tilstand = {
    * uten `nå`. Da endres ingenting.
    */
   opprettOppgave(utkast: Utkast): string | null;
+  /** Setter om detaljen ble åpnet fra et kort i lista (1.7). Lagres aldri. */
+  settÅpnetFraListe(åpnet: boolean): void;
+  /**
+   * Lagrer feltene fra Endre-skjemaet på oppgaven `id` (FR-6, 1.7). Gir
+   * `false` ved ukjent id, ugyldig utkast, sperret skriving og før
+   * innlasting, og `true` uten å skrive når ingenting er endret. Rører ikke
+   * `visning.utkast`.
+   */
+  endreOppgave(id: string, utkast: Utkast): boolean;
 };
 
 export type Butikk = StoreApi<Tilstand>;
@@ -124,7 +135,7 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       nå: null,
       lagringFeilet: false,
       skrivingSperret: false,
-      visning: { filter: TOMT_FILTER, utkast: null },
+      visning: { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false },
 
       lastInn() {
         // Kjører bare én gang, også når StrictMode kjører effekten to ganger.
@@ -229,6 +240,24 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
           visning: { ...get().visning, utkast: null },
         });
         return oppgave.id;
+      },
+
+      settÅpnetFraListe(åpnet) {
+        if (get().visning.åpnetFraListe === åpnet) return;
+        set({ visning: { ...get().visning, åpnetFraListe: åpnet } });
+      },
+
+      endreOppgave(id, utkast) {
+        const dokument = redigerbart();
+        if (!dokument || !sjekkUtkast(utkast).ok) return false;
+        const gammel = dokument.oppgaver.find((o) => o.id === id);
+        if (!gammel) return false;
+        const ny = endretOppgave(gammel, utkast);
+        if (!oppgaveSkjema.safeParse(ny).success) return false;
+        // Ingenting endret: ingen skriving. 4.5 sammenligner gammel og ny her (FR-13/FR-62).
+        if (likeUtkast(utkastFra(gammel), utkastFra(ny))) return true;
+        set({ dokument: { ...dokument, oppgaver: dokument.oppgaver.map((o) => (o.id === id ? ny : o)) } });
+        return true;
       },
     };
   });

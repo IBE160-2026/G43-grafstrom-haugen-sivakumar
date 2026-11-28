@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Hilsen } from "@/components/hilsen";
+import { Oppgavedetalj } from "@/components/oppgavedetalj";
 import { Oppgaveliste } from "@/components/oppgaveliste";
-import { Oppgaveskjema } from "@/components/oppgaveskjema";
+import { NyOppgaveskjema } from "@/components/oppgaveskjema";
 import { TOMT_UTKAST } from "@/kjerne/oppgave";
-import { butikk } from "@/lib/store";
+import { butikk, useButikk } from "@/lib/store";
 
 const NY_OPPGAVE = "/?ny=oppgave";
+
+/** Egen side under `lg` (opak flate, ikke på gløden), panel til høyre fra `lg`. */
+const PANEL =
+  "-mx-margin-mobile -mt-3 bg-surface-base px-margin-mobile pt-3 pb-6 md:-mx-margin-desktop md:-mt-6 md:px-margin-desktop md:pt-6 lg:sticky lg:top-6 lg:m-0 lg:w-panel lg:shrink-0 lg:rounded-lg lg:border lg:border-border-hairline lg:bg-surface-raised lg:p-4";
 
 /** Om fokus står i et felt der «N» skal skrives som tekst. */
 function iFelt(mål: EventTarget | null): boolean {
@@ -18,27 +23,61 @@ function iFelt(mål: EventTarget | null): boolean {
 }
 
 /**
- * Oppgaver med skjemaet «Ny oppgave» på `?ny=oppgave` (AD-15, UX-DR9/10).
- * Under `lg` er skjemaet en egen side og lista har den flytende knappen. Fra
- * `lg` står lista med skrivefeltet til venstre og skjemaet i panelet til
- * høyre. Oppsettet styres bare med CSS-brytepunkt.
+ * Oppgaver med skjemaet «Ny oppgave» på `?ny=oppgave` (1.6) og detaljen på
+ * `?oppgave=<id>` (1.7) (AD-15, UX-DR9/10/13). Under `lg` er skjemaet og
+ * detaljen en egen side, og lista har den flytende knappen. Fra `lg` står
+ * lista med skrivefeltet til venstre og skjemaet eller detaljen i panelet
+ * til høyre. Oppsettet styres bare med CSS-brytepunkt.
  */
-export function Oppgaver({ ny }: { ny: boolean }) {
+export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | null }) {
   const router = useRouter();
   const skrivefelt = useRef<HTMLInputElement>(null);
   const knapp = useRef<HTMLAnchorElement>(null);
   const [skjemanøkkel, settSkjemanøkkel] = useState(0);
-  const varÅpen = useRef(ny);
 
-  // Når skjemaet lukkes (Lagre, tilbakepil, Esc eller nettleserens tilbake),
-  // går fokus til skrivefeltet fra `lg` eller den flytende knappen under.
+  const oppgave = useButikk((s) =>
+    ny || oppgaveId === null ? null : (s.dokument?.oppgaver.find((o) => o.id === oppgaveId) ?? null),
+  );
+  const klar = useButikk((s) => s.status === "klar" && s.dokument !== null);
+  const detaljId = oppgave?.id ?? null;
+  const panelÅpent = ny || detaljId !== null;
+
+  // Ukjent id (eller slettet i en annen fane): lista uten detalj, uten feilmelding.
+  const ukjent = !ny && oppgaveId !== null && klar && oppgave === null;
   useEffect(() => {
-    if (varÅpen.current && !ny) {
-      skrivefelt.current?.focus();
-      if (document.activeElement !== skrivefelt.current) knapp.current?.focus();
+    if (ukjent) router.replace("/", { scroll: false });
+  }, [ukjent, router]);
+
+  /** Tilbake i historikken når et kort åpnet detaljen, ellers erstatt med `/`. */
+  const lukkDetalj = useCallback(() => {
+    if (butikk.getState().visning.åpnetFraListe) router.back();
+    else router.replace("/", { scroll: false });
+  }, [router]);
+
+  // Når skjemaet eller detaljen lukkes (Lagre, tilbakepil, Esc eller
+  // nettleserens tilbake), går fokus til kortet som var åpent, ellers til
+  // skrivefeltet fra `lg` eller den flytende knappen under. Står et nytt
+  // panel åpent, har det selv tatt fokus.
+  const forrige = useRef({ ny, detaljId });
+  useEffect(() => {
+    const før = forrige.current;
+    forrige.current = { ny, detaljId };
+    if (detaljId === null) butikk.getState().settÅpnetFraListe(false);
+    if (ny || detaljId !== null) return;
+    if (!før.ny && før.detaljId === null) return;
+    if (før.detaljId !== null) {
+      const kort = document.querySelector<HTMLElement>(`a[data-oppgave-id="${CSS.escape(før.detaljId)}"]`);
+      kort?.focus();
+      // Kortet kan mangle (slettet, filtrert bort) eller ligge i en sammenfelt gruppe.
+      if (kort && document.activeElement === kort) return;
     }
-    varÅpen.current = ny;
-  }, [ny]);
+    skrivefelt.current?.focus();
+    if (document.activeElement !== skrivefelt.current) knapp.current?.focus();
+  }, [ny, detaljId]);
+
+  // Flagget gjelder bare så lenge Oppgaver står: kommer studenten tilbake
+  // til detaljen fra en annen side, skal ikke lukking gå tilbake dit.
+  useEffect(() => () => butikk.getState().settÅpnetFraListe(false), []);
 
   // «N» fokuserer skrivefeltet når fokus ikke står i et felt.
   useEffect(() => {
@@ -62,12 +101,14 @@ export function Oppgaver({ ny }: { ny: boolean }) {
     if (tekst !== "") butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst });
     e.currentTarget.value = "";
     if (ny) settSkjemanøkkel((n) => n + 1);
+    // Fra en detalj erstattes adressen, så tilbake etter Lagre/Esc ikke åpner den igjen.
+    else if (detaljId !== null) router.replace(NY_OPPGAVE);
     else router.push(NY_OPPGAVE);
   }
 
   return (
     <div className="lg:flex lg:items-start lg:gap-6">
-      <div className={ny ? "hidden min-w-0 lg:block lg:flex-1" : "min-w-0 md:pb-20 lg:flex-1 lg:pb-0"}>
+      <div className={panelÅpent ? "hidden min-w-0 lg:block lg:flex-1" : "min-w-0 md:pb-20 lg:flex-1 lg:pb-0"}>
         <Hilsen />
         <input
           ref={skrivefelt}
@@ -79,15 +120,19 @@ export function Oppgaver({ ny }: { ny: boolean }) {
           onKeyDown={vedSkrivefeltTast}
           className="mt-4 hidden min-h-11 w-full rounded-md border border-border-input bg-surface-raised px-3 py-2 text-body text-text-primary placeholder:text-text-muted lg:block"
         />
-        <Oppgaveliste />
+        <Oppgaveliste valgt={detaljId} erstatt={panelÅpent} />
       </div>
 
       {ny ? (
         <section
           aria-label="Ny oppgave"
-          className="-mx-margin-mobile -mt-3 bg-surface-base px-margin-mobile pt-3 pb-6 md:-mx-margin-desktop md:-mt-6 md:px-margin-desktop md:pt-6 lg:sticky lg:top-6 lg:m-0 lg:w-panel lg:shrink-0 lg:rounded-lg lg:border lg:border-border-hairline lg:bg-surface-raised lg:p-4"
+          className={PANEL}
         >
-          <Oppgaveskjema key={skjemanøkkel} />
+          <NyOppgaveskjema key={skjemanøkkel} />
+        </section>
+      ) : oppgave ? (
+        <section aria-label="Oppgave" className={PANEL}>
+          <Oppgavedetalj key={oppgave.id} oppgave={oppgave} vedLukk={lukkDetalj} />
         </section>
       ) : (
         <Link

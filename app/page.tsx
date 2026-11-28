@@ -1,23 +1,36 @@
 import type { Metadata } from "next";
 import { Oppgaver } from "@/components/oppgaver";
 
-/** `?ny=oppgave` åpner skjemaet «Ny oppgave». En liste gir første verdi. */
-async function lesNy(searchParams: PageProps<"/">["searchParams"]): Promise<boolean> {
-  const { ny } = await searchParams;
-  const verdi = Array.isArray(ny) ? ny[0] : ny;
-  return verdi === "oppgave";
+type Søkeparametre = PageProps<"/">["searchParams"];
+
+/** Første verdi når parameteren står flere ganger. */
+function første(verdi: string | string[] | undefined): string | undefined {
+  return Array.isArray(verdi) ? verdi[0] : verdi;
 }
 
 /**
- * Egen tittel når skjemaet er åpent, så skjermlesere får beskjed. Malen i
- * layouten gjelder ikke sider i samme segment, så tittelen er satt helt.
+ * Hva som er åpent: `?ny=oppgave` åpner skjemaet «Ny oppgave» (1.6), og
+ * `?oppgave=<id>` detaljen (1.7). `?ny=oppgave` vinner over `?oppgave=`.
+ */
+async function lesÅpent(searchParams: Søkeparametre): Promise<{ ny: boolean; oppgave: string | null }> {
+  const parametre = await searchParams;
+  const ny = første(parametre.ny) === "oppgave";
+  const oppgave = første(parametre.oppgave);
+  return { ny, oppgave: !ny && oppgave ? oppgave : null };
+}
+
+/**
+ * Egen tittel når skjemaet eller detaljen er åpen, så skjermlesere får
+ * beskjed. Serveren kjenner ikke oppgaveteksten, så detaljen heter «Oppgave».
+ * Malen i layouten gjelder ikke sider i samme segment, så tittelen er satt helt.
  */
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
-  return {
-    title: { absolute: (await lesNy(searchParams)) ? "Ny oppgave – dueNext" : "Oppgaver – dueNext" },
-  };
+  const { ny, oppgave } = await lesÅpent(searchParams);
+  const navn = ny ? "Ny oppgave" : oppgave ? "Oppgave" : "Oppgaver";
+  return { title: { absolute: `${navn} – dueNext` } };
 }
 
 export default async function OppgaverSide({ searchParams }: PageProps<"/">) {
-  return <Oppgaver ny={await lesNy(searchParams)} />;
+  const { ny, oppgave } = await lesÅpent(searchParams);
+  return <Oppgaver ny={ny} oppgaveId={oppgave} />;
 }

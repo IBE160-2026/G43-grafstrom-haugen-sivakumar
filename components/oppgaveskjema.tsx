@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
-import { TOMT_UTKAST, erTomtUtkast, sjekkUtkast, type Utkast } from "@/kjerne/oppgave";
+import { TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
 import { butikk, useButikk } from "@/lib/store";
@@ -13,8 +13,8 @@ const PRIORITETER: readonly Oppgave["prioritet"][] = ["Lav", "Middels", "Høy"];
 
 const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
 /** button-primary, button-secondary og button-danger, som ellers i appen. */
-const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
-const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
+export const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
+export const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
 const FARE = `${KNAPP} bg-warn text-surface-raised`;
 
 /** `text-field`: kortflate, `border-input`, rund `md`. */
@@ -27,26 +27,80 @@ const VALG = "flex min-h-11 items-center justify-center gap-1.5 border text-meta
 const VALG_AV = `${VALG} border-border-input bg-surface-raised text-text-primary`;
 const VALG_PÅ = `${VALG} border-2 border-accent-ink bg-accent font-medium text-text-on-pastel`;
 
-/** Gjeldende utkast, eller et tomt skjema når ingenting er skrevet. */
-function gjeldende(): Utkast {
-  return butikk.getState().visning.utkast ?? TOMT_UTKAST;
-}
-
-function endre(felt: Partial<Utkast>) {
-  butikk.getState().settUtkast({ ...gjeldende(), ...felt });
-}
-
 /**
  * Skjemaet «Ny oppgave» (FR-1–5, UX-DR9/10). Feltene leses fra og skrives
  * til butikkens `visning.utkast`, så det som er skrevet ligger igjen om
- * skjemaet lukkes med nettleserens tilbakeknapp. Tilbakepil og Esc spør
- * «Forkaste endringene?» når skjemaet er ulikt et tomt skjema. Lagre og
- * lukking går til `/` med `router.replace`, så tilbakeknappen ikke åpner
- * skjemaet igjen.
+ * skjemaet lukkes med nettleserens tilbakeknapp. «Endret» måles mot et tomt
+ * skjema. Lagre og lukking går til `/` med `router.replace`, så
+ * tilbakeknappen ikke åpner skjemaet igjen.
  */
-export function Oppgaveskjema() {
+export function NyOppgaveskjema() {
   const router = useRouter();
   const utkast = useButikk((s) => s.visning.utkast) ?? TOMT_UTKAST;
+  return (
+    <Oppgaveskjema
+      tittel="Ny oppgave"
+      verdi={utkast}
+      // Et tomt skjema er det samme som ingen utkast, så *Forkast* tømmer det.
+      settVerdi={(u) => butikk.getState().settUtkast(likeUtkast(u, TOMT_UTKAST) ? null : u)}
+      startverdi={TOMT_UTKAST}
+      // Med sperret skriving gir kommandoen `null`, skjemaet står åpent, og banneret forklarer.
+      vedLagre={(u) => butikk.getState().opprettOppgave(u) !== null}
+      vedLukk={() => router.replace("/")}
+    />
+  );
+}
+
+/**
+ * Skjemaet «Endre oppgave» (FR-6, 1.7): utfylt med oppgavens verdier og med
+ * Sammendrag. Endringene står i lokal tilstand og rører aldri
+ * `visning.utkast`, så et påbegynt Ny-utkast blir stående. «Endret» måles
+ * mot oppgaven slik den var da skjemaet ble åpnet.
+ */
+export function EndreOppgaveskjema({ oppgave, vedLukk }: { oppgave: Oppgave; vedLukk: () => void }) {
+  const [start] = useState(() => utkastFra(oppgave));
+  const [verdi, settVerdi] = useState(start);
+  return (
+    <Oppgaveskjema
+      tittel="Endre oppgave"
+      medSammendrag
+      verdi={verdi}
+      settVerdi={settVerdi}
+      startverdi={start}
+      vedLagre={(u) => butikk.getState().endreOppgave(oppgave.id, u)}
+      vedLukk={vedLukk}
+    />
+  );
+}
+
+/**
+ * Selve skjemaet, kontrollert av innpakningen. Tilbakepil og Esc spør
+ * «Forkaste endringene?» når skjemaet er ulikt `startverdi`. *Forkast*
+ * setter verdien tilbake til `startverdi` og lukker. Lagre kaller
+ * `vedLagre`, og lukker når den gir `true`.
+ */
+function Oppgaveskjema({
+  tittel: overskrift,
+  verdi: utkast,
+  settVerdi,
+  startverdi,
+  vedLagre,
+  vedLukk,
+  medSammendrag = false,
+}: {
+  tittel: string;
+  verdi: Utkast;
+  settVerdi: (utkast: Utkast) => void;
+  startverdi: Utkast;
+  /** Lagrer utkastet. `false` når ingenting ble lagret (f.eks. sperret skriving). */
+  vedLagre: (utkast: Utkast) => boolean;
+  vedLukk: () => void;
+  medSammendrag?: boolean;
+}) {
+  function endre(felt: Partial<Utkast>) {
+    settVerdi({ ...utkast, ...felt });
+  }
+
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const prosjekter = useMemo(() => (oppgaver ? prosjektnavn(oppgaver) : []), [oppgaver]);
   const [feil, settFeil] = useState(false);
@@ -72,6 +126,7 @@ export function Oppgaveskjema() {
   const prosjektId = `${id}-prosjekt`;
   const forslagId = `${id}-forslag`;
   const notaterId = `${id}-notater`;
+  const sammendragId = `${id}-sammendrag`;
   const etikettId = `${id}-etikett`;
   const prioritetId = `${id}-prioritet`;
   const dialogTittel = `${id}-dialog`;
@@ -80,14 +135,10 @@ export function Oppgaveskjema() {
     tekst.current?.focus();
   }, []);
 
-  function lukk() {
-    router.replace("/");
-  }
-
   /** Tilbakepil og Esc: spør først når noe er endret. */
   function beOmLukking() {
-    if (erTomtUtkast(gjeldende()) && !fristUfullstendig()) {
-      lukk();
+    if (likeUtkast(utkast, startverdi) && !fristUfullstendig()) {
+      vedLukk();
       return;
     }
     if (dialog.current?.open) return;
@@ -96,27 +147,25 @@ export function Oppgaveskjema() {
   }
 
   function forkast() {
-    butikk.getState().settUtkast(null);
+    settVerdi(startverdi);
     dialog.current?.close();
-    lukk();
+    vedLukk();
   }
 
   function lagre(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const nå = gjeldende();
-    const sjekk = sjekkUtkast(nå);
+    const sjekk = sjekkUtkast(utkast);
     const tomTekst = !sjekk.ok && sjekk.feil === "tom-tekst";
     // Sjekkes for seg, så begge feilene vises når begge feltene er feil.
     const ugyldigFrist =
-      fristUfullstendig() || !sjekkUtkast({ ...nå, tekst: "x" }).ok;
+      fristUfullstendig() || !sjekkUtkast({ ...utkast, tekst: "x" }).ok;
     settFeil(tomTekst);
     settFristFeil(ugyldigFrist);
     if (tomTekst || ugyldigFrist) {
       (tomTekst ? tekst : frist).current?.focus();
       return;
     }
-    // Med sperret skriving gir kommandoen `null`, skjemaet står åpent, og banneret forklarer.
-    if (butikk.getState().opprettOppgave(nå) !== null) lukk();
+    if (vedLagre(utkast)) vedLukk();
   }
 
   function vedTast(e: KeyboardEvent<HTMLDivElement>) {
@@ -131,7 +180,7 @@ export function Oppgaveskjema() {
     const steg = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (steg === undefined) return;
     e.preventDefault();
-    const i = PRIORITETER.indexOf(gjeldende().prioritet);
+    const i = PRIORITETER.indexOf(utkast.prioritet);
     const ny = PRIORITETER[(i + steg + PRIORITETER.length) % PRIORITETER.length];
     endre({ prioritet: ny });
     e.currentTarget.querySelector<HTMLElement>(`[data-verdi="${ny}"]`)?.focus();
@@ -152,7 +201,7 @@ export function Oppgaveskjema() {
             <PilVenstreIkon className="size-6" />
           </button>
           <h1 id={tittel} className="min-w-0 flex-1 text-title">
-            Ny oppgave
+            {overskrift}
           </h1>
           <button type="submit" className={PRIMÆR}>
             Lagre
@@ -283,6 +332,22 @@ export function Oppgaveskjema() {
             })}
           </div>
         </div>
+
+        {medSammendrag && (
+          <div className="mt-4">
+            <label htmlFor={sammendragId} className={LEDETEKST}>
+              Sammendrag
+            </label>
+            <input
+              id={sammendragId}
+              type="text"
+              autoComplete="off"
+              value={utkast.sammendrag}
+              onChange={(e) => endre({ sammendrag: e.target.value })}
+              className={FELT}
+            />
+          </div>
+        )}
 
         <div className="mt-4">
           <label htmlFor={notaterId} className={LEDETEKST}>

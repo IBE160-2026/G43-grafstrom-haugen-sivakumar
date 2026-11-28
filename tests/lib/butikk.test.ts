@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOMT_FILTER } from "@/kjerne/filter";
-import { TOMT_UTKAST, type Utkast } from "@/kjerne/oppgave";
+import { TOMT_UTKAST, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
-import { nyttDokument, type Dokument } from "@/kjerne/skjema";
+import { nyttDokument, type Dokument, type Oppgave } from "@/kjerne/skjema";
 import { LAGRINGSNØKKEL, lagLagring } from "@/lib/storage";
 import { lagButikk } from "@/lib/store";
 import { fulltDokument } from "../kjerne/fikstur";
@@ -609,7 +609,7 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
     butikk.getState().settFilter({ etikett: "Skole" });
     butikk.getState().settUtkast(UTKAST);
     butikk.getState().nullstillFilter();
-    expect(butikk.getState().visning).toEqual({ filter: TOMT_FILTER, utkast: UTKAST });
+    expect(butikk.getState().visning).toEqual({ filter: TOMT_FILTER, utkast: UTKAST, åpnetFraListe: false });
   });
 
   it("en endring i utkastet kaller ikke lagring.skriv", () => {
@@ -621,5 +621,100 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
     expect(skriv).not.toHaveBeenCalled();
     expect(s.skrivinger).toEqual([]);
     expect(butikk.getState().dokument).toBe(dokument);
+  });
+});
+
+describe("endreOppgave og visning.åpnetFraListe (1.7)", () => {
+  const NÅ = new Date("2026-11-04T11:00:00.000Z");
+  const OPPGAVE: Oppgave = {
+    id: "a",
+    tekst: "Levere oblig",
+    frist: "2026-11-06",
+    prosjekt: "IBE160",
+    etikett: "Skole",
+    prioritet: "Høy",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: true,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: { felt: { etikett: { verdi: "Jobb", kilde: "ki" } }, økter: [] },
+    ventendeKall: { id: "k", type: "forslag" },
+  };
+  const ANNEN: Oppgave = { ...OPPGAVE, id: "b", tekst: "Annen", forslag: null, ventendeKall: null };
+
+  function klar() {
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify({ ...nyttDokument(), oppgaver: [OPPGAVE, ANNEN] }) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk };
+  }
+
+  it("lagrer feltene og beholder id, createdAt, fullført, skjultForKi, forslag og ventendeKall", () => {
+    const { s, butikk } = klar();
+    const utkast: Utkast = { ...utkastFra(OPPGAVE), prosjekt: " Statistikk ", frist: "", sammendrag: " Kort " };
+    const førB = butikk.getState().dokument!.oppgaver[1];
+    expect(butikk.getState().endreOppgave("a", utkast)).toBe(true);
+    const [a, b] = butikk.getState().dokument!.oppgaver;
+    expect(b).toBe(førB);
+    expect(a).toEqual({ ...OPPGAVE, prosjekt: "Statistikk", frist: null, sammendrag: "Kort" });
+    const lagret = JSON.parse(s.data.get(LAGRINGSNØKKEL)!);
+    expect(lagret.oppgaver[0]).toEqual(a);
+  });
+
+  it("uendret utkast gir true uten å skrive", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreOppgave("a", utkastFra(OPPGAVE))).toBe(true);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("ukjent id, tom tekst og ugyldig frist gir false og endrer ingenting", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreOppgave("finnes-ikke", utkastFra(OPPGAVE))).toBe(false);
+    expect(butikk.getState().endreOppgave("a", { ...utkastFra(OPPGAVE), tekst: "  " })).toBe(false);
+    expect(butikk.getState().endreOppgave("a", { ...utkastFra(OPPGAVE), frist: "10000-01-01" })).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("før innlasting gir false", () => {
+    const { s, butikk } = oppsett();
+    expect(butikk.getState().endreOppgave("a", utkastFra(OPPGAVE))).toBe(false);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("sperret skriving gir false og endrer ingenting", () => {
+    const { s, butikk } = klar();
+    // En annen fane skriver, og lesingen feiler: skrivingen sperres, dokumentet står.
+    s.kastVedLes = true;
+    butikk.getState().lastPåNytt();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    const før = butikk.getState().dokument;
+    expect(før!.oppgaver).toHaveLength(2);
+    expect(butikk.getState().endreOppgave("a", { ...utkastFra(OPPGAVE), tekst: "Ny" })).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("rører ikke visning.utkast", () => {
+    const { butikk } = klar();
+    const nyUtkast: Utkast = { ...TOMT_UTKAST, tekst: "Halvferdig" };
+    butikk.getState().settUtkast(nyUtkast);
+    butikk.getState().endreOppgave("a", { ...utkastFra(OPPGAVE), tekst: "Endret" });
+    expect(butikk.getState().visning.utkast).toBe(nyUtkast);
+  });
+
+  it("åpnetFraListe starter usann, kan settes og lagres aldri", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().visning.åpnetFraListe).toBe(false);
+    butikk.getState().settÅpnetFraListe(true);
+    expect(butikk.getState().visning.åpnetFraListe).toBe(true);
+    butikk.getState().settÅpnetFraListe(false);
+    expect(butikk.getState().visning.åpnetFraListe).toBe(false);
+    expect(s.skrivinger).toEqual([]);
   });
 });

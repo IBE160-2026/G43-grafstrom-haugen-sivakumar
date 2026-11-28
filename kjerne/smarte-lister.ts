@@ -109,3 +109,14 @@ export function fristMerkelapp(frist: string | null, nå: Date): string | null {
   const dato = `${dag}. ${MÅNEDER[måned - 1]}`;
   return år === nå.getFullYear() ? dato : `${dato} ${år}`;
 }
+
+/**
+ * Full frist i detaljen: «Fredag 13. nov», med år når året ikke er det samme
+ * som i `nå` («Fredag 13. nov 2026»). Ingen relative ord, så datoen alltid står.
+ */
+export function fristTekst(frist: string, nå: Date): string {
+  const [år, måned, dag] = frist.split("-").map(Number);
+  const navn = UKEDAGER[ukedag(frist)];
+  const dato = `${navn[0].toUpperCase()}${navn.slice(1)} ${dag}. ${MÅNEDER[måned - 1]}`;
+  return år === nå.getFullYear() ? dato : `${dato} ${år}`;
+}

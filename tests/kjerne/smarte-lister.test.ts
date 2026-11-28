@@ -3,6 +3,7 @@ import type { Oppgave } from "@/kjerne/skjema";
 import {
   LISTER,
   fristMerkelapp,
+  fristTekst,
   listeFor,
   sammenlignOppgaver,
   smarteLister,
@@ -233,6 +234,23 @@ describe("fristMerkelapp", () => {
       const dato = `2026-${String(i + 1).padStart(2, "0")}-15`;
       expect(fristMerkelapp(dato, nå)).toBe(`15. ${navn}`);
     });
+  });
+});
+
+describe("fristTekst", () => {
+  const onsdag = lokal("2026-11-04");
+
+  it("ukedag med stor forbokstav, dag og måned", () => {
+    expect(fristTekst("2026-11-13", onsdag)).toBe("Fredag 13. nov");
+    expect(fristTekst("2026-11-04", onsdag)).toBe("Onsdag 4. nov");
+    expect(fristTekst("2026-11-08", onsdag)).toBe("Søndag 8. nov");
+    expect(fristTekst("2026-11-02", onsdag)).toBe("Mandag 2. nov");
+    expect(fristTekst("2026-12-31", onsdag)).toBe("Torsdag 31. des");
+  });
+
+  it("med år når året er et annet", () => {
+    expect(fristTekst("2027-01-01", onsdag)).toBe("Fredag 1. jan 2027");
+    expect(fristTekst("2025-12-24", onsdag)).toBe("Onsdag 24. des 2025");
   });
 });
 

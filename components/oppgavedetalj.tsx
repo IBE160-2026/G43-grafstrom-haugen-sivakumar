@@ -1,0 +1,120 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LåsIkon, PilVenstreIkon } from "@/components/ikoner";
+import { EndreOppgaveskjema, SEKUNDÆR } from "@/components/oppgaveskjema";
+import type { Oppgave } from "@/kjerne/skjema";
+import { fristTekst } from "@/kjerne/smarte-lister";
+import { useButikk } from "@/lib/store";
+
+/**
+ * Oppgavedetaljen på `/?oppgave=<id>` (FR-6, FR-23, UX-DR13/26): egen side
+ * under `lg`, panel fra `lg`. Rendres med `key={id}`, så et annet kort gir en
+ * ny detalj og forkaster det som står i Endre. *Endre* åpner skjemaet i
+ * samme flate, som lokal tilstand og ikke som egen adresse (AD-15).
+ *
+ * Esc lytter på dokumentet og lukker detaljen bare når Endre og ingen
+ * dialog er åpen, så én Esc aldri lukker både Endre og detaljen.
+ */
+export function Oppgavedetalj({ oppgave, vedLukk }: { oppgave: Oppgave; vedLukk: () => void }) {
+  const [endrer, settEndrer] = useState(false);
+
+  useEffect(() => {
+    if (endrer) return;
+    function vedTast(e: KeyboardEvent) {
+      // Skjemaet kaller `preventDefault` når det selv tar Esc.
+      if (e.key !== "Escape" || e.defaultPrevented || e.isComposing) return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      vedLukk();
+    }
+    document.addEventListener("keydown", vedTast);
+    return () => document.removeEventListener("keydown", vedTast);
+  }, [endrer, vedLukk]);
+
+  if (endrer) return <EndreOppgaveskjema oppgave={oppgave} vedLukk={() => settEndrer(false)} />;
+  return <Visning oppgave={oppgave} vedLukk={vedLukk} vedEndre={() => settEndrer(true)} />;
+}
+
+/** Tomt felt: «–» for øyet og «ingen» for skjermlesere. */
+function Tomt() {
+  return (
+    <>
+      <span aria-hidden="true">–</span>
+      <span className="sr-only">ingen</span>
+    </>
+  );
+}
+
+function Felt({ navn, children }: { navn: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-meta text-text-muted">{navn}</dt>
+      <dd className="mt-0.5 text-body break-words whitespace-pre-line text-text-primary">{children}</dd>
+    </div>
+  );
+}
+
+function Visning({
+  oppgave,
+  vedLukk,
+  vedEndre,
+}: {
+  oppgave: Oppgave;
+  vedLukk: () => void;
+  vedEndre: () => void;
+}) {
+  const nå = useButikk((s) => s.nå);
+  const tittel = useRef<HTMLHeadingElement>(null);
+
+  // Tittelen får fokus når detaljen åpnes, og når Endre lukkes.
+  useEffect(() => {
+    tittel.current?.focus();
+  }, []);
+
+  return (
+    <div>
+      <div className="flex items-start gap-2">
+        <button
+          type="button"
+          aria-label="Tilbake"
+          onClick={vedLukk}
+          className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary"
+        >
+          <PilVenstreIkon className="size-6" />
+        </button>
+        <h1 ref={tittel} tabIndex={-1} className="min-w-0 flex-1 pt-1.5 text-title break-words outline-none">
+          {oppgave.tekst}
+        </h1>
+        <button type="button" onClick={vedEndre} className={`${SEKUNDÆR} shrink-0`}>
+          Endre
+        </button>
+      </div>
+
+      {oppgave.skjultForKi && (
+        <p className="mt-2 flex items-center gap-1.5 text-meta text-text-muted">
+          <LåsIkon className="size-4 shrink-0" />
+          Skjult for KI
+        </p>
+      )}
+
+      <dl className="mt-5 flex flex-col gap-4">
+        <Felt navn="Frist">{oppgave.frist && nå ? fristTekst(oppgave.frist, nå) : <Tomt />}</Felt>
+        <Felt navn="Prosjekt">{oppgave.prosjekt ?? <Tomt />}</Felt>
+        <Felt navn="Etikett">{oppgave.etikett ?? <Tomt />}</Felt>
+        <Felt navn="Prioritet">{oppgave.prioritet}</Felt>
+        <Felt navn="Sammendrag">
+          {oppgave.sammendrag ? (
+            <span className="text-accent-ink">
+              <span aria-hidden="true">✦ </span>
+              {oppgave.sammendrag}
+            </span>
+          ) : (
+            <Tomt />
+          )}
+        </Felt>
+        <Felt navn="Notater">{oppgave.notater ?? <Tomt />}</Felt>
+      </dl>
+    </div>
+  );
+}

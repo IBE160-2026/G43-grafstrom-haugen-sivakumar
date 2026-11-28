@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { TOMT_UTKAST, erTomtUtkast, nyOppgave, sjekkUtkast, type Utkast } from "@/kjerne/oppgave";
+import {
+  TOMT_UTKAST,
+  endretOppgave,
+  erTomtUtkast,
+  likeUtkast,
+  nyOppgave,
+  sjekkUtkast,
+  utkastFra,
+  type Utkast,
+} from "@/kjerne/oppgave";
+import type { Oppgave } from "@/kjerne/skjema";
 import { oppgaveSkjema } from "@/kjerne/skjema";
 import { listeFor } from "@/kjerne/smarte-lister";
 
@@ -62,6 +72,8 @@ describe("nyOppgave", () => {
         prosjekt: " IBE160 ",
         etikett: "Skole",
         prioritet: "Høy",
+        // Ny-skjemaet har ikke Sammendrag-feltet, så verdien brukes aldri.
+        sammendrag: "ignoreres",
         notater: "  Husk forsiden\n",
       },
       "id-2",
@@ -106,8 +118,98 @@ describe("erTomtUtkast", () => {
     ["prosjekt", { prosjekt: "IBE160" }],
     ["etikett", { etikett: "Jobb" }],
     ["prioritet", { prioritet: "Lav" }],
+    ["sammendrag", { sammendrag: "s" }],
     ["notater", { notater: "n" }],
   ])("%s teller som endring", (_navn, felt) => {
     expect(erTomtUtkast(utkast(felt))).toBe(false);
+  });
+});
+
+describe("likeUtkast", () => {
+  it("like felt er like, også som ulike objekter", () => {
+    expect(likeUtkast(utkast({ tekst: "A" }), utkast({ tekst: "A" }))).toBe(true);
+  });
+
+  it("mellomrom teller som forskjell", () => {
+    expect(likeUtkast(utkast({ tekst: "A" }), utkast({ tekst: "A " }))).toBe(false);
+  });
+});
+
+const EKSISTERENDE: Oppgave = {
+  id: "id-1",
+  tekst: "Levere oblig",
+  frist: "2026-11-13",
+  prosjekt: "IBE160",
+  etikett: "Skole",
+  prioritet: "Høy",
+  sammendrag: "Oblig 2 i IBE160",
+  notater: "Husk forsiden",
+  skjultForKi: true,
+  createdAt: "2026-11-01T10:00:00.000Z",
+  fullført: null,
+  forslag: { felt: { prioritet: { verdi: "Lav", kilde: "ki" } }, økter: [] },
+  ventendeKall: { id: "kall-1", type: "forslag" },
+};
+
+describe("utkastFra", () => {
+  it("fyller alle feltene, også sammendrag", () => {
+    expect(utkastFra(EKSISTERENDE)).toEqual({
+      tekst: "Levere oblig",
+      frist: "2026-11-13",
+      prosjekt: "IBE160",
+      etikett: "Skole",
+      prioritet: "Høy",
+      sammendrag: "Oblig 2 i IBE160",
+      notater: "Husk forsiden",
+    });
+  });
+
+  it("tomme felt blir tom streng", () => {
+    const tom = { ...EKSISTERENDE, frist: null, prosjekt: null, etikett: null, sammendrag: null, notater: null };
+    expect(utkastFra(tom)).toEqual({ ...TOMT_UTKAST, tekst: "Levere oblig", prioritet: "Høy" });
+  });
+});
+
+describe("endretOppgave", () => {
+  it("uendret utkast gir lik oppgave", () => {
+    expect(endretOppgave(EKSISTERENDE, utkastFra(EKSISTERENDE))).toEqual(EKSISTERENDE);
+  });
+
+  it("trimmer, gjør tomme felt til null og beholder resten", () => {
+    const endret = endretOppgave(EKSISTERENDE, {
+      tekst: "  Levere oblig 2 ",
+      frist: "",
+      prosjekt: " Statistikk ",
+      etikett: null,
+      prioritet: "Lav",
+      sammendrag: "   ",
+      notater: "",
+    });
+    expect(endret).toEqual({
+      ...EKSISTERENDE,
+      tekst: "Levere oblig 2",
+      frist: null,
+      prosjekt: "Statistikk",
+      etikett: null,
+      prioritet: "Lav",
+      sammendrag: null,
+      notater: null,
+    });
+    expect(endret.id).toBe(EKSISTERENDE.id);
+    expect(endret.createdAt).toBe(EKSISTERENDE.createdAt);
+    expect(endret.skjultForKi).toBe(true);
+    expect(endret.forslag).toBe(EKSISTERENDE.forslag);
+    expect(endret.ventendeKall).toBe(EKSISTERENDE.ventendeKall);
+    expect(oppgaveSkjema.safeParse(endret).success).toBe(true);
+  });
+
+  it("ny frist flytter oppgaven til «I dag», og fjernet frist til «Ingen frist»", () => {
+    expect(listeFor(endretOppgave(EKSISTERENDE, utkast({ tekst: "A", frist: "2026-11-04" })).frist, NÅ)).toBe("I dag");
+    expect(listeFor(endretOppgave(EKSISTERENDE, utkast({ tekst: "A" })).frist, NÅ)).toBe("Ingen frist");
+  });
+
+  it("sammendrag kan skrives selv", () => {
+    const uten = { ...EKSISTERENDE, sammendrag: null };
+    expect(endretOppgave(uten, { ...utkastFra(uten), sammendrag: " Kort " }).sammendrag).toBe("Kort");
   });
 });

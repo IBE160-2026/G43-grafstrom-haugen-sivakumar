@@ -19,7 +19,15 @@ import { butikk, useButikk } from "@/lib/store";
  * `bg-surface-base` under glødsonen, så dempet tekst og varselfarge aldri
  * står på gløden.
  */
-export function Oppgaveliste() {
+export function Oppgaveliste({
+  valgt = null,
+  erstatt = false,
+}: {
+  /** Id-en til oppgaven i detaljen (1.7), eller `null`. */
+  valgt?: string | null;
+  /** Et panel står åpent, så kortene erstatter adressen i stedet for å legge til. */
+  erstatt?: boolean;
+} = {}) {
   // Hver verdi for seg: en selektor som lager nye objekter gir evig rendering.
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const nå = useButikk((s) => s.nå);
@@ -95,6 +103,8 @@ export function Oppgaveliste() {
                 oppgave={oppgave}
                 frist={flatMerkelapp(oppgave.frist, nå)}
                 forfalt={listeFor(oppgave.frist, nå) === "Forfalt"}
+                valgt={oppgave.id === valgt}
+                erstatt={erstatt}
               />
             </li>
           ))}
@@ -104,7 +114,7 @@ export function Oppgaveliste() {
           .filter((l) => l.antall > 0 || (utenFilter && l.liste === "I dag"))
           .map((l) =>
             l.liste === "Ingen frist" ? (
-              <IngenFrist key={l.liste} gruppe={l} nå={nå} />
+              <IngenFrist key={l.liste} gruppe={l} nå={nå} valgt={valgt} erstatt={erstatt} />
             ) : (
               <div key={l.liste} className="mt-6">
                 <h2
@@ -115,7 +125,7 @@ export function Oppgaveliste() {
                 {l.antall === 0 ? (
                   <p className="text-meta text-text-muted">Alt unna i dag 🎉 Nyt kvelden!</p>
                 ) : (
-                  <Kort gruppe={l} nå={nå} />
+                  <Kort gruppe={l} nå={nå} valgt={valgt} erstatt={erstatt} />
                 )}
               </div>
             ),
@@ -125,7 +135,16 @@ export function Oppgaveliste() {
   );
 }
 
-function Kort({ gruppe, nå, id, hidden }: { gruppe: SmartListe; nå: Date; id?: string; hidden?: boolean }) {
+type Kortvalg = { valgt: string | null; erstatt: boolean };
+
+function Kort({
+  gruppe,
+  nå,
+  id,
+  hidden,
+  valgt,
+  erstatt,
+}: { gruppe: SmartListe; nå: Date; id?: string; hidden?: boolean } & Kortvalg) {
   return (
     <ul id={id} hidden={hidden} className="flex flex-col gap-1.5">
       {gruppe.elementer.map(({ oppgave }) => (
@@ -134,6 +153,8 @@ function Kort({ gruppe, nå, id, hidden }: { gruppe: SmartListe; nå: Date; id?:
             oppgave={oppgave}
             frist={fristMerkelapp(oppgave.frist, nå)}
             forfalt={gruppe.liste === "Forfalt"}
+            valgt={oppgave.id === valgt}
+            erstatt={erstatt}
           />
         </li>
       ))}
@@ -142,7 +163,7 @@ function Kort({ gruppe, nå, id, hidden }: { gruppe: SmartListe; nå: Date; id?:
 }
 
 /** «Ingen frist» kan felles sammen. Åpen som standard, og valget lagres ikke. */
-function IngenFrist({ gruppe, nå }: { gruppe: SmartListe; nå: Date }) {
+function IngenFrist({ gruppe, nå, valgt, erstatt }: { gruppe: SmartListe; nå: Date } & Kortvalg) {
   const [åpen, settÅpen] = useState(true);
   const id = useId();
   return (
@@ -159,7 +180,7 @@ function IngenFrist({ gruppe, nå }: { gruppe: SmartListe; nå: Date }) {
           <PilNedIkon className={`size-4 transition-transform ${åpen ? "" : "-rotate-90"}`} />
         </button>
       </h2>
-      <Kort gruppe={gruppe} nå={nå} id={id} hidden={!åpen} />
+      <Kort gruppe={gruppe} nå={nå} id={id} hidden={!åpen} valgt={valgt} erstatt={erstatt} />
     </div>
   );
 }
