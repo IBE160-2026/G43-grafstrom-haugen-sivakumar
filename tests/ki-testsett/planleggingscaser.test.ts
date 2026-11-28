@@ -42,7 +42,7 @@ const caseSkjema = z.strictObject({
   beskrivelse: z.string().min(1),
   nå,
   oppgave: z.strictObject({ tekst: z.string().min(1), frist: dato }),
-  hendelser: z.array(hendelse),
+  hendelser: z.array(hendelse).min(1),
   godtatteØkter: z.array(økt),
   sendHendelsestitler: innstillingerSkjema.shape.sendHendelsestitler,
 });

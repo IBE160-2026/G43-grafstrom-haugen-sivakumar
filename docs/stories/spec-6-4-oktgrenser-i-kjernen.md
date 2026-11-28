@@ -119,7 +119,7 @@ context:
 ## Design Notes
 
 - **Veggklokke, ikke tidspunkter.** Som i 5.2 er alle grensene i FR-49 klokkeslett. 8 timer etter en nattevakt regnes som 480 veggklokkeminutter. Natta sommertiden skifter, kan vinduet bli én time for langt eller kort. Det er godtatt, i tråd med den kjente begrensningen i 5.2.
-- **Én funksjon for server og godtak.** 6.6 bruker `sjekkØktforslag` ved godtak og ser bare på `overlapp-hendelse`/`overlapp-økt` for merket «⚠ Kolliderer med». Derfor er overlapp hendelse og økt egne koder.
+- **Overlapp har egne koder.** `overlapp-hendelse` og `overlapp-økt` er egne koder, så serveren (6.5) kan si hvorfor et forslag ble forkastet. Merket «⚠ Kolliderer med <tittel>» i 6.6/6.8 kan ikke bygges på `sjekkØktforslag`, fordi kontrollen stopper ved første brudd og ikke sier hva økta kolliderer med. Det trengs en egen kollisjonsfunksjon (triagen rad 6 og `docs/stories/deferred-work.md`).
 
 ## Verification
 

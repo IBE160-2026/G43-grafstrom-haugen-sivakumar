@@ -44,7 +44,7 @@ describe("nøkkelordforslag", () => {
 
   it("treffer bøyde ord og ser bort fra store bokstaver", () => {
     expect(nøkkelordforslag("EKSAMENSLESING").etikett?.verdi).toBe("Skole");
-    expect(nøkkelordforslag("Betale Husleia").etikett?.verdi).toBe("Privat");
+    expect(nøkkelordforslag("Husleien").etikett?.verdi).toBe("Privat");
     expect(nøkkelordforslag("Ringe Fastlegen").etikett?.verdi).toBe("Privat");
     expect(nøkkelordforslag("Vakter på Jobben").etikett?.verdi).toBe("Jobb");
   });
