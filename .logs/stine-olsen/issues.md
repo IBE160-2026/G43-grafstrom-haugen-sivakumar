@@ -24,3 +24,5 @@
 - [x] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — implementer story 1.6 i en ny økt: `/bmad-build docs/stories/spec-1-6-opprette-en-oppgave.md` (løst 2026-11-28)
 - [ ] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — si fra til den som har 1.7/4.6 at Lagre i 1.6 går tilbake til lista og trolig må endres til detaljen når KI-forslag kommer
 - [ ] 2026-11-28 [story-1-6-implementering](990-2026-11-28-17-49-36-story-1-6-implementering.md) — flaky e2e `innstillinger.spec.ts:151` (mobil, oppstartssteget) feilet én gang ved full kjøring
+- [ ] 2026-11-28 [story-1-6-implementering](990-2026-11-28-17-49-36-story-1-6-implementering.md) — avgjør om skjemaet trenger en feiltekst for ugyldig frist (femsifret år). Nå gjør Lagre bare ingenting
+- [ ] 2026-11-28 [story-1-6-implementering](990-2026-11-28-17-49-36-story-1-6-implementering.md) — test av IME-vakten på Enter i skrivefeltet mangler (utsatt, står i deferred-work.md)
