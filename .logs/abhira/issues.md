@@ -74,3 +74,5 @@
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — Lena (eller Stine) går gjennom story 1.7 før den settes til `done`
 - [ ] 2026-11-29 [story-2-2-avhuking](976-2026-11-29-00-22-26-story-2-2-avhuking.md) — Lena (eller Stine) går gjennom story 2.2 før den settes til `done`
 - [ ] 2026-11-29 [story-2-2-avhuking](976-2026-11-29-00-22-26-story-2-2-avhuking.md) — hele e2e-suiten trenger 4–5 GB ledig minne; vurder færre prosjekter eller lavere ressursbruk i `playwright.config.ts`
+- [ ] 2026-11-29 [story-2-3-arkiv](975-2026-11-29-00-58-09-story-2-3-arkiv.md) — Lena (eller Stine) går gjennom story 2.3 før den settes til `done`
+- [ ] 2026-11-29 [story-2-3-arkiv](975-2026-11-29-00-58-09-story-2-3-arkiv.md) — si fra til gruppa: e2e-tester med fullførte oppgaver må låse klokka, ellers rydder `vedlikehold` dem ved oppstart
