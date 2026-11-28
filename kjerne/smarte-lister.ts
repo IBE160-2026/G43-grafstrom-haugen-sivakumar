@@ -45,7 +45,7 @@ export function listeFor(frist: string | null, nå: Date): Liste {
   return "Senere";
 }
 
-const PRIORITETSRANG: Record<Oppgave["prioritet"], number> = { Høy: 0, Middels: 1, Lav: 2 };
+export const PRIORITETSRANG: Record<Oppgave["prioritet"], number> = { Høy: 0, Middels: 1, Lav: 2 };
 
 /**
  * Standardrekkefølgen: frist stigende (uten frist sist), så prioritet

@@ -2,10 +2,11 @@
 title: 'Story 2.5: Filtrere og sortere'
 type: 'feature'
 created: '2026-11-28'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 story_key: '2-5-filtrere-og-sortere'
 review_loop_iteration: 0
+baseline_commit: '9a24713142b3621087be6571c7fd5622cd6ea798'
 context:
   - '{project-root}/docs/stories/epic-2-context.md'
 ---
@@ -68,12 +69,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/filter.ts` -- typen `Filter` (`etikett | null`, prioritet, frist, prosjekt), `TOMT_FILTER`, `passerFilter(oppgave, filter, nå)`, `erTomt(filter)`, `Sortering = "Frist" | "Prioritet" | "Nyeste"` og `sammenligning(sortering)`. Rene regler etter AD-1.
-- [ ] `kjerne/filter.ts` (samme fil) -- `flatListe(oppgaver, sortering)`: aktive oppgaver sortert etter Prioritet eller Nyeste, til den flate lista.
-- [ ] `tests/kjerne/filter.test.ts` -- én test per rad i matrisen som gjelder kjernen, og fristfilteret på grensene til `listeFor` (søndag, i går og i dag).
-- [ ] `lib/store/index.ts` + `tests/lib/butikk.test.ts` -- `visning.filter`, `settFilter` og `nullstillFilter`. Test at en endring i filteret ikke kaller `lagring.skriv`.
-- [ ] `components/filterlinje.tsx` (ny) og `components/oppgaveliste.tsx` -- etikettknapper, «☰ Filter» med ark eller nedtrekk, aktive filterknapper med «×», sorteringsmeny, grupper ved Frist og flat liste ved Prioritet/Nyeste, tomt filter og *Fjern filter*.
-- [ ] `tests/e2e/filter.spec.ts` -- Flyt 6 uten søk: etikett med `aria-pressed`, Høy i arket gir en aktiv knapp som kan fjernes, tomt filter og *Fjern filter*, Prioritet tilbakestilles til Frist etter navigasjon, og axe med arket åpent i mobil- og PC-bredde.
+- [x] `kjerne/filter.ts` -- typen `Filter` (`etikett | null`, prioritet, frist, prosjekt), `TOMT_FILTER`, `passerFilter(oppgave, filter, nå)`, `erTomt(filter)`, `Sortering = "Frist" | "Prioritet" | "Nyeste"` og `sammenligning(sortering)`. Rene regler etter AD-1.
+- [x] `kjerne/filter.ts` (samme fil) -- `flatListe(oppgaver, sortering)`: aktive oppgaver sortert etter Prioritet eller Nyeste, til den flate lista.
+- [x] `tests/kjerne/filter.test.ts` -- én test per rad i matrisen som gjelder kjernen, og fristfilteret på grensene til `listeFor` (søndag, i går og i dag).
+- [x] `lib/store/index.ts` + `tests/lib/butikk.test.ts` -- `visning.filter`, `settFilter` og `nullstillFilter`. Test at en endring i filteret ikke kaller `lagring.skriv`.
+- [x] `components/filterlinje.tsx` (ny) og `components/oppgaveliste.tsx` -- etikettknapper, «☰ Filter» med ark eller nedtrekk, aktive filterknapper med «×», sorteringsmeny, grupper ved Frist og flat liste ved Prioritet/Nyeste, tomt filter og *Fjern filter*.
+- [x] `tests/e2e/filter.spec.ts` -- Flyt 6 uten søk: etikett med `aria-pressed`, Høy i arket gir en aktiv knapp som kan fjernes, tomt filter og *Fjern filter*, Prioritet tilbakestilles til Frist etter navigasjon, og axe med arket åpent i mobil- og PC-bredde.
 
 **Acceptance Criteria:**
 - Gitt filterknappene, når studenten velger Jobb, så vises bare Jobb-oppgaver, og bare Jobb har `aria-pressed="true"`, hake og kant.
@@ -85,6 +86,31 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Kilde | Funn | Vurdering | Rute | Begrunnelse |
+|---|-------|------|-----------|------|-------------|
+| 1 | blind | Status i spec (`in-review`) og `sprint-status.yaml` (`in-progress`) avviker | false | avvist | Steg 5 i Build setter sprint-status til `review` sammen med `done`; mellomtilstanden er tilsiktet. |
+| 2 | blind | Implementation Notes/Change Log/Verification står tomme, egne valg udokumenterte | low | avvist | Rettingen er å redigere denne specen; valgene står i oppsummeringen til brukeren. |
+| 3 | blind | PC-nedtrekket lukkes ikke når Tab tar fokus ut | medium | patch | Ikke-modal `show()` har ingen fokusfelle eller `focusout`; nedtrekket blir liggende over lista. |
+| 4 | blind | Esc virker ikke på PC-nedtrekket når fokus står utenfor det | medium | patch | `onKeyDown` sitter bare på `<dialog>`; fokus på «☰ Filter» gir ingen Esc. Samme rot som #3 og #16–17. |
+| 5 | blind | Bytte over brytepunktet lukker arket uten å flytte fokus | low | patch | `lukk(false)` med fokus inne i dialogen gir fokus på `body`. Samme rot som #18. Direkte retting. |
+| 6 | blind | Ingen skjermleserbeskjed når treffene endres | low | avvist | Ikke krav i specen; en pålitelig live-region krever ny struktur, ikke en direkte retting. |
+| 7 | blind | `ETIKETTER`/`PRIORITETER` kopierer skjemaet | low | avvist | Visningsrekkefølgen (Skole/Jobb/Privat) avviker fra skjemaets, og typene fanger fjernede verdier. |
+| 8 | blind | Lukking ved klikk utenfor, bakteppe og Ferdig er utestet | low | defer | Samme som #15 (verification-gap, defer). |
+| 9 | blind | Nyeste sjekkes bare delvis i e2e | false | avvist | `id`-rekkefølgen er dekket i `tests/kjerne/filter.test.ts` («Nyeste: sist opprettet først, så id»). |
+| 10 | blind | Butikktesten «ny butikk starter med tomt filter» kan ikke feile | low | patch | Den er sann per konstruksjon; e2e-testen for omlasting dekker kravet. Slettes. |
+| 11 | blind | Testnavnet «tomt filter: ingen aktive oppgaver passer» forveksles med `TOMT_FILTER` | low | patch | Direkte navnebytte. |
+| 12 | blind | `flatListe` filtrerer fullførte på nytt og godtar Frist | false | avvist | Specen sier «aktive oppgaver sortert»; filtreringen er i tråd med den og ufarlig. |
+| 13 | blind | «☰ Filter» mangler `aria-controls` | low | patch | Direkte tillegg, i tråd med sorteringsknappen. |
+| 14 | verification-gap | Prosjektvalg testes ikke mot fullførte oppgaver med prosjekt | medium | patch | Ingen fikstur har fullført oppgave med prosjekt; `prosjektnavn(oppgaver)` ville gått gjennom alle tester. |
+| 15 | verification-gap | Lukking ved klikk utenfor/bakteppe/brytepunkt og fokus etter fjernet knapp er utestet | low | defer | Ekstra lukkeveier utover Esc; spesifisert atferd (Esc og fokus) er testet. |
+| 16 | edge | Tab ut av PC-nedtrekket lar det stå åpent | medium | patch | Samme rot som #3. |
+| 17 | edge | Esc på «☰ Filter» lukker ikke åpent nedtrekk | medium | patch | Samme rot som #4. |
+| 18 | edge | Brytepunktbytte med fokus i arket gir fokus på `body` | low | patch | Samme rot som #5. |
+| 19 | edge | Tab i sorteringsmenyen fjerner elementet med fokus | maybe-false | avvist | Nettleserne fortsetter fra fokusnavigasjonens startpunkt; ville uansett bare vært low. |
+| 20 | edge | Prosjekt med navn «Høy» eller «I dag» gir to like knappenavn | low | avvist | Lite sannsynlig, og retting bryter navnet «Fjern filter: <verdi>» som specen fastsetter. |
+| 21 | edge | `settFilter({ prioritet: undefined })` gjør feltet `undefined` | false | avvist | Ingen kaller sender `undefined`; alle bruker verdi eller `null`. |
+| 22 | edge | Skjult aktivt filter når siste aktive oppgave forsvinner | false | avvist | Når en ny oppgave kommer, vises filterlinja igjen med tomtekst og *Fjern filter*; ingenting skjules. |
 
 ## Verification
 

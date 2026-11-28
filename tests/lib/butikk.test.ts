@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { TOMT_FILTER } from "@/kjerne/filter";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import { nyttDokument, type Dokument } from "@/kjerne/skjema";
 import { LAGRINGSNØKKEL, lagLagring } from "@/lib/storage";
@@ -444,6 +445,59 @@ describe("settSamtykke", () => {
     butikk.getState().settSamtykke("nei");
     expect(butikk.getState().dokument!.samtykke?.svar).toBe("nei");
     expect(butikk.getState().skrivingSperret).toBe(true);
+    expect(s.skrivinger).toEqual([]);
+  });
+});
+
+describe("visning.filter (2.5)", () => {
+  function oppsettMedSpion() {
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(fulltDokument()) });
+    const lagring = lagLagring(() => s);
+    const skriv = vi.spyOn(lagring, "skriv");
+    const butikk = lagButikk({ lagring });
+    return { s, butikk, skriv };
+  }
+
+  it("starter tomt", () => {
+    const { butikk } = oppsett();
+    expect(butikk.getState().visning.filter).toEqual(TOMT_FILTER);
+  });
+
+  it("settFilter endrer bare valgene som er med, og nullstillFilter tømmer alt", () => {
+    const { butikk } = oppsettMedSpion();
+    butikk.getState().lastInn();
+    butikk.getState().settFilter({ etikett: "Skole" });
+    butikk.getState().settFilter({ prioritet: "Høy", frist: "I dag" });
+    expect(butikk.getState().visning.filter).toEqual({
+      etikett: "Skole",
+      prioritet: "Høy",
+      frist: "I dag",
+      prosjekt: null,
+    });
+    butikk.getState().settFilter({ prioritet: null });
+    expect(butikk.getState().visning.filter.prioritet).toBeNull();
+    butikk.getState().nullstillFilter();
+    expect(butikk.getState().visning.filter).toEqual(TOMT_FILTER);
+  });
+
+  it("en endring i filteret kaller ikke lagring.skriv", () => {
+    const { s, butikk, skriv } = oppsettMedSpion();
+    butikk.getState().lastInn();
+    const dokument = butikk.getState().dokument;
+    butikk.getState().settFilter({ etikett: "Jobb", prosjekt: "IBE160" });
+    butikk.getState().nullstillFilter();
+    expect(skriv).not.toHaveBeenCalled();
+    expect(s.skrivinger).toEqual([]);
+    expect(butikk.getState().dokument).toBe(dokument);
+  });
+
+  it("virker også med sperret skriving", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    butikk.getState().settFilter({ etikett: "Privat" });
+    expect(butikk.getState().visning.filter.etikett).toBe("Privat");
     expect(s.skrivinger).toEqual([]);
   });
 });

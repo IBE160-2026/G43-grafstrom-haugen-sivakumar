@@ -1,31 +1,51 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import { Filterlinje } from "@/components/filterlinje";
 import { PilNedIkon } from "@/components/ikoner";
 import { Oppgavekort } from "@/components/oppgavekort";
+import { erTomt, flatListe, flatMerkelapp, passerFilter, type Sortering } from "@/kjerne/filter";
+import { prosjektnavn } from "@/kjerne/prosjekter";
 import { kiErPå } from "@/kjerne/samtykke";
-import { fristMerkelapp, smarteLister, type SmartListe } from "@/kjerne/smarte-lister";
-import { useButikk } from "@/lib/store";
+import { fristMerkelapp, listeFor, smarteLister, type SmartListe } from "@/kjerne/smarte-lister";
+import { butikk, useButikk } from "@/lib/store";
 
 /**
- * De smarte listene på Oppgaver (FR-20–24). Listene regnes ut av kjernen fra
- * dokumentet og `nå`, og følger klokka uten omlasting. Tomme grupper skjules,
- * unntatt «I dag». Lista ligger på `bg-surface-base` under glødsonen, så
- * dempet tekst og varselfarge aldri står på gløden.
+ * De smarte listene på Oppgaver (FR-20–26). Listene regnes ut av kjernen fra
+ * dokumentet, filteret og `nå`, og følger klokka uten omlasting. Ved Frist
+ * vises gruppene, der tomme grupper skjules, unntatt «I dag» uten filter.
+ * Ved Prioritet og Nyeste vises én flat liste. Sorteringen er lokal og
+ * starter på Frist hver gang lista vises (FR-26). Lista ligger på
+ * `bg-surface-base` under glødsonen, så dempet tekst og varselfarge aldri
+ * står på gløden.
  */
 export function Oppgaveliste() {
   // Hver verdi for seg: en selektor som lager nye objekter gir evig rendering.
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const nå = useButikk((s) => s.nå);
   const kiPå = useButikk((s) => s.dokument !== null && kiErPå(s.dokument));
+  const filter = useButikk((s) => s.visning.filter);
+  const [sortering, settSortering] = useState<Sortering>("Frist");
+  const filterKnapp = useRef<HTMLButtonElement>(null);
+
+  const aktive = useMemo(() => oppgaver?.filter((o) => o.fullført === null) ?? null, [oppgaver]);
+  const prosjekter = useMemo(() => (aktive ? prosjektnavn(aktive) : []), [aktive]);
+  const filtrert = useMemo(
+    () => (aktive && nå ? aktive.filter((o) => passerFilter(o, filter, nå)) : null),
+    [aktive, filter, nå],
+  );
   const lister = useMemo(
-    () => (oppgaver && nå ? smarteLister({ oppgaver }, nå) : null),
-    [oppgaver, nå],
+    () => (filtrert && nå && sortering === "Frist" ? smarteLister({ oppgaver: filtrert }, nå) : null),
+    [filtrert, nå, sortering],
+  );
+  const flat = useMemo(
+    () => (filtrert && sortering !== "Frist" ? flatListe(filtrert, sortering) : null),
+    [filtrert, sortering],
   );
 
-  if (!lister || !nå) return null;
+  if (!aktive || !filtrert || !nå) return null;
 
-  if (lister.every((l) => l.antall === 0)) {
+  if (aktive.length === 0) {
     return (
       <p className="mt-1 text-text-on-glow">
         {kiPå ? "Skriv inn det første du må huske – KI hjelper deg å sortere." : "Skriv inn det første du må huske."}
@@ -33,31 +53,67 @@ export function Oppgaveliste() {
     );
   }
 
+  const utenFilter = erTomt(filter);
+
   // Overgangen (`before:`) fyller mellomrommet over flaten og toner gløden ut
-  // mot `surface-base`, så kanten ikke synes. Den ligger over den første
-  // overskriften, så overskrifter og kort står alltid på opak flate.
+  // mot `surface-base`, så kanten ikke synes. Den ligger over filterlinja, så
+  // filterknapper, overskrifter og kort står alltid på opak flate.
   return (
     <div className="relative -mx-margin-mobile mt-6 bg-surface-base px-margin-mobile pt-4 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-surface-base md:-mx-margin-desktop md:px-margin-desktop">
-      {lister
-        .filter((l) => l.antall > 0 || l.liste === "I dag")
-        .map((l) =>
-          l.liste === "Ingen frist" ? (
-            <IngenFrist key={l.liste} gruppe={l} nå={nå} />
-          ) : (
-            <div key={l.liste} className="mt-6 first:mt-0">
-              <h2
-                className={`section-label mb-2 ${l.liste === "Forfalt" ? "text-warn" : "text-text-muted"}`}
-              >
-                {l.liste} · {l.antall}
-              </h2>
-              {l.antall === 0 ? (
-                <p className="text-meta text-text-muted">Alt unna i dag 🎉 Nyt kvelden!</p>
-              ) : (
-                <Kort gruppe={l} nå={nå} />
-              )}
-            </div>
-          ),
-        )}
+      <Filterlinje
+        prosjekter={prosjekter}
+        sortering={sortering}
+        settSortering={settSortering}
+        filterKnapp={filterKnapp}
+      />
+      {filtrert.length === 0 ? (
+        <div className="mt-6">
+          <p className="text-body text-text-primary">Ingen oppgaver med dette filteret.</p>
+          <button
+            type="button"
+            onClick={() => {
+              butikk.getState().nullstillFilter();
+              filterKnapp.current?.focus();
+            }}
+            className="mt-3 min-h-11 rounded-full border border-border-input bg-surface-raised px-5 text-body font-medium text-text-primary"
+          >
+            Fjern filter
+          </button>
+        </div>
+      ) : flat ? (
+        <ul aria-label={`Oppgaver sortert etter ${sortering.toLowerCase()}`} className="mt-6 flex flex-col gap-1.5">
+          {flat.map((oppgave) => (
+            <li key={oppgave.id}>
+              <Oppgavekort
+                oppgave={oppgave}
+                frist={flatMerkelapp(oppgave.frist, nå)}
+                forfalt={listeFor(oppgave.frist, nå) === "Forfalt"}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        lister!
+          .filter((l) => l.antall > 0 || (utenFilter && l.liste === "I dag"))
+          .map((l) =>
+            l.liste === "Ingen frist" ? (
+              <IngenFrist key={l.liste} gruppe={l} nå={nå} />
+            ) : (
+              <div key={l.liste} className="mt-6">
+                <h2
+                  className={`section-label mb-2 ${l.liste === "Forfalt" ? "text-warn" : "text-text-muted"}`}
+                >
+                  {l.liste} · {l.antall}
+                </h2>
+                {l.antall === 0 ? (
+                  <p className="text-meta text-text-muted">Alt unna i dag 🎉 Nyt kvelden!</p>
+                ) : (
+                  <Kort gruppe={l} nå={nå} />
+                )}
+              </div>
+            ),
+          )
+      )}
     </div>
   );
 }
@@ -83,7 +139,7 @@ function IngenFrist({ gruppe, nå }: { gruppe: SmartListe; nå: Date }) {
   const [åpen, settÅpen] = useState(true);
   const id = useId();
   return (
-    <div className="mt-6 first:mt-0">
+    <div className="mt-6">
       <h2 className="section-label text-text-muted">
         <button
           type="button"

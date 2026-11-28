@@ -8,6 +8,7 @@ import {
   type Innstillinger,
   type Samtykke,
 } from "@/kjerne/skjema";
+import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
 
@@ -25,6 +26,11 @@ export type Tilstand = {
   lagringFeilet: boolean;
   /** Lesingen feilet: ingenting skrives resten av økta. */
   skrivingSperret: boolean;
+  /**
+   * Det som vises, delt av Oppgaver og Kalender (AD-17). Lagres aldri og
+   * nullstilles ved omlasting. Søket (2.6) kommer hit senere.
+   */
+  visning: { filter: Filter };
 
   lastInn(): void;
   settNå(nå: Date): void;
@@ -41,6 +47,10 @@ export type Tilstand = {
   slettProsjekt(navn: string): void;
   /** Lagrer KI-valget med tidspunkt fra `nå` og gjeldende tekstversjon (3.3). */
   settSamtykke(svar: NonNullable<Samtykke>["svar"]): void;
+  /** Endrer valgene som er med i `endring`, og beholder resten (2.5). */
+  settFilter(endring: Partial<Filter>): void;
+  /** Fjerner etikett og alle valg fra filterarket (2.5). */
+  nullstillFilter(): void;
 };
 
 export type Butikk = StoreApi<Tilstand>;
@@ -103,6 +113,7 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       nå: null,
       lagringFeilet: false,
       skrivingSperret: false,
+      visning: { filter: TOMT_FILTER },
 
       lastInn() {
         // Kjører bare én gang, også når StrictMode kjører effekten to ganger.
@@ -177,6 +188,17 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
             samtykke: { svar, tidspunkt: nå.toISOString(), tekstversjon: GJELDENDE_SAMTYKKEVERSJON },
           },
         });
+      },
+
+      // Filteret er visning, ikke data: det virker også med sperret skriving,
+      // og abonnementet under ser bare på `dokument`, så det lagres aldri.
+      settFilter(endring) {
+        const { visning } = get();
+        set({ visning: { ...visning, filter: { ...visning.filter, ...endring } } });
+      },
+
+      nullstillFilter() {
+        set({ visning: { ...get().visning, filter: TOMT_FILTER } });
       },
     };
   });

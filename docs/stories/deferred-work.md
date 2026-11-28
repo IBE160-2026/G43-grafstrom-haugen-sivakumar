@@ -59,3 +59,6 @@
 - source_spec: `docs/stories/spec-3-3-forstegangsoppsett-med-fornavn-og-ki-valg.md`
   summary: Uten svart KI-valg viser personvernerklæringen rammen med menyene; går hun videre via menyen i stedet for Tilbake, havner hun på steg 1 i stedet for steg 2.
   evidence: Omdirigeringen i `AppTilstand` går alltid til `/oppstart` uten `?steg=2`; fornavnet står likevel i feltet.
+- source_spec: `docs/stories/spec-2-5-filtrere-og-sortere.md`
+  summary: E2e-tester mangler for lukkeveiene i filterarket og sorteringsmenyen utover Esc (klikk utenfor på PC, bakteppe på mobil, brytepunktbytte) og for at fokus går til «☰ Filter» etter «Fjern filter: …» og *Fjern filter*.
+  evidence: Gjennomgangen av 2.5 (verification-gap) viste at å fjerne `pointerdown`-lytteren, bakteppets `onClick` eller `filterKnapp.current?.focus()` i `components/filterlinje.tsx`/`components/oppgaveliste.tsx` ikke får noen test i `tests/e2e/filter.spec.ts` til å feile.
