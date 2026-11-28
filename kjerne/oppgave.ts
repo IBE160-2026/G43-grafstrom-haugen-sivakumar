@@ -1,4 +1,4 @@
-import type { Oppgave } from "./skjema";
+import { oppgaveSkjema, type Oppgave } from "./skjema";
 
 /**
  * Regler for nye oppgaver (FR-1–5, AD-1). Ren TypeScript: ingen klokke og
@@ -38,11 +38,21 @@ export function erTomtUtkast(utkast: Utkast): boolean {
   );
 }
 
-export type UtkastSjekk = { ok: true } | { ok: false; feil: "tom-tekst" };
+export type UtkastSjekk = { ok: true } | { ok: false; feil: "tom-tekst" | "ugyldig-frist" };
 
-/** Teksten er eneste påkrevde felt (FR-3). Bare mellomrom regnes som tomt. */
+/** Om fristen er tom eller en gyldig `YYYY-MM-DD`-dato (firesifret år), som skjemaet krever. */
+function gyldigFrist(frist: string): boolean {
+  return frist === "" || oppgaveSkjema.shape.frist.safeParse(frist).success;
+}
+
+/**
+ * Teksten er eneste påkrevde felt (FR-3). Bare mellomrom regnes som tomt.
+ * En frist som er fylt ut, må være en gyldig dato, ellers kan oppgaven ikke lagres.
+ */
 export function sjekkUtkast(utkast: Utkast): UtkastSjekk {
-  return utkast.tekst.trim() === "" ? { ok: false, feil: "tom-tekst" } : { ok: true };
+  if (utkast.tekst.trim() === "") return { ok: false, feil: "tom-tekst" };
+  if (!gyldigFrist(utkast.frist)) return { ok: false, feil: "ugyldig-frist" };
+  return { ok: true };
 }
 
 /** Trimmet tekst, eller `null` når det ikke er noe igjen. */

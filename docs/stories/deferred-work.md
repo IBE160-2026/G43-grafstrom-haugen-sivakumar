@@ -76,3 +76,7 @@
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: Kommentaren øverst i `kjerne/reserve.ts` sier at `ki-kontrakt.ts` «finnes ikke ennå», og at 4.1 bør importere `Feltnavn` derfra. Den er nå utdatert: 4.1 har `FELTNAVN` med typesjekk begge veier.
   evidence: Spec 4.1 forbyr å endre `reserve.ts`. Kommentaren bør oppdateres neste gang fila endres, eller `Feltnavn` utledes av `FELTNAVN`.
+
+## Deferred from: code review of spec-1-6-opprette-en-oppgave (2026-11-28)
+
+- Fristfeltet godtar år som 0001 (gyldig `YYYY-MM-DD`), så en oppgave kan få en frist langt bak i tid og havne i Forfalt. Vurder `min` på feltet når skjemaet gjenbrukes i 1.7.

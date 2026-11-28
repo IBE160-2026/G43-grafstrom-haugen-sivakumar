@@ -5,10 +5,10 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type Keybo
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { TOMT_UTKAST, erTomtUtkast, sjekkUtkast, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
-import type { Oppgave } from "@/kjerne/skjema";
+import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
 import { butikk, useButikk } from "@/lib/store";
 
-const ETIKETTER: readonly NonNullable<Oppgave["etikett"]>[] = ["Privat", "Skole", "Jobb"];
+const ETIKETTER: readonly NonNullable<Oppgave["etikett"]>[] = etikettSkjema.options;
 const PRIORITETER: readonly Oppgave["prioritet"][] = ["Lav", "Middels", "Høy"];
 
 const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
@@ -50,8 +50,15 @@ export function Oppgaveskjema() {
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const prosjekter = useMemo(() => (oppgaver ? prosjektnavn(oppgaver) : []), [oppgaver]);
   const [feil, settFeil] = useState(false);
+  const [fristFeil, settFristFeil] = useState(false);
 
   const tekst = useRef<HTMLInputElement>(null);
+  const frist = useRef<HTMLInputElement>(null);
+  /**
+   * Halvt utfylt dato: feltet gir `value=""`, men `validity.badInput` er sann.
+   * Leses fra feltet, fordi nettleseren ikke alltid sender `input` når verdien står på "".
+   */
+  const fristUfullstendig = () => frist.current?.validity.badInput ?? false;
   const dialog = useRef<HTMLDialogElement>(null);
   const avbryt = useRef<HTMLButtonElement>(null);
 
@@ -61,6 +68,7 @@ export function Oppgaveskjema() {
   const hjelpId = `${id}-hjelp`;
   const feilId = `${id}-feil`;
   const fristId = `${id}-frist`;
+  const fristFeilId = `${id}-frist-feil`;
   const prosjektId = `${id}-prosjekt`;
   const forslagId = `${id}-forslag`;
   const notaterId = `${id}-notater`;
@@ -78,7 +86,7 @@ export function Oppgaveskjema() {
 
   /** Tilbakepil og Esc: spør først når noe er endret. */
   function beOmLukking() {
-    if (erTomtUtkast(gjeldende())) {
+    if (erTomtUtkast(gjeldende()) && !fristUfullstendig()) {
       lukk();
       return;
     }
@@ -96,9 +104,15 @@ export function Oppgaveskjema() {
   function lagre(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const nå = gjeldende();
-    if (!sjekkUtkast(nå).ok) {
-      settFeil(true);
-      tekst.current?.focus();
+    const sjekk = sjekkUtkast(nå);
+    const tomTekst = !sjekk.ok && sjekk.feil === "tom-tekst";
+    // Sjekkes for seg, så begge feilene vises når begge feltene er feil.
+    const ugyldigFrist =
+      fristUfullstendig() || !sjekkUtkast({ ...nå, tekst: "x" }).ok;
+    settFeil(tomTekst);
+    settFristFeil(ugyldigFrist);
+    if (tomTekst || ugyldigFrist) {
+      (tomTekst ? tekst : frist).current?.focus();
       return;
     }
     // Med sperret skriving gir kommandoen `null`, skjemaet står åpent, og banneret forklarer.
@@ -112,6 +126,8 @@ export function Oppgaveskjema() {
   }
 
   function vedPrioritetTast(e: KeyboardEvent<HTMLDivElement>) {
+    // Med Alt/Ctrl/Meta tilhører piltasten nettleseren (Alt+venstre er «tilbake»).
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     const steg = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (steg === undefined) return;
     e.preventDefault();
@@ -177,12 +193,24 @@ export function Oppgaveskjema() {
             Frist
           </label>
           <input
+            ref={frist}
             id={fristId}
             type="date"
+            max="9999-12-31"
+            aria-invalid={fristFeil || undefined}
+            aria-describedby={fristFeil ? fristFeilId : undefined}
             value={utkast.frist}
-            onChange={(e) => endre({ frist: e.target.value })}
-            className={FELT}
+            onChange={(e) => {
+              endre({ frist: e.target.value });
+              if (fristFeil) settFristFeil(false);
+            }}
+            className={`${FELT} ${fristFeil ? "border-2 border-warn" : ""}`}
           />
+          {fristFeil && (
+            <p id={fristFeilId} className="mt-1 text-meta text-warn">
+              Skriv inn en gyldig dato
+            </p>
+          )}
         </div>
 
         <div className="mt-4">

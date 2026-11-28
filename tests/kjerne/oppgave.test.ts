@@ -18,6 +18,18 @@ describe("sjekkUtkast", () => {
   it.each([[""], ["   "], ["\n\t"]])("tom tekst (%j) gir tom-tekst, også med frist", (tekst) => {
     expect(sjekkUtkast(utkast({ tekst, frist: "2026-11-04" }))).toEqual({ ok: false, feil: "tom-tekst" });
   });
+
+  it.each([["10000-01-15"], ["2026-02-30"], ["2026-13-01"], ["15.01.2026"]])(
+    "ugyldig frist (%s) gir ugyldig-frist",
+    (frist) => {
+      expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist }))).toEqual({ ok: false, feil: "ugyldig-frist" });
+    },
+  );
+
+  it("gyldig eller tom frist er greit", () => {
+    expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist: "9999-12-31" }))).toEqual({ ok: true });
+    expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist: "" }))).toEqual({ ok: true });
+  });
 });
 
 describe("nyOppgave", () => {

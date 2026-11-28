@@ -142,7 +142,37 @@ test("prioritetsvelgeren: Middels er standard, og piltaster flytter valg og foku
   await page.keyboard.press("ArrowDown");
   await expect(knapp("Lav")).toHaveAttribute("aria-pressed", "true");
   await expect(knapp("Lav")).toBeFocused();
+  // Med Alt/Ctrl/Meta tilhører piltasten nettleseren.
+  await page.keyboard.press("Alt+ArrowRight");
+  await page.keyboard.press("Control+ArrowRight");
+  await expect(knapp("Lav")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("fristfeltet har max 9999-12-31, så femsifret år ikke kan skrives inn", async ({ page }) => {
+  await start(page);
+  await åpne(page);
+  await expect(page.getByLabel("Frist")).toHaveAttribute("max", "9999-12-31");
+});
+
+for (const [navn, taster] of [["halvt utfylt dato", "01"]] as const) {
+  test(`ugyldig frist (${navn}): feilteksten vises ved fristen, og ingenting lagres`, async ({ page }) => {
+    await start(page);
+    await åpne(page);
+    await tekstfelt(page).fill("Lese kap. 4");
+    const frist = page.getByLabel("Frist");
+    await frist.focus();
+    await page.keyboard.type(taster);
+    await lagreKnapp(page).click();
+
+    await expect(page.getByText("Skriv inn en gyldig dato")).toBeVisible();
+    await expect(frist).toHaveAttribute("aria-invalid", "true");
+    await expect(frist).toBeFocused();
+    await expect(frist).toHaveAccessibleDescription(/Skriv inn en gyldig dato/);
+    await expect(page.getByText("Skriv inn hva du skal gjøre")).toBeHidden();
+    await expect(page).toHaveURL(/\/\?ny=oppgave$/);
+    expect(await lagrede(page)).toEqual([]);
+  });
+}
 
 test("bare tekst: Middels, resten null, i «Ingen frist», og der etter omlasting", async ({ page }) => {
   await start(page);

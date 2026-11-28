@@ -88,6 +88,30 @@ context:
 - Gitt prioritetsvelgeren med Middels valgt, når studenten trykker høyre piltast, så har Høy `aria-pressed="true"`, fokus og 2 px kant, og Middels har `aria-pressed="false"`.
 - Gitt `npm test`, `npm run typecheck`, `npx eslint components kjerne lib tests app` og `npx playwright test`, når de kjøres, så går de uten feil.
 
+### Review Findings
+
+Kodegjennomgang av Abhira 2026-11-28 (commit `9a0ff47`, fire lag: blind, grensetilfeller, verifiseringshull, akseptanse).
+
+- [x] [Review][Patch] Ugyldig frist gir taus Lagre (besluttet av Abhira 2026-11-28: feiltekst «Skriv inn en gyldig dato») [components/oppgaveskjema.tsx, kjerne/oppgave.ts] — feltet har `max="9999-12-31"`; `sjekkUtkast` gir `ugyldig-frist`; halvt utfylt dato (`validity.badInput`) gir samme feil og teller som endring ved lukking; teksten står i EXPERIENCE.md (Tilstander → Skjemafeil)
+- [x] [Review][Patch] Etikettene står hardkodet i skjemaet i stedet for å bruke `etikettSkjema.options` [components/oppgaveskjema.tsx:11]
+- [x] [Review][Patch] Piltaster med Alt/Ctrl/Meta i prioritetsvelgeren endrer prioritet i stedet for å slippe gjennom (Alt+venstre er «tilbake» i nettleseren) [components/oppgaveskjema.tsx]
+- [x] [Review][Defer] År med færre enn fire «ekte» sifre, som 0001, kan skrives inn og godtas som frist [components/oppgaveskjema.tsx] — deferred: gyldig dato etter skjemaet; vurder `min` på feltet sammen med 1.7
+
+Avvist:
+- false — Enter i skrivefeltet overskriver et utkast uten å spørre: specen sier at Enter starter et nytt utkast med bare den teksten (samme som triage #9)
+- low — Tekst med bare mellomrom fra skrivefeltet: Lagre viser feilen, ingenting går tapt (samme som triage #14)
+- low — Esc for å lukke `datalist` eller datovelger kan åpne forkaste-dialogen: uvisst om nettleseren sender Esc videre; sjekk manuelt i Chrome og Firefox
+- low — Esc under IME-komposisjon og gjentatt «N»: sjeldent; samme kategori som utsatt IME-punkt
+- low — Prioritetsvelgeren bruker `aria-pressed` og ikke `radiogroup`: AK krever `aria-pressed`
+- low — Flere elementer heter «Ny oppgave» og to `h1` fra `lg`: axe gir ingen brudd (samme som triage #17)
+- false — `crypto.randomUUID()` mangler utenfor sikker kontekst: appen lytter bare på 127.0.0.1 (AD-11), som er sikker kontekst
+- low — `searchParams` i `generateMetadata` gjør ruta dynamisk: lokal server, ingen krav om frakoblet bruk
+- low — Enter to ganger før navigasjonen gir dobbel historikk, og `replace("/")` etter `push` gir to like `/`: kosmetisk i historikken
+- low — Prosjekt skrevet som «Skole», «Jobb» eller «Privat» skjules fra prosjektlista: sjeldent
+- low — FAB-avstanden er hardkodet `3.5rem`: stemmer med bunnmenyen i dag
+- low — FAB kan dekke deler av «Personvernerklæring» nederst på mobil: beregnet, ikke sett; sjekk i nettleser ved 390 px
+- low — Manglende e2e for direktelenke, `?ny=oppgave&ny=x` og sidetittel etter lukking: dekket av enhetstester og eksisterende e2e
+
 ## Implementation Notes
 
 ## Spec Change Log

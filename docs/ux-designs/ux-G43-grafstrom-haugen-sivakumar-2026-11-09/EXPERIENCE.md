@@ -162,7 +162,7 @@ Her beskrives oppførselen. Navnene er de samme som i `DESIGN.md` → Components
 | Arkiv | Arkiv | En tekst forteller at fullførte oppgaver ligger her i 7 dager. Arkivrader med nedtelling (FR-30, FR-31). |
 | Tomt arkiv | Arkiv | «Ingen fullførte oppgaver ennå – hold på! 💪» |
 | Sletting | Alle | Dialogen «Er du sikker? Oppgaven kan ikke gjenopprettes.» (FR-34). Med økter: «Oppgaven og n økter slettes. Det kan ikke angres.» |
-| Skjemafeil | Skjema | Tom oppgavetekst gir «Skriv inn hva du skal gjøre» ved feltet. Lik start og slutt gir «Slutt må være etter start». Slutt før start er lov og betyr neste dag. |
+| Skjemafeil | Skjema | Tom oppgavetekst gir «Skriv inn hva du skal gjøre» ved feltet. Ugyldig eller halvt utfylt frist gir «Skriv inn en gyldig dato» ved feltet. Lik start og slutt gir «Slutt må være etter start». Slutt før start er lov og betyr neste dag. |
 | Fokus | Alle | Synlig fokusring, `{components.focus-ring}` (2 px i `{colors.accent-ink}`). |
 | Ingen prosjekter | Innstillinger → Prosjekter | «Prosjekter dukker opp her når du skriver dem på en oppgave.» |
 | Lagring feiler | Alle | Banner: «Nettleseren lar ikke appen lagre. Det du skriver nå, forsvinner når du lukker fanen.» Appen virker ellers. Teksten står under Lagringsbanner i Personvern og data – fastsatte tekster. |
