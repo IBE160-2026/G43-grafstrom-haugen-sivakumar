@@ -7,7 +7,7 @@
 - [x] 2026-11-27 [story-2-1-reserve-nokkelord](998-2026-11-27-19-51-32-story-2-1-reserve-nokkelord.md) — si fra til Sabrina at `Årsak`/`Feltnavn` ligger i `kjerne/reserve.ts` og at 4.1 bør importere dem (løst 2026-11-28)
 - [ ] 2026-11-27 [story-2-1-reserve-nokkelord](998-2026-11-27-19-51-32-story-2-1-reserve-nokkelord.md) — kjente svakheter i nøkkelordlista (bøyninger, sammensetninger, «arbeidskrav») tas med i 4.8
 - [ ] 2026-11-27 [story-5-1-planleggingscaser](997-2026-11-27-20-06-50-story-5-1-planleggingscaser.md) — gruppa går gjennom de forventede svarene i planleggingscasene og mock-svarene sammen
-- [ ] 2026-11-27 [story-5-1-planleggingscaser](997-2026-11-27-20-06-50-story-5-1-planleggingscaser.md) — juster mock-filene i `tests/ki-testsett/mock/` hvis story 4.1 låser en annen svarform
+- [x] 2026-11-27 [story-5-1-planleggingscaser](997-2026-11-27-20-06-50-story-5-1-planleggingscaser.md) — juster mock-filene i `tests/ki-testsett/mock/` hvis story 4.1 låser en annen svarform (løst 2026-11-28: 4.1 låste formen, og begge filene passer `modellsvarSkjema`)
 - [x] 2026-11-27 [story-5-1-planleggingscaser](997-2026-11-27-20-06-50-story-5-1-planleggingscaser.md) — en i gruppa går gjennom story 5.1 (status `review`) (løst 2026-11-28)
 - [ ] 2026-11-27 [story-5-1-planleggingscaser](997-2026-11-27-20-06-50-story-5-1-planleggingscaser.md) — si fra til Abhira at punktet om planleggingscaser i hennes `issues.md` er løst
 - [x] 2026-11-27 [story-5-2-hendelsesregler](996-2026-11-27-20-27-00-story-5-2-hendelsesregler.md) — en i gruppa går gjennom story 5.2 (status `review`) (løst 2026-11-28)
@@ -26,3 +26,6 @@
 - [ ] 2026-11-28 [story-1-6-implementering](990-2026-11-28-17-49-36-story-1-6-implementering.md) — flaky e2e `innstillinger.spec.ts:151` (mobil, oppstartssteget) feilet én gang ved full kjøring
 - [ ] 2026-11-28 [story-1-6-implementering](990-2026-11-28-17-49-36-story-1-6-implementering.md) — avgjør om skjemaet trenger en feiltekst for ugyldig frist (femsifret år). Nå gjør Lagre bare ingenting
 - [ ] 2026-11-28 [story-1-6-implementering](990-2026-11-28-17-49-36-story-1-6-implementering.md) — test av IME-vakten på Enter i skrivefeltet mangler (utsatt, står i deferred-work.md)
+- [ ] 2026-11-28 [story-4-1-implementering](989-2026-11-28-18-15-59-story-4-1-implementering.md) — story 4.1 står på `review`: gruppa må gå gjennom og godkjenne den
+- [ ] 2026-11-28 [story-4-1-implementering](989-2026-11-28-18-15-59-story-4-1-implementering.md) — 4.2: ønskede felt som mangler i modellsvaret, må legges i `forkastet`. 4.3: bekreft at `modellsvarSkjema` virker med `zodOutputFormat` (se deferred-work.md)
+- [ ] 2026-11-28 [story-4-1-implementering](989-2026-11-28-18-15-59-story-4-1-implementering.md) — utdatert kommentar øverst i `kjerne/reserve.ts` om at `ki-kontrakt.ts` ikke finnes
