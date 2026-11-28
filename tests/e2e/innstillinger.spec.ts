@@ -402,6 +402,8 @@ test("uten prosjekter står tomteksten", async ({ page }) => {
 });
 
 test("prosjektlista viser brukte navn sortert, uten faste etiketter, og sletting spør først", async ({ page }) => {
+  // Oppgave b er fullført 2. nov. Klokka står to dager etter, så arkivryddingen (2.3) ikke sletter den.
+  await page.clock.install({ time: new Date("2026-11-04T12:00:00+01:00") });
   await leggInnÉnGang(page, {
     ...nyttDokument(),
     oppgaver: [

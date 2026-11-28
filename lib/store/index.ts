@@ -9,6 +9,7 @@ import {
   type Innstillinger,
   type Samtykke,
 } from "@/kjerne/skjema";
+import { ryddArkiv } from "@/kjerne/arkiv";
 import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
 import { endretOppgave, likeUtkast, nyOppgave, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { erFastEtikett } from "@/kjerne/prosjekter";
@@ -107,6 +108,13 @@ export type Tilstand = {
   gjenopprett(id: string): boolean;
   /** Fjerner snackbaren. Lagres aldri. */
   lukkSnackbar(): void;
+  /**
+   * Rydder Arkiv (FR-30, AD-5, 2.3): sletter oppgaver som har vært fullført i
+   * minst 7 × 24 timer, sammen med øktene deres. Kjøres ved oppstart og hver
+   * time av `startVedlikehold`. Skriver bare når noe ble slettet, og gjør
+   * ingenting med sperret skriving eller før innlasting.
+   */
+  vedlikehold(nå: Date): void;
 };
 
 export type Butikk = StoreApi<Tilstand>;
@@ -343,6 +351,13 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         const { visning } = get();
         if (visning.snackbar === null) return;
         set({ visning: { ...visning, snackbar: null } });
+      },
+
+      vedlikehold(nå) {
+        const dokument = redigerbart();
+        if (!dokument) return;
+        const ryddet = ryddArkiv(dokument, nå);
+        if (ryddet !== dokument) set({ dokument: ryddet });
       },
     };
   });

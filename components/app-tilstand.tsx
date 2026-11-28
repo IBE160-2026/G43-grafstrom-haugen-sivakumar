@@ -6,7 +6,7 @@ import { Feilside } from "@/components/feilside";
 import { Lagringsbanner } from "@/components/lagringsbanner";
 import { Ramme } from "@/components/ramme";
 import { TemaSynk } from "@/components/tema-synk";
-import { startKlokke } from "@/lib/klokke";
+import { startKlokke, startVedlikehold } from "@/lib/klokke";
 import { OPPSTART, PERSONVERNERKLÆRING } from "@/lib/ruter";
 import { lagring } from "@/lib/storage";
 import { butikk, useButikk } from "@/lib/store";
@@ -33,7 +33,7 @@ function Skjelett() {
 }
 
 /**
- * Laster dokumentet, starter klokka og lytter etter andre faner. Viser
+ * Laster dokumentet, starter klokka og arkivryddingen, og lytter etter andre faner. Viser
  * skjelett under innlasting og mens appen omdirigerer, feilside når dataene
  * ikke kan leses, og lagringsbanneret øverst når lagringen feiler (AD-3,
  * AD-5, AD-10, AD-15). Rammen med menyene ligger rundt sidene, under
@@ -49,12 +49,16 @@ export function AppTilstand({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const { lastInn, settNå, lastPåNytt } = butikk.getState();
+    const { lastInn, settNå, lastPåNytt, vedlikehold } = butikk.getState();
     lastInn();
     const stoppKlokke = startKlokke(settNå);
+    // Etter `lastInn`, så Arkiv ryddes ved oppstart. Dobbelt kjøring under
+    // StrictMode er ufarlig: andre gang er ingenting utløpt.
+    const stoppVedlikehold = startVedlikehold(vedlikehold);
     const stoppLytter = lagring.lyttEtterEndringer(lastPåNytt);
     return () => {
       stoppKlokke();
+      stoppVedlikehold();
       stoppLytter();
     };
   }, []);

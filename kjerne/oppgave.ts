@@ -1,4 +1,4 @@
-import { oppgaveSkjema, type Oppgave } from "./skjema";
+import { oppgaveSkjema, type Dokument, type Oppgave } from "./skjema";
 
 /**
  * Regler for nye og endrede oppgaver (FR-1–6, AD-1). Ren TypeScript: ingen klokke og
@@ -123,5 +123,20 @@ export function endretOppgave(oppgave: Oppgave, utkast: Utkast): Oppgave {
     prioritet: utkast.prioritet,
     sammendrag: valgfri(utkast.sammendrag),
     notater: valgfri(utkast.notater),
+  };
+}
+
+/**
+ * Dokumentet uten oppgavene `ids` og uten øktene deres (AD-4: sletting tar
+ * øktene med `oppgaveId` samtidig). Brukes av arkivryddingen (2.3) og
+ * `slettOppgave` (2.4). Gir samme objekt når ingen av id-ene finnes.
+ */
+export function utenOppgaver(dokument: Dokument, ids: readonly string[]): Dokument {
+  const slett = new Set(ids);
+  if (!dokument.oppgaver.some((o) => slett.has(o.id))) return dokument;
+  return {
+    ...dokument,
+    oppgaver: dokument.oppgaver.filter((o) => !slett.has(o.id)),
+    økter: dokument.økter.filter((ø) => !slett.has(ø.oppgaveId)),
   };
 }

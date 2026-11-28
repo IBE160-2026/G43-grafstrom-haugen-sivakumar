@@ -83,3 +83,6 @@
 - source_spec: `docs/stories/spec-2-2-huke-av-en-oppgave-og-angre.md`
   summary: Test at fokus etter avhuking hopper over ringer som allerede animeres (to avhukinger innen 500 ms).
   evidence: `.filter(...)` på `avhukes` i `fullførOgFlyttFokus` er ikke testet; uten den kan fokus havne på `body`.
+- source_spec: `docs/stories/spec-2-3-arkiv-med-nedtelling.md`
+  summary: Test `Meny` med to eller flere valg (piltaster rundt, Home/End, Shift+Tab) når *Slett nå* legges til i 2.4.
+  evidence: Med bare *Gjenopprett* består tastaturtestene trivielt; `Meny` gjenbrukes i 2.4 og 6.2.

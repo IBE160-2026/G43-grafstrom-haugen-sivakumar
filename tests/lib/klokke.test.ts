@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TAKT_MS, startKlokke, tidsstempel } from "@/lib/klokke";
+import { TAKT_MS, VEDLIKEHOLD_MS, startKlokke, startVedlikehold, tidsstempel } from "@/lib/klokke";
 
 type FalskDokument = EventTarget & { visibilityState: DocumentVisibilityState };
 
@@ -61,6 +61,34 @@ describe("startKlokke", () => {
     vi.advanceTimersByTime(TAKT_MS * 5);
     bliSynlig("visible");
     expect(settNå).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("startVedlikehold", () => {
+  it("kjører straks, hver time og når fanen blir synlig, med nå fra klokka", () => {
+    const kjør = vi.fn();
+    startVedlikehold(kjør);
+    expect(kjør).toHaveBeenCalledTimes(1);
+    expect(kjør.mock.calls[0][0].toISOString()).toBe("2026-11-26T10:00:00.000Z");
+    expect(VEDLIKEHOLD_MS).toBe(60 * 60 * 1000);
+    vi.advanceTimersByTime(VEDLIKEHOLD_MS - 1);
+    expect(kjør).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    expect(kjør).toHaveBeenCalledTimes(2);
+    expect(kjør.mock.calls[1][0].toISOString()).toBe("2026-11-26T11:00:00.000Z");
+    bliSynlig("hidden");
+    expect(kjør).toHaveBeenCalledTimes(2);
+    bliSynlig("visible");
+    expect(kjør).toHaveBeenCalledTimes(3);
+  });
+
+  it("stoppfunksjonen stopper takt og synlighetslytter", () => {
+    const kjør = vi.fn();
+    const stopp = startVedlikehold(kjør);
+    stopp();
+    vi.advanceTimersByTime(VEDLIKEHOLD_MS * 3);
+    bliSynlig("visible");
+    expect(kjør).toHaveBeenCalledTimes(1);
   });
 });
 

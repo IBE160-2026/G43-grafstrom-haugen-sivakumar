@@ -49,7 +49,7 @@ development_status:
   epic-2: in-progress
   2-1-regelbaserte-forslag-fra-nøkkelord: done  # godkjent av Sabrina 2026-11-28; oppfølging til Stine i specen (Gjennomgang)
   2-2-huke-av-en-oppgave-og-angre: review
-  2-3-arkiv-med-nedtelling: in-progress  # tatt av Abhira 2026-11-29 (spec under gjennomgang)
+  2-3-arkiv-med-nedtelling: review
   2-4-slette-en-oppgave: backlog
   2-5-filtrere-og-sortere: review  # spec godkjent av Stine 2026-11-28 (spec-2-5-…): flat liste ved Prioritet/Nyeste, ett valg per kategori i filterarket
   2-6-søke-i-aktive-og-fullførte-oppgaver: backlog

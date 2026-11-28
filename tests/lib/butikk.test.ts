@@ -883,3 +883,78 @@ describe("fullfør, gjenopprett og snackbaren (2.2)", () => {
     expect(s.skrivinger).toHaveLength(skrivinger);
   });
 });
+
+describe("vedlikehold (2.3)", () => {
+  const FULLFØRT = "2026-11-20T10:00:00.000Z";
+  const GRENSE = new Date(Date.parse(FULLFØRT) + 7 * 24 * 60 * 60 * 1000);
+  const AKTIV: Oppgave = {
+    id: "a",
+    tekst: "Aktiv",
+    frist: null,
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: null,
+    ventendeKall: null,
+  };
+  const FERDIG: Oppgave = { ...AKTIV, id: "b", tekst: "Ferdig", fullført: FULLFØRT };
+  const økt = (id: string, oppgaveId: string) => ({
+    id,
+    oppgaveId,
+    dato: "2026-11-19",
+    start: "09:00",
+    slutt: "10:00",
+    kilde: "manuell" as const,
+    avhuket: null,
+    createdAt: "2026-11-01T10:00:00.000Z",
+  });
+
+  function klar() {
+    const start: Dokument = {
+      ...nyttDokument(),
+      oppgaver: [AKTIV, FERDIG],
+      økter: [økt("ø1", "a"), økt("ø2", "b")],
+    };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    return { s, butikk, start };
+  }
+
+  it("sletter utløpte oppgaver og øktene deres, og lagrer", () => {
+    const { s, butikk } = klar();
+    butikk.getState().vedlikehold(GRENSE);
+    const dokument = butikk.getState().dokument!;
+    expect(dokument.oppgaver).toEqual([AKTIV]);
+    expect(dokument.økter.map((ø) => ø.id)).toEqual(["ø1"]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!)).toEqual(dokument);
+  });
+
+  it("skriver ikke når ingenting er utløpt", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    butikk.getState().vedlikehold(new Date(GRENSE.getTime() - 1));
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gjør ingenting før innlasting og med sperret skriving", () => {
+    const { butikk: tom } = oppsett();
+    tom.getState().vedlikehold(GRENSE);
+    expect(tom.getState().dokument).toBeNull();
+
+    const { s, butikk } = klar();
+    s.kastVedLes = true;
+    butikk.getState().lastPåNytt();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    const før = butikk.getState().dokument;
+    butikk.getState().vedlikehold(GRENSE);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+});
