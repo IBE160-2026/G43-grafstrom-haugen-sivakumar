@@ -21,3 +21,5 @@
 - [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — story 2.5 står på `review`: gruppa må gjennomgå og godkjenne den
 - [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — e2e for lukkeveier i filterarket/sorteringsmenyen utover Esc og fokus etter «Fjern filter» (utsatt i deferred-work.md)
 - [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — `oppstart.spec.ts` «Flyt 3 med nei og Hopp over» er trolig ustabil på mobil (feilet én gang, 3/3 ved ny kjøring)
+- [ ] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — implementer story 1.6 i en ny økt: `/bmad-build docs/stories/spec-1-6-opprette-en-oppgave.md`
+- [ ] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — si fra til den som har 1.7/4.6 at Lagre i 1.6 går tilbake til lista og trolig må endres til detaljen når KI-forslag kommer
