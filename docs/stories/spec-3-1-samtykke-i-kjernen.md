@@ -75,6 +75,25 @@ context:
 - Gitt kodebasen, når den søkes gjennom etter samtykkelogikk, så sammenlignes `svar` og `tekstversjon` bare i `kjerne/samtykke.ts`.
 - Gitt `npm test`, `npm run lint` og `npm run typecheck`, når de kjøres, så går de uten feil.
 
+### Review Findings
+
+Gjennomgang 2026-11-28 av commit `0c99473` (Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor).
+
+- [x] [Review][Patch] Evidence-linja til det løste 3.1-punktet sier fortsatt at storyen står som `in-progress`, mens sprint-status sier `review` [docs/stories/deferred-work.md:17]
+
+**Avvist:**
+- `false`: `kiErPå` kaster når `samtykke` er `undefined` (edge). `dokumentSkjema` krever feltet, og dokumenter valideres i `migrer` og før lagring. Avvist på samme grunnlag i forrige triage.
+- `false`: `kanSendes` slipper gjennom når `skjultForKi` mangler (edge). `oppgaveSkjema` krever `z.boolean()`, og typen krever feltet.
+- `false`: Kommentaren forklarer ikke hvorfor `===` brukes og ikke `>=` (blind). Testen «ukjent nyere versjon» blir rød hvis noen bytter til `>=`, og begrunnelsen står i Design Notes.
+- `false`: Det utsatte AD-12-punktet dekker bare én skrivemåte (blind). Punktet ber om en automatisk sjekk, ikke om et grep-mønster. Et bredere grep (Acceptance Auditor) fant ingen andre treff.
+- `false`: Renheten til `samtykke.ts` håndheves ikke (blind). Det utsatte punktet om ESLint-regler for klokke og nettleser i `kjerne/` dekker hele mappa.
+- `false`: Doc-kommentaren til `kanSendes` nevner hendelsestitler, men ikke notater (blind). «Notatvalget» står allerede i kommentaren, og hendelsestitler er nevnt som noe som avgjøres andre steder.
+- `low`: Testen `kanSendes(på.oppgaver[0], på)` forutsetter at `o1` er ulåst i fiksturen (blind). Hvis fiksturen endres, feiler testen tydelig, og specen dokumenterer forutsetningen.
+- `false`: Ingen veiledning om hvilken importvei som gjelder for versjonen (blind). Alle kallere bruker allerede `@/kjerne/samtykke`.
+- `false`: Prefikset i `deferred-work.md` følger ikke specens ordlyd (acceptance). Endringen var bevisst etter forrige triage.
+- `false`: AC 2 sjekkes bare manuelt (acceptance). Dette er allerede utsatt i samme diff.
+- `false`: Renhetstesten fryser bare ett nivå (acceptance). Funksjonene skriver ingenting.
+
 ## Implementation Notes
 
 - Nye filer: `kjerne/samtykke.ts` og `tests/kjerne/samtykke.test.ts` (14 tester). Endret: `docs/stories/deferred-work.md`.
