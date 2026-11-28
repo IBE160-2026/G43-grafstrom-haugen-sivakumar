@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOMT_FILTER } from "@/kjerne/filter";
+import { TOMT_UTKAST, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import { nyttDokument, type Dokument } from "@/kjerne/skjema";
 import { LAGRINGSNØKKEL, lagLagring } from "@/lib/storage";
@@ -499,5 +500,126 @@ describe("visning.filter (2.5)", () => {
     butikk.getState().settFilter({ etikett: "Privat" });
     expect(butikk.getState().visning.filter.etikett).toBe("Privat");
     expect(s.skrivinger).toEqual([]);
+  });
+});
+
+describe("opprettOppgave og visning.utkast (1.6)", () => {
+  const NÅ = new Date("2026-11-04T11:00:00.000Z");
+  const UTKAST: Utkast = { ...TOMT_UTKAST, tekst: "  Lese kap. 4 ", prosjekt: "  " };
+
+  function klar() {
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    const lagring = lagLagring(() => s);
+    const skriv = vi.spyOn(lagring, "skriv");
+    const butikk = lagButikk({ lagring });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, skriv };
+  }
+
+  it("lagrer oppgaven med id, trimmede felt og createdAt fra nå", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument!;
+    const id = butikk.getState().opprettOppgave(UTKAST);
+    expect(id).toEqual(expect.any(String));
+    const etter = butikk.getState().dokument!;
+    expect(etter).not.toBe(før);
+    expect(før.oppgaver).toEqual([]);
+    expect(etter.oppgaver).toEqual([
+      expect.objectContaining({
+        id,
+        tekst: "Lese kap. 4",
+        prosjekt: null,
+        prioritet: "Middels",
+        createdAt: "2026-11-04T11:00:00.000Z",
+        sammendrag: null,
+        fullført: null,
+        forslag: null,
+        ventendeKall: null,
+        skjultForKi: false,
+      }),
+    ]);
+    const lagret = JSON.parse(s.data.get(LAGRINGSNØKKEL)!);
+    expect(lagret.oppgaver).toHaveLength(1);
+    expect(lagret.oppgaver[0].id).toBe(id);
+  });
+
+  it("gir ulike id-er for to oppgaver", () => {
+    const { butikk } = klar();
+    const a = butikk.getState().opprettOppgave(UTKAST);
+    const b = butikk.getState().opprettOppgave(UTKAST);
+    expect(a).not.toBe(b);
+    expect(butikk.getState().dokument!.oppgaver).toHaveLength(2);
+  });
+
+  it("tom tekst gir null og skriver ingenting", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().opprettOppgave({ ...TOMT_UTKAST, tekst: "   ", frist: "2026-11-04" })).toBeNull();
+    expect(butikk.getState().dokument!.oppgaver).toEqual([]);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("ugyldig oppgave (frist med femsifret år) gir null og endrer ingenting", () => {
+    const { s, butikk } = klar();
+    const ugyldig: Utkast = { ...UTKAST, frist: "10000-01-01" };
+    butikk.getState().settUtkast(ugyldig);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettOppgave(ugyldig)).toBeNull();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.utkast).toBe(ugyldig);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("sperret skriving gir null og endrer ingenting", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    butikk.getState().settUtkast(UTKAST);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettOppgave(UTKAST)).toBeNull();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.utkast).toBe(UTKAST);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gir null før innlasting og uten nå", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    expect(butikk.getState().opprettOppgave(UTKAST)).toBeNull();
+    butikk.getState().lastInn();
+    expect(butikk.getState().opprettOppgave(UTKAST)).toBeNull();
+    expect(butikk.getState().dokument!.oppgaver).toEqual([]);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("utkastet starter tomt, kan settes og tømmes, og tømmes ved vellykket oppretting", () => {
+    const { butikk } = klar();
+    expect(butikk.getState().visning.utkast).toBeNull();
+    butikk.getState().settUtkast(UTKAST);
+    expect(butikk.getState().visning.utkast).toBe(UTKAST);
+    butikk.getState().settUtkast(null);
+    expect(butikk.getState().visning.utkast).toBeNull();
+    butikk.getState().settUtkast(UTKAST);
+    butikk.getState().opprettOppgave(UTKAST);
+    expect(butikk.getState().visning.utkast).toBeNull();
+  });
+
+  it("utkastet rører ikke filteret, og filteret rører ikke utkastet", () => {
+    const { butikk } = klar();
+    butikk.getState().settFilter({ etikett: "Skole" });
+    butikk.getState().settUtkast(UTKAST);
+    butikk.getState().nullstillFilter();
+    expect(butikk.getState().visning).toEqual({ filter: TOMT_FILTER, utkast: UTKAST });
+  });
+
+  it("en endring i utkastet kaller ikke lagring.skriv", () => {
+    const { s, butikk, skriv } = klar();
+    const dokument = butikk.getState().dokument;
+    butikk.getState().settUtkast(UTKAST);
+    butikk.getState().settUtkast({ ...UTKAST, notater: "x" });
+    butikk.getState().settUtkast(null);
+    expect(skriv).not.toHaveBeenCalled();
+    expect(s.skrivinger).toEqual([]);
+    expect(butikk.getState().dokument).toBe(dokument);
   });
 });

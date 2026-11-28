@@ -2,7 +2,8 @@
 title: 'Story 1.6: Opprette en oppgave'
 type: 'feature'
 created: '2026-11-28'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '0e19bdc6f62c1c118b0febc110116149f6394291'
 route: 'dispatch'
 story_key: '1-6-opprette-en-oppgave'
 review_loop_iteration: 0
@@ -73,13 +74,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/oppgave.ts` -- typen `Utkast` (råverdiene fra skjemaet), `sjekkUtkast(utkast)` som gir `{ ok: true }` eller `{ ok: false, feil: "tom-tekst" }`, og `nyOppgave(utkast, id, nå)` som trimmer, gjør tomme felt til `null` og gir en `Oppgave`. Etter AD-1: ingen klokke og ingen `crypto` her.
-- [ ] `tests/kjerne/oppgave.test.ts` -- radene i matrisen som gjelder kjernen. Sjekk også at resultatet av `nyOppgave` består `oppgaveSkjema.parse`.
-- [ ] `lib/store/index.ts` + `tests/lib/butikk.test.ts` -- `opprettOppgave(utkast): string | null` via `redigerbart()` og `nå`. Den gir `id` ved suksess og `null` ved tom tekst, sperret skriving eller manglende `nå`. Test at en vellykket oppretting skrives til lageret, og at sperret skriving ikke endrer noe. Legg også til `visning.utkast` med `settUtkast(utkast | null)`. `opprettOppgave` tømmer utkastet ved suksess. Test at en endring i utkastet ikke kaller `lagring.skriv`.
-- [ ] `components/oppgaveskjema.tsx` (ny) -- skjemaet med topplinja «← Ny oppgave» og *Lagre*, feltene, feilteksten, forkast-dialogen, Esc og fokus. Feltene leses fra og skrives til `visning.utkast`, og *Forkast* tømmer det.
-- [ ] `components/oppgaver.tsx` (ny) + `app/page.tsx` -- oppsettet: under `lg` viser `?ny=oppgave` bare skjemaet (ikke hilsen eller liste), og ellers vises lista med den flytende knappen. Fra `lg` står lista med skrivefeltet til venstre og panelet (`w-panel`) til høyre når `?ny=oppgave`. Oppsettet styres med CSS-brytepunkt, ikke med `matchMedia`. «N»-snarveien ligger også her.
-- [ ] `components/oppgaveliste.tsx` -- pila i tomtilstanden.
-- [ ] `tests/e2e/ny-oppgave.spec.ts` -- radene i matrisen som gjelder appen, og akseptansekriteriene under. Axe med skjemaet åpent og med forkast-dialogen åpen, i både `mobil` og `pc`.
+- [x] `kjerne/oppgave.ts` -- typen `Utkast` (råverdiene fra skjemaet), `sjekkUtkast(utkast)` som gir `{ ok: true }` eller `{ ok: false, feil: "tom-tekst" }`, og `nyOppgave(utkast, id, nå)` som trimmer, gjør tomme felt til `null` og gir en `Oppgave`. Etter AD-1: ingen klokke og ingen `crypto` her.
+- [x] `tests/kjerne/oppgave.test.ts` -- radene i matrisen som gjelder kjernen. Sjekk også at resultatet av `nyOppgave` består `oppgaveSkjema.parse`.
+- [x] `lib/store/index.ts` + `tests/lib/butikk.test.ts` -- `opprettOppgave(utkast): string | null` via `redigerbart()` og `nå`. Den gir `id` ved suksess og `null` ved tom tekst, sperret skriving eller manglende `nå`. Test at en vellykket oppretting skrives til lageret, og at sperret skriving ikke endrer noe. Legg også til `visning.utkast` med `settUtkast(utkast | null)`. `opprettOppgave` tømmer utkastet ved suksess. Test at en endring i utkastet ikke kaller `lagring.skriv`.
+- [x] `components/oppgaveskjema.tsx` (ny) -- skjemaet med topplinja «← Ny oppgave» og *Lagre*, feltene, feilteksten, forkast-dialogen, Esc og fokus. Feltene leses fra og skrives til `visning.utkast`, og *Forkast* tømmer det.
+- [x] `components/oppgaver.tsx` (ny) + `app/page.tsx` -- oppsettet: under `lg` viser `?ny=oppgave` bare skjemaet (ikke hilsen eller liste), og ellers vises lista med den flytende knappen. Fra `lg` står lista med skrivefeltet til venstre og panelet (`w-panel`) til høyre når `?ny=oppgave`. Oppsettet styres med CSS-brytepunkt, ikke med `matchMedia`. «N»-snarveien ligger også her.
+- [x] `components/oppgaveliste.tsx` -- pila i tomtilstanden.
+- [x] `tests/e2e/ny-oppgave.spec.ts` -- radene i matrisen som gjelder appen, og akseptansekriteriene under. Axe med skjemaet åpent og med forkast-dialogen åpen, i både `mobil` og `pc`.
 
 **Acceptance Criteria:**
 - Gitt Oppgaver på mobil (390 px), når studenten trykker «+ Ny oppgave», så er adressen `/?ny=oppgave`, skjemaet fyller siden med tilbakepil, og lista vises ikke.
@@ -92,6 +93,35 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+Runde 1 (Blind Hunter, Edge Case Hunter, Verification Gap):
+
+| # | Funn | Dom | Bevis | Rute |
+|---|------|-----|-------|------|
+| 1 | Frist med femsifret år (`10000-01-01`, gyldig HTML-dato) gir en oppgave som stryker på `z.iso.date()`. Abonnementet nekter da å lagre dokumentet, og alle senere lagringer feiler, mens skjemaet lukkes som om det gikk bra | medium | `opprettOppgave` setter `dokument` uten å validere. `dato = z.iso.date()` krever fire sifre | patch |
+| 2 | `opprettOppgave` gir `id` og tømmer utkastet selv om abonnementet avviser dokumentet | medium | Samme rotårsak som 1: et ugyldig dokument kan bare oppstå på den måten | patch (med 1) |
+| 3 | `crypto.randomUUID` finnes ikke utenfor sikker kontekst (http over LAN-IP) | low | Stemmer, men localhost og HTTPS er sikre. Å legge til en reserve gir en ny gren | avvist |
+| 4 | Lagre gjør ingenting før innlasting eller uten `nå` | false | `components/app-tilstand.tsx:62–83` viser bare et skjelett til `status === "klar"` og `nå` er satt, så skjemaet finnes ikke da | avvist |
+| 5 | Dobbel innsending gjør at feilteksten blinker før navigeringen | low | Utkastet er `null` etter første lagring, så andre trykk feiler i sjekken. Det blinker kort, og en vakt gir mer kode | avvist |
+| 6 | Esc for å lukke `<datalist>` eller datovelgeren lukker skjemaet | low | Usikkert om tasten når siden. I verste fall vises dialogen med *Avbryt* som standard, så ingenting går tapt | avvist |
+| 7 | Esc under IME-skriving lukker skjemaet | low | Sjeldent i en norsk app, og det krever en ny vakt | avvist |
+| 8 | Alt+venstre på prioritetsvelgeren endrer prioritet i stedet for å gå tilbake | low | Stemmer, men er sjeldent, og det krever en ny vakt | avvist |
+| 9 | Enter i skrivefeltet overskriver et beholdt utkast uten å spørre | false | Specen sier: «Enter i skrivefeltet starter et nytt utkast med bare den teksten» | avvist |
+| 10 | Enter i et tomt skrivefelt mens skjemaet er åpent, monterer skjemaet på nytt | low | Utkastet beholdes og fokus går til tekstfeltet. Bare feilteksten nullstilles | avvist |
+| 11 | «N» under IME eller ved autorepetisjon | false | Utenfor felt finnes det ingen IME-skriving. Ved autorepetisjon står fokus allerede i feltet, og `iFelt` stopper det | avvist |
+| 12 | Prosjekt som heter Skole, Jobb eller Privat blir verken vist eller kan slettes | false | Det er bestemt i `kjerne/prosjekter.ts:10–12` (FR-61) | avvist |
+| 13 | Spec og sprint-status har ulik status | false | Steg 5 i arbeidsflyten setter sprint-status til `review` | avvist |
+| 14 | Tekst med bare mellomrom fra skrivefeltet erstatter utkastet | low | Panelet åpner med mellomrommene, og Lagre viser feilen. Ingenting går tapt | avvist |
+| 15 | Esc virker bare når fokus står i skjemaet | false | Specen sier «Esc i skjemaet» | avvist |
+| 16 | Prioritet bruker roving `tabIndex` på `aria-pressed`-knapper, så en skjermleser sier ikke at piltastene virker, og Lav og Høy kan ikke nås med Tab | low | `tabIndex={valgt ? 0 : -1}`. Specen krever bare `aria-pressed` og piltaster. Å fjerne linja løser det | patch |
+| 17 | Flere elementer heter «Ny oppgave», og det er to `h1` fra `lg` | low | Axe gir ingen brudd. Overskriftsnivået kan ikke styres med CSS-brytepunkt uten ekstra kode | avvist |
+| 18 | `searchParams` gjør `/` dynamisk, så hver åpning går til serveren | false | Code Map ber om å lese `searchParams` på serveren slik `app/oppstart/page.tsx` gjør | avvist |
+| 19 | Testen med modifikatortast beviser ingenting | false | Uten vakten ville Ctrl+N fokusert feltet, og `not.toBeFocused` ville feilet. At Shift, Alt og Meta ikke er testet, er en liten mangel | avvist |
+| 20 | Flere oppførsler mangler test (tittel etter lukking, `ny` som liste, fokus etter Esc på mobil, «N» under `lg`) | low | Reelle små hull. Hovedflytene er dekket | avvist |
+| 21 | Hjelperen `titler()` er avhengig av klasser og XPath | low | Samme mønster som i de eksisterende e2e-testene | avvist |
+| 22 | Ingen test sjekker at feilteksten forsvinner når gyldig tekst skrives (VG) | medium | Forhåndsverifisert av VG-laget | patch |
+| 23 | Ingen test for at piltastene går rundt eller for opp/ned (VG) | medium | Forhåndsverifisert av VG-laget | patch |
+| 24 | Ingen test for IME-vakten på Enter i skrivefeltet (VG) | low | Forhåndsverifisert. Playwright kan ikke simulere IME billig | defer |
 
 ## Design Notes
 

@@ -62,3 +62,7 @@
 - source_spec: `docs/stories/spec-2-5-filtrere-og-sortere.md`
   summary: E2e-tester mangler for lukkeveiene i filterarket og sorteringsmenyen utover Esc (klikk utenfor på PC, bakteppe på mobil, brytepunktbytte) og for at fokus går til «☰ Filter» etter «Fjern filter: …» og *Fjern filter*.
   evidence: Gjennomgangen av 2.5 (verification-gap) viste at å fjerne `pointerdown`-lytteren, bakteppets `onClick` eller `filterKnapp.current?.focus()` i `components/filterlinje.tsx`/`components/oppgaveliste.tsx` ikke får noen test i `tests/e2e/filter.spec.ts` til å feile.
+
+- source_spec: `docs/stories/spec-1-6-opprette-en-oppgave.md`
+  summary: IME-vakten (`isComposing`) på Enter i skrivefeltet i `components/oppgaver.tsx` har ingen test.
+  evidence: Ingen test i diffen simulerer IME-skriving. Uten vakten ville Enter for å velge et IME-forslag åpne skjemaet med halvferdig tekst. Playwright kan ikke simulere ekte IME billig.

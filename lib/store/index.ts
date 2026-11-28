@@ -4,11 +4,13 @@ import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import {
   dokumentSkjema,
   nyttDokument,
+  oppgaveSkjema,
   type Dokument,
   type Innstillinger,
   type Samtykke,
 } from "@/kjerne/skjema";
 import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
+import { nyOppgave, sjekkUtkast, type Utkast } from "@/kjerne/oppgave";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
 
@@ -28,9 +30,10 @@ export type Tilstand = {
   skrivingSperret: boolean;
   /**
    * Det som vises, delt av Oppgaver og Kalender (AD-17). Lagres aldri og
-   * nullstilles ved omlasting. Søket (2.6) kommer hit senere.
+   * nullstilles ved omlasting. Søket (2.6) kommer hit senere. `utkast` er
+   * skjemaet «Ny oppgave» som ikke er lagret ennå (1.6), eller `null`.
    */
-  visning: { filter: Filter };
+  visning: { filter: Filter; utkast: Utkast | null };
 
   lastInn(): void;
   settNå(nå: Date): void;
@@ -51,6 +54,14 @@ export type Tilstand = {
   settFilter(endring: Partial<Filter>): void;
   /** Fjerner etikett og alle valg fra filterarket (2.5). */
   nullstillFilter(): void;
+  /** Setter eller tømmer utkastet til en ny oppgave (1.6). Lagres aldri. */
+  settUtkast(utkast: Utkast | null): void;
+  /**
+   * Lagrer en ny oppgave fra utkastet og tømmer `visning.utkast` (1.6). Gir
+   * `id`, eller `null` ved tom tekst, sperret skriving, før innlasting og
+   * uten `nå`. Da endres ingenting.
+   */
+  opprettOppgave(utkast: Utkast): string | null;
 };
 
 export type Butikk = StoreApi<Tilstand>;
@@ -113,7 +124,7 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       nå: null,
       lagringFeilet: false,
       skrivingSperret: false,
-      visning: { filter: TOMT_FILTER },
+      visning: { filter: TOMT_FILTER, utkast: null },
 
       lastInn() {
         // Kjører bare én gang, også når StrictMode kjører effekten to ganger.
@@ -199,6 +210,25 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
 
       nullstillFilter() {
         set({ visning: { ...get().visning, filter: TOMT_FILTER } });
+      },
+
+      // Utkastet er visning som filteret: bare i minnet, aldri i dokumentet.
+      settUtkast(utkast) {
+        set({ visning: { ...get().visning, utkast } });
+      },
+
+      opprettOppgave(utkast) {
+        const dokument = redigerbart();
+        const { nå } = get();
+        if (!dokument || !nå || !sjekkUtkast(utkast).ok) return null;
+        const oppgave = nyOppgave(utkast, crypto.randomUUID(), nå);
+        // F.eks. en frist med femsifret år er gyldig i datofeltet, men ikke i skjemaet.
+        if (!oppgaveSkjema.safeParse(oppgave).success) return null;
+        set({
+          dokument: { ...dokument, oppgaver: [...dokument.oppgaver, oppgave] },
+          visning: { ...get().visning, utkast: null },
+        });
+        return oppgave.id;
       },
     };
   });

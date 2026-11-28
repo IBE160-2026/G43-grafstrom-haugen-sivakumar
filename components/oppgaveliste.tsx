@@ -47,9 +47,16 @@ export function Oppgaveliste() {
 
   if (aktive.length === 0) {
     return (
-      <p className="mt-1 text-text-on-glow">
-        {kiPå ? "Skriv inn det første du må huske – KI hjelper deg å sortere." : "Skriv inn det første du må huske."}
-      </p>
+      <div className="mt-1 flex items-start gap-2">
+        <p className="text-text-on-glow">
+          {kiPå ? "Skriv inn det første du må huske – KI hjelper deg å sortere." : "Skriv inn det første du må huske."}
+        </p>
+        {/* Peker mot «+ Ny oppgave»: den flytende knappen nede til høyre, eller skrivefeltet over fra `lg`. */}
+        <span aria-hidden="true" data-pil className="text-title text-text-on-glow">
+          <span className="lg:hidden">↘</span>
+          <span className="hidden lg:inline">↑</span>
+        </span>
+      </div>
     );
   }
 

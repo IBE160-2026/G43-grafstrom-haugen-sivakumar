@@ -89,3 +89,13 @@ export function SøppelbøtteIkon(props: SVGProps<SVGSVGElement>) {
     </Ikon>
   );
 }
+
+/** ← Pil til venstre, for å gå tilbake */
+export function PilVenstreIkon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Ikon {...props}>
+      <path d="M19 12H5" />
+      <path d="m12 19-7-7 7-7" />
+    </Ikon>
+  );
+}
