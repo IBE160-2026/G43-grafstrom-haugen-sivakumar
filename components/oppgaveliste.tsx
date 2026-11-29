@@ -4,11 +4,18 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Filterlinje } from "@/components/filterlinje";
 import { PilNedIkon } from "@/components/ikoner";
 import { Oppgavekort } from "@/components/oppgavekort";
+import { Søkefelt, ingenTreffTekst } from "@/components/sokefelt";
+import { arkivet } from "@/kjerne/arkiv";
 import { erTomt, flatListe, flatMerkelapp, passerFilter, type Sortering } from "@/kjerne/filter";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import { kiErPå } from "@/kjerne/samtykke";
+import { erAktivtSøk, søk as søkI } from "@/kjerne/sok";
 import { fristMerkelapp, listeFor, smarteLister, type SmartListe } from "@/kjerne/smarte-lister";
 import { butikk, useButikk } from "@/lib/store";
+
+/** Den opake flaten under glødsonen. Overgangen (`before:`) toner gløden ut mot den. */
+const FLATE =
+  "relative -mx-margin-mobile mt-6 bg-surface-base px-margin-mobile pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-surface-base md:-mx-margin-desktop md:px-margin-desktop";
 
 /**
  * De smarte listene på Oppgaver (FR-20–26). Listene regnes ut av kjernen fra
@@ -17,7 +24,9 @@ import { butikk, useButikk } from "@/lib/store";
  * Ved Prioritet og Nyeste vises én flat liste. Sorteringen er lokal og
  * starter på Frist hver gang lista vises (FR-26). Lista ligger på
  * `bg-surface-base` under glødsonen, så dempet tekst og varselfarge aldri
- * står på gløden.
+ * står på gløden. Har søket (2.6) minst ett ord, erstatter trefflista den
+ * vanlige lista: aktive og fullførte treff uten filter, med *Aktiv* eller
+ * *Fullført* og fristen på kortet.
  */
 export function Oppgaveliste({
   valgt = null,
@@ -33,6 +42,7 @@ export function Oppgaveliste({
   const nå = useButikk((s) => s.nå);
   const kiPå = useButikk((s) => s.dokument !== null && kiErPå(s.dokument));
   const filter = useButikk((s) => s.visning.filter);
+  const søk = useButikk((s) => s.visning.søk);
   const [sortering, settSortering] = useState<Sortering>("Frist");
   const filterKnapp = useRef<HTMLButtonElement>(null);
 
@@ -50,21 +60,65 @@ export function Oppgaveliste({
     () => (filtrert && sortering !== "Frist" ? flatListe(filtrert, sortering) : null),
     [filtrert, sortering],
   );
+  const søker = erAktivtSøk(søk);
+  const treff = useMemo(() => (oppgaver && nå && søker ? søkI(oppgaver, søk, nå) : null), [oppgaver, nå, søk, søker]);
+  const harArkiv = useMemo(() => (oppgaver && nå ? arkivet(oppgaver, nå).length > 0 : false), [oppgaver, nå]);
 
-  if (!aktive || !filtrert || !nå) return null;
+  if (!oppgaver || !aktive || !filtrert || !nå) return null;
+
+  // Live-regionen står hele tiden mens lista vises, også uten søk, så
+  // «Fant ingenting …» blir lest opp når den dukker opp. `farge` er
+  // `text-on-glow` når den står i glødsonen.
+  const ingenTreff = (farge: string) => (
+    <div aria-live="polite">
+      {treff?.length === 0 && <p className={`mt-6 text-body ${farge}`}>{ingenTreffTekst(søk)}</p>}
+    </div>
+  );
+
+  // Nøkkelen har med status: et aktivt treff som hukes av, kommer tilbake som
+  // fullført og skal få et nytt kort, ikke det som kollapset.
+  const trefflista = treff && treff.length > 0 && (
+    <ul aria-label="Søketreff" className="mt-6 flex flex-col gap-1.5">
+      {treff.map(({ oppgave, status }) => (
+        <li key={`${status}-${oppgave.id}`}>
+          <Oppgavekort
+            oppgave={oppgave}
+            status={status}
+            frist={flatMerkelapp(oppgave.frist, nå)}
+            forfalt={status === "Aktiv" && listeFor(oppgave.frist, nå) === "Forfalt"}
+            valgt={oppgave.id === valgt}
+            erstatt={erstatt}
+          />
+        </li>
+      ))}
+    </ul>
+  );
 
   if (aktive.length === 0) {
     return (
-      <div className="mt-1 flex items-start gap-2">
-        <p className="text-text-on-glow">
-          {kiPå ? "Skriv inn det første du må huske – KI hjelper deg å sortere." : "Skriv inn det første du må huske."}
-        </p>
-        {/* Peker mot «+ Ny oppgave»: den flytende knappen nede til høyre, eller skrivefeltet over fra `lg`. */}
-        <span aria-hidden="true" data-pil className="text-title text-text-on-glow">
-          <span className="lg:hidden">↘</span>
-          <span className="hidden lg:inline">↑</span>
-        </span>
-      </div>
+      <>
+        {/*
+          Uten aktive oppgaver kan Arkiv fortsatt søkes i: fra PC i feltet her
+          (filterlinja vises ikke), på mobil med lupen. Feltet står først, så
+          det beholder fokus når søket starter.
+        */}
+        {(harArkiv || søker) && <Søkefelt className="mt-4 hidden md:flex md:w-64" />}
+        {ingenTreff("text-text-on-glow")}
+        {søker ? (
+          trefflista && <div className={`${FLATE} pt-2`}>{trefflista}</div>
+        ) : (
+          <div className="mt-1 flex items-start gap-2">
+            <p className="text-text-on-glow">
+              {kiPå ? "Skriv inn det første du må huske – KI hjelper deg å sortere." : "Skriv inn det første du må huske."}
+            </p>
+            {/* Peker mot «+ Ny oppgave»: den flytende knappen nede til høyre, eller skrivefeltet over fra `lg`. */}
+            <span aria-hidden="true" data-pil className="text-title text-text-on-glow">
+              <span className="lg:hidden">↘</span>
+              <span className="hidden lg:inline">↑</span>
+            </span>
+          </div>
+        )}
+      </>
     );
   }
 
@@ -74,14 +128,18 @@ export function Oppgaveliste({
   // mot `surface-base`, så kanten ikke synes. Den ligger over filterlinja, så
   // filterknapper, overskrifter og kort står alltid på opak flate.
   return (
-    <div className="relative -mx-margin-mobile mt-6 bg-surface-base px-margin-mobile pt-4 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-surface-base md:-mx-margin-desktop md:px-margin-desktop">
+    <div className={`${FLATE} pt-4`}>
       <Filterlinje
         prosjekter={prosjekter}
         sortering={sortering}
         settSortering={settSortering}
         filterKnapp={filterKnapp}
+        søker={søker}
       />
-      {filtrert.length === 0 ? (
+      {ingenTreff("text-text-primary")}
+      {søker ? (
+        trefflista
+      ) : filtrert.length === 0 ? (
         <div className="mt-6">
           <p className="text-body text-text-primary">Ingen oppgaver med dette filteret.</p>
           <button

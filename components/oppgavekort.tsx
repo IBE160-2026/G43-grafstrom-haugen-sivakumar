@@ -5,6 +5,7 @@ import { useState } from "react";
 import { fokuser, fokuserSkrivefeltEllerKnapp, ringer } from "@/components/fokus";
 import { HakeIkon, LåsIkon } from "@/components/ikoner";
 import type { Oppgave } from "@/kjerne/skjema";
+import type { Søkestatus } from "@/kjerne/sok";
 import { butikk, useButikk } from "@/lib/store";
 
 /** Ringen fylles og haken spretter (UX-DR8). */
@@ -42,7 +43,9 @@ function fullførOgFlyttFokus(id: string): boolean {
  * kollapser kortet, og først da kjører `fullfør`. Timerne startes i
  * `onClick`, så avhukingen fullføres også når kortet avmonteres (ny
  * sortering, navigering bort). `visning.avhukes` holder ringen fylt når
- * kortet monteres på nytt.
+ * kortet monteres på nytt. Som søketreff (2.6) har kortet merkelappen
+ * *Aktiv* eller *Fullført* foran fristen; et fullført kort har fylt,
+ * dekorativ ring som arkivraden, tittelen gjennomstreket og ingen avhuking.
  */
 export function Oppgavekort({
   oppgave,
@@ -50,6 +53,7 @@ export function Oppgavekort({
   forfalt,
   valgt = false,
   erstatt = false,
+  status,
 }: {
   oppgave: Oppgave;
   /** Fristmerkelappen fra `fristMerkelapp`, eller `null` når den ikke vises. */
@@ -62,7 +66,10 @@ export function Oppgavekort({
    * legge til en ny, så Esc etter A → B går til lista og ikke tilbake til A.
    */
   erstatt?: boolean;
+  /** Bare i trefflista for søket: merkelappen *Aktiv* eller *Fullført*. */
+  status?: Søkestatus;
 }) {
+  const fullført = status === "Fullført";
   const fylt = useButikk((s) => s.visning.avhukes.includes(oppgave.id));
   const [kollapser, settKollapser] = useState(false);
 
@@ -83,8 +90,14 @@ export function Oppgavekort({
     }, FYLL_MS);
   }
 
-  const merkelapper: { type: "prosjekt" | "frist" | "prioritet"; navn: string; tekst: string; høy?: boolean }[] = [];
+  const merkelapper: {
+    type: "prosjekt" | "status" | "frist" | "prioritet";
+    navn: string;
+    tekst: string;
+    høy?: boolean;
+  }[] = [];
   if (oppgave.prosjekt) merkelapper.push({ type: "prosjekt", navn: "Prosjekt", tekst: oppgave.prosjekt });
+  if (status) merkelapper.push({ type: "status", navn: "Status", tekst: status });
   if (frist) merkelapper.push({ type: "frist", navn: "Frist", tekst: frist });
   merkelapper.push({
     type: "prioritet",
@@ -106,24 +119,33 @@ export function Oppgavekort({
             valgt ? "border-accent-ink" : "border-border-hairline"
           } ${forfalt ? "border-l-4 border-l-warn" : ""}`}
         >
-          <button
-            type="button"
-            data-ring-id={oppgave.id}
-            aria-label={`Huk av: ${oppgave.tekst}`}
-            onClick={hukAv}
-            className="relative z-10 -mx-3 -my-2.5 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
-          >
-            <span
-              data-ring
-              className={`flex size-5 items-center justify-center rounded-full border-2 border-accent-ink transition-colors duration-300 ${
-                fylt ? "bg-accent" : ""
-              }`}
-            >
-              {fylt && <HakeIkon strokeWidth={3} className="size-3.5 animate-sprett text-text-on-pastel" />}
+          {fullført ? (
+            // Bare pynt, som på arkivraden: en fullført oppgave hukes ikke av.
+            <span aria-hidden="true" className="-mx-3 -my-2.5 flex size-11 shrink-0 items-center justify-center">
+              <span className="flex size-5 items-center justify-center rounded-full border-2 border-accent-ink bg-accent">
+                <HakeIkon strokeWidth={3} className="size-3.5 text-text-on-pastel" />
+              </span>
             </span>
-          </button>
+          ) : (
+            <button
+              type="button"
+              data-ring-id={oppgave.id}
+              aria-label={`Huk av: ${oppgave.tekst}`}
+              onClick={hukAv}
+              className="relative z-10 -mx-3 -my-2.5 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
+            >
+              <span
+                data-ring
+                className={`flex size-5 items-center justify-center rounded-full border-2 border-accent-ink transition-colors duration-300 ${
+                  fylt ? "bg-accent" : ""
+                }`}
+              >
+                {fylt && <HakeIkon strokeWidth={3} className="size-3.5 animate-sprett text-text-on-pastel" />}
+              </span>
+            </button>
+          )}
           <div className="min-w-0 flex-1">
-            <p className="text-task-title break-words">
+            <p className={`text-task-title break-words ${fullført ? "line-through" : ""}`}>
               <Link
                 href={`/?oppgave=${encodeURIComponent(oppgave.id)}`}
                 scroll={false}

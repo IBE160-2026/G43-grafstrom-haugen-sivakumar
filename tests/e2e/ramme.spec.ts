@@ -102,13 +102,17 @@ test.describe("nettbrett og PC", () => {
   });
 });
 
-test("ingen Kalender-fane, lupe eller ny oppgave-knapp", async ({ page }) => {
+test("ingen Kalender-fane eller ny oppgave-knapp; lupen bare på mobil", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /^Hei/ })).toBeVisible();
   await expect(page.getByText("Kalender")).toHaveCount(0);
   // Next sin dev-verktøyknapp ligger i en egen shadow root utenfor appen.
+  // Den eneste knappen er lupen øverst på mobil (2.6).
   const app = page.locator("main, nav, header");
-  await expect(app.getByRole("button")).toHaveCount(0);
+  const mobil = info.project.name === "mobil";
+  await expect(app.getByRole("button")).toHaveCount(mobil ? 1 : 0);
+  if (mobil) await expect(app.getByRole("button", { name: "Søk i oppgaver" })).toBeVisible();
+  // Uten oppgaver (og uten Arkiv) finnes ikke noe søkefelt før lupen trykkes.
   await expect(page.getByRole("searchbox")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /ny oppgave/i })).toHaveCount(0);
 });

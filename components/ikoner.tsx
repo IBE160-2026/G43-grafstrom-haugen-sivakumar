@@ -99,3 +99,13 @@ export function PilVenstreIkon(props: SVGProps<SVGSVGElement>) {
     </Ikon>
   );
 }
+
+/** 🔍 Lupe, for søk */
+export function LupeIkon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Ikon {...props}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5" />
+    </Ikon>
+  );
+}

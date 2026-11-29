@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ComponentType, ReactNode, SVGProps } from "react";
-import { ArkivIkon, InnstillingerIkon, LåsIkon, OppgaverIkon } from "@/components/ikoner";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
+import { ArkivIkon, InnstillingerIkon, LupeIkon, LåsIkon, OppgaverIkon } from "@/components/ikoner";
 import { Snackbar } from "@/components/snackbar";
+import { SØK_I_OPPGAVER, Søkefelt } from "@/components/sokefelt";
+import { butikk, useButikk } from "@/lib/store";
 import { PERSONVERN_VALG } from "@/kjerne/tekster";
 import { PERSONVERN, PERSONVERNERKLÆRING } from "@/lib/ruter";
 
@@ -71,6 +73,70 @@ export function PersonvernLenke({ aktiv, className = "" }: { aktiv: boolean; cla
 }
 
 /**
+ * Søket øverst på mobil (2.6), bare på Oppgaver. Lupen står til venstre for
+ * ⚙; trykk gjør at feltet fyller toppen med *Avbryt* til høyre og får fokus.
+ * Feltet står åpent så lenge det står noe i søket, også etter navigering.
+ * Esc og *Avbryt* tømmer søket, lukker feltet og gir fokus til lupen.
+ */
+function Mobilsøk({ innstillinger }: { innstillinger: ReactNode }) {
+  const søk = useButikk((s) => s.visning.søk);
+  // Står det noe i søket når toppen monteres (tilbake fra en annen side), er
+  // feltet åpnet, så det ikke lukkes når teksten slettes.
+  const [åpnet, settÅpnet] = useState(() => butikk.getState().visning.søk !== "");
+  const åpen = åpnet || søk !== "";
+  const felt = useRef<HTMLInputElement>(null);
+  const lupe = useRef<HTMLButtonElement>(null);
+  // Hvem som skal ha fokus etter neste bytte mellom lupe og felt.
+  const fokus = useRef<"felt" | "lupe" | null>(null);
+
+  useEffect(() => {
+    if (fokus.current === "felt" && åpen) felt.current?.focus();
+    if (fokus.current === "lupe" && !åpen) lupe.current?.focus();
+    fokus.current = null;
+  }, [åpen]);
+
+  function lukk() {
+    butikk.getState().settSøk("");
+    settÅpnet(false);
+    fokus.current = "lupe";
+  }
+
+  if (åpen) {
+    return (
+      <>
+        <Søkefelt felt={felt} vedLukk={lukk} className="flex min-w-0 flex-1" />
+        <button
+          type="button"
+          onClick={lukk}
+          className="-mr-2 ml-1 flex min-h-11 shrink-0 items-center px-2 text-body font-medium text-text-on-glow"
+        >
+          Avbryt
+        </button>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Logo />
+      <button
+        ref={lupe}
+        type="button"
+        aria-label={SØK_I_OPPGAVER}
+        onClick={() => {
+          fokus.current = "felt";
+          settÅpnet(true);
+        }}
+        className="ml-auto flex size-11 items-center justify-center rounded-full text-text-on-glow"
+      >
+        <LupeIkon className="size-6" />
+      </button>
+      {innstillinger}
+    </>
+  );
+}
+
+/**
  * Appens ramme rundt sidene. Under `md` (768 px): toppfelt med logo og ⚙ og
  * bunnmeny med fanene. Fra `md`: sidemeny på 200 px med fanene øverst og
  * Innstillinger og Personvern og data nederst. Hovedflaten har glød øverst
@@ -84,6 +150,18 @@ export function Ramme({ children }: { children: ReactNode }) {
   const personvernDataAktiv = erAktiv(stinavn, PERSONVERN);
   // På mobil er Personvern og data en underside av Innstillinger, så tannhjulet er aktivt der også.
   const tannhjulAktiv = innstillingerAktiv || personvernDataAktiv;
+  const tannhjul = (
+    <Link
+      href={INNSTILLINGER.href}
+      aria-label={INNSTILLINGER.navn}
+      aria-current={innstillingerAktiv ? "page" : personvernDataAktiv ? "true" : undefined}
+      className={`-mr-2.5 flex size-11 items-center justify-center rounded-full ${
+        tannhjulAktiv ? "text-accent-ink" : "text-text-on-glow"
+      }`}
+    >
+      <InnstillingerIkon className="size-6" />
+    </Link>
+  );
 
   return (
     <>
@@ -109,17 +187,14 @@ export function Ramme({ children }: { children: ReactNode }) {
 
         <div className="glod flex min-h-dvh min-w-0 flex-1 flex-col">
           <header className="flex items-center px-margin-mobile pt-2 md:hidden">
-            <Logo />
-            <Link
-              href={INNSTILLINGER.href}
-              aria-label={INNSTILLINGER.navn}
-              aria-current={innstillingerAktiv ? "page" : personvernDataAktiv ? "true" : undefined}
-              className={`-mr-2.5 ml-auto flex size-11 items-center justify-center rounded-full ${
-                tannhjulAktiv ? "text-accent-ink" : "text-text-on-glow"
-              }`}
-            >
-              <InnstillingerIkon className="size-6" />
-            </Link>
+            {stinavn === "/" ? (
+              <Mobilsøk innstillinger={tannhjul} />
+            ) : (
+              <>
+                <Logo />
+                <div className="ml-auto">{tannhjul}</div>
+              </>
+            )}
           </header>
           <main tabIndex={-1} className="flex flex-1 focus-visible:outline-none flex-col px-margin-mobile pt-3 pb-24 md:px-margin-desktop md:pt-6 md:pb-8">
             <div className="mb-8 md:mb-0">{children}</div>

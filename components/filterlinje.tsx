@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { HakeIkon } from "@/components/ikoner";
+import { Søkefelt } from "@/components/sokefelt";
 import { SORTERINGER, type Etikett, type Filter, type Prioritet, type Sortering } from "@/kjerne/filter";
 import { LISTER } from "@/kjerne/smarte-lister";
 import { butikk, useButikk } from "@/lib/store";
@@ -74,13 +75,17 @@ function Valggruppe<T extends string>({
  * Filterknappene på Oppgaver (UX-DR11): etikett, «☰ Filter» med ark nedenfra
  * på mobil og nedtrekk på PC, aktive valg fra arket som knapper med «×», og
  * sorteringsmenyen. Filteret ligger i butikkens `visning`, sorteringen hos
- * lista.
+ * lista. Søkefeltet (2.6) står sist på første rad fra `md`. Mens et søk er
+ * aktivt (`søker`), ser trefflista bort fra filteret, så filterknappene og
+ * sorteringen skjules; filteret står som før når søket lukkes. Feltet står
+ * på samme plass i treet hele tiden, så det beholder fokus.
  */
 export function Filterlinje({
   prosjekter,
   sortering,
   settSortering,
   filterKnapp,
+  søker,
 }: {
   /** Prosjektnavnene på de aktive oppgavene. */
   prosjekter: readonly string[];
@@ -88,6 +93,8 @@ export function Filterlinje({
   settSortering: (sortering: Sortering) => void;
   /** «☰ Filter», som får fokus når en knapp som hadde fokus forsvinner. */
   filterKnapp: RefObject<HTMLButtonElement | null>;
+  /** Søket har minst ett ord: bare søkefeltet vises. */
+  søker: boolean;
 }) {
   const filter = useButikk((s) => s.visning.filter);
   const settFilter = (endring: Partial<Filter>) => butikk.getState().settFilter(endring);
@@ -100,21 +107,26 @@ export function Filterlinje({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <Filterknapp valgt={filter.etikett === null} onClick={() => settFilter({ etikett: null })}>
-          Alle
-        </Filterknapp>
-        {ETIKETTER.map((etikett) => (
-          <Filterknapp
-            key={etikett}
-            valgt={filter.etikett === etikett}
-            onClick={() => settFilter({ etikett })}
-          >
-            {etikett}
-          </Filterknapp>
-        ))}
-        <Filterark filter={filter} prosjekter={prosjekter} settFilter={settFilter} knapp={filterKnapp} />
+        {!søker && (
+          <>
+            <Filterknapp valgt={filter.etikett === null} onClick={() => settFilter({ etikett: null })}>
+              Alle
+            </Filterknapp>
+            {ETIKETTER.map((etikett) => (
+              <Filterknapp
+                key={etikett}
+                valgt={filter.etikett === etikett}
+                onClick={() => settFilter({ etikett })}
+              >
+                {etikett}
+              </Filterknapp>
+            ))}
+            <Filterark filter={filter} prosjekter={prosjekter} settFilter={settFilter} knapp={filterKnapp} />
+          </>
+        )}
+        <Søkefelt className="hidden md:ml-auto md:flex md:w-64" />
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
+      <div className={`mt-2 flex-wrap items-center gap-2 ${søker ? "hidden" : "flex"}`}>
         {aktive.map(({ kategori, verdi }) => (
           <button
             key={kategori}

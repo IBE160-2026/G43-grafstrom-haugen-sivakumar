@@ -307,6 +307,7 @@ describe("slettAlleData", () => {
     butikk.getState().slettAlleData();
     expect(butikk.getState().visning).toEqual({
       filter: TOMT_FILTER,
+      søk: "",
       utkast: null,
       åpnetFraListe: false,
       snackbar: null,
@@ -587,6 +588,62 @@ describe("visning.filter (2.5)", () => {
   });
 });
 
+describe("visning.søk (2.6)", () => {
+  function oppsettMedSpion() {
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(fulltDokument()) });
+    const lagring = lagLagring(() => s);
+    const skriv = vi.spyOn(lagring, "skriv");
+    const butikk = lagButikk({ lagring });
+    return { s, butikk, skriv };
+  }
+
+  it("starter tomt", () => {
+    const { butikk } = oppsett();
+    expect(butikk.getState().visning.søk).toBe("");
+  });
+
+  it("settSøk setter teksten som den er, og rører ikke filteret", () => {
+    const { butikk } = oppsettMedSpion();
+    butikk.getState().lastInn();
+    butikk.getState().settFilter({ prioritet: "Høy" });
+    butikk.getState().settSøk("  Statistikk ");
+    expect(butikk.getState().visning.søk).toBe("  Statistikk ");
+    expect(butikk.getState().visning.filter.prioritet).toBe("Høy");
+    butikk.getState().settSøk("");
+    expect(butikk.getState().visning.søk).toBe("");
+    expect(butikk.getState().visning.filter.prioritet).toBe("Høy");
+  });
+
+  it("en endring i søket kaller ikke lagring.skriv", () => {
+    const { s, butikk, skriv } = oppsettMedSpion();
+    butikk.getState().lastInn();
+    const dokument = butikk.getState().dokument;
+    butikk.getState().settSøk("kap");
+    butikk.getState().settSøk("");
+    expect(skriv).not.toHaveBeenCalled();
+    expect(s.skrivinger).toEqual([]);
+    expect(butikk.getState().dokument).toBe(dokument);
+  });
+
+  it("virker også med sperret skriving", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    butikk.getState().settSøk("kap");
+    expect(butikk.getState().visning.søk).toBe("kap");
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("nullstilles av «Slett alle data» (startvisning)", () => {
+    const { butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().settSøk("kap");
+    butikk.getState().slettAlleData();
+    expect(butikk.getState().visning.søk).toBe("");
+  });
+});
+
 describe("opprettOppgave og visning.utkast (1.6)", () => {
   const NÅ = new Date("2026-11-04T11:00:00.000Z");
   const UTKAST: Utkast = { ...TOMT_UTKAST, tekst: "  Lese kap. 4 ", prosjekt: "  " };
@@ -695,6 +752,7 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
     butikk.getState().nullstillFilter();
     expect(butikk.getState().visning).toEqual({
       filter: TOMT_FILTER,
+      søk: "",
       utkast: UTKAST,
       åpnetFraListe: false,
       snackbar: null,
@@ -1154,6 +1212,7 @@ describe("importer", () => {
     expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!)).toEqual(dokument);
     expect(butikk.getState().visning).toEqual({
       filter: TOMT_FILTER,
+      søk: "",
       utkast: null,
       åpnetFraListe: false,
       snackbar: null,

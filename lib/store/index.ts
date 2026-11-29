@@ -44,7 +44,7 @@ export type Tilstand = {
   skrivingSperret: boolean;
   /**
    * Det som vises, delt av Oppgaver og Kalender (AD-17). Lagres aldri og
-   * nullstilles ved omlasting. Søket (2.6) kommer hit senere. `utkast` er
+   * nullstilles ved omlasting. `søk` er teksten i søkefeltet (2.6). `utkast` er
    * skjemaet «Ny oppgave» som ikke er lagret ennå (1.6), eller `null`.
    * `åpnetFraListe` er satt når et kort i lista åpnet detaljen (1.7), så
    * lukking kan gå tilbake i historikken i stedet for å legge til en ny `/`.
@@ -54,6 +54,7 @@ export type Tilstand = {
    */
   visning: {
     filter: Filter;
+    søk: string;
     utkast: Utkast | null;
     åpnetFraListe: boolean;
     snackbar: Snackbar | null;
@@ -87,6 +88,8 @@ export type Tilstand = {
   settFilter(endring: Partial<Filter>): void;
   /** Fjerner etikett og alle valg fra filterarket (2.5). */
   nullstillFilter(): void;
+  /** Setter søketeksten slik den står i feltet (2.6). Lagres aldri. */
+  settSøk(søk: string): void;
   /** Setter eller tømmer utkastet til en ny oppgave (1.6). Lagres aldri. */
   settUtkast(utkast: Utkast | null): void;
   /**
@@ -154,7 +157,7 @@ export type Butikk = StoreApi<Tilstand>;
 
 /** Visningen ved start, og etter «Slett alle data» (3.6). Alltid et nytt objekt. */
 function startvisning(): Tilstand["visning"] {
-  return { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [], importert: false };
+  return { filter: TOMT_FILTER, søk: "", utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [], importert: false };
 }
 
 /**
@@ -310,6 +313,13 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
 
       nullstillFilter() {
         set({ visning: { ...get().visning, filter: TOMT_FILTER } });
+      },
+
+      // Søket er visning som filteret (AD-4): virker med sperret skriving og lagres aldri.
+      settSøk(søk) {
+        const { visning } = get();
+        if (visning.søk === søk) return;
+        set({ visning: { ...visning, søk } });
       },
 
       // Utkastet er visning som filteret: bare i minnet, aldri i dokumentet.
