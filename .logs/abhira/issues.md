@@ -87,7 +87,7 @@
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done` (løst 2026-11-29)
 - [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige
-- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — 4.3: avgjør vakt mot stille mock når `KI_MOCK=1` ved vanlig bruk
+- [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — 4.3: avgjør vakt mot stille mock når `KI_MOCK=1` ved vanlig bruk (løst 2026-11-29 i story 4.3: mocken ignoreres når `NODE_ENV=production`; `npm run dev` med `KI_MOCK=1` mocker fortsatt, akseptert av Sabrina)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — Lena legger til e2e for KI-bryteren med sperret skriving i `tests/e2e/personvern.spec.ts` (testhull fra gjennomgangen av 3.4)
 - [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — si fra til Sabrina (4.4): nye lagringsnøkler må også slettes av `slettAlt` (merknad fra gjennomgangen av 3.6) (løst 2026-11-29)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — idé (3.7): oppfordre til eksport før import, siden importen erstatter alt uten sikkerhetskopi
