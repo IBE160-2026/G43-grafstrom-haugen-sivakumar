@@ -2,7 +2,7 @@
 title: 'Story 4.4: KI-klient med tidsfrist og kallgrense'
 type: 'feature'
 created: '2026-11-29'
-status: 'ready-for-dev'
+status: 'done'
 baseline_commit: 'a0489e3cd53a0c2a6f690a9b8e4fd0b5098eee35'
 route: 'dispatch'
 story_key: '4-4-ki-klient-med-tidsfrist-og-kallgrense'
@@ -72,12 +72,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `lib/klokke.ts` -- ny eksport `millisekunder(): number` som gir `Date.now()` (beslutning 2).
-- [ ] `lib/ki/kallgrense.ts` -- `KALLGRENSE = { kall: 10, vinduMs: 60_000 }`, `lagKallgrense(nå: () => number = millisekunder)` med `prøv(): boolean`, som registrerer kallet bare når det er plass (beslutning 1), og én instans for fanen.
-- [ ] `lib/ki/klient.ts` -- `spørKi(forespørsel)` etter Always og matrisen.
-- [ ] `tests/lib/kallgrense.test.ts` -- vinduet med `vi.useFakeTimers()`: grensen, kall nr. 11, vinduet som glir (59 999 og 60 000 ms), og at stoppede kall ikke teller. Én test bruker standardklokka fra `lib/klokke.ts` med `vi.setSystemTime`.
-- [ ] `tests/lib/ki-klient.test.ts` -- hver rad i matrisen med `vi.stubGlobal("fetch", …)`, at `AbortSignal.timeout` kalles med `15000`, at `fetch` ikke kalles ved `kallgrense`, at `forslag` og `nyTid` bruker samme grense, og at `spørKi` aldri avviser.
-- [ ] `tests/lib/ki-grenser.test.ts` -- leser kildefilene: `/api/ki` står bare i `lib/ki/` (søk i `app/` utenom `app/api/`, `components/` og `lib/`), og `lib/ki/` importerer ikke `lib/store`, har ingen `console.`, `x-ki-mock`, `NEXT_PUBLIC_`, `localStorage`, `sessionStorage` eller `BroadcastChannel`.
+- [x] `lib/klokke.ts` -- ny eksport `millisekunder(): number` som gir `Date.now()` (beslutning 2).
+- [x] `lib/ki/kallgrense.ts` -- `KALLGRENSE = { kall: 10, vinduMs: 60_000 }`, `lagKallgrense(nå: () => number = millisekunder)` med `prøv(): boolean`, som registrerer kallet bare når det er plass (beslutning 1), og én instans for fanen.
+- [x] `lib/ki/klient.ts` -- `spørKi(forespørsel)` etter Always og matrisen.
+- [x] `tests/lib/kallgrense.test.ts` -- vinduet med `vi.useFakeTimers()`: grensen, kall nr. 11, vinduet som glir (59 999 og 60 000 ms), og at stoppede kall ikke teller. Én test bruker standardklokka fra `lib/klokke.ts` med `vi.setSystemTime`.
+- [x] `tests/lib/ki-klient.test.ts` -- hver rad i matrisen med `vi.stubGlobal("fetch", …)`, at `AbortSignal.timeout` kalles med `15000`, at `fetch` ikke kalles ved `kallgrense`, at `forslag` og `nyTid` bruker samme grense, og at `spørKi` aldri avviser.
+- [x] `tests/lib/ki-grenser.test.ts` -- leser kildefilene: `/api/ki` står bare i `lib/ki/` (søk i `app/` utenom `app/api/`, `components/` og `lib/`), og `lib/ki/` importerer ikke `lib/store`, har ingen `console.`, `x-ki-mock`, `NEXT_PUBLIC_`, `localStorage`, `sessionStorage` eller `BroadcastChannel`.
 
 **Acceptance Criteria:**
 - Given `lib/ki/`, when den kaller `/api/ki`, then er den eneste kode som gjør det, avbryter etter 15 s med `AbortSignal.timeout(15000)` og gir `reserve: tidsavbrudd` (NFR-12, AD-8), og den endrer aldri tilstand og importerer ikke butikken.
@@ -86,15 +86,43 @@ context:
 
 ## Implementation Notes
 
+- `lib/ki/klient.ts` eksporterer `spørKi` (bruker fanens `kallgrense`) og `lagSpørKi(grense)`, som testene bruker for å få et eget vindu per test. `TIDSFRIST_MS = 15_000`.
+- Lesingen av body-en kappløper mot signalet (`lesInnenFrist`), så fristen gjelder body-en også når `fetch` er stubbet. Annen feil under lesingen gir tom body, altså `ugyldig` ved 2xx og `api-feil` ellers.
+- Kallgrensen klemmer registrerte kall som ligger etter «nå» (klokka stilt tilbake) til «nå». Regelen er godkjent av Sabrina 2026-11-29, se «Klokka stilt tilbake» under Design Notes.
+- Kall som sendes men feiler (nettverk, tidsavbrudd), teller i vinduet, siden de ble sendt (beslutning 1).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-11-29): Blind Hunter (B), Edge Case Hunter (E) og Verification Gap (V). Diffen ble laget mot `HEAD` (`b1e4b3f`) og ikke mot `baseline_commit`, fordi commitene imellom er andres arbeid (4.2, 3.7 m.fl.).
+
+| # | Funn | Dom | Begrunnelse | Rute |
+|---|------|-----|-------------|------|
+| E1+E5 | `kallgrense.ts`: `s <= t` dropper alle kall i vinduet når klokka stilles litt tilbake, og testen dekker bare 1 time | low | Stemmer. Med 1 s tilbake tømmes vinduet, og 10 nye kall slipper gjennom. Rettes med én linje. | patch (rettet: tidspunktene klemmes til nå, og to tester er lagt til) |
+| E2 | `prøv()` står utenfor `try`, så en klokke som kaster gir avvisning | false | Standardklokka er `Date.now()` og kaster ikke. Bare testene injiserer klokker. | avvist |
+| E3 | Mangler `AbortSignal.timeout` i gamle nettlesere | low | Specen krever `AbortSignal.timeout(15000)`. Utfallet blir et ryddig `api-feil`. Lite sannsynlig, og retting gir ny gren. | avvist |
+| E4+B4 | Tidsavbrudd gjenkjennes på feilens form (`instanceof Error`, `TimeoutError`) | low | Moderne `fetch` avviser med `signal.reason`, en `DOMException` `TimeoutError` som er `instanceof Error`. Eldre motorer kan gi `api-feil`, men `RESERVETABELL` gir samme reserve, så studenten merker ingenting. | avvist |
+| V1 | Årsaken når body-lesingen feiler (ikke tidsavbrudd) sjekkes ikke | low | Forhåndsverifisert: testen «body-en feiler» sjekker bare `type`. | patch (rettet: to tester, 200 gir `ugyldig` og 500 gir `api-feil`) |
+| B1 | Kallet registreres før `fetch`, så noe som kaster synkront teller | false | Ekte `fetch` kaster ikke synkront. Feilede kall teller med vilje (beslutning 1). | avvist |
+| B2 | Mangler `client-only`, så en serverimport ville delt grensen | false | Ingen serverkode importerer `lib/ki/` (grep). Problemet er hypotetisk. | avvist |
+| B3 | Forespørselen valideres ikke før sending | low (maybe-false) | Typen sikres av TypeScript, og 4.5 bygger forespørselen i kjernen. I verste fall går ett kall med. | avvist |
+| B5 | Body-strømmen avbrytes ikke ved tidsavbrudd | false | `fetch` med `signal` avslutter body-strømmen når signalet avbryter (WHATWG fetch). | avvist |
+| B6 | Grensetesten dekker ikke `.js`, oppdelte strenger eller `require` | low | Kodebasen er TS/ESM. Lite sannsynlig, og retting gir mer kompleksitet. | avvist |
+| B7 | Regex for butikkimport treffer `@/lib/storage` | false | `@\/lib\/store` treffer ikke `@/lib/storage` (`stora` ≠ `store`). | avvist |
+| B8 | Testen av standardklokka beviser ikke at `millisekunder()` brukes | low | Stemmer, men retting krever modul-mock. Lite sannsynlig regresjon. | avvist |
+| B9 | Utestede grener i `passerForespørsel`, og gyldig body med ikke-2xx | false | `passerForespørsel` dekkes i `tests/kjerne/ki-kontrakt.test.ts` (20 treff). 400 med `reserve: ugyldig` viser at status alene ikke avgjør. | avvist |
+| B10 | Tidsavbrudd-stubben henger hvis signalet allerede er avbrutt | false | Signalet avbrytes aldri før kallet i testen. | avvist |
+| B11 | JSDoc for `millisekunder()` nevner én bruker | low | Stemmer. Rettes direkte i kommentaren. | patch (rettet) |
+
+Verifisering etter rettingene: `npm test` gir 706/706 grønne, `npm run lint` og `npm run typecheck` gir ingen feil, og grep-sjekken for `/api/ki` gir ingen treff.
 
 ## Design Notes
 
 - **Tidsavbrudd i test:** Node bruker interne tidtakere for `AbortSignal.timeout`, og dem styrer ikke `vi.useFakeTimers()`. Bruk `vi.spyOn(AbortSignal, "timeout")`, sjekk at den kalles med `15000`, og returner signalet fra en egen `AbortController`. Testen avbryter så med `new DOMException("…", "TimeoutError")`.
 - **Per fane, ikke per nettleser:** NFR-12 sier «per nettleser», men AD-8 bestemmer «per fane» uten lagring. Kommentaren i `kallgrense.ts` viser til AD-8.
 - **Rekkefølge:** klienten testes med stubbet `fetch` og trenger ikke ruta. Etter arbeidsmetoden i epics.md starter implementeringen likevel først når 4.2 er `done`.
+- **Klokka stilt tilbake (godkjent av Sabrina 2026-11-29):** når `millisekunder()` gir et tidspunkt før et registrert kall, settes det kallet til «nå» (`Math.min(s, t)`) i stedet for å droppes. Kallet teller da fortsatt, men høyst 60 s til. En liten tilbakestilling (f.eks. NTP-justering) slipper derfor ingen ekstra kall gjennom, og en stor tilbakestilling holder grensen stengt i høyst 60 s. Matrisen dekker ikke regelen, siden den kom etter gjennomgangen (funn E1+E5). Den testes i `tests/lib/kallgrense.test.ts`: «omgås ikke når klokka stilles 1 s tilbake» og «henger ikke fast når klokka stilles tilbake: åpner 60 s etter tilbakestillingen».
 
 ## Verification
 

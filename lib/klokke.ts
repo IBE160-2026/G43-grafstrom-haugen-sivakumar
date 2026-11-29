@@ -53,3 +53,8 @@ export function startVedlikehold(kjør: (nå: Date) => void): () => void {
 export function tidsstempel(): string {
   return new Date().toISOString();
 }
+
+/** Millisekunder siden epoken (`Date.now()`), for korte tidsmål der `nå` i butikken er for grov. */
+export function millisekunder(): number {
+  return Date.now();
+}
