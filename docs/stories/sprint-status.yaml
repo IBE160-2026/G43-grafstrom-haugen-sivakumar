@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-29-2026 22:40
+last_updated: 11-29-2026 23:05
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -52,7 +52,7 @@ development_status:
   2-3-arkiv-med-nedtelling: done  # godkjent av Lena 2026-11-29 (walkthrough + punkt 2 kjørt i testnettleser med skjermbilder)
   2-4-slette-en-oppgave: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk; Fullfør/Slett øverst i detaljen besluttet av Lena)
   2-5-filtrere-og-sortere: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk i nettleseren på mobil- og PC-bredde, alle fem punkter OK); spec godkjent av Stine 2026-11-28 (spec-2-5-…): flat liste ved Prioritet/Nyeste, ett valg per kategori i filterarket
-  2-6-søke-i-aktive-og-fullførte-oppgaver: review  # Lena går gjennom 2.6 (fordeling 2026-11-29); Abhira tar 2.6 (avklart med gruppa 2026-11-29); spec godkjent av Abhira 2026-11-29 (spec-2-6-…): søk ser bort fra filteret, aktive treff først, lupe bare på Oppgaver; implementert 2026-11-29 (kjerne/sok.ts, components/sokefelt.tsx), gjennomgått i bmad-build (9 funn rettet, 7 avvist); full e2e grønn (522 grønne, 34 hoppet over; 2 ustabile i avhuking/eksport-import grønne ved ny kjøring)
+  2-6-søke-i-aktive-og-fullførte-oppgaver: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk i nettleseren på mobil- og PC-bredde, alle seks punkter OK); Abhira tar 2.6 (avklart med gruppa 2026-11-29); spec godkjent av Abhira 2026-11-29 (spec-2-6-…): søk ser bort fra filteret, aktive treff først, lupe bare på Oppgaver; implementert 2026-11-29 (kjerne/sok.ts, components/sokefelt.tsx), gjennomgått i bmad-build (9 funn rettet, 7 avvist); full e2e grønn (522 grønne, 34 hoppet over; 2 ustabile i avhuking/eksport-import grønne ved ny kjøring)
   2-7-bør-prosjekter-i-innstillinger: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 3 funn rettet), se Review Findings i specen
   2-8-bør-seks-fargetemaer: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 1 funn rettet), se Review Findings i specen
   epic-2-retrospective: optional
