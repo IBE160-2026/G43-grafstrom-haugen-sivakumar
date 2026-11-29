@@ -21,6 +21,28 @@ context:
 
 </frozen-after-approval>
 
+### Review Findings
+
+Kodegjennomgang av `d80d434` (Abhira, 2026-11-29), fire lag: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor (ingen blokkerende brudd).
+
+- [x] [Review][Patch] Vitest for sperret skriving i `slettProsjekt` kan ikke feile: dokumentet har ingen oppgaver, og testen sjekker bare skrivinger [tests/lib/butikk.test.ts] — rettet: dokument med prosjektet etter sperret lesing, og `dokument` er uendret; feiler uten `redigerbart()`
+- [x] [Review][Patch] Ingen test for at fokus går til *neste* rads søppelbøtte etter sletting; testene sletter bare siste rad [tests/e2e/innstillinger.spec.ts] — rettet: e2e sletter midtraden av tre og venter fokus på raden under; feiler når rekkefølgen byttes
+- [x] [Review][Patch] Slettedialogen har ikke `aria-describedby`, så skjermlesere hører bare «Er du sikker?» og ikke hvor mange oppgaver som endres [components/innstillinger.tsx] — rettet: teksten er dialogens beskrivelse; e2e med `toHaveAccessibleDescription`
+
+**Avvist:**
+- Tomteksten vises mens dokumentet lastes (edge, blind) — false: `AppTilstand` viser skjelettet til dokumentet er lastet.
+- Forsvinner prosjektet mens dialogen er åpen, står det «0 oppgaver», og fokus går til første rad (edge, blind, auditor) — low: krever en annen fane i samme øyeblikk; rettingen er en ny vakt.
+- Fokusmålet etter siste sletting er en `div` uten navn (blind) — low: diven inneholder tomteksten, som leses opp.
+- Ingen butikktest for at «ibe160» står når «IBE160» slettes (blind) — low: eksakt likhet testes i `kjerne/prosjekter`.
+- Faste etiketter sammenlignes med store og små bokstaver (blind) — low: bevisst og testet (`erFastEtikett("skole") === false`).
+- Søppelbøtta har bare `hover`-stil (blind) — low: global `:focus-visible` gir fokusring.
+- Dialog- og knappestiler er kopiert fra `feilside.tsx` (blind, auditor) — carried #6: utsatt.
+- Lese-sperret-veien i UI er ikke testet (blind) — false: med sperret skriving finnes ingen prosjektrader (gap).
+- Tekstene står i komponenten, ikke i `kjerne/` (auditor) — low: `tekster.ts` gjelder Personvern og data.
+- E2e bruker 2 oppgaver, ikke 3 som i eksempelet (auditor) — false: flertall og entall er begge dekket.
+- `status: 'done'` i specen mot `review` i sprint-status (blind, auditor) — carried #9: false.
+- Kommentaren om sperret skriving i `slett()` beskriver en vei UI ikke når i dag (gap) — low: ufarlig.
+
 ## Implementation Notes
 
 - `kjerne/prosjekter.ts` (ny): `prosjektnavn(oppgaver)` og `antallMedProsjekt(oppgaver, navn)`. Sorterer med `Intl.Collator("nb")` med fast språk, så resultatet ikke avhenger av nettleseren. Navn sammenlignes nøyaktig (store og små bokstaver skilles), siden `slettProsjekt` også gjør det.

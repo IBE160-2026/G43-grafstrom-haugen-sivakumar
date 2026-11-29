@@ -344,16 +344,17 @@ test("et langt fornavn uten mellomrom gir ingen vannrett rulling ved 320 px", as
 const tema = (page: Page, navn: string) =>
   page.getByRole("group", { name: "Tema" }).getByRole("button", { name: navn, exact: true });
 
+const PASTELL: Record<string, string> = {
+  Blå: "rgb(169, 203, 242)",
+  Oransje: "rgb(249, 201, 162)",
+  Lilla: "rgb(205, 187, 238)",
+  Gul: "rgb(245, 227, 158)",
+  Grønn: "rgb(182, 226, 196)",
+  Rosa: "rgb(245, 191, 212)",
+};
+
 test("temavelgeren har seks prøver i egen pastell, og blå er valgt som standard", async ({ page }) => {
   await åpneInnstillinger(page);
-  const PASTELL: Record<string, string> = {
-    Blå: "rgb(169, 203, 242)",
-    Oransje: "rgb(249, 201, 162)",
-    Lilla: "rgb(205, 187, 238)",
-    Gul: "rgb(245, 227, 158)",
-    Grønn: "rgb(182, 226, 196)",
-    Rosa: "rgb(245, 191, 212)",
-  };
   await expect(page.getByRole("group", { name: "Tema" }).getByRole("button")).toHaveCount(6);
   for (const [navn, farge] of Object.entries(PASTELL)) {
     const knapp = tema(page, navn);
@@ -375,6 +376,10 @@ test("Rosa gjelder straks, har ring og hake, er lagret og gjelder fra første te
   await expect(tema(page, "Rosa")).toHaveAttribute("aria-pressed", "true");
   await expect(tema(page, "Blå")).toHaveAttribute("aria-pressed", "false");
   expect((await lagret(page))?.innstillinger.tema).toBe("rosa");
+  // Hver prøve beholder sin egen farge, også Blå, når appen har et annet tema.
+  for (const [navn, farge] of Object.entries(PASTELL)) {
+    await expect(tema(page, navn).locator("span"), navn).toHaveCSS("background-color", farge);
+  }
 
   // Bare den valgte prøven har hake og ring i accent-ink.
   await expect(tema(page, "Rosa").locator("svg")).toBeVisible();
@@ -486,6 +491,23 @@ test("prosjektlista viser brukte navn sortert, uten faste etiketter, og sletting
   const etter = await lagret(page);
   expect(etter?.oppgaver.map((o) => o.prosjekt)).toEqual(["IBE160", "IBE160", null, "Skole", null]);
   expect(etter?.oppgaver).toHaveLength(5);
+});
+
+test("sletter hun en midtrad, får neste rads søppelbøtte fokus", async ({ page }) => {
+  await leggInnÉnGang(page, {
+    ...nyttDokument(),
+    oppgaver: [oppgaveMed("a", "Alfa"), oppgaveMed("b", "Beta"), oppgaveMed("c", "Gamma")],
+  });
+  await åpneInnstillinger(page);
+  await expect(prosjekter(page).getByRole("listitem")).toHaveText(["Alfa", "Beta", "Gamma"]);
+  await prosjekter(page).getByRole("button", { name: "Slett Beta" }).click();
+  const dialog = page.getByRole("dialog", { name: "Er du sikker?" });
+  // Teksten er dialogens beskrivelse, så skjermlesere hører hva som skjer.
+  await expect(dialog).toHaveAccessibleDescription("Prosjektet «Beta» fjernes fra 1 oppgave. Oppgavene beholdes.");
+  await dialog.getByRole("button", { name: "Slett" }).click();
+  // Midtraden har naboer på begge sider; fokus går til den under.
+  await expect(prosjekter(page).getByRole("listitem")).toHaveText(["Alfa", "Gamma"]);
+  await expect(prosjekter(page).getByRole("button", { name: "Slett Gamma" })).toBeFocused();
 });
 
 test("sletter hun det siste prosjektet, får lista fokus og tomteksten vises", async ({ page }) => {

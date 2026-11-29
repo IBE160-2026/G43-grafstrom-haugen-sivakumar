@@ -395,7 +395,15 @@ describe("slettProsjekt med faste etiketter og sperret skriving", () => {
     expect(butikk.getState().dokument).toBeNull();
     s.kastVedLes = true;
     butikk.getState().lastInn();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    // Et dokument med prosjektet, så bare `redigerbart()` kan stoppe kommandoen.
+    const [mal] = fulltDokument().oppgaver;
+    butikk.setState({
+      dokument: { ...nyttDokument(), oppgaver: [{ ...mal, id: "a", prosjekt: "IBE160", ventendeKall: null }] },
+    });
+    const før = butikk.getState().dokument;
     butikk.getState().slettProsjekt("IBE160");
+    expect(butikk.getState().dokument).toBe(før);
     expect(s.skrivinger).toEqual([]);
   });
 });

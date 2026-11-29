@@ -202,6 +202,7 @@ function Prosjekter() {
   const dialog = useRef<HTMLDialogElement>(null);
   const avbryt = useRef<HTMLButtonElement>(null);
   const tittel = useId();
+  const beskrivelse = useId();
 
   useEffect(() => {
     if (valgt === null || dialog.current?.open) return;
@@ -273,13 +274,14 @@ function Prosjekter() {
       <dialog
         ref={dialog}
         aria-labelledby={tittel}
+        aria-describedby={beskrivelse}
         onClose={() => settValgt(null)}
         className="m-auto w-[calc(100%-2*var(--margin-mobile))] max-w-md rounded-xl bg-surface-raised p-6 text-text-primary shadow-dialog backdrop:bg-black/50"
       >
         <h2 id={tittel} className="text-title">
           Er du sikker?
         </h2>
-        <p className="mt-2">
+        <p id={beskrivelse} className="mt-2">
           Prosjektet «{valgt}» fjernes fra {antall} {antall === 1 ? "oppgave" : "oppgaver"}.
           Oppgavene beholdes.
         </p>
