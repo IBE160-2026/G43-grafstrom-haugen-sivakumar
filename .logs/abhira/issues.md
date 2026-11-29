@@ -60,7 +60,7 @@
 - [x] 2026-11-26 [story-1-3-butikk-og-klokke](981-2026-11-26-21-30-00-story-1-3-butikk-og-klokke.md) — si fra til Lena: rammen i 1.4 skal ligge inni `AppTilstand` under banneret, og feilside/dialog/banner trenger farger, fokusring og varselfarge på *Slett alt* (løst 2026-11-28: bekreftet i gjennomgangen av 1.4)
 - [ ] 2026-11-26 [story-1-3-butikk-og-klokke](981-2026-11-26-21-30-00-story-1-3-butikk-og-klokke.md) — si fra til Sabrina: `LAGRINGSBANNER` og `FEILSIDE` er lagt til i `kjerne/tekster.ts` med regler i testen hennes
 - [x] 2026-11-28 [bytte-api-nokkel](980-2026-11-28-01-11-20-bytte-api-nokkel.md) — ny `ANTHROPIC_API_KEY` utløper i slutten av desember 2026; bekreft datoen i konsollen og bytt nøkkel før den går ut (løst 2026-11-29: datoen bekreftet, slutten av desember er etter innleveringen 15.12, så nøkkelen trenger ikke byttes)
-- [ ] 2026-11-28 [bytte-api-nokkel](980-2026-11-28-01-11-20-bytte-api-nokkel.md) — bekreft at kontoen har kreditt med en ekte KI-forespørsel i appen
+- [x] 2026-11-28 [bytte-api-nokkel](980-2026-11-28-01-11-20-bytte-api-nokkel.md) — bekreft at kontoen har kreditt med en ekte KI-forespørsel i appen (løst 2026-11-29: kontoen har ikke kreditt, se [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md))
 - [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — i story 1.7: lista får 436 px ved 1024 px (ikke 484 px som specen for 1.4 sier) (løst 2026-11-28: tatt hensyn til i 1.7 (panelet ved siden av lista))
 - [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — e2e får tidsavbrudd ved parallell kjøring på denne maskinen; vurder `workers` eller `navigationTimeout` i `playwright.config.ts` (løst 2026-11-29: `workers: 2` i `playwright.config.ts`, se [playwright-workers](965-2026-11-29-17-10-00-playwright-workers.md))
 - [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — gå gjennom Lenas story 1.8 (løst 2026-11-29)
@@ -100,3 +100,6 @@
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — Lena går gjennom story 2.6 før den settes til `done` (løst 2026-11-29: godkjent av Lena (3edf0d9))
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — fristen på treffkortet er «4. nov» uten punktum, matrisen i spec 2.6 skriver «4. nov.»; ta det opp i gjennomgangen (løst 2026-11-29: Lena godkjente 2.6 uten å kreve endring)
 - [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — `avhuking.spec.ts:474` og `eksport-import.spec.ts:206` er ustabile ved full e2e-kjøring
+- [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — få kreditt på Anthropic-kontoen (spurt faglærer; ellers minstebeløp, automatisk påfylling av)
+- [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — kjør det ekte kallet for 4.3 på nytt og før resultatet i spec 4.3
+- [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12
