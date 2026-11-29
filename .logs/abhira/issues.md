@@ -95,3 +95,4 @@
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — 4.7: skriv spec når spec 4.6 er godkjent; implementer når 4.6 er `done`
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — vurder egen feilmelding for en ekte dato før 2000-01-01 (krever ny tekst i `kjerne/tekster.ts`)
+- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — implementer 2.6 i en ny `bmad-build`-økt (spec `ready-for-dev`)
