@@ -82,3 +82,5 @@
 - [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — *Slett* står øverst ved *Fullfør*, mockupen har den nederst; sjekk i gjennomgangen
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — send statusmeldingen til gruppa (Lena: 2.2–2.4; Sabrina: hjelp med 4.2; alle: 5 testbrukere innen 1.12) (løst 2026-11-29)
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — gå gjennom Lenas 3.2, deretter Bør-storyene 2.7 og 2.8 (løst 2026-11-29)
+- [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere
+- [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — 3.4 må være ferdig før brukertesten 10.12, ellers trengs en annen vei ved nei til KI
