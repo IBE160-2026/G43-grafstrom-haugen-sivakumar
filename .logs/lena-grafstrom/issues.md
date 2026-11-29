@@ -26,4 +26,6 @@
 - [ ] 2026-11-29 [gjennomgang-story-1-7](987-2026-11-29-01-59-09-gjennomgang-story-1-7.md) — si fra til Abhira at 1.7 er godkjent (også mørk modus), så hun kan lukke punktene sine
 - [x] 2026-11-29 [gjennomgang-story-1-7](987-2026-11-29-01-59-09-gjennomgang-story-1-7.md) — gå gjennom Abhiras story 2.2 (huke av og angre) (løst 2026-11-29: godkjent av Lena, commit 493bb52)
 - [ ] 2026-11-29 [gjennomgang-story-2-2](986-2026-11-29-13-24-55-gjennomgang-story-2-2.md) — si fra til Abhira at 2.2 er godkjent
-- [ ] 2026-11-29 [gjennomgang-story-2-2](986-2026-11-29-13-24-55-gjennomgang-story-2-2.md) — gå gjennom Abhiras story 2.3 (arkiv med nedtelling) og 2.4 (slette en oppgave)
+- [x] 2026-11-29 [gjennomgang-story-2-2](986-2026-11-29-13-24-55-gjennomgang-story-2-2.md) — gå gjennom Abhiras story 2.3 (arkiv med nedtelling) og 2.4 (slette en oppgave) (2.3 løst 2026-11-29: godkjent av Lena, commit 80022b7; 2.4 flyttet til eget punkt)
+- [ ] 2026-11-29 [gjennomgang-story-2-3](985-2026-11-29-14-01-20-gjennomgang-story-2-3.md) — si fra til Abhira at 2.3 er godkjent
+- [ ] 2026-11-29 [gjennomgang-story-2-3](985-2026-11-29-14-01-20-gjennomgang-story-2-3.md) — gå gjennom Abhiras story 2.4 (slette en oppgave)
