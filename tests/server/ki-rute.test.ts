@@ -1,8 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/ki/route";
+import { hentClaudeSvar } from "@/server/claude";
 import { kiSvarSkjema } from "@/kjerne/ki-kontrakt";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
 import ugyldig from "@/tests/ki-testsett/mock/ugyldig.json";
+
+vi.mock("@/server/claude", async (importOriginal) => {
+  const ekte = await importOriginal<typeof import("@/server/claude")>();
+  return { ...ekte, hentClaudeSvar: vi.fn(ekte.hentClaudeSvar) };
+});
 
 const utdrag = {
   oppgave: { tekst: "Les kapittel 3", frist: "2026-11-06" },
@@ -47,6 +53,7 @@ const konsoll = ["log", "info", "warn", "error", "debug"] as const;
 
 beforeEach(() => {
   vi.stubEnv("KI_MOCK", "1");
+  vi.mocked(hentClaudeSvar).mockReset();
   for (const metode of konsoll) vi.spyOn(console, metode);
 });
 
@@ -194,6 +201,7 @@ describe("POST /api/ki: uten KI_MOCK", () => {
     "gir reserve: ingen-nokkel og ignorerer x-ki-mock %j",
     async (mock) => {
       vi.stubEnv("KI_MOCK", "");
+      vi.stubEnv("ANTHROPIC_API_KEY", "");
       const svar = await POST(forespørsel({ mock }));
       expect(svar.status).toBe(200);
       expect(await les(svar)).toEqual({ type: "reserve", årsak: "ingen-nokkel" });
@@ -202,8 +210,57 @@ describe("POST /api/ki: uten KI_MOCK", () => {
 
   it("bare KI_MOCK=1 slår på mocken", async () => {
     vi.stubEnv("KI_MOCK", "true");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
     const svar = await POST(forespørsel());
     expect(await les(svar)).toEqual({ type: "reserve", årsak: "ingen-nokkel" });
+  });
+});
+
+describe("POST /api/ki: mock og Claude", () => {
+  it("KI_MOCK=1 med nøkkel bruker mocken og kaller ikke Claude", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-test");
+    // Svikter vakten, når testen likevel aldri nettet.
+    vi.mocked(hentClaudeSvar).mockResolvedValueOnce({
+      type: "reserve",
+      årsak: "api-feil",
+    });
+    const svar = await POST(forespørsel());
+    expect(await les(svar)).toMatchObject({ type: "ok" });
+    expect(hentClaudeSvar).not.toHaveBeenCalled();
+  });
+
+  it("NODE_ENV=production ignorerer KI_MOCK og x-ki-mock", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const svar = await POST(forespørsel({ mock: "ugyldig" }));
+    expect(svar.status).toBe(200);
+    expect(await les(svar)).toEqual({ type: "reserve", årsak: "ingen-nokkel" });
+    expect(hentClaudeSvar).toHaveBeenCalledTimes(1);
+  });
+
+  it("NODE_ENV=production med nøkkel bruker Claude, ikke x-ki-mock", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-test");
+    vi.mocked(hentClaudeSvar).mockResolvedValueOnce({
+      type: "svar",
+      svar: gyldig.svar,
+    });
+    const svar = await POST(forespørsel({ mock: "tomt" }));
+    expect(svar.status).toBe(200);
+    expect(await les(svar)).toMatchObject({ type: "ok", felt: gyldig.svar.felt });
+    expect(hentClaudeSvar).toHaveBeenCalledTimes(1);
+  });
+
+  it("Claude-grenen får forespørselen og signalet", async () => {
+    vi.stubEnv("KI_MOCK", "");
+    vi.mocked(hentClaudeSvar).mockResolvedValueOnce({
+      type: "svar",
+      svar: gyldig.svar,
+    });
+    const request = forespørsel();
+    const svar = await POST(request);
+    expect(await les(svar)).toMatchObject({ type: "ok", felt: gyldig.svar.felt });
+    expect(hentClaudeSvar).toHaveBeenCalledWith(ALLE_FELT, request.signal);
   });
 });
 

@@ -4,7 +4,7 @@
   summary: (Løst i story 1.2.) Fjern `passWithNoTests` i `vitest.config.mts` og `--pass-with-no-tests` i `test:e2e` når første test finnes i hver mappe. Begge flaggene er fjernet.
   evidence: Med flaggene gikk `npm test` og `npm run test:e2e` grønt selv om en feil glob eller mappe gjorde at ingen tester ble kjørt.
 - source_spec: `docs/stories/spec-1-1-gjor-prosjektet-klart-etter-arkitekturen.md`
-  summary: (Delvis løst i story 4.2: `/api/ki` sjekker `KI_MOCK` før alt annet som har med KI å gjøre. Resten er ført som egen oppføring.) Sørg i story 4.2/4.3 for at mock-KI sjekkes før nøkkelen brukes, og at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (uverifisert, middels).
+  summary: (Løst i story 4.3 med beslutning B: mocken brukes bare når `KI_MOCK === "1"` og `NODE_ENV !== "production"`. `npm run dev` med `KI_MOCK=1` i `.env.local` mocker fortsatt; akseptert av Sabrina, `.env.example` sier at variabelen bare er for tester.) Sørg i story 4.2/4.3 for at mock-KI sjekkes før nøkkelen brukes, og at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (uverifisert, middels).
   evidence: Playwrights dev-server laster `.env.local` med `ANTHROPIC_API_KEY`; garantien om at e2e aldri bruker ekte Claude hviler på rekkefølgen i `server/`. Avgjøres når ruta og mocken bygges.
 - source_spec: `docs/stories/spec-1-1-gjor-prosjektet-klart-etter-arkitekturen.md`
   summary: Vurder en automatisk sjekk av at `dev` og `start` bare lytter på 127.0.0.1.
@@ -71,7 +71,7 @@
   summary: (Løst i gjennomgangen av 4.1 2026-11-29: `passerForespørsel` krever nå at hvert ønsket felt står nøyaktig ett sted, og `kontrollerModellsvar` i spec 4.2 legger manglende felt i `forkastet`.) Story 4.2 må flytte ønskede felt som mangler i modellsvaret over til `forkastet`. `passerForespørsel` godtar et ønsket felt som verken står i `felt` eller `forkastet` ("høyst ett av stedene"), og da får feltet heller ikke noe reserveforslag.
   evidence: Uverifisert (medium). Om dette er et reelt problem, avgjøres av hvordan 4.2 bygger `ok`-svaret: får hvert ønsket felt alltid enten en verdi eller en plass i `forkastet`? En test i 4.2 der modellen utelater et ønsket felt, vil vise det.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
-  summary: `modellsvarSkjema` krever både `felt` og `økter` og avviser `null`. Mangler den ene nøkkelen i et svar, faller hele svaret til reserve, i stedet for at felt forkastes ett og ett (FR-14).
+  summary: (Løst i story 4.3: `zodOutputFormat(modellsvarSkjema)` gir `required: ["felt", "økter"]` uten nullable verdier, så strukturert utdata gir alltid begge nøklene. Testet i `tests/server/claude.test.ts`.) `modellsvarSkjema` krever både `felt` og `økter` og avviser `null`. Mangler den ene nøkkelen i et svar, faller hele svaret til reserve, i stedet for at felt forkastes ett og ett (FR-14).
   evidence: Uverifisert (medium). Story 4.3 må bekrefte at strukturert utdata (`zodOutputFormat`) alltid gir begge nøklene uten `null`, eller gjøre skjemaet mildere med `.default()` eller `.nullish()`.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: Kommentaren øverst i `kjerne/reserve.ts` sier at `ki-kontrakt.ts` «finnes ikke ennå», og at 4.1 bør importere `Feltnavn` derfra. Den er nå utdatert: 4.1 har `FELTNAVN` med typesjekk begge veier.
@@ -96,13 +96,13 @@
   summary: Story 4.5 må avgjøre om `nyTid` og forslag med økter skal sendes når fristen er passert. `lagUtdrag` gir da ingen periode og tomme `hendelser` og `opptatt`.
   evidence: Triage #11 i spec 4.1 overlot dette til 4.5 uten at det ble ført opp her.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
-  summary: Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
+  summary: (Prompt-delen løst i story 4.3: `server/systemprompt.ts` sier at en hendelse kan ha `dato` dagen før `periode.fra`. Overlappsjekken i 6.5 gjenstår.) Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
   evidence: `iPerioden` i `kjerne/utdrag.ts` tar med hendelser og økter fra i går som slutter i dag. Kode som krever at alt ligger i perioden, ville forkaste dem.
 
 ## Deferred from: code review of spec-4-2-serverrute-med-mock-ki (2026-11-29)
 
 - source_spec: `docs/stories/spec-4-2-serverrute-med-mock-ki.md`
-  summary: Sørg for at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (resten av punktet fra spec-1-1). `/api/ki` bruker mock så lenge `KI_MOCK === "1"`, også ved `npm run dev` eller `npm start` med `KI_MOCK=1` i `.env.local`.
+  summary: (Løst i story 4.3 med beslutning B: mocken brukes bare når `KI_MOCK === "1"` og `NODE_ENV !== "production"`. `npm run dev` med `KI_MOCK=1` i `.env.local` mocker fortsatt; akseptert av Sabrina, `.env.example` sier at variabelen bare er for tester.) Sørg for at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (resten av punktet fra spec-1-1). `/api/ki` bruker mock så lenge `KI_MOCK === "1"`, også ved `npm run dev` eller `npm start` med `KI_MOCK=1` i `.env.local`.
   evidence: Uverifisert (middels). Intent i 4.2 sa bare `KI_MOCK === "1"`. Avgjøres i 4.3, for eksempel med en vakt på `NODE_ENV` eller ved at Playwright setter variabelen bare for sin egen dev-server. En test som starter ruta med `KI_MOCK=1` uten testmiljø, vil vise det.
 - source_spec: `docs/stories/spec-4-2-serverrute-med-mock-ki.md`
   summary: Like eller overlappende økter i samme modellsvar slipper gjennom både `kontrollerModellsvar` og `kontrollerØktforslag`.

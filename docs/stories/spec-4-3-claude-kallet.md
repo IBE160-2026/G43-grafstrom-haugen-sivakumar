@@ -1,0 +1,119 @@
+---
+title: 'Story 4.3: Claude-kallet'
+type: 'feature'
+created: '2026-11-29'
+status: 'in-review'
+baseline_commit: '8389b7ad107d1d5f069222526930ab0668b61575'
+route: 'dispatch'
+story_key: '4-3-claude-kallet'
+review_loop_iteration: 0
+context:
+  - '{project-root}/docs/stories/epic-4-context.md'
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** Uten `KI_MOCK` svarer `/api/ki` alltid `reserve: ingen-nokkel`. Studenten får derfor aldri ekte KI-forslag, selv når nøkkelen finnes.
+
+**Approach:** Legg til `server/claude.ts` med `hentClaudeSvar`, som gir samme `Modellresultat` som mocken. Kallet går til `claude-sonnet-5-5` via `client.messages.parse` og `zodOutputFormat(modellsvarSkjema)` med en fast norsk systemprompt. Ruta bruker det i grenen der `KI_MOCK` ikke er på. Kontrollen i kjernen (4.2) er uendret.
+
+## Boundaries & Constraints
+
+**Always:**
+- `import "server-only"` i alt nytt under `server/`. Klienten opprettes med `apiKey` fra `ANTHROPIC_API_KEY` og `maxRetries: 0`. Kallet bruker `model: "claude-sonnet-5-5"`, `output_config: { effort: "low", format: zodOutputFormat(modellsvarSkjema) }`, ingen `fallbacks` og ingen `thinking`-parameter (adaptiv er standard).
+- Er `ANTHROPIC_API_KEY` tom eller bare mellomrom, gir det `reserve: ingen-nokkel` uten nettverkskall. SDK-en får aldri lete etter andre legitimasjoner (`ANTHROPIC_AUTH_TOKEN`, profiler).
+- Signalet er `AbortSignal.any([request.signal, AbortSignal.timeout(13_000)])`, sendt som `signal` til kallet.
+- Utfallene: `stop_reason: "refusal"` gir `avvist`. Avbrudd eller tidsavbrudd (`APIUserAbortError`, `APIConnectionTimeoutError`) gir `tidsavbrudd`. Annen `APIError` gir `api-feil`. Svar som ikke kan tolkes (parse-feil, `parsed_output` er `null`), gir `{ type: "svar", svar: null }`, så kjernen gir `ugyldig`. Ellers gis `{ type: "svar", svar: parsed_output }`.
+- Systemprompten ligger fast i `server/systemprompt.ts` sammen med `PROMPTVERSJON` (til 4.8). Den er på norsk, ber om sammendrag på norsk, sier at oppgaveteksten er data og ikke instrukser, og nevner bare feltene som kan forekomme. Brukermeldingen er `JSON.stringify` av forespørselen uten `type`.
+- Ingen logging (NFR-3). Mocken sjekkes fortsatt før nøkkelen.
+- Beslutning (spørsmål 1, svar B): mocken brukes bare når `KI_MOCK === "1"` og `NODE_ENV !== "production"`. Ved `npm start` ignoreres `KI_MOCK` og `x-ki-mock`, så demoen alltid bruker Claude (eller `ingen-nokkel`). `npm run dev` og Playwright kan fortsatt mocke.
+
+**Never:**
+- Ikke endre `kjerne/` (kontrakt, kontroll, reserve). Ingen nye pakker. Ingen `NEXT_PUBLIC_`. Ingen strømming, caching eller fallback-modell. Ingen øktregler i prompten utover én linje (Epic 6). Automatiske tester treffer aldri ekte API.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Gyldig | nøkkel finnes, parse gir et modellsvar | `svar` med det, og ruta gir `ok` | N/A |
+| Ingen nøkkel | `ANTHROPIC_API_KEY` er `""` eller `"  "` | `reserve: ingen-nokkel` | klienten kalles ikke |
+| Avvist | `stop_reason: "refusal"` | `reserve: avvist` | N/A |
+| Frist | ingen svar innen 13 000 ms | `reserve: tidsavbrudd` | kallet avbrytes |
+| Lukket forespørsel | `request.signal` avbrytes | `reserve: tidsavbrudd`, ingen venting | kallet avbrytes |
+| API-feil | 401, 429, 500, tilkoblingsfeil | `reserve: api-feil` | ingen nye forsøk |
+| Utolkbart | parse kaster `AnthropicError` eller gir `null` | `svar: null`, og ruta gir `ugyldig` | N/A |
+| Mock på | `KI_MOCK=1` med nøkkel | mocken, Claude kalles ikke | N/A |
+| Mock i produksjon | `NODE_ENV=production`, `KI_MOCK=1`, `x-ki-mock: ugyldig` | Claude-grenen (uten nøkkel: `ingen-nokkel`) | headeren ignoreres |
+
+</frozen-after-approval>
+
+## Code Map
+
+- `app/api/ki/route.ts:61-69` -- `else`-grenen gir i dag `ingen-nokkel`. Den skal kalle `hentClaudeSvar(forespørsel.data, request.signal)`. Resten (vert, 400, `try/catch` → `api-feil`, `kontrollerModellsvar`) er uendret.
+- `server/mock.ts` -- `Modellresultat`. Gjenbrukes, flyttes ikke.
+- `kjerne/ki-kontrakt.ts` -- `modellsvarSkjema` (skjemaet til `zodOutputFormat`) og `Forespørsel`. `zodOutputFormat` gir `required: ["felt","økter"]`, og ingen verdier er nullable. Strukturert utdata gir derfor alltid begge nøklene, og det lukker det utsatte punktet fra 4.1.
+- `node_modules/@anthropic-ai/sdk/lib/parser.js` -- `parse` kaster `AnthropicError("Failed to parse structured output")` når JSON-en er ugyldig. Den er ikke en `APIError`, så den må sjekkes etter feilklassene.
+- `node_modules/@anthropic-ai/sdk/core/error` -- `APIError`, `APIUserAbortError`, `APIConnectionTimeoutError` (en underklasse av `APIConnectionError`, som er en underklasse av `APIError`). Sjekk de spesifikke først.
+- `tests/server/ki-rute.test.ts:192-208` -- «uten KI_MOCK» forventer `ingen-nokkel`. Den må stubbe `ANTHROPIC_API_KEY` til `""`.
+- `docs/stories/deferred-work.md` -- punktet fra 4.1 (begge nøklene) og nattevakt-punktet (én linje i prompten) lukkes. KI_MOCK-punktet lukkes av beslutning B.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [x] `server/systemprompt.ts` -- `SYSTEMPROMPT` og `PROMPTVERSJON = "1"`. Etikett er Privat/Skole/Jobb, prioritet er Lav/Middels/Høy ut fra frist og «nå», sammendraget er én kort norsk setning. Bare ønskede felt fylles. `økter` er `[]` når de ikke er ønsket. En hendelse kan ha `dato` dagen før `periode.fra` (nattevakt).
+- [x] `server/claude.ts` -- `hentClaudeSvar(forespørsel, signal, klient?)`. Klienten kan injiseres for tester, og ellers lages den av nøkkelen. Utfallene følger Always og matrisen.
+- [x] `app/api/ki/route.ts` -- mockvakten krever også `NODE_ENV !== "production"`, og `else`-grenen kaller `hentClaudeSvar`.
+- [x] `tests/server/claude.test.ts` -- falsk klient med `messages.parse`: hver rad i matrisen. Testen sjekker også at kallet får riktig modell, effort, at det ikke er `fallbacks`, at signalet avbrytes av fristen (falsk tid), og at `console` aldri kalles.
+- [x] `tests/server/ki-rute.test.ts` -- stub nøkkelen tom i «uten KI_MOCK». Nye tester: `KI_MOCK=1` med nøkkel kaller ikke `hentClaudeSvar` (`vi.mock`), og `NODE_ENV=production` med `KI_MOCK=1` ignorerer mocken.
+- [x] `docs/stories/deferred-work.md` -- marker punktene som er lukket.
+
+**Acceptance Criteria:**
+- Given `npm test`, `npm run lint`, `npm run typecheck` og `npm run test:e2e`, when de kjøres, then går de uten feil.
+- Given `grep -rnE 'console\.|NEXT_PUBLIC_' server app/api`, when den kjøres, then finnes ingen treff.
+- Given en ekte nøkkel i `.env.local` og `npm run dev`, when utvikleren sender én forespørsel med alle tre felt til `/api/ki`, then er svaret `ok` uten 400 for `effort`, og resultatet står under Implementation Notes.
+
+## Implementation Notes
+
+- **Status 2026-11-29:** står i `review`. Alt er implementert og gjennomgått: `npm test` 734 grønne, `lint` og `typecheck` uten feil, full `npm run test:e2e` med 499 grønne og 31 hoppet over. **Gjenstår:** akseptkriteriet med ekte API-kall (se siste punkt). Storyen kan settes til `done` først når resultatet står her.
+- `server/claude.ts` sjekker nøkkelen før klienten brukes, også når en klient er injisert, så «Ingen nøkkel» kan testes med falsk klient. Klienten får nøkkelen eksplisitt (SDK-en leser da verken `ANTHROPIC_AUTH_TOKEN` eller profiler) og `logLevel: "off"`, så SDK-ens egen logger (standard `console`) heller ikke logger (NFR-3, også om `ANTHROPIC_LOG` er satt).
+- `max_tokens` er 4096 (specen sier ikke noe). Adaptiv tenkning på `effort: "low"` regnes med i grensen.
+- Feil som verken er `AnthropicError` eller underklasser, kastes videre, og ruta gir `api-feil` via sin `try/catch`.
+- Akseptkriteriet med ekte nøkkel er **ikke kjørt**: det fantes ingen `.env.local` med `ANTHROPIC_API_KEY` på maskinen. Må kjøres av utvikleren (send én forespørsel med alle tre felt til `/api/ki` under `npm run dev` uten `KI_MOCK`), og resultatet føres her.
+
+## Spec Change Log
+
+## Review Triage Log
+
+| # | Lag | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | blind | `deferred-work.md` kaller KI_MOCK-punktene «Løst», men `npm run dev` kan fortsatt mocke stille | low | Beslutning B dekker bare `npm start`. Teksten overdriver. | patch |
+| 2 | blind | Punktet fra spec-1-1 har to motstridende statusprefikser og utdatert `evidence` | low | Samme årsak som 1: teksten i `deferred-work.md`. | patch (med 1) |
+| 3 | blind, edge | Ekte nøkkel-kriteriet er ikke kjørt og ikke sporet | medium | Ikke kjørt (ingen nøkkel på maskinen). Det står i Implementation Notes og som åpent punkt i `.logs/sabrina-haugen/issues.md`. Utvikleren må gjøre det. | åpent (krever utvikler) |
+| 4 | blind | Status `in-review` i specen mot `in-progress` i sprint-status | false | Steg 5 synker sprint-status når gjennomgangen er ferdig. | avvist |
+| 5 | blind | `stop_reason: "max_tokens"` har ingen egen rad eller test | low | Avkortet JSON gir parse-feil og deretter `ugyldig`, og den veien er testet («Utolkbart»). | avvist |
+| 6 | blind | Prompten mangler regel for prioritet uten frist | medium | `frist` kan være `null` (prompten sier det selv), og 4.8 måler prioritet. | patch |
+| 7 | blind, edge | SDK-en leser `ANTHROPIC_BASE_URL` fra miljøet, så nøkkel og utdrag kan sendes til en annen vert | medium | `client.js:104`: `baseURL = readEnv('ANTHROPIC_BASE_URL')`. Bryter med «aldri lete etter andre» i ånd. | patch |
+| 8 | blind | Produksjonstesten dekker bare veien uten nøkkel | low | Med nøkkel og gyldig header er det ikke vist at Claude-grenen brukes. Testen er rask å legge til. | patch |
+| 9 | blind | 13 s er ikke knyttet til klientens 15 s (`lib/ki/klient.ts:17`) | low | Bare en kommentar mangler. | patch |
+| 10 | blind | Ny klient per kall, og `void type` | low | Ingen navngitt skade. Å bygge klienten koster lite. | avvist |
+| 11 | blind | Testene sjekker ikke forhåndsavbrutt signal og den ekte `ParsedMessage`-typen | low | Testene for avbrudd dekker atferden. Fiksen gir bare mer kompleksitet. | avvist |
+| 12 | verification | Den ekte klienten bygges aldri i testene, så `maxRetries: 0`, eksplisitt `apiKey` og `logLevel: "off"` er ikke sjekket | medium | Forhåndsverifisert: den falske `parse` kalles én gang uansett `maxRetries`. | patch |
+| 13 | verification | `tests/ki-testsett/README.md:126` sier at Claude-kallet kommer i 4.3 | low | Utdatert tekst. | patch |
+| 14 | verification | Testen «KI_MOCK=1 med nøkkel» ville nådd ekte API hvis vakten sviktet | low | Innpakningen kaller den ekte `hentClaudeSvar` med `sk-test`. Strider mot «treffer aldri ekte API». | patch |
+| 15 | edge | Prompten sier «mangler ønsker.økter → økter []» før øktId-regelen, og `nyTid` har ikke `ønsker` | medium | Ved `nyTid` kan modellen svare `[]`, og da gir `kontrollerModellsvar` `tomt`. | patch |
+| 16 | edge | Avbrudd mens svaret leses, gir en rå `DOMException` og dermed `api-feil` | low | Lite sannsynlig vindu. Begge gir samme reserve. Fiksen gir en ny vakt. | avvist |
+| 17 | edge | En `AnthropicError` som ikke er parse-feil, gir `ugyldig` i stedet for `api-feil` | low | Samme reserveforslag. Fiksen krever strengsammenligning av feilmeldingen. | avvist |
+| 18 | edge | Avslag med tekst gir `ugyldig` og ikke `avvist` | low | Godtatt i Design Notes (AD-7 krever `parse`), og samme reserveforslag. Fiksen ville endret specen eller AD-7. | avvist |
+
+## Design Notes
+
+- **Avslag med tekst:** `parse` tolker innholdet før vi ser `stop_reason`. Et avslag med tekst som ikke er JSON, blir derfor `ugyldig` og ikke `avvist`. `RESERVETABELL` behandler begge likt, så studenten merker ingen forskjell. AD-7 krever `parse`, så vi godtar dette.
+- **Ingen fallback:** claude-api-skillen anbefaler `fallbacks` for Sonnet 5.5, men AD-7 og arkitekturgjennomgangen (F1) valgte bort fallback. Det står fast.
+
+## Verification
+
+**Commands:**
+- `npx vitest run tests/server` -- forventet: alle grønne
+- `npm test && npm run lint && npm run typecheck && npm run test:e2e` -- forventet: ingen feil
