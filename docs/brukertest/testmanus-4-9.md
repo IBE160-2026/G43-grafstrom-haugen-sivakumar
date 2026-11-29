@@ -14,7 +14,7 @@ Fra suksesskriteriene og motmålet i PRD-en:
 ## Før testen
 
 **Appen**
-- Story 4.7 og 3.3 må være ferdige: KI-forslag (med reserveløsning) og førstegangsoppsettet. 3.4 trengs hvis en testbruker sier nei til KI (se «Hvis hun sier nei» under).
+- Story 4.7 og 3.3 må være ferdige: KI-forslag (med reserveløsning) og førstegangsoppsettet. 3.4 (Personvern og data) er ferdig, så en testbruker som sier nei til KI, kan slå det på selv (se «Hvis hun sier nei» under).
 - API-nøkkelen virker og kontoen har kreditt. Test én KI-forespørsel samme dag.
 - Hver testbruker starter i et **nytt inkognitovindu**, så appen starter med førstegangsoppsettet og ingen data fra forrige test.
 - Bestem på forhånd om testen kjøres på mobil eller PC, og bruk det samme for alle fem.
@@ -142,4 +142,4 @@ Skriv resultatene i `docs/brukertest/resultater-4-9.md`:
 
 - Hvem er testleder og notatskriver, og hvem rekrutterer de fem?
 - Mobil eller PC?
-- Er 3.4 (Personvern og data) ferdig før testen? Hvis ikke, må vi bestemme en annen vei for testbrukere som sier nei til KI.
+- ~~Er 3.4 (Personvern og data) ferdig før testen?~~ Ja, godkjent 2026-11-29.

@@ -83,7 +83,7 @@
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — send statusmeldingen til gruppa (Lena: 2.2–2.4; Sabrina: hjelp med 4.2; alle: 5 testbrukere innen 1.12) (løst 2026-11-29)
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — gå gjennom Lenas 3.2, deretter Bør-storyene 2.7 og 2.8 (løst 2026-11-29)
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere
-- [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — 3.4 må være ferdig før brukertesten 10.12, ellers trengs en annen vei ved nei til KI
+- [x] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — 3.4 må være ferdig før brukertesten 10.12, ellers trengs en annen vei ved nei til KI (løst 2026-11-29: 3.4 godkjent, testmanuset oppdatert)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done` (løst 2026-11-29)
 - [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige
@@ -92,3 +92,4 @@
 - [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — si fra til Sabrina (4.4): nye lagringsnøkler må også slettes av `slettAlt` (merknad fra gjennomgangen av 3.6) (løst 2026-11-29)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — idé (3.7): oppfordre til eksport før import, siden importen erstatter alt uten sikkerhetskopi
 - [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — avklar med Sabrina hvem som tar 4.3 (Claude-kallet)
+- [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina
