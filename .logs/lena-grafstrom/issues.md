@@ -21,5 +21,7 @@
 - [x] 2026-11-28 [story-3-3-forstegangsoppsett](991-2026-11-28-12-05-21-story-3-3-forstegangsoppsett.md) — når `kiErPå` finnes: kjør `bmad-build` på spec-utkastet for 3.3 (løst 2026-11-28: story 3.3 bygget, commit 54bf29d)
 - [ ] 2026-11-28 [story-2-8-fargetemaer](990-2026-11-28-12-18-22-story-2-8-fargetemaer.md) — Abhira går gjennom story 2.8 før den settes til `done`
 - [ ] 2026-11-28 [story-2-7-prosjekter](989-2026-11-28-12-39-19-story-2-7-prosjekter.md) — Abhira går gjennom story 2.7 før den settes til `done` (dialogteksten var ikke fastsatt)
-- [ ] 2026-11-28 [story-3-3-forstegangsoppsett](991-2026-11-28-12-05-21-story-3-3-forstegangsoppsett.md) — si fra til gruppa: nye e2e-tester må importere `test`/`expect` fra `tests/e2e/fikstur.ts`, og egne dokumenter trenger `besvart(…)`
+- [x] 2026-11-28 [story-3-3-forstegangsoppsett](991-2026-11-28-12-05-21-story-3-3-forstegangsoppsett.md) — si fra til gruppa: nye e2e-tester må importere `test`/`expect` fra `tests/e2e/fikstur.ts`, og egne dokumenter trenger `besvart(…)` (løst 2026-11-29: alle nye e2e-tester bruker fiksturen)
 - [ ] 2026-11-28 [story-3-3-forstegangsoppsett](991-2026-11-28-12-05-21-story-3-3-forstegangsoppsett.md) — Abhira går gjennom story 3.3 før den settes til `done`
+- [ ] 2026-11-29 [gjennomgang-story-1-7](987-2026-11-29-01-59-09-gjennomgang-story-1-7.md) — si fra til Abhira at 1.7 er godkjent (også mørk modus), så hun kan lukke punktene sine
+- [ ] 2026-11-29 [gjennomgang-story-1-7](987-2026-11-29-01-59-09-gjennomgang-story-1-7.md) — gå gjennom Abhiras story 2.2 (huke av og angre)
