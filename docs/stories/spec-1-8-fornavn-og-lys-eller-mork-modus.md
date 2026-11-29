@@ -69,6 +69,32 @@ context:
 - Given Innstillinger, when siden åpnes, then står seksjonene i rekkefølgen Profil, Utseende, Om appen, og ingen andre seksjoner finnes
 - Given segmentvelgeren, when man bruker Tab og Enter/mellomrom, then kan alle tre valgene nås og velges med tastaturet, med synlig fokusring
 
+### Review Findings
+
+Kodegjennomgang av `9681174` (Abhira, 2026-11-29), fire lag: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor.
+
+- [x] [Review][Patch] Ingen test for at et ulagret navn i feltet får stå når en annen fane lagrer et annet navn [tests/e2e/innstillinger.spec.ts] (medium: å gjøre synken ubetinget gir grønne tester) — rettet: ny e2e-test; feiler når synken gjøres ubetinget
+- [x] [Review][Patch] «Lagret.» blir stående når en annen fane endrer navnet [components/innstillinger.tsx:40] (low: `settBekreftet(false)` i synken) — rettet: `settBekreftet(false)` i synken, og `lagre()` setter `forrigeLagret` selv så egen lagring ikke tolkes som en annen fane; ny e2e-test som feiler uten rettelsen
+
+**Avvist:**
+- Lagre eller skriving før dokumentet er lastet (blind) — false: `AppTilstand` viser skjelettet til status er `klar` og `nå` er satt, så `Profil` finnes ikke før da.
+- Feil første tegning av hilsen og modusvelger (blind) — false: serveren og første klienttegning viser skjelettet, ikke siden.
+- `status: 'done'` i specen mot `review` i sprint-status (blind, auditor) — false: gruppas flyt er at specen er ferdig bygget og storyen venter på gjennomgang.
+- Mislykket skriving kan ikke prøves på nytt med samme navn eller modus (edge) — low: hele dokumentet skrives ved neste endring; sjelden og krever ny vakt.
+- «Lagret.» og lagringsbanneret samtidig etter en senere feil (edge) — low: navnet ble faktisk lagret; krever ekstra abonnement.
+- Feltet følger ikke annen fane når det bare skiller seg med mellomrom (edge) — low: mellomrommet er en ulagret endring; sjeldent.
+- `maxLength` kan splitte et surrogatpar (edge) — low: emoji akkurat ved tegn 50 er svært usannsynlig.
+- Lengdegrensen finnes bare i feltet (blind, edge) — low: `break-words` i hilsenen hindrer brudd i layout; ingen kalt skade.
+- Lagre med sperret skriving gir ingen tilbakemelding ved feltet (edge, auditor) — low: samme som #5, banneret forklarer.
+- Testene matcher hilsenen med `/^Hei/` (blind) — low: eksakt hilsen testes i `forside.spec.ts` og `innstillinger.spec.ts`.
+- Ingen test for at «Lagret.» forsvinner ved ny redigering, eller for fokusring på valgt knapp (blind) — low: synlig og triviell oppførsel.
+- `Innstillinger` brukes om tre ting (blind) — low: rent navnevalg, aliasene virker.
+- Kopiert testkode og hardkodet nøkkel (blind) — low: samme som #9.
+- Seksjonsoverskrifter under gløden bruker `text-on-glow` (auditor) — low: axe passerer; usikkert hvor gløden slutter, ingen kalt skade.
+- AK1 (ingen serverkall) har ingen automatisk test (auditor) — low: samme som #8.
+- Butikkens vakt for sperret skriving i `settFornavn` er skjult bak komponentens vakt (gap) — false: `redigerbart()` testes via `settModus` i samme test.
+- `status !== "klar"` i `redigerbart()` er overflødig (gap) — false: ikke en feil.
+
 ## Implementation Notes
 
 ## Spec Change Log

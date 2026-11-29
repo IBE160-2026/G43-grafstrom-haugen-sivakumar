@@ -37,8 +37,10 @@ function Profil() {
   const hjelp = useId();
 
   // Endrer en annen fane navnet, følger feltet med så lenge det ikke har ulagrede endringer.
+  // «Lagret.» gjelder ikke lenger navnet som nå er lagret.
   if (lagret !== forrigeLagret) {
     settForrigeLagret(lagret);
+    settBekreftet(false);
     if (utkast === forrigeLagret) settUtkast(lagret);
   }
 
@@ -49,7 +51,10 @@ function Profil() {
     if (skrivingSperret) return;
     settFornavn(utkast);
     const etter = butikk.getState();
-    settUtkast(etter.dokument?.profil?.fornavn ?? "");
+    const nyttNavn = etter.dokument?.profil?.fornavn ?? "";
+    // Egen lagring: synken over skal ikke tro at en annen fane endret navnet.
+    settForrigeLagret(nyttNavn);
+    settUtkast(nyttNavn);
     // Feilet skrivingen, forklarer banneret at navnet forsvinner.
     settBekreftet(!etter.lagringFeilet);
   }

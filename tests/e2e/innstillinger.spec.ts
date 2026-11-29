@@ -294,6 +294,40 @@ test("feltet følger et nytt navn lagret i en annen fane", async ({ context }) =
   await expect(fornavn(b)).toHaveValue("Ida");
 });
 
+test("et ulagret navn i feltet får stå når en annen fane lagrer et annet navn", async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  await åpneInnstillinger(b);
+  await fornavn(b).fill("Kari");
+
+  await åpneInnstillinger(a);
+  await fornavn(a).fill("Ida");
+  await lagre(a).click();
+  await expect(a.getByRole("status").filter({ hasText: "Lagret." })).toBeVisible();
+  // Modusen kommer etter navnet, så B har fått med seg navnet når modusen er byttet der.
+  await modus(a, "Mørk").click();
+  await expect(html(b)).toHaveAttribute("data-modus", "mørk");
+
+  await expect(fornavn(b)).toHaveValue("Kari");
+});
+
+test("«Lagret.» forsvinner når en annen fane lagrer et annet navn", async ({ context }) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  await åpneInnstillinger(b);
+  await fornavn(b).fill("Kari");
+  await lagre(b).click();
+  await expect(b.getByRole("status").filter({ hasText: "Lagret." })).toBeVisible();
+
+  await åpneInnstillinger(a);
+  await expect(fornavn(a)).toHaveValue("Kari");
+  await fornavn(a).fill("Ida");
+  await lagre(a).click();
+
+  await expect(fornavn(b)).toHaveValue("Ida");
+  await expect(b.getByRole("status").filter({ hasText: "Lagret." })).toHaveCount(0);
+});
+
 test("et langt fornavn uten mellomrom gir ingen vannrett rulling ved 320 px", async ({ page }) => {
   const langt = "A".repeat(50);
   await leggInnÉnGang(page, { ...nyttDokument(), profil: { fornavn: langt } });
