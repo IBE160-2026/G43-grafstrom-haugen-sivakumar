@@ -11,3 +11,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Sesjonslogg
 
 Når en oppgave eller økt avsluttes, før sluttoppsummeringen, bruk `sesjonslogg`-skillen: dokumenter Oppgave + Plan + Resultat + åpne punkter i `.logs/<bruker>/`, og før åpne punkter i `.logs/<bruker>/issues.md`. Skillen committer loggfila lokalt; push gjør du selv. Gruppens egne regler for commit og språk gjelder foran dette.
+
+## Hva skal jeg gjøre
+
+Når noen spør «hva skal jeg gjøre» eller lignende: finn ut hvem brukeren er (git-brukernavn eller mappa i `.logs/`), og les deretter fordelingen under «Arbeidsdeling og tidsplan» i `docs/epics.md` (tabellen «Ny fordeling 2026-11-29» gjelder først) og eierkommentarene i `docs/stories/sprint-status.yaml`. Svar med brukerens egne stories i rekkefølge, hva hver venter på, hvilke gjennomganger brukeren skal gjøre, og de åpne punktene i `.logs/<bruker>/issues.md`.

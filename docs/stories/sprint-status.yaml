@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-29-2026 21:14
+last_updated: 11-29-2026 21:00
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -51,7 +51,7 @@ development_status:
   2-2-huke-av-en-oppgave-og-angre: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk i nettleseren)
   2-3-arkiv-med-nedtelling: done  # godkjent av Lena 2026-11-29 (walkthrough + punkt 2 kjørt i testnettleser med skjermbilder)
   2-4-slette-en-oppgave: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk; Fullfør/Slett øverst i detaljen besluttet av Lena)
-  2-5-filtrere-og-sortere: review  # spec godkjent av Stine 2026-11-28 (spec-2-5-…): flat liste ved Prioritet/Nyeste, ett valg per kategori i filterarket
+  2-5-filtrere-og-sortere: review  # Lena går gjennom 2.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); spec godkjent av Stine 2026-11-28 (spec-2-5-…): flat liste ved Prioritet/Nyeste, ett valg per kategori i filterarket
   2-6-søke-i-aktive-og-fullførte-oppgaver: backlog  # Abhira tar 2.6 (avklart med gruppa 2026-11-29)
   2-7-bør-prosjekter-i-innstillinger: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 3 funn rettet), se Review Findings i specen
   2-8-bør-seks-fargetemaer: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 1 funn rettet), se Review Findings i specen
@@ -70,24 +70,24 @@ development_status:
   epic-4: in-progress
   4-1-ki-kontrakt-og-utdrag: done  # spec av Sabrina 2026-11-28 (spec-4-1-…); implementert av Stine 2026-11-28 (ed4f753); godkjent av Sabrina 2026-11-29 (bmad-code-review, beslutning 1A strammet inn, 4 funn rettet), se Review Findings i specen. Låser formen på mock-filene i tests/ki-testsett/mock/ (oppfølging fra 5.1)
   4-2-serverrute-med-mock-ki: done  # spec godkjent av Abhira 2026-11-29 (spec-4-2-…), avklart med Sabrina at Abhira tar 4.2; godkjent av Lena 2026-11-29 (walkthrough + fem kall mot /api/ki med og uten KI_MOCK)
-  4-3-claude-kallet: review  # Sabrina tar 4.3 (avklart 2026-11-29); spec godkjent av Sabrina 2026-11-29 (spec-4-3-…): KI_MOCK ignoreres ved NODE_ENV=production (beslutning B); implementert 2026-11-29 (server/claude.ts, server/systemprompt.ts), gjennomgått i bmad-build (10 funn rettet); full e2e grønn (499 grønne, 31 hoppet over); ekte nøkkel-kall gjenstår
+  4-3-claude-kallet: review  # Stine går gjennom 4.3 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); Sabrina tar 4.3 (avklart 2026-11-29); spec godkjent av Sabrina 2026-11-29 (spec-4-3-…): KI_MOCK ignoreres ved NODE_ENV=production (beslutning B); implementert 2026-11-29 (server/claude.ts, server/systemprompt.ts), gjennomgått i bmad-build (10 funn rettet); full e2e grønn (499 grønne, 31 hoppet over); ekte nøkkel-kall gjenstår
   4-4-ki-klient-med-tidsfrist-og-kallgrense: done  # spec godkjent av Sabrina 2026-11-29 (spec-4-4-…): bare sendte kall teller, millisekunder() i lib/klokke.ts; implementert 2026-11-29 (lib/ki/, millisekunder() i lib/klokke.ts), gjennomgått i bmad-build (3 funn rettet); godkjent av Sabrina 2026-11-29 (inkl. regelen for klokke stilt tilbake), gjennomgått og godkjent av Stine 2026-11-29 (bmad-code-review, ingen funn som må rettes), se Review Findings i specen
-  4-5-når-ki-spørres: backlog
-  4-6-godta-og-endre-ki-forslag: backlog
+  4-5-når-ki-spørres: backlog  # Sabrina tar 4.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); kan starte nå
+  4-6-godta-og-endre-ki-forslag: backlog  # Sabrina tar 4.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 4.5
   4-7-regelbaserte-forslag-når-ki-ikke-svarer: backlog  # Abhira tar 4.7 (avklart med Sabrina 2026-11-29); spec skrives når spec 4.6 er godkjent, implementering når 4.6 er done
-  4-8-måle-ki-forslagene-mot-testsettet: backlog
-  4-9-brukertest-av-oppgaver-ki-forslag-og-samtykke: backlog
-  4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: backlog
+  4-8-måle-ki-forslagene-mot-testsettet: backlog  # Lena tar 4.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på at 4.3 er godkjent, krever ANTHROPIC_API_KEY i .env.local
+  4-9-brukertest-av-oppgaver-ki-forslag-og-samtykke: backlog  # Lena har ansvaret for 4.9, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 4.7
+  4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: backlog  # Lena tar 4.10 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); kan starte nå
   epic-4-retrospective: optional
 
   epic-5: in-progress
   5-1-planleggingscaser-i-ki-testsettet: done  # godkjent av Sabrina 2026-11-28; oppfølging i specen (Gjennomgang)
   5-2-hendelsesregler-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang)
-  5-3-legge-inn-en-hendelse: backlog
-  5-4-dagens-hendelser-øverst-i-i-dag: backlog
-  5-5-endre-og-slette-en-hendelse: backlog
-  5-6-kalender-med-månedsvisning: backlog
-  5-7-bør-gjentakende-hendelser: backlog
+  5-3-legge-inn-en-hendelse: backlog  # Stine tar 5.3 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); kan starte nå
+  5-4-dagens-hendelser-øverst-i-i-dag: backlog  # Stine tar 5.4 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.3
+  5-5-endre-og-slette-en-hendelse: backlog  # Stine tar 5.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.4
+  5-6-kalender-med-månedsvisning: backlog  # Lena tar 5.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.4 og 2.5
+  5-7-bør-gjentakende-hendelser: backlog  # Stine tar 5.7 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.5
   epic-5-retrospective: optional
 
   epic-6: in-progress
@@ -95,9 +95,9 @@ development_status:
   6-2-endre-slette-og-huke-av-en-økt: backlog  # Abhira tar 6.2 (avklart med gruppa 2026-11-29)
   6-3-fullføre-og-slette-oppgaver-med-økter: backlog  # Abhira tar 6.3 (avklart med gruppa 2026-11-29)
   6-4-øktgrenser-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang), se punkt a før 6.6
-  6-5-ki-foreslår-økter: backlog
-  6-6-godta-øktforslag: backlog
-  6-7-brukertest-av-planlegging: backlog
-  6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: backlog
-  6-9-bør-foreslå-ny-tid: backlog
+  6-5-ki-foreslår-økter: backlog  # Sabrina tar 6.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 4.7
+  6-6-godta-øktforslag: backlog  # Sabrina tar 6.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.5 og 6.1
+  6-7-brukertest-av-planlegging: backlog  # Stine har ansvaret for 6.7, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
+  6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: backlog  # Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
+  6-9-bør-foreslå-ny-tid: backlog  # Sabrina tar 6.9 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.8
   epic-6-retrospective: optional

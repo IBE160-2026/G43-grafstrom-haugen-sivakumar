@@ -265,6 +265,17 @@ Alle fire koder. Arbeidet går i fire spor som kan gå parallelt når grunnmuren
 | D Regler og planlegging | Stine | Rene kjerneregler først, så filter, søk og skive 3 | 2.1, 5.1, 5.2, 6.4, 2.5, 2.6, deretter 5.3–5.7 og 6.1–6.3, 6.8 (Bør) |
 | Alle | Alle | Brukertester | 4.9, 6.7 |
 
+**Ny fordeling 2026-11-29.** Spor A og B ble ferdige, mens C og D hadde mest igjen. Det som gjenstår er derfor fordelt på nytt etter avhengighetene. Denne tabellen gjelder foran tabellen over for stories som ikke er ferdige:
+
+| Hvem | Stories i rekkefølge | Gjennomgang nå | Kan starte nå |
+|---|---|---|---|
+| Sabrina | 4.5 → 4.6 → 6.5 → 6.6 → 6.9 (Bør) | – | 4.5 |
+| Abhira | 4.7 · 2.6 · 6.1 → 6.2 → 6.3 | – | 2.6 (4.7 venter på 4.6, 6.1 på 5.6) |
+| Stine | 5.3 → 5.4 → 5.5 → 5.7 (Bør) · ansvar for brukertest 6.7 | 4.3 | 5.3 |
+| Lena | 4.10 (Bør) · 4.8 · 5.6 · 6.8 (Bør) · ansvar for brukertest 4.9 | 2.5 | 4.10 (4.8 når 4.3 er godkjent, 5.6 når 5.4 er ferdig) |
+
+Gjennomgang går som før: Abhira og Lena går gjennom hverandres stories, Sabrina og Stine hverandres. Eier og hva storyen venter på står også som kommentar i `docs/stories/sprint-status.yaml`. Spør du agenten «hva skal jeg gjøre», skal den lese denne tabellen og kommentarene der.
+
 **Slik går hver story:** Koderen bygger med `bmad-build`, inkludert testene i akseptansekriteriene. En annen i gruppa går gjennom med `bmad-code-review` eller `bmad-walkthrough` og tester i nettleseren på mobil og PC (A og B går gjennom hverandres – Abhira og Lena; C og D hverandres – Sabrina og Stine). Storyen er ferdig når den er godkjent og committet. Alle skriver sesjonslogg.
 
 **Tidsplan (frist 15.12.2026):**
