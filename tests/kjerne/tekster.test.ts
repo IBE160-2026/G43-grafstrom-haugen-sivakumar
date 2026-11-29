@@ -6,6 +6,8 @@ import * as tekster from "@/kjerne/tekster";
 import {
   GJELDENDE_SAMTYKKEVERSJON,
   SAMTYKKETEKST,
+  SKJEMAFEIL,
+  hendelseLåsHjelpetekst,
   oppgavePåminnelse,
 } from "@/kjerne/tekster";
 
@@ -36,6 +38,9 @@ const SAMTYKKEHASHER: Record<number, string> = {
 };
 
 type Avvik = { sti: string; tekst: string };
+
+/** Konstanter med tekster fra andre deler av EXPERIENCE.md. De sjekkes i egne tester. */
+const UTENFOR_SEKSJONEN = ["SKJEMAFEIL"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -280,6 +285,7 @@ function finnAvvik(markdown: string, konstanter: Record<string, unknown> = tekst
 
   for (const [navn, verdi] of Object.entries(konstanter)) {
     if (typeof verdi === "function" || typeof verdi === "number") continue;
+    if (UTENFOR_SEKSJONEN.includes(navn)) continue;
     for (const streng of samleStrenger(verdi, navn)) {
       sett.add(streng.sti);
       const enhet = ENHETER[streng.sti];
@@ -364,7 +370,9 @@ describe("fastsatte tekster", () => {
         "LÅS_VALG",
         "PERSONVERN_VALG",
         "SAMTYKKETEKST",
+        "SKJEMAFEIL",
         "SLETT_ALLE_DATA_DIALOG",
+        "hendelseLåsHjelpetekst",
         "oppgavePåminnelse",
       ].sort(),
     );
@@ -540,6 +548,32 @@ describe("fastsatte tekster", () => {
       const k = { ...kopi(), NY_TEKST: { tekst: "Hei" } };
       expect(stier(finnAvvik(EXPERIENCE, k))).toEqual(["NY_TEKST.tekst"]);
     });
+  });
+});
+
+describe("SKJEMAFEIL (5.3)", () => {
+  const skjemafeil = EXPERIENCE.split("\n").find((linje) => linje.startsWith("| Skjemafeil |"));
+
+  it.each(["tomTekst", "dato", "likStart"] as const)("%s står ordrett i raden «Skjemafeil»", (nøkkel) => {
+    expect(skjemafeil).toBeDefined();
+    expect(skjemafeil).toContain(`«${SKJEMAFEIL[nøkkel]}»`);
+  });
+
+  it("«Skriv inn et klokkeslett» er en egen tekst (besluttet i spec 5.3), ikke fra EXPERIENCE.md", () => {
+    expect(SKJEMAFEIL.klokkeslett).toBe("Skriv inn et klokkeslett");
+    expect(EXPERIENCE).not.toContain(SKJEMAFEIL.klokkeslett);
+  });
+});
+
+describe("hendelseLåsHjelpetekst (5.3)", () => {
+  it("følger malen i EXPERIENCE.md med hendelsens egne klokkeslett", () => {
+    expect(EXPERIENCE).toContain(`«${hendelseLåsHjelpetekst("14", "15")}»`);
+  });
+
+  it("bruker HH:mm", () => {
+    expect(hendelseLåsHjelpetekst("16:00", "22:00")).toBe(
+      "KI får bare vite at du er opptatt kl. 16:00–22:00, ikke hva du skal.",
+    );
   });
 });
 

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { SVART, expect, test, type Page } from "./fikstur";
 import { nyttDokument, type Dokument } from "@/kjerne/skjema";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
-import { DEMO_ADVARSEL, HVA_SENDES_TIL_KI, LAGRING, SAMTYKKETEKST } from "@/kjerne/tekster";
+import { DEMO_ADVARSEL, HVA_SENDES_TIL_KI, LAGRING, PERSONVERN_VALG, SAMTYKKETEKST } from "@/kjerne/tekster";
 
 const NØKKEL = "duenext";
 const G = GJELDENDE_SAMTYKKEVERSJON;
@@ -46,6 +46,7 @@ test("innholdet står i fast rekkefølge, og demo-advarselen er nøytral også n
     DEMO_ADVARSEL.tittel,
     "KI-forslag",
     "Send aldri notater til KI",
+    PERSONVERN_VALG.sendHendelsestitler.etikett,
     HVA_SENDES_TIL_KI.sendes[0],
     LAGRING.tekst,
     "Eksporter",
@@ -72,8 +73,26 @@ test("innholdet står i fast rekkefølge, og demo-advarselen er nøytral også n
   }
   // Den gamle linja om telefonnummer står ikke der etter FR-42 (4.10).
   await expect(main.getByText("Skriv ikke navn, telefonnummer", { exact: false })).toHaveCount(0);
-  // Ikke bygget ennå (5.3).
-  await expect(page.getByText("Send hendelsestitler til KI", { exact: true })).toHaveCount(0);
+});
+
+test("«Send hendelsestitler til KI»: på som standard med hjelpetekst, og av er lagret etter omlasting (5.3)", async ({
+  page,
+}) => {
+  await åpne(page);
+  const bryter = page.getByRole("switch", { name: PERSONVERN_VALG.sendHendelsestitler.etikett });
+  await expect(bryter).toHaveAttribute("aria-checked", "true");
+  await expect(bryter).toHaveAccessibleDescription(PERSONVERN_VALG.sendHendelsestitler.hjelpetekst);
+  const høyde = (await bryter.boundingBox())!.height;
+  expect(høyde).toBeGreaterThanOrEqual(44);
+  await bryter.click();
+  await expect(bryter).toHaveAttribute("aria-checked", "false");
+  expect((await lagret(page)).innstillinger.sendHendelsestitler).toBe(false);
+  await page.reload();
+  await expect(bryter).toHaveAttribute("aria-checked", "false");
+  expect((await lagret(page)).innstillinger.sendHendelsestitler).toBe(false);
+  await bryter.click();
+  await expect(bryter).toHaveAttribute("aria-checked", "true");
+  expect((await lagret(page)).innstillinger.sendHendelsestitler).toBe(true);
 });
 
 test("to kolonner fra lg: «Hva sendes til KI» til høyre for bryterne", async ({ page }) => {

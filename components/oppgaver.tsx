@@ -7,7 +7,8 @@ import { Hilsen } from "@/components/hilsen";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
 import { Oppgavedetalj } from "@/components/oppgavedetalj";
 import { Oppgaveliste } from "@/components/oppgaveliste";
-import { NyOppgaveskjema } from "@/components/oppgaveskjema";
+import { nyOverskrift, type Nymodus } from "@/components/nymodus";
+import { Nyskjema } from "@/components/oppgaveskjema";
 import { TOMT_UTKAST } from "@/kjerne/oppgave";
 import { butikk, useButikk } from "@/lib/store";
 
@@ -24,14 +25,15 @@ function iFelt(mål: EventTarget | null): boolean {
 }
 
 /**
- * Oppgaver med skjemaet «Ny oppgave» på `?ny=oppgave` (1.6) og detaljen på
- * `?oppgave=<id>` (1.7) (AD-15, UX-DR9/10/13). Under `lg` er skjemaet og
+ * Oppgaver med skjemaet Ny på `?ny=oppgave` (1.6) eller `?ny=hendelse` (5.3)
+ * og detaljen på `?oppgave=<id>` (1.7) (AD-15, UX-DR9/10/13). Under `lg` er skjemaet og
  * detaljen en egen side, og lista har den flytende knappen. Fra `lg` står
  * lista med skrivefeltet til venstre og skjemaet eller detaljen i panelet
  * til høyre. Oppsettet styres bare med CSS-brytepunkt.
  */
-export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | null }) {
+export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppgaveId: string | null }) {
   const router = useRouter();
+  const ny = nymodus !== null;
   const skrivefelt = useRef<HTMLInputElement>(null);
   const knapp = useRef<HTMLAnchorElement>(null);
   const [skjemanøkkel, settSkjemanøkkel] = useState(0);
@@ -158,7 +160,11 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
     const tekst = e.currentTarget.value;
     if (tekst !== "") butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst });
     e.currentTarget.value = "";
-    if (ny) settSkjemanøkkel((n) => n + 1);
+    if (ny) {
+      settSkjemanøkkel((n) => n + 1);
+      // Fra «Ny hendelse»: skrivefeltet lager alltid en oppgave.
+      if (nymodus === "hendelse") router.replace(NY_OPPGAVE);
+    }
     // Fra en detalj erstattes adressen, så tilbake etter Lagre/Esc ikke åpner den igjen.
     else if (detaljId !== null) router.replace(NY_OPPGAVE);
     else router.push(NY_OPPGAVE);
@@ -188,12 +194,9 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
         <Oppgaveliste valgt={detaljId} erstatt={panelÅpent} />
       </div>
 
-      {ny ? (
-        <section
-          aria-label="Ny oppgave"
-          className={PANEL}
-        >
-          <NyOppgaveskjema key={skjemanøkkel} />
+      {nymodus !== null ? (
+        <section aria-label={nyOverskrift(nymodus)} className={PANEL}>
+          <Nyskjema key={skjemanøkkel} modus={nymodus} />
         </section>
       ) : oppgave ? (
         <section aria-label="Oppgave" className={PANEL}>

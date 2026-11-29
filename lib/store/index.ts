@@ -3,6 +3,7 @@ import { createStore, type StoreApi } from "zustand/vanilla";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import {
   dokumentSkjema,
+  hendelseSkjema,
   nyttDokument,
   oppgaveSkjema,
   type Dokument,
@@ -21,6 +22,8 @@ import {
   utkastFra,
   type Utkast,
 } from "@/kjerne/oppgave";
+import { validerHendelse } from "@/kjerne/hendelser";
+import { nyHendelse, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import { tidsstempel } from "@/lib/klokke";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
@@ -45,7 +48,9 @@ export type Tilstand = {
   /**
    * Det som vises, delt av Oppgaver og Kalender (AD-17). Lagres aldri og
    * nullstilles ved omlasting. `søk` er teksten i søkefeltet (2.6). `utkast` er
-   * skjemaet «Ny oppgave» som ikke er lagret ennå (1.6), eller `null`.
+   * skjemaet «Ny oppgave» som ikke er lagret ennå (1.6), eller `null`, og
+   * `hendelsesutkast` det samme for «Ny hendelse» (5.3). Begge står til
+   * Lagre eller *Forkast*, så hver modus beholder feltene sine ved bytte.
    * `åpnetFraListe` er satt når et kort i lista åpnet detaljen (1.7), så
    * lukking kan gå tilbake i historikken i stedet for å legge til en ny `/`.
    * `snackbar` er «Flyttet til Arkiv · Angre» etter siste avhuking (2.2), og
@@ -56,6 +61,7 @@ export type Tilstand = {
     filter: Filter;
     søk: string;
     utkast: Utkast | null;
+    hendelsesutkast: Hendelsesskjemautkast | null;
     åpnetFraListe: boolean;
     snackbar: Snackbar | null;
     avhukes: string[];
@@ -80,6 +86,8 @@ export type Tilstand = {
   settTema(tema: Innstillinger["tema"]): void;
   /** «Send aldri notater til KI» (FR-39, 3.4): lagres i `innstillinger`. */
   settSendAldriNotater(verdi: boolean): void;
+  /** «Send hendelsestitler til KI» (FR-39, 5.3): lagres i `innstillinger`. */
+  settSendHendelsestitler(verdi: boolean): void;
   /** Fjerner prosjektnavnet fra alle oppgaver som har akkurat det navnet (2.7). */
   slettProsjekt(navn: string): void;
   /** Lagrer KI-valget med tidspunkt fra `nå` og gjeldende tekstversjon (3.3). */
@@ -98,6 +106,14 @@ export type Tilstand = {
    * uten `nå`. Da endres ingenting.
    */
   opprettOppgave(utkast: Utkast): string | null;
+  /** Setter eller tømmer utkastet til en ny hendelse (5.3). Lagres aldri. */
+  settHendelsesutkast(utkast: Hendelsesskjemautkast | null): void;
+  /**
+   * Lagrer en ny hendelse med trimmet tittel (FR-44, 5.3) og tømmer begge
+   * utkastene. Gir `id`, eller `null` ved ugyldig utkast, sperret skriving,
+   * før innlasting og uten `nå`. Da endres ingenting.
+   */
+  opprettHendelse(utkast: Hendelsesskjemautkast): string | null;
   /** Setter om detaljen ble åpnet fra et kort i lista (1.7). Lagres aldri. */
   settÅpnetFraListe(åpnet: boolean): void;
   /**
@@ -157,7 +173,16 @@ export type Butikk = StoreApi<Tilstand>;
 
 /** Visningen ved start, og etter «Slett alle data» (3.6). Alltid et nytt objekt. */
 function startvisning(): Tilstand["visning"] {
-  return { filter: TOMT_FILTER, søk: "", utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [], importert: false };
+  return {
+    filter: TOMT_FILTER,
+    søk: "",
+    utkast: null,
+    hendelsesutkast: null,
+    åpnetFraListe: false,
+    snackbar: null,
+    avhukes: [],
+    importert: false,
+  };
 }
 
 /**
@@ -277,6 +302,14 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         });
       },
 
+      settSendHendelsestitler(verdi) {
+        const dokument = redigerbart();
+        if (!dokument || dokument.innstillinger.sendHendelsestitler === verdi) return;
+        set({
+          dokument: { ...dokument, innstillinger: { ...dokument.innstillinger, sendHendelsestitler: verdi } },
+        });
+      },
+
       slettProsjekt(navn) {
         const dokument = redigerbart();
         // Skole, Jobb og Privat er faste etiketter og kan ikke slettes (FR-61).
@@ -336,9 +369,26 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         if (!oppgaveSkjema.safeParse(oppgave).success) return null;
         set({
           dokument: { ...dokument, oppgaver: [...dokument.oppgaver, oppgave] },
-          visning: { ...get().visning, utkast: null },
+          visning: { ...get().visning, utkast: null, hendelsesutkast: null },
         });
         return oppgave.id;
+      },
+
+      settHendelsesutkast(hendelsesutkast) {
+        set({ visning: { ...get().visning, hendelsesutkast } });
+      },
+
+      opprettHendelse(utkast) {
+        const dokument = redigerbart();
+        const { nå } = get();
+        if (!dokument || !nå || !validerHendelse(utkast).gyldig) return null;
+        const hendelse = nyHendelse(utkast, crypto.randomUUID(), nå);
+        if (!hendelseSkjema.safeParse(hendelse).success) return null;
+        set({
+          dokument: { ...dokument, hendelser: [...dokument.hendelser, hendelse] },
+          visning: { ...get().visning, utkast: null, hendelsesutkast: null },
+        });
+        return hendelse.id;
       },
 
       settÅpnetFraListe(åpnet) {

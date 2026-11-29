@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOMT_FILTER } from "@/kjerne/filter";
+import { TOMT_HENDELSESUTKAST, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
 import { TOMT_UTKAST, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import { nyttDokument, type Dokument, type Oppgave } from "@/kjerne/skjema";
@@ -309,6 +310,7 @@ describe("slettAlleData", () => {
       filter: TOMT_FILTER,
       søk: "",
       utkast: null,
+      hendelsesutkast: null,
       åpnetFraListe: false,
       snackbar: null,
       avhukes: [],
@@ -380,6 +382,40 @@ describe("settSendAldriNotater", () => {
     butikk.getState().lastInn();
     butikk.getState().settSendAldriNotater(true);
     expect(butikk.getState().dokument!.innstillinger.sendAldriNotater).toBe(false);
+    expect(s.skrivinger).toEqual([]);
+  });
+});
+
+describe("settSendHendelsestitler (5.3)", () => {
+  it("er på som standard, kan slås av og på, og lagres", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    const før = butikk.getState().dokument!;
+    expect(før.innstillinger.sendHendelsestitler).toBe(true);
+    butikk.getState().settSendHendelsestitler(false);
+    const etter = butikk.getState().dokument!;
+    expect(etter.innstillinger.sendHendelsestitler).toBe(false);
+    expect(etter.innstillinger).not.toBe(før.innstillinger);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).innstillinger.sendHendelsestitler).toBe(false);
+    butikk.getState().settSendHendelsestitler(true);
+    expect(butikk.getState().dokument!.innstillinger.sendHendelsestitler).toBe(true);
+  });
+
+  it("uendret verdi skriver ingenting", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().settSendHendelsestitler(true);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gjør ingenting før innlasting eller med sperret skriving", () => {
+    const { s, butikk } = oppsett();
+    butikk.getState().settSendHendelsestitler(false);
+    expect(butikk.getState().dokument).toBeNull();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settSendHendelsestitler(false);
+    expect(butikk.getState().dokument!.innstillinger.sendHendelsestitler).toBe(true);
     expect(s.skrivinger).toEqual([]);
   });
 });
@@ -754,6 +790,7 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
       filter: TOMT_FILTER,
       søk: "",
       utkast: UTKAST,
+      hendelsesutkast: null,
       åpnetFraListe: false,
       snackbar: null,
       avhukes: [],
@@ -770,6 +807,120 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
     expect(skriv).not.toHaveBeenCalled();
     expect(s.skrivinger).toEqual([]);
     expect(butikk.getState().dokument).toBe(dokument);
+  });
+});
+
+describe("opprettHendelse og visning.hendelsesutkast (5.3)", () => {
+  const NÅ = new Date("2026-11-04T11:00:00.000Z");
+  const KAMP: Hendelsesskjemautkast = {
+    tittel: "  Håndballkamp ",
+    dato: "2026-11-04",
+    start: "18:00",
+    slutt: "20:00",
+    skjulTittelForKi: false,
+  };
+
+  function klar() {
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk };
+  }
+
+  it("gyldig: lagret med trimmet tittel, id, createdAt fra nå og uten serie", () => {
+    const { s, butikk } = klar();
+    const id = butikk.getState().opprettHendelse(KAMP);
+    expect(id).toEqual(expect.any(String));
+    expect(butikk.getState().dokument!.hendelser).toEqual([
+      {
+        id,
+        tittel: "Håndballkamp",
+        dato: "2026-11-04",
+        start: "18:00",
+        slutt: "20:00",
+        skjulTittelForKi: false,
+        seriesId: null,
+        gjentakelse: null,
+        createdAt: "2026-11-04T11:00:00.000Z",
+      },
+    ]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).hendelser[0].id).toBe(id);
+  });
+
+  it("nattevakt 21:00–07:30 er gyldig", () => {
+    const { butikk } = klar();
+    expect(butikk.getState().opprettHendelse({ ...KAMP, start: "21:00", slutt: "07:30" })).not.toBeNull();
+    expect(butikk.getState().dokument!.hendelser[0]).toMatchObject({ start: "21:00", slutt: "07:30" });
+  });
+
+  it("🔒 på gir skjulTittelForKi: true", () => {
+    const { butikk } = klar();
+    butikk.getState().opprettHendelse({ ...KAMP, start: "16:00", slutt: "22:00", skjulTittelForKi: true });
+    expect(butikk.getState().dokument!.hendelser[0].skjulTittelForKi).toBe(true);
+  });
+
+  it.each<[string, Partial<Hendelsesskjemautkast>]>([
+    ["lik start og slutt", { start: "14:00", slutt: "14:00" }],
+    ["tom tittel og ingen start", { tittel: "   ", start: "" }],
+    ["ugyldig dato", { dato: "2026-02-30" }],
+    ["ugyldig klokkeslett", { slutt: "25:00" }],
+  ])("%s gir null og endrer ingenting", (_, endring) => {
+    const { s, butikk } = klar();
+    const utkast = { ...KAMP, ...endring };
+    butikk.getState().settHendelsesutkast(utkast);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettHendelse(utkast)).toBeNull();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.hendelsesutkast).toBe(utkast);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("sperret skriving gir null og endrer ingenting", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    butikk.getState().settHendelsesutkast(KAMP);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettHendelse(KAMP)).toBeNull();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.hendelsesutkast).toBe(KAMP);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gir null før innlasting og uten nå", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    expect(butikk.getState().opprettHendelse(KAMP)).toBeNull();
+    butikk.getState().lastInn();
+    expect(butikk.getState().opprettHendelse(KAMP)).toBeNull();
+    expect(butikk.getState().dokument!.hendelser).toEqual([]);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("utkastene for begge modusene står hver for seg, og Lagre tømmer begge", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().visning.hendelsesutkast).toBeNull();
+    const oppgave: Utkast = { ...TOMT_UTKAST, tekst: "Vakt", notater: "x" };
+    butikk.getState().settUtkast(oppgave);
+    butikk.getState().settHendelsesutkast({ ...TOMT_HENDELSESUTKAST, tittel: "Vakt" });
+    expect(butikk.getState().visning.utkast).toBe(oppgave);
+    expect(butikk.getState().visning.hendelsesutkast).toEqual({ ...TOMT_HENDELSESUTKAST, tittel: "Vakt" });
+    // Utkastet er visning og lagres aldri.
+    expect(s.skrivinger).toEqual([]);
+    butikk.getState().opprettHendelse(KAMP);
+    expect(butikk.getState().visning.utkast).toBeNull();
+    expect(butikk.getState().visning.hendelsesutkast).toBeNull();
+  });
+
+  it("opprettOppgave tømmer også hendelsesutkastet", () => {
+    const { butikk } = klar();
+    const oppgave: Utkast = { ...TOMT_UTKAST, tekst: "Lese kap. 4" };
+    butikk.getState().settUtkast(oppgave);
+    butikk.getState().settHendelsesutkast({ ...TOMT_HENDELSESUTKAST, tittel: "Vakt", dato: "2026-11-05" });
+    expect(butikk.getState().opprettOppgave(oppgave)).not.toBeNull();
+    expect(butikk.getState().visning.utkast).toBeNull();
+    expect(butikk.getState().visning.hendelsesutkast).toBeNull();
   });
 });
 
@@ -1214,6 +1365,7 @@ describe("importer", () => {
       filter: TOMT_FILTER,
       søk: "",
       utkast: null,
+      hendelsesutkast: null,
       åpnetFraListe: false,
       snackbar: null,
       avhukes: [],

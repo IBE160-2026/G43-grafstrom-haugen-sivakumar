@@ -1,14 +1,29 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { Bryter } from "@/components/bryter";
+import { Hendelsesfelt } from "@/components/hendelsesfelt";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
+import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
+import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
+import { TOMT_HENDELSESUTKAST, likeHendelsesutkast, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
 import { TIDLIGSTE_FRIST, TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
-import { LÅS_VALG } from "@/kjerne/tekster";
+import { LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 const ETIKETTER: readonly NonNullable<Oppgave["etikett"]>[] = etikettSkjema.options;
@@ -20,129 +35,180 @@ export const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
 export const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
 export const FARE = `${KNAPP} bg-warn text-surface-raised`;
 
-/** `text-field`: kortflate, `border-input`, rund `md`. */
-const FELT =
-  "mt-1 block min-h-11 w-full rounded-md border border-border-input bg-surface-raised px-3 py-2 text-body text-text-primary placeholder:text-text-muted";
-const LEDETEKST = "block text-meta text-text-primary";
-
 /** Valgt knapp: pastellfyll og 2 px kant i `accent-ink`, som `filter-chip`. */
 const VALG = "flex min-h-11 items-center justify-center gap-1.5 border text-meta";
 const VALG_AV = `${VALG} border-border-input bg-surface-raised text-text-primary`;
 const VALG_PÅ = `${VALG} border-2 border-accent-ink bg-accent font-medium text-text-on-pastel`;
 
 /**
- * Skjemaet «Ny oppgave» (FR-1–5, UX-DR9/10). Feltene leses fra og skrives
- * til butikkens `visning.utkast`, så det som er skrevet ligger igjen om
- * skjemaet lukkes med nettleserens tilbakeknapp. «Endret» måles mot et tomt
- * skjema. Lagre og lukking går til `/` med `router.replace`, så
- * tilbakeknappen ikke åpner skjemaet igjen.
+ * Skjemaet Ny (FR-1–5, FR-44, UX-DR9/10, 1.6 og 5.3) med velgeren
+ * [Oppgave | Hendelse] øverst. Feltene leses fra og skrives til butikkens
+ * `visning.utkast` og `visning.hendelsesutkast`, så det som er skrevet
+ * ligger igjen om skjemaet lukkes med nettleserens tilbakeknapp. Ved bytte
+ * følger oppgaveteksten med som tittel og tilbake; de andre feltene blir
+ * stående i sin modus. «Endret» måles mot et tomt skjema i modusen som
+ * vises. Lagre og *Forkast* tømmer begge utkastene. Lagre og lukking går
+ * til `/` med `router.replace`, så tilbakeknappen ikke åpner skjemaet igjen.
  */
-export function NyOppgaveskjema() {
+export function Nyskjema({ modus }: { modus: Nymodus }) {
   const router = useRouter();
   const utkast = useButikk((s) => s.visning.utkast) ?? TOMT_UTKAST;
+  const hendelse = useButikk((s) => s.visning.hendelsesutkast) ?? TOMT_HENDELSESUTKAST;
+  const felt = useRef<Feltsjekk>(null);
+  // Etter et bytte skal fokus bli på velgeren, ikke hoppe til første felt.
+  const [byttet, settByttet] = useState(false);
+
+  // Et tomt skjema er det samme som ingen utkast.
+  const settOppgave = (u: Utkast) => butikk.getState().settUtkast(likeUtkast(u, TOMT_UTKAST) ? null : u);
+  const settHendelse = (h: Hendelsesskjemautkast) =>
+    butikk.getState().settHendelsesutkast(likeHendelsesutkast(h, TOMT_HENDELSESUTKAST) ? null : h);
+
+  function bytt(ny: Nymodus) {
+    if (ny === modus) return;
+    if (ny === "hendelse") settHendelse({ ...hendelse, tittel: utkast.tekst });
+    else settOppgave({ ...utkast, tekst: hendelse.tittel });
+    settByttet(true);
+    router.replace(`/?ny=${ny}`, { scroll: false });
+  }
+
+  const endret =
+    modus === "hendelse"
+      ? () => !likeHendelsesutkast(hendelse, TOMT_HENDELSESUTKAST) || (felt.current?.ufullstendig() ?? false)
+      : () => !likeUtkast(utkast, TOMT_UTKAST) || (felt.current?.ufullstendig() ?? false);
+
+  function lagre(): boolean {
+    if (!felt.current?.valider()) return false;
+    // Med sperret skriving gir kommandoen `null`, skjemaet står åpent, og banneret forklarer.
+    const s = butikk.getState();
+    return (modus === "hendelse" ? s.opprettHendelse(hendelse) : s.opprettOppgave(utkast)) !== null;
+  }
+
+  function forkast() {
+    const s = butikk.getState();
+    s.settUtkast(null);
+    s.settHendelsesutkast(null);
+  }
+
   return (
-    <Oppgaveskjema
-      tittel="Ny oppgave"
-      verdi={utkast}
-      // Et tomt skjema er det samme som ingen utkast, så *Forkast* tømmer det.
-      settVerdi={(u) => butikk.getState().settUtkast(likeUtkast(u, TOMT_UTKAST) ? null : u)}
-      startverdi={TOMT_UTKAST}
-      // Med sperret skriving gir kommandoen `null`, skjemaet står åpent, og banneret forklarer.
-      vedLagre={(u) => butikk.getState().opprettOppgave(u) !== null}
+    <Skjemaramme
+      overskrift={nyOverskrift(modus)}
+      endret={endret}
+      vedLagre={lagre}
+      vedForkast={forkast}
       vedLukk={() => router.replace("/")}
-    />
+      velger={<Modusvelger modus={modus} vedValg={bytt} />}
+    >
+      {modus === "hendelse" ? (
+        <Hendelsesfelt
+          ref={felt}
+          verdi={hendelse}
+          endre={(endring) => settHendelse({ ...hendelse, ...endring })}
+          fokusVedStart={!byttet}
+        />
+      ) : (
+        <Oppgavefelt
+          ref={felt}
+          verdi={utkast}
+          endre={(endring) => settOppgave({ ...utkast, ...endring })}
+          fokusVedStart={!byttet}
+        />
+      )}
+    </Skjemaramme>
+  );
+}
+
+/** Velgeren [Oppgave | Hendelse] (`segmented-toggle`, 5.3). Bare i Ny. */
+function Modusvelger({ modus, vedValg }: { modus: Nymodus; vedValg: (modus: Nymodus) => void }) {
+  return (
+    <div
+      role="group"
+      aria-label="Hva vil du legge inn?"
+      className="mt-4 flex w-full rounded-full border border-border-input bg-surface-raised p-1"
+    >
+      {NYMODUSER.map(({ verdi, navn }) => {
+        const valgt = verdi === modus;
+        return (
+          <button
+            key={verdi}
+            type="button"
+            aria-pressed={valgt}
+            onClick={() => vedValg(verdi)}
+            className={`min-h-11 min-w-0 flex-1 rounded-full border-2 px-2 text-body leading-tight ${
+              valgt
+                ? "border-accent-ink bg-accent font-medium text-text-on-pastel"
+                : "border-transparent text-text-primary"
+            }`}
+          >
+            {navn}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
 /**
  * Skjemaet «Endre oppgave» (FR-6, 1.7): utfylt med oppgavens verdier og med
- * Sammendrag. Endringene står i lokal tilstand og rører aldri
+ * Sammendrag, uten velger. Endringene står i lokal tilstand og rører aldri
  * `visning.utkast`, så et påbegynt Ny-utkast blir stående. «Endret» måles
  * mot oppgaven slik den var da skjemaet ble åpnet.
  */
 export function EndreOppgaveskjema({ oppgave, vedLukk }: { oppgave: Oppgave; vedLukk: () => void }) {
   const [start] = useState(() => utkastFra(oppgave));
   const [verdi, settVerdi] = useState(start);
+  const felt = useRef<Feltsjekk>(null);
   return (
-    <Oppgaveskjema
-      tittel="Endre oppgave"
-      medSammendrag
-      verdi={verdi}
-      settVerdi={settVerdi}
-      startverdi={start}
-      vedLagre={(u) => butikk.getState().endreOppgave(oppgave.id, u)}
+    <Skjemaramme
+      overskrift="Endre oppgave"
+      endret={() => !likeUtkast(verdi, start) || (felt.current?.ufullstendig() ?? false)}
+      vedLagre={() => (felt.current?.valider() ?? false) && butikk.getState().endreOppgave(oppgave.id, verdi)}
+      vedForkast={() => settVerdi(start)}
       vedLukk={vedLukk}
-    />
+    >
+      <Oppgavefelt
+        ref={felt}
+        medSammendrag
+        verdi={verdi}
+        endre={(endring) => settVerdi({ ...verdi, ...endring })}
+        fokusVedStart
+      />
+    </Skjemaramme>
   );
 }
 
 /**
- * Selve skjemaet, kontrollert av innpakningen. Tilbakepil og Esc spør
- * «Forkaste endringene?» når skjemaet er ulikt `startverdi`. *Forkast*
- * setter verdien tilbake til `startverdi` og lukker. Lagre kaller
- * `vedLagre`, og lukker når den gir `true`.
+ * Rammen rundt skjemaet: tilbakepil, overskrift, Lagre og dialogen
+ * «Forkaste endringene?». Tilbakepil og Esc spør når `endret()` er sann.
+ * *Forkast* kaller `vedForkast` og lukker. Lagre kaller `vedLagre`, og
+ * lukker når den gir `true`.
  */
-function Oppgaveskjema({
-  tittel: overskrift,
-  verdi: utkast,
-  settVerdi,
-  startverdi,
+function Skjemaramme({
+  overskrift,
+  endret,
   vedLagre,
+  vedForkast,
   vedLukk,
-  medSammendrag = false,
+  velger,
+  children,
 }: {
-  tittel: string;
-  verdi: Utkast;
-  settVerdi: (utkast: Utkast) => void;
-  startverdi: Utkast;
-  /** Lagrer utkastet. `false` når ingenting ble lagret (f.eks. sperret skriving). */
-  vedLagre: (utkast: Utkast) => boolean;
+  overskrift: string;
+  endret: () => boolean;
+  /** Validerer og lagrer. `false` når ingenting ble lagret (ugyldig, sperret skriving). */
+  vedLagre: () => boolean;
+  vedForkast: () => void;
   vedLukk: () => void;
-  medSammendrag?: boolean;
+  velger?: ReactNode;
+  children: ReactNode;
 }) {
-  function endre(felt: Partial<Utkast>) {
-    settVerdi({ ...utkast, ...felt });
-  }
-
-  const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
-  const prosjekter = useMemo(() => (oppgaver ? prosjektnavn(oppgaver) : []), [oppgaver]);
-  const [feil, settFeil] = useState(false);
-  const [fristFeil, settFristFeil] = useState(false);
-
-  const tekst = useRef<HTMLInputElement>(null);
-  const frist = useRef<HTMLInputElement>(null);
-  /**
-   * Halvt utfylt dato: feltet gir `value=""`, men `validity.badInput` er sann.
-   * Leses fra feltet, fordi nettleseren ikke alltid sender `input` når verdien står på "".
-   */
-  const fristUfullstendig = () => frist.current?.validity.badInput ?? false;
   const dialog = useRef<HTMLDialogElement>(null);
   const avbryt = useRef<HTMLButtonElement>(null);
-
   const id = useId();
   const tittel = `${id}-tittel`;
-  const tekstId = `${id}-tekst`;
-  const hjelpId = `${id}-hjelp`;
-  const feilId = `${id}-feil`;
-  const fristId = `${id}-frist`;
-  const fristFeilId = `${id}-frist-feil`;
-  const prosjektId = `${id}-prosjekt`;
-  const forslagId = `${id}-forslag`;
-  const notaterId = `${id}-notater`;
-  const sammendragId = `${id}-sammendrag`;
-  const etikettId = `${id}-etikett`;
-  const prioritetId = `${id}-prioritet`;
   const dialogTittel = `${id}-dialog`;
-  const påminnelseId = `${id}-paminnelse`;
-  const påminnelse = useKiPåminnelse(utkast.skjultForKi);
-
-  useEffect(() => {
-    tekst.current?.focus();
-  }, []);
 
   /** Tilbakepil og Esc: spør først når noe er endret. */
   function beOmLukking() {
-    if (likeUtkast(utkast, startverdi) && !fristUfullstendig()) {
+    if (!endret()) {
       vedLukk();
       return;
     }
@@ -152,25 +218,14 @@ function Oppgaveskjema({
   }
 
   function forkast() {
-    settVerdi(startverdi);
+    vedForkast();
     dialog.current?.close();
     vedLukk();
   }
 
   function lagre(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const sjekk = sjekkUtkast(utkast);
-    const tomTekst = !sjekk.ok && sjekk.feil === "tom-tekst";
-    // Sjekkes for seg, så begge feilene vises når begge feltene er feil.
-    const ugyldigFrist =
-      fristUfullstendig() || !sjekkUtkast({ ...utkast, tekst: "x" }).ok;
-    settFeil(tomTekst);
-    settFristFeil(ugyldigFrist);
-    if (tomTekst || ugyldigFrist) {
-      (tomTekst ? tekst : frist).current?.focus();
-      return;
-    }
-    if (vedLagre(utkast)) vedLukk();
+    if (vedLagre()) vedLukk();
   }
 
   function vedTast(e: KeyboardEvent<HTMLDivElement>) {
@@ -178,20 +233,6 @@ function Oppgaveskjema({
     e.preventDefault();
     beOmLukking();
   }
-
-  function vedPrioritetTast(e: KeyboardEvent<HTMLDivElement>) {
-    // Med Alt/Ctrl/Meta tilhører piltasten nettleseren (Alt+venstre er «tilbake»).
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const steg = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    if (steg === undefined) return;
-    e.preventDefault();
-    const i = PRIORITETER.indexOf(utkast.prioritet);
-    const ny = PRIORITETER[(i + steg + PRIORITETER.length) % PRIORITETER.length];
-    endre({ prioritet: ny });
-    e.currentTarget.querySelector<HTMLElement>(`[data-verdi="${ny}"]`)?.focus();
-  }
-
-  const beskrivelse = [feil && feilId, hjelpId, påminnelse && påminnelseId].filter(Boolean).join(" ");
 
   return (
     <div onKeyDown={vedTast}>
@@ -212,175 +253,8 @@ function Oppgaveskjema({
             Lagre
           </button>
         </div>
-
-        <div className="mt-5">
-          <label htmlFor={tekstId} className={LEDETEKST}>
-            Oppgave <span aria-hidden="true">*</span>
-          </label>
-          <input
-            ref={tekst}
-            id={tekstId}
-            type="text"
-            autoComplete="off"
-            aria-required="true"
-            aria-invalid={feil || undefined}
-            aria-describedby={beskrivelse}
-            value={utkast.tekst}
-            onChange={(e) => {
-              endre({ tekst: e.target.value });
-              if (feil && e.target.value.trim() !== "") settFeil(false);
-            }}
-            className={`${FELT} ${feil ? "border-2 border-warn" : ""}`}
-          />
-          {feil && (
-            <p id={feilId} className="mt-1 text-meta text-warn">
-              Skriv inn hva du skal gjøre
-            </p>
-          )}
-          <p id={hjelpId} className="mt-1 text-meta text-text-muted">
-            Bare oppgaveteksten er påkrevd. Resten kan stå tomt.
-          </p>
-          {påminnelse && (
-            <p id={påminnelseId} data-ki-paminnelse className="mt-1 text-meta text-text-muted">
-              {påminnelse}
-            </p>
-          )}
-        </div>
-
-        <div className="mt-4">
-          <label htmlFor={fristId} className={LEDETEKST}>
-            Frist
-          </label>
-          <input
-            ref={frist}
-            id={fristId}
-            type="date"
-            min={TIDLIGSTE_FRIST}
-            max="9999-12-31"
-            aria-invalid={fristFeil || undefined}
-            aria-describedby={fristFeil ? fristFeilId : undefined}
-            value={utkast.frist}
-            onChange={(e) => {
-              endre({ frist: e.target.value });
-              if (fristFeil) settFristFeil(false);
-            }}
-            className={`${FELT} ${fristFeil ? "border-2 border-warn" : ""}`}
-          />
-          {fristFeil && (
-            <p id={fristFeilId} className="mt-1 text-meta text-warn">
-              Skriv inn en gyldig dato
-            </p>
-          )}
-        </div>
-
-        <div className="mt-4">
-          <label htmlFor={prosjektId} className={LEDETEKST}>
-            Prosjekt
-          </label>
-          <input
-            id={prosjektId}
-            type="text"
-            autoComplete="off"
-            list={forslagId}
-            value={utkast.prosjekt}
-            onChange={(e) => endre({ prosjekt: e.target.value })}
-            className={FELT}
-          />
-          <datalist id={forslagId}>
-            {prosjekter.map((navn) => (
-              <option key={navn} value={navn} />
-            ))}
-          </datalist>
-        </div>
-
-        <div role="group" aria-labelledby={etikettId} className="mt-4">
-          <p id={etikettId} className={LEDETEKST}>
-            Etikett
-          </p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {ETIKETTER.map((etikett) => {
-              const valgt = utkast.etikett === etikett;
-              return (
-                <button
-                  key={etikett}
-                  type="button"
-                  aria-pressed={valgt}
-                  onClick={() => endre({ etikett: valgt ? null : etikett })}
-                  className={`${valgt ? VALG_PÅ : VALG_AV} rounded-full px-4`}
-                >
-                  {valgt && <HakeIkon className="size-4 shrink-0" />}
-                  {etikett}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <p id={prioritetId} className={LEDETEKST}>
-            Prioritet
-          </p>
-          <div
-            role="group"
-            aria-labelledby={prioritetId}
-            onKeyDown={vedPrioritetTast}
-            className="mt-1 grid grid-cols-3 gap-2"
-          >
-            {PRIORITETER.map((prioritet) => {
-              const valgt = utkast.prioritet === prioritet;
-              return (
-                <button
-                  key={prioritet}
-                  type="button"
-                  data-verdi={prioritet}
-                  aria-pressed={valgt}
-                  onClick={() => endre({ prioritet })}
-                  className={`${valgt ? VALG_PÅ : VALG_AV} rounded-md px-2`}
-                >
-                  {prioritet}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {medSammendrag && (
-          <div className="mt-4">
-            <label htmlFor={sammendragId} className={LEDETEKST}>
-              Sammendrag
-            </label>
-            <input
-              id={sammendragId}
-              type="text"
-              autoComplete="off"
-              value={utkast.sammendrag}
-              onChange={(e) => endre({ sammendrag: e.target.value })}
-              className={FELT}
-            />
-          </div>
-        )}
-
-        <div className="mt-4">
-          <label htmlFor={notaterId} className={LEDETEKST}>
-            Notater
-          </label>
-          <textarea
-            id={notaterId}
-            rows={4}
-            value={utkast.notater}
-            onChange={(e) => endre({ notater: e.target.value })}
-            className={`${FELT} resize-y`}
-          />
-        </div>
-
-        {/* 🔒 (FR-38): nederst i skjemaet, også når KI er av. Følger utkastet og Lagre. */}
-        <div className="mt-4">
-          <Bryter
-            etikett={LÅS_VALG.oppgave}
-            på={utkast.skjultForKi}
-            vedEndring={(skjultForKi) => endre({ skjultForKi })}
-          />
-        </div>
+        {velger}
+        {children}
       </form>
 
       <dialog
@@ -401,5 +275,261 @@ function Oppgaveskjema({
         </div>
       </dialog>
     </div>
+  );
+}
+
+/**
+ * Feltene i oppgaveskjemaet, kontrollert av innpakningen. Feilene vises ved
+ * Lagre (`valider` via `ref`), ved feltet og med fokus på første ugyldige.
+ */
+function Oppgavefelt({
+  verdi: utkast,
+  endre,
+  fokusVedStart,
+  medSammendrag = false,
+  ref,
+}: {
+  verdi: Utkast;
+  endre: (felt: Partial<Utkast>) => void;
+  fokusVedStart: boolean;
+  medSammendrag?: boolean;
+  ref?: Ref<Feltsjekk>;
+}) {
+  const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
+  const prosjekter = useMemo(() => (oppgaver ? prosjektnavn(oppgaver) : []), [oppgaver]);
+  const [feil, settFeil] = useState(false);
+  const [fristFeil, settFristFeil] = useState(false);
+
+  const tekst = useRef<HTMLInputElement>(null);
+  const frist = useRef<HTMLInputElement>(null);
+  /**
+   * Halvt utfylt dato: feltet gir `value=""`, men `validity.badInput` er sann.
+   * Leses fra feltet, fordi nettleseren ikke alltid sender `input` når verdien står på "".
+   */
+  const fristUfullstendig = () => frist.current?.validity.badInput ?? false;
+
+  const id = useId();
+  const tekstId = `${id}-tekst`;
+  const hjelpId = `${id}-hjelp`;
+  const feilId = `${id}-feil`;
+  const fristId = `${id}-frist`;
+  const fristFeilId = `${id}-frist-feil`;
+  const prosjektId = `${id}-prosjekt`;
+  const forslagId = `${id}-forslag`;
+  const notaterId = `${id}-notater`;
+  const sammendragId = `${id}-sammendrag`;
+  const etikettId = `${id}-etikett`;
+  const prioritetId = `${id}-prioritet`;
+  const påminnelseId = `${id}-paminnelse`;
+  const påminnelse = useKiPåminnelse(utkast.skjultForKi);
+
+  // Fokus i teksten når skjemaet åpnes, men ikke når studenten bytter modus.
+  const [fokuser] = useState(fokusVedStart);
+  useEffect(() => {
+    if (fokuser) tekst.current?.focus();
+  }, [fokuser]);
+
+  useImperativeHandle(ref, () => ({
+    valider() {
+      const sjekk = sjekkUtkast(utkast);
+      const tomTekst = !sjekk.ok && sjekk.feil === "tom-tekst";
+      // Sjekkes for seg, så begge feilene vises når begge feltene er feil.
+      const ugyldigFrist = fristUfullstendig() || !sjekkUtkast({ ...utkast, tekst: "x" }).ok;
+      settFeil(tomTekst);
+      settFristFeil(ugyldigFrist);
+      if (tomTekst || ugyldigFrist) {
+        (tomTekst ? tekst : frist).current?.focus();
+        return false;
+      }
+      return true;
+    },
+    ufullstendig: fristUfullstendig,
+  }));
+
+  function vedPrioritetTast(e: KeyboardEvent<HTMLDivElement>) {
+    // Med Alt/Ctrl/Meta tilhører piltasten nettleseren (Alt+venstre er «tilbake»).
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const steg = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (steg === undefined) return;
+    e.preventDefault();
+    const i = PRIORITETER.indexOf(utkast.prioritet);
+    const ny = PRIORITETER[(i + steg + PRIORITETER.length) % PRIORITETER.length];
+    endre({ prioritet: ny });
+    e.currentTarget.querySelector<HTMLElement>(`[data-verdi="${ny}"]`)?.focus();
+  }
+
+  const beskrivelse = [feil && feilId, hjelpId, påminnelse && påminnelseId].filter(Boolean).join(" ");
+
+  return (
+    <>
+      <div className="mt-5">
+        <label htmlFor={tekstId} className={LEDETEKST}>
+          Oppgave <span aria-hidden="true">*</span>
+        </label>
+        <input
+          ref={tekst}
+          id={tekstId}
+          type="text"
+          autoComplete="off"
+          aria-required="true"
+          aria-invalid={feil || undefined}
+          aria-describedby={beskrivelse}
+          value={utkast.tekst}
+          onChange={(e) => {
+            endre({ tekst: e.target.value });
+            if (feil && e.target.value.trim() !== "") settFeil(false);
+          }}
+          className={`${FELT} ${feil ? FELT_FEIL : ""}`}
+        />
+        {feil && (
+          <p id={feilId} className="mt-1 text-meta text-warn">
+            {SKJEMAFEIL.tomTekst}
+          </p>
+        )}
+        <p id={hjelpId} className="mt-1 text-meta text-text-muted">
+          Bare oppgaveteksten er påkrevd. Resten kan stå tomt.
+        </p>
+        {påminnelse && (
+          <p id={påminnelseId} data-ki-paminnelse className="mt-1 text-meta text-text-muted">
+            {påminnelse}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-4">
+        <label htmlFor={fristId} className={LEDETEKST}>
+          Frist
+        </label>
+        <input
+          ref={frist}
+          id={fristId}
+          type="date"
+          min={TIDLIGSTE_FRIST}
+          max="9999-12-31"
+          aria-invalid={fristFeil || undefined}
+          aria-describedby={fristFeil ? fristFeilId : undefined}
+          value={utkast.frist}
+          onChange={(e) => {
+            endre({ frist: e.target.value });
+            if (fristFeil) settFristFeil(false);
+          }}
+          className={`${FELT} ${fristFeil ? FELT_FEIL : ""}`}
+        />
+        {fristFeil && (
+          <p id={fristFeilId} className="mt-1 text-meta text-warn">
+            {SKJEMAFEIL.dato}
+          </p>
+        )}
+      </div>
+
+      <div className="mt-4">
+        <label htmlFor={prosjektId} className={LEDETEKST}>
+          Prosjekt
+        </label>
+        <input
+          id={prosjektId}
+          type="text"
+          autoComplete="off"
+          list={forslagId}
+          value={utkast.prosjekt}
+          onChange={(e) => endre({ prosjekt: e.target.value })}
+          className={FELT}
+        />
+        <datalist id={forslagId}>
+          {prosjekter.map((navn) => (
+            <option key={navn} value={navn} />
+          ))}
+        </datalist>
+      </div>
+
+      <div role="group" aria-labelledby={etikettId} className="mt-4">
+        <p id={etikettId} className={LEDETEKST}>
+          Etikett
+        </p>
+        <div className="mt-1 flex flex-wrap gap-2">
+          {ETIKETTER.map((etikett) => {
+            const valgt = utkast.etikett === etikett;
+            return (
+              <button
+                key={etikett}
+                type="button"
+                aria-pressed={valgt}
+                onClick={() => endre({ etikett: valgt ? null : etikett })}
+                className={`${valgt ? VALG_PÅ : VALG_AV} rounded-full px-4`}
+              >
+                {valgt && <HakeIkon className="size-4 shrink-0" />}
+                {etikett}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="mt-4">
+        <p id={prioritetId} className={LEDETEKST}>
+          Prioritet
+        </p>
+        <div
+          role="group"
+          aria-labelledby={prioritetId}
+          onKeyDown={vedPrioritetTast}
+          className="mt-1 grid grid-cols-3 gap-2"
+        >
+          {PRIORITETER.map((prioritet) => {
+            const valgt = utkast.prioritet === prioritet;
+            return (
+              <button
+                key={prioritet}
+                type="button"
+                data-verdi={prioritet}
+                aria-pressed={valgt}
+                onClick={() => endre({ prioritet })}
+                className={`${valgt ? VALG_PÅ : VALG_AV} rounded-md px-2`}
+              >
+                {prioritet}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {medSammendrag && (
+        <div className="mt-4">
+          <label htmlFor={sammendragId} className={LEDETEKST}>
+            Sammendrag
+          </label>
+          <input
+            id={sammendragId}
+            type="text"
+            autoComplete="off"
+            value={utkast.sammendrag}
+            onChange={(e) => endre({ sammendrag: e.target.value })}
+            className={FELT}
+          />
+        </div>
+      )}
+
+      <div className="mt-4">
+        <label htmlFor={notaterId} className={LEDETEKST}>
+          Notater
+        </label>
+        <textarea
+          id={notaterId}
+          rows={4}
+          value={utkast.notater}
+          onChange={(e) => endre({ notater: e.target.value })}
+          className={`${FELT} resize-y`}
+        />
+      </div>
+
+      {/* 🔒 (FR-38): nederst i skjemaet, også når KI er av. Følger utkastet og Lagre. */}
+      <div className="mt-4">
+        <Bryter
+          etikett={LÅS_VALG.oppgave}
+          på={utkast.skjultForKi}
+          vedEndring={(skjultForKi) => endre({ skjultForKi })}
+        />
+      </div>
+    </>
   );
 }

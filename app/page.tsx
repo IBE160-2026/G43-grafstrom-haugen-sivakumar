@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Oppgaver } from "@/components/oppgaver";
+import { nyOverskrift, type Nymodus } from "@/components/nymodus";
 
 type Søkeparametre = PageProps<"/">["searchParams"];
 
@@ -9,14 +10,18 @@ function første(verdi: string | string[] | undefined): string | undefined {
 }
 
 /**
- * Hva som er åpent: `?ny=oppgave` åpner skjemaet «Ny oppgave» (1.6), og
- * `?oppgave=<id>` detaljen (1.7). `?ny=oppgave` vinner over `?oppgave=`.
+ * Hva som er åpent: `?ny=oppgave` åpner skjemaet «Ny oppgave» (1.6),
+ * `?ny=hendelse` «Ny hendelse» (5.3), og `?oppgave=<id>` detaljen (1.7).
+ * `?ny=` vinner over `?oppgave=`.
  */
-async function lesÅpent(searchParams: Søkeparametre): Promise<{ ny: boolean; oppgave: string | null }> {
+async function lesÅpent(
+  searchParams: Søkeparametre,
+): Promise<{ ny: Nymodus | null; oppgave: string | null }> {
   const parametre = await searchParams;
-  const ny = første(parametre.ny) === "oppgave";
+  const verdi = første(parametre.ny);
+  const ny = verdi === "oppgave" || verdi === "hendelse" ? verdi : null;
   const oppgave = første(parametre.oppgave);
-  return { ny, oppgave: !ny && oppgave ? oppgave : null };
+  return { ny, oppgave: ny === null && oppgave ? oppgave : null };
 }
 
 /**
@@ -26,7 +31,7 @@ async function lesÅpent(searchParams: Søkeparametre): Promise<{ ny: boolean; o
  */
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
   const { ny, oppgave } = await lesÅpent(searchParams);
-  const navn = ny ? "Ny oppgave" : oppgave ? "Oppgave" : "Oppgaver";
+  const navn = ny ? nyOverskrift(ny) : oppgave ? "Oppgave" : "Oppgaver";
   return { title: { absolute: `${navn} – dueNext` } };
 }
 

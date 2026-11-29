@@ -99,6 +99,27 @@ export function oppgavePåminnelse(utenNotater: boolean): string {
     : KI_PÅMINNELSER.oppgave;
 }
 
+/**
+ * Feiltekstene ved feltene i skjemaet (EXPERIENCE.md, «Skjemafeil»). Står
+ * utenfor seksjonen med fastsatte personverntekster og sjekkes for seg i
+ * `tests/kjerne/tekster.test.ts`. `klokkeslett` står ikke i EXPERIENCE.md,
+ * men er besluttet i spec 5.3.
+ */
+export const SKJEMAFEIL = {
+  tomTekst: "Skriv inn hva du skal gjøre",
+  dato: "Skriv inn en gyldig dato",
+  klokkeslett: "Skriv inn et klokkeslett",
+  likStart: "Slutt må være etter start",
+} as const;
+
+/**
+ * Hjelpeteksten under «🔒 Skjul tittel for KI» (EXPERIENCE.md), med
+ * hendelsens egne klokkeslett, for eksempel «kl. 16:00–22:00».
+ */
+export function hendelseLåsHjelpetekst(start: string, slutt: string): string {
+  return `KI får bare vite at du er opptatt kl. ${start}–${slutt}, ikke hva du skal.`;
+}
+
 /** Etiketter, hjelpetekst og overskrifter i Personvern og data. */
 export const PERSONVERN_VALG = {
   kiForslag: "KI-forslag",

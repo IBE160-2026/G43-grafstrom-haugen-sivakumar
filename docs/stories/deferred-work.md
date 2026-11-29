@@ -119,3 +119,6 @@
 - source_spec: `docs/stories/spec-4-3-claude-kallet.md`
   summary: Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden.
   evidence: Uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
+- source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
+  summary: Ingen e2e-test sjekker at en halvt skrevet dato eller et halvt skrevet klokkeslett får Esc og tilbakepilen til å spørre «Forkaste endringene?», verken i hendelsesskjemaet eller for Frist i oppgaveskjemaet.
+  evidence: Fjerner man `ufullstendig()` fra `endret` i `components/oppgaveskjema.tsx`, feiler ingen test. Alle testene fyller ut med hele verdier (`fill()`), og den eneste med halv dato (`ny-oppgave.spec.ts`) sjekker valideringen, ikke lukkingen.

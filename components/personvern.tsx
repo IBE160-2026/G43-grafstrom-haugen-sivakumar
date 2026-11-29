@@ -80,10 +80,9 @@ function HvaSendes({ className }: { className: string }) {
 
 /**
  * Personvern og data (FR-19, FR-36, FR-39, FR-65, UX-DR20, 3.4). Rekkefølgen
- * er fast: demo-advarsel, KI-forslag, Send aldri notater til KI, Hva sendes
- * til KI, Lagring, Eksporter / Importer (3.7), Slett alle data (3.6) og lenken
- * til personvernerklæringen.
- * «Send hendelsestitler til KI» kommer med 5.3.
+ * er fast: demo-advarsel, KI-forslag, Send aldri notater til KI, Send
+ * hendelsestitler til KI (5.3), Hva sendes til KI, Lagring, Eksporter /
+ * Importer (3.7), Slett alle data (3.6) og lenken til personvernerklæringen.
  * Fra `lg` står «Hva sendes til KI» i høyre kolonne og resten i venstre.
  *
  * KI-bryteren er på bare når `kiErPå` (AD-12). Av lagrer «nei» med en gang.
@@ -175,6 +174,14 @@ export function Personvern() {
               etikett={PERSONVERN_VALG.sendAldriNotater}
               på={dokument.innstillinger.sendAldriNotater}
               vedEndring={(verdi) => butikk.getState().settSendAldriNotater(verdi)}
+            />
+          </div>
+          <div>
+            <Bryter
+              etikett={PERSONVERN_VALG.sendHendelsestitler.etikett}
+              hjelpetekst={PERSONVERN_VALG.sendHendelsestitler.hjelpetekst}
+              på={dokument.innstillinger.sendHendelsestitler}
+              vedEndring={(verdi) => butikk.getState().settSendHendelsestitler(verdi)}
             />
           </div>
         </div>

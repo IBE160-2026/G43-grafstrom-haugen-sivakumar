@@ -83,7 +83,7 @@ development_status:
   epic-5: in-progress
   5-1-planleggingscaser-i-ki-testsettet: done  # godkjent av Sabrina 2026-11-28; oppfølging i specen (Gjennomgang)
   5-2-hendelsesregler-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang)
-  5-3-legge-inn-en-hendelse: backlog  # Stine tar 5.3 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); kan starte nå
+  5-3-legge-inn-en-hendelse: review  # Stine tar 5.3 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); kan starte nå
   5-4-dagens-hendelser-øverst-i-i-dag: backlog  # Stine tar 5.4 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.3
   5-5-endre-og-slette-en-hendelse: backlog  # Stine tar 5.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.4
   5-6-kalender-med-månedsvisning: backlog  # Lena tar 5.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.4 og 2.5
