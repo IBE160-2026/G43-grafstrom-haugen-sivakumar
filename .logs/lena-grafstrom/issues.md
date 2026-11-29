@@ -34,7 +34,10 @@
 - [x] 2026-11-29 [story-3-4-personvern-og-data](983-2026-11-29-15-03-18-story-3-4-personvern-og-data.md) — Abhira går gjennom story 3.4 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
 - [x] 2026-11-29 [story-3-5-las-og-ki-paminnelser](982-2026-11-29-15-24-34-story-3-5-las-og-ki-paminnelser.md) — Abhira går gjennom story 3.5 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
 - [x] 2026-11-29 [story-3-6-slett-alle-data](981-2026-11-29-16-15-56-story-3-6-slett-alle-data.md) — Abhira går gjennom story 3.6 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
-- [ ] 2026-11-29 [story-3-7-eksport-og-import](980-2026-11-29-16-50-03-story-3-7-eksport-og-import.md) — Abhira går gjennom story 3.7 før den settes til `done`
+- [x] 2026-11-29 [story-3-7-eksport-og-import](980-2026-11-29-16-50-03-story-3-7-eksport-og-import.md) — Abhira går gjennom story 3.7 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
 - [ ] 2026-11-29 [gjennomgang-story-4-2](979-2026-11-29-17-00-06-gjennomgang-story-4-2.md) — si fra til Abhira at 4.2 er godkjent
 - [ ] 2026-11-29 [gjennomgang-story-4-2](979-2026-11-29-17-00-06-gjennomgang-story-4-2.md) — e2e for KI-bryteren i Personvern og data med sperret skriving (testhull meldt av Abhira i 3.4)
 - [ ] 2026-11-29 [gjennomgang-story-4-2](979-2026-11-29-17-00-06-gjennomgang-story-4-2.md) — nye lagringsnøkler (f.eks. fra 4.4) må også slettes av `slettAlt` (merknad fra Abhira i 3.6)
+- [ ] 2026-11-29 [fordeling-av-gjenstaende-stories](978-2026-11-29-21-16-56-fordeling-av-gjenstaende-stories.md) — gå gjennom Stines story 2.5 (filtrere og sortere)
+- [ ] 2026-11-29 [fordeling-av-gjenstaende-stories](978-2026-11-29-21-16-56-fordeling-av-gjenstaende-stories.md) — ta 4.10 nå; 4.8 når 4.3 er godkjent (krever `ANTHROPIC_API_KEY` i `.env.local`); 5.6 når 5.4 er ferdig; 6.8 (Bør) når 6.6 er ferdig
+- [ ] 2026-11-29 [fordeling-av-gjenstaende-stories](978-2026-11-29-21-16-56-fordeling-av-gjenstaende-stories.md) — ansvar for brukertest 4.9 (venter på 4.7)
