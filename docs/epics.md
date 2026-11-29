@@ -270,9 +270,11 @@ Alle fire koder. Arbeidet går i fire spor som kan gå parallelt når grunnmuren
 | Hvem | Stories i rekkefølge | Gjennomgang nå | Kan starte nå |
 |---|---|---|---|
 | Sabrina | 4.5 → 4.6 → 6.5 → 6.6 → 6.9 (Bør) | – | 4.5 |
-| Abhira | 4.7 · 2.6 · 6.1 → 6.2 → 6.3 | – | 2.6 (4.7 venter på 4.6, 6.1 på 5.6) |
+| Abhira | 4.7 · 2.6 · 6.1 → 6.2 → 6.3 · kallet med ekte nøkkel i 4.3 · 4.8 | – | kallet i 4.3 (4.7 venter på 4.6, 6.1 på 5.6, 4.8 på 4.3) |
 | Stine | 5.3 → 5.4 → 5.5 → 5.7 (Bør) · ansvar for brukertest 6.7 | 4.3 | 5.3 |
-| Lena | 4.10 (Bør) · 4.8 · 5.6 · 6.8 (Bør) · ansvar for brukertest 4.9 | 2.5 | 4.10 (4.8 når 4.3 er godkjent, 5.6 når 5.4 er ferdig) |
+| Lena | 4.10 (Bør) · 5.6 · 6.8 (Bør) · ansvar for brukertest 4.9 | 2.5 | – (5.6 når 5.4 er ferdig) |
+
+**Endring 2026-11-29:** Abhira tar kallet med ekte nøkkel i 4.3 og story 4.8, fordi hun er den eneste i gruppa med API-nøkkel.
 
 Gjennomgang går som før: Abhira og Lena går gjennom hverandres stories, Sabrina og Stine hverandres. Eier og hva storyen venter på står også som kommentar i `docs/stories/sprint-status.yaml`. Spør du agenten «hva skal jeg gjøre», skal den lese denne tabellen og kommentarene der.
 

@@ -45,8 +45,9 @@
 - [x] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — Abhira går gjennom 4.10 før den settes til `done` (løst 2026-11-29: godkjent av Abhira, commit f550c51)
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — si fra til Sabrina at `lagUtdrag` maskerer nå (4.5), og at plassholdere i KI-svaret ikke settes tilbake
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — mockupen `key-personvern.html` har fortsatt den gamle linja om telefonnummer
-- [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — ta 4.8 når 4.3 er godkjent (krever `ANTHROPIC_API_KEY` i `.env.local`), 5.6 når 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig
+- [x] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — ta 4.8 når 4.3 er godkjent (krever `ANTHROPIC_API_KEY` i `.env.local`), 5.6 når 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig (4.8 flyttet til Abhira 2026-11-29; 5.6 og 6.8 flyttet til eget punkt)
 - [ ] 2026-11-29 [gjennomgang-story-2-6](975-2026-11-29-23-06-00-gjennomgang-story-2-6.md) — si fra til Abhira at 2.6 er godkjent
 - [ ] 2026-11-29 [e2e-ki-bryter-sperret](974-2026-11-29-23-20-00-e2e-ki-bryter-sperret.md) — si fra til Abhira at testhullet fra 3.4 (KI-bryteren med sperret skriving) er tettet
 - [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — avklar med gruppa eller faglæreren hvem som betaler for API-nøkkelen (trengs for kallet med ekte nøkkel i 4.3 og for 4.8) (4.3 løst 2026-11-29: Abhira kjører kallet med sin nøkkel; 4.8 flyttet til eget punkt)
-- [ ] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — 4.8 trenger API-nøkkel: få nøkkelen delt trygt fra Abhira (aldri i Git eller chat), eller avklar betaling i gruppa
+- [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — 4.8 trenger API-nøkkel: få nøkkelen delt trygt fra Abhira (aldri i Git eller chat), eller avklar betaling i gruppa (løst 2026-11-29: 4.8 flyttet til Abhira)
+- [ ] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — ta 5.6 når Stines 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig
