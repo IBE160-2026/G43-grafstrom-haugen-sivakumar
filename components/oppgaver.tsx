@@ -43,11 +43,16 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
   const detaljFullført = oppgave !== null && oppgave.fullført !== null;
   const panelÅpent = ny || detaljId !== null;
 
+  // Oppgaven som er slettet fra detaljen (2.4). Detaljen er alt på vei til å
+  // lukkes, så `ukjent` skal ikke erstatte adressen i tillegg.
+  const slettet = useRef<string | null>(null);
+
   // Ukjent id (eller slettet i en annen fane): lista uten detalj, uten feilmelding.
   const ukjent = !ny && oppgaveId !== null && klar && oppgave === null;
   useEffect(() => {
-    if (ukjent) router.replace("/", { scroll: false });
-  }, [ukjent, router]);
+    if (slettet.current !== null && oppgaveId !== slettet.current) slettet.current = null;
+    if (ukjent && slettet.current !== oppgaveId) router.replace("/", { scroll: false });
+  }, [ukjent, oppgaveId, router]);
 
   /** Tilbake i historikken når et kort åpnet detaljen, ellers erstatt med `/`. */
   const lukkDetalj = useCallback(() => {
@@ -65,6 +70,22 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
       lukker.current = id;
       lukkDetalj();
       butikk.getState().fullfør(id);
+    },
+    [lukkDetalj],
+  );
+
+  /**
+   * *Slett* bekreftet i detaljen (2.4): lukker detaljen først, så
+   * `slettOppgave`. Med sperret skriving skjer ingenting, og fokus står på
+   * *Slett*. Fokus etterpå følger effekten under: kortet mangler, så
+   * skrivefeltet fra `lg`, ellers knappen «Ny oppgave».
+   */
+  const slettFraDetalj = useCallback(
+    (id: string) => {
+      if (butikk.getState().skrivingSperret) return;
+      slettet.current = id;
+      lukkDetalj();
+      butikk.getState().slettOppgave(id);
     },
     [lukkDetalj],
   );
@@ -166,7 +187,13 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
         </section>
       ) : oppgave ? (
         <section aria-label="Oppgave" className={PANEL}>
-          <Oppgavedetalj key={oppgave.id} oppgave={oppgave} vedLukk={lukkDetalj} vedFullfør={fullførFraDetalj} />
+          <Oppgavedetalj
+            key={oppgave.id}
+            oppgave={oppgave}
+            vedLukk={lukkDetalj}
+            vedFullfør={fullførFraDetalj}
+            vedSlett={slettFraDetalj}
+          />
         </section>
       ) : (
         <Link

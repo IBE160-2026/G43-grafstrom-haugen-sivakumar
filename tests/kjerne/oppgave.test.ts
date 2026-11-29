@@ -1,15 +1,20 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  SLETT_OPPGAVE,
   TOMT_UTKAST,
+  antallØkter,
   endretOppgave,
   erTomtUtkast,
   likeUtkast,
   nyOppgave,
   sjekkUtkast,
+  slettebekreftelse,
   utkastFra,
   type Utkast,
 } from "@/kjerne/oppgave";
-import type { Oppgave } from "@/kjerne/skjema";
+import { nyttDokument, type Dokument, type Oppgave, type Økt } from "@/kjerne/skjema";
 import { oppgaveSkjema } from "@/kjerne/skjema";
 import { listeFor } from "@/kjerne/smarte-lister";
 
@@ -211,5 +216,53 @@ describe("endretOppgave", () => {
   it("sammendrag kan skrives selv", () => {
     const uten = { ...EKSISTERENDE, sammendrag: null };
     expect(endretOppgave(uten, { ...utkastFra(uten), sammendrag: " Kort " }).sammendrag).toBe("Kort");
+  });
+});
+
+describe("antallØkter og slettebekreftelse (2.4)", () => {
+  function økt(id: string, oppgaveId: string): Økt {
+    return {
+      id,
+      oppgaveId,
+      dato: "2026-11-20",
+      start: "09:00",
+      slutt: "10:00",
+      kilde: "manuell",
+      avhuket: null,
+      createdAt: "2026-11-01T10:00:00.000Z",
+    };
+  }
+
+  it("teller bare øktene med samme oppgaveId", () => {
+    const d: Dokument = { ...nyttDokument(), økter: [økt("ø1", "a"), økt("ø2", "a"), økt("ø3", "b")] };
+    expect(antallØkter(d, "a")).toBe(2);
+    expect(antallØkter(d, "b")).toBe(1);
+    expect(antallØkter(d, "c")).toBe(0);
+  });
+
+  it("gir tittel og tekst for 0, 1 og n økter", () => {
+    expect(slettebekreftelse(0)).toEqual({ tittel: "Er du sikker?", tekst: "Oppgaven kan ikke gjenopprettes." });
+    expect(slettebekreftelse(1)).toEqual({
+      tittel: "Er du sikker?",
+      tekst: "Oppgaven og 1 økt slettes. Det kan ikke angres.",
+    });
+    expect(slettebekreftelse(2)).toEqual({
+      tittel: "Er du sikker?",
+      tekst: "Oppgaven og 2 økter slettes. Det kan ikke angres.",
+    });
+  });
+
+  it("tekstene for 0 og n økter står ordrett i EXPERIENCE.md", () => {
+    const experience = readFileSync(
+      fileURLToPath(
+        new URL(
+          "../../docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md",
+          import.meta.url,
+        ),
+      ),
+      "utf8",
+    );
+    expect(experience).toContain(`«${SLETT_OPPGAVE.tittel} ${slettebekreftelse(0).tekst}»`);
+    expect(experience).toContain(`«${slettebekreftelse(7).tekst.replace("7", "n")}»`);
   });
 });

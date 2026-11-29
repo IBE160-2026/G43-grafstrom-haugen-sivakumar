@@ -11,7 +11,15 @@ import {
 } from "@/kjerne/skjema";
 import { ryddArkiv } from "@/kjerne/arkiv";
 import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
-import { endretOppgave, likeUtkast, nyOppgave, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
+import {
+  endretOppgave,
+  likeUtkast,
+  nyOppgave,
+  sjekkUtkast,
+  utenOppgaver,
+  utkastFra,
+  type Utkast,
+} from "@/kjerne/oppgave";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import { tidsstempel } from "@/lib/klokke";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
@@ -106,6 +114,13 @@ export type Tilstand = {
    * oppgaven ikke er fullført, ved ukjent id, sperret skriving og før innlasting.
    */
   gjenopprett(id: string): boolean;
+  /**
+   * Sletter oppgaven og øktene med samme `oppgaveId` i samme kommando
+   * (FR-33/34, AD-4, 2.4). Lukker snackbaren når den gjelder samme oppgave,
+   * og fjerner `id` fra `visning.avhukes`. Gir `false` (og endrer ingenting)
+   * ved ukjent id, sperret skriving og før innlasting. Kan ikke angres.
+   */
+  slettOppgave(id: string): boolean;
   /** Fjerner snackbaren. Lagres aldri. */
   lukkSnackbar(): void;
   /**
@@ -343,6 +358,28 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
             oppgaver: dokument.oppgaver.map((o) => (o.id === id ? { ...o, fullført: null } : o)),
           },
           visning: visning.snackbar?.oppgaveId === id ? { ...visning, snackbar: null } : visning,
+        });
+        return true;
+      },
+
+      slettOppgave(id) {
+        const dokument = redigerbart();
+        if (!dokument) return false;
+        const uten = utenOppgaver(dokument, [id]);
+        if (uten === dokument) return false;
+        const { visning } = get();
+        const snackbar = visning.snackbar?.oppgaveId === id;
+        const avhukes = visning.avhukes.includes(id);
+        set({
+          dokument: uten,
+          visning:
+            snackbar || avhukes
+              ? {
+                  ...visning,
+                  snackbar: snackbar ? null : visning.snackbar,
+                  avhukes: avhukes ? visning.avhukes.filter((a) => a !== id) : visning.avhukes,
+                }
+              : visning,
         });
         return true;
       },

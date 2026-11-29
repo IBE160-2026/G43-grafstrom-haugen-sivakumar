@@ -44,7 +44,7 @@ Studenten huker av oppgaver og kan angre, ser fullførte oppgaver i Arkiv med ne
 
 - **Avkrysningsring** 20 px med 44 px trykkflate, navn «Huk av: <oppgavetekst>». Ringen fylles og haken spretter (ca. 300 ms) før kortet glir ut; uten animasjon ved `prefers-reduced-motion`. *Fullfør* i detaljen gjør det samme.
 - **Snackbar** «Flyttet til Arkiv · Angre» i ca. 5 s, én om gangen (ny erstatter forrige), annonsert for skjermleser, *Angre* nåbar med tastatur.
-- **Arkiv** (`/arkiv`): forklaringstekst om 7 dager, rader med strek over tittelen, «…»-meny med *Gjenopprett* og *Slett nå*. Tomt: «Ingen fullførte oppgaver ennå – hold på! 💪».
+- **Arkiv** (`/arkiv`): forklaringen «Fullførte oppgaver ligger her i 7 dager. Så slettes de automatisk.» øverst, rader med strek over tittelen, «…»-meny med *Gjenopprett* og *Slett nå*. Tomt: «Ingen fullførte oppgaver ennå – hold på! 💪».
 - **Slettedialog**: «Er du sikker? Oppgaven kan ikke gjenopprettes.», med økter «Oppgaven og n økter slettes. Det kan ikke angres.». Fokusfelle, *Avbryt* standardfokus, Esc = *Avbryt*, fokus tilbake til knappen; *Slett* i `button-danger`. Aldri mer enn ett dialognivå.
 - **Filterknapper** Alle/Skole/Jobb/Privat, én om gangen, valgt med pastellfyll, kant, hake og `aria-pressed`. «☰ Filter» åpner ark nedenfra på mobil og nedtrekk på PC; aktive filtre som fjernbare knapper med «×». Tomt: «Ingen oppgaver med dette filteret.» med *Fjern filter*. Sortering via «⇅ Frist» med meny.
 - **Søk**: lupe øverst på mobil (feltet fyller toppen, *Avbryt* til høyre), søkefelt ved filterknappene på PC. Treff som oppgavekort med *Aktiv*/*Fullført* og frist. Esc eller *Avbryt* lukker. Uten treff: «Fant ingenting på "<ord>". Sjekk stavingen eller prøv et annet ord.»

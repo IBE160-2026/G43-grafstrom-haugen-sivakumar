@@ -140,3 +140,29 @@ export function utenOppgaver(dokument: Dokument, ids: readonly string[]): Dokume
     økter: dokument.økter.filter((ø) => !slett.has(ø.oppgaveId)),
   };
 }
+
+/** Antall økter som hører til oppgaven `id` (AD-4). Brukes av slettedialogen (2.4). */
+export function antallØkter(dokument: Dokument, id: string): number {
+  return dokument.økter.filter((ø) => ø.oppgaveId === id).length;
+}
+
+/**
+ * Tekstene i slettedialogen (FR-34, UX-DR17). Teksten uten økter og den med
+ * n økter står ordrett i EXPERIENCE.md; entallsformen «1 økt» er besluttet i
+ * spec 2.4.
+ */
+export const SLETT_OPPGAVE = {
+  tittel: "Er du sikker?",
+  utenØkter: "Oppgaven kan ikke gjenopprettes.",
+} as const;
+
+/**
+ * Tittel og tekst i dialogen før en oppgave slettes (2.4). Uten økter:
+ * «Oppgaven kan ikke gjenopprettes.». Med økter sier teksten hvor mange som
+ * slettes, i entall for én.
+ */
+export function slettebekreftelse(antallØkter: number): { tittel: string; tekst: string } {
+  if (antallØkter <= 0) return { tittel: SLETT_OPPGAVE.tittel, tekst: SLETT_OPPGAVE.utenØkter };
+  const økter = antallØkter === 1 ? "1 økt" : `${antallØkter} økter`;
+  return { tittel: SLETT_OPPGAVE.tittel, tekst: `Oppgaven og ${økter} slettes. Det kan ikke angres.` };
+}

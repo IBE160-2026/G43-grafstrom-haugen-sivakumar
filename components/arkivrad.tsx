@@ -8,17 +8,20 @@ import type { Oppgave } from "@/kjerne/skjema";
 /**
  * Arkivraden (`archive-row`, UX-DR16): fylt ring (bare pynt), tittel med
  * strek over, nedtellingen «Slettes om N dager» (siste døgn «Slettes i
- * morgen» i `warn`) og «…»-menyen med *Gjenopprett*. Raden har ingen lenke
- * til detaljen. *Slett nå* kommer i 2.4.
+ * morgen» i `warn`) og «…»-menyen med *Gjenopprett* og *Slett nå*. Raden
+ * har ingen lenke til detaljen.
  */
 export function Arkivrad({
   oppgave,
   nå,
   gjenopprett,
+  slett,
 }: {
   oppgave: Oppgave & { fullført: string };
   nå: Date;
   gjenopprett: (id: string) => void;
+  /** *Slett nå* (2.4): åpner slettedialogen for oppgaven. */
+  slett: (id: string) => void;
 }) {
   const dager = dagerIgjen(oppgave.fullført, nå);
   return (
@@ -39,7 +42,10 @@ export function Arkivrad({
       <Meny
         navn={`Mer for ${oppgave.tekst}`}
         knappData={{ "data-arkiv-meny": oppgave.id }}
-        valg={[{ tekst: "Gjenopprett", vedValg: () => gjenopprett(oppgave.id) }]}
+        valg={[
+          { tekst: "Gjenopprett", vedValg: () => gjenopprett(oppgave.id) },
+          { tekst: "Slett nå", vedValg: () => slett(oppgave.id) },
+        ]}
       >
         <span aria-hidden="true" className="text-title leading-none">
           …

@@ -96,8 +96,8 @@ test("Flyt 5: avhuk → Arkiv → «Slettes om 7 dager» → Gjenopprett → til
   await expect(knapp).toHaveAttribute("aria-expanded", "false");
   await knapp.click();
   await expect(knapp).toHaveAttribute("aria-expanded", "true");
-  // Bare Gjenopprett: Slett nå kommer i 2.4.
-  await expect(page.getByRole("menuitem")).toHaveCount(1);
+  // Gjenopprett og Slett nå (2.4), i den rekkefølgen.
+  await expect(page.getByRole("menuitem")).toHaveText(["Gjenopprett", "Slett nå"]);
   await gjenopprettValg(page).click();
 
   await expect(page.getByRole("status").filter({ hasText: "Gjenopprettet" })).toBeVisible();
@@ -158,16 +158,20 @@ test("menyen med tastatur: Enter, Space og ↓ åpner, piltaster flytter, Esc og
   const knapp = menyknapp(page, "Lese kapittel 3");
   await knapp.focus();
 
+  const slettValg = page.getByRole("menuitem", { name: "Slett nå" });
   await page.keyboard.press("Enter");
   await expect(gjenopprettValg(page)).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(gjenopprettValg(page)).toBeFocused();
-  await page.keyboard.press("End");
+  await expect(slettValg).toBeFocused();
+  // Rundt: ↓ fra siste gir første, ↑ fra første gir siste.
+  await page.keyboard.press("ArrowDown");
   await expect(gjenopprettValg(page)).toBeFocused();
   await page.keyboard.press("ArrowUp");
-  await expect(gjenopprettValg(page)).toBeFocused();
+  await expect(slettValg).toBeFocused();
   await page.keyboard.press("Home");
   await expect(gjenopprettValg(page)).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(slettValg).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);
   await expect(knapp).toBeFocused();

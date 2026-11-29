@@ -958,3 +958,95 @@ describe("vedlikehold (2.3)", () => {
     expect(s.skrivinger).toEqual([]);
   });
 });
+
+describe("slettOppgave (2.4)", () => {
+  const A: Oppgave = {
+    id: "a",
+    tekst: "Aktiv",
+    frist: null,
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: null,
+    ventendeKall: null,
+  };
+  const B: Oppgave = { ...A, id: "b", tekst: "Annen" };
+  const økt = (id: string, oppgaveId: string) => ({
+    id,
+    oppgaveId,
+    dato: "2026-11-19",
+    start: "09:00",
+    slutt: "10:00",
+    kilde: "manuell" as const,
+    avhuket: null,
+    createdAt: "2026-11-01T10:00:00.000Z",
+  });
+
+  function klar() {
+    const start: Dokument = {
+      ...nyttDokument(),
+      oppgaver: [A, B],
+      økter: [økt("ø1", "a"), økt("ø2", "b"), økt("ø3", "a")],
+    };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(new Date("2026-11-04T11:00:00.000Z"));
+    return { s, butikk };
+  }
+
+  it("sletter oppgaven og øktene dens i samme kommando, andre økter står, og lagrer", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().slettOppgave("a")).toBe(true);
+    const dokument = butikk.getState().dokument!;
+    expect(dokument.oppgaver).toEqual([B]);
+    expect(dokument.økter.map((ø) => ø.id)).toEqual(["ø2"]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!)).toEqual(dokument);
+    expect(s.skrivinger).toHaveLength(1);
+  });
+
+  it("ukjent id gir false, og dokumentet er uendret", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().slettOppgave("finnes-ikke")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("før innlasting og med sperret skriving gir false og sletter ingenting", () => {
+    const { butikk: tom } = oppsett();
+    expect(tom.getState().slettOppgave("a")).toBe(false);
+
+    const { s, butikk } = klar();
+    s.kastVedLes = true;
+    butikk.getState().lastPåNytt();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().slettOppgave("a")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("lukker snackbaren for samme oppgave og lar den stå for en annen", () => {
+    const { butikk } = klar();
+    butikk.getState().fullfør("a");
+    expect(butikk.getState().visning.snackbar?.oppgaveId).toBe("a");
+    butikk.getState().slettOppgave("b");
+    expect(butikk.getState().visning.snackbar?.oppgaveId).toBe("a");
+    butikk.getState().slettOppgave("a");
+    expect(butikk.getState().visning.snackbar).toBeNull();
+  });
+
+  it("fjerner id-en fra visning.avhukes", () => {
+    const { butikk } = klar();
+    butikk.getState().startAvhuking("a");
+    butikk.getState().startAvhuking("b");
+    butikk.getState().slettOppgave("a");
+    expect(butikk.getState().visning.avhukes).toEqual(["b"]);
+  });
+});

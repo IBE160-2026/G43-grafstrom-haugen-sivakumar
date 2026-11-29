@@ -197,8 +197,8 @@ test("detaljen viser alle feltene, låsen og «✦» ved sammendraget", async ({
   await expect(verdi(page, "Sammendrag")).toHaveText("✦ Oblig 2 i IBE160");
   await expect(verdi(page, "Notater")).toHaveText("Husk forsiden");
   await expect(detalj(page).getByText("Skjult for KI")).toBeVisible();
-  // Fullfør (2.2), men ingen Slett eller KI-boks ennå.
-  await expect(detalj(page).getByRole("button")).toHaveText(["", "Endre", "Fullfør"]);
+  // Fullfør (2.2) og Slett (2.4), men ingen KI-boks ennå.
+  await expect(detalj(page).getByRole("button")).toHaveText(["", "Endre", "Fullfør", "Slett"]);
 });
 
 test("tomme felt vises som «–» med «ingen» for skjermlesere", async ({ page }) => {

@@ -15,7 +15,7 @@ const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
 /** button-primary, button-secondary og button-danger, som ellers i appen. */
 export const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
 export const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
-const FARE = `${KNAPP} bg-warn text-surface-raised`;
+export const FARE = `${KNAPP} bg-warn text-surface-raised`;
 
 /** `text-field`: kortflate, `border-input`, rund `md`. */
 const FELT =

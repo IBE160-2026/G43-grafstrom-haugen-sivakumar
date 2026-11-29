@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { HakeIkon, LåsIkon, PilVenstreIkon } from "@/components/ikoner";
-import { EndreOppgaveskjema, PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
+import { EndreOppgaveskjema, FARE, PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
+import { antallØkter, slettebekreftelse } from "@/kjerne/oppgave";
 import type { Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
 import { useButikk } from "@/lib/store";
@@ -14,17 +16,21 @@ import { useButikk } from "@/lib/store";
  * samme flate, som lokal tilstand og ikke som egen adresse (AD-15).
  *
  * Esc lytter på dokumentet og lukker detaljen bare når Endre og ingen
- * dialog er åpen, så én Esc aldri lukker både Endre og detaljen.
+ * dialog er åpen, så én Esc aldri lukker både Endre og detaljen, eller både
+ * slettedialogen og detaljen.
  */
 export function Oppgavedetalj({
   oppgave,
   vedLukk,
   vedFullfør,
+  vedSlett,
 }: {
   oppgave: Oppgave;
   vedLukk: () => void;
   /** *Fullfør* (2.2): lukker detaljen og huker av oppgaven. */
   vedFullfør: (id: string) => void;
+  /** *Slett* bekreftet i dialogen (2.4): lukker detaljen og sletter oppgaven med øktene. */
+  vedSlett: (id: string) => void;
 }) {
   const [endrer, settEndrer] = useState(false);
 
@@ -48,6 +54,7 @@ export function Oppgavedetalj({
       vedLukk={vedLukk}
       vedEndre={() => settEndrer(true)}
       vedFullfør={() => vedFullfør(oppgave.id)}
+      vedSlett={() => vedSlett(oppgave.id)}
     />
   );
 }
@@ -76,13 +83,18 @@ function Visning({
   vedLukk,
   vedEndre,
   vedFullfør,
+  vedSlett,
 }: {
   oppgave: Oppgave;
   vedLukk: () => void;
   vedEndre: () => void;
   vedFullfør: () => void;
+  vedSlett: () => void;
 }) {
   const nå = useButikk((s) => s.nå);
+  const økter = useButikk((s) => (s.dokument ? antallØkter(s.dokument, oppgave.id) : 0));
+  const [bekrefter, settBekrefter] = useState(false);
+  const bekreftelse = slettebekreftelse(økter);
   const tittel = useRef<HTMLHeadingElement>(null);
 
   // Tittelen får fokus når detaljen åpnes, og når Endre lukkes.
@@ -116,12 +128,24 @@ function Visning({
         </p>
       )}
 
-      {oppgave.fullført === null && (
-        <button type="button" onClick={vedFullfør} className={`${PRIMÆR} mt-4 flex items-center gap-2`}>
-          <HakeIkon className="size-5" />
-          Fullfør
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {oppgave.fullført === null && (
+          <button type="button" onClick={vedFullfør} className={`${PRIMÆR} flex items-center gap-2`}>
+            <HakeIkon className="size-5" />
+            Fullfør
+          </button>
+        )}
+        <button type="button" onClick={() => settBekrefter(true)} className={FARE}>
+          Slett
         </button>
-      )}
+      </div>
+      <Slettedialog
+        åpen={bekrefter}
+        tittel={bekreftelse.tittel}
+        tekst={bekreftelse.tekst}
+        vedSlett={vedSlett}
+        vedLukk={() => settBekrefter(false)}
+      />
 
       <dl className="mt-5 flex flex-col gap-4">
         <Felt navn="Frist">{oppgave.frist && nå ? fristTekst(oppgave.frist, nå) : <Tomt />}</Felt>
