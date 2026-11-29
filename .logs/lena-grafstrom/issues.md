@@ -31,7 +31,10 @@
 - [x] 2026-11-29 [gjennomgang-story-2-3](985-2026-11-29-14-01-20-gjennomgang-story-2-3.md) — gå gjennom Abhiras story 2.4 (slette en oppgave) (løst 2026-11-29: godkjent av Lena, commit 126f4f9)
 - [ ] 2026-11-29 [gjennomgang-story-2-4](984-2026-11-29-14-06-17-gjennomgang-story-2-4.md) — si fra til Abhira at 2.4 er godkjent (knappene øverst, `slettet`-vakten beholdt)
 - [ ] 2026-11-29 [gjennomgang-story-2-4](984-2026-11-29-14-06-17-gjennomgang-story-2-4.md) — vurder å oppdatere mockupen `key-detalj.html` så *Fullfør* og *Slett* står øverst
-- [ ] 2026-11-29 [story-3-4-personvern-og-data](983-2026-11-29-15-03-18-story-3-4-personvern-og-data.md) — Abhira går gjennom story 3.4 før den settes til `done`
-- [ ] 2026-11-29 [story-3-5-las-og-ki-paminnelser](982-2026-11-29-15-24-34-story-3-5-las-og-ki-paminnelser.md) — Abhira går gjennom story 3.5 før den settes til `done`
-- [ ] 2026-11-29 [story-3-6-slett-alle-data](981-2026-11-29-16-15-56-story-3-6-slett-alle-data.md) — Abhira går gjennom story 3.6 før den settes til `done`
+- [x] 2026-11-29 [story-3-4-personvern-og-data](983-2026-11-29-15-03-18-story-3-4-personvern-og-data.md) — Abhira går gjennom story 3.4 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
+- [x] 2026-11-29 [story-3-5-las-og-ki-paminnelser](982-2026-11-29-15-24-34-story-3-5-las-og-ki-paminnelser.md) — Abhira går gjennom story 3.5 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
+- [x] 2026-11-29 [story-3-6-slett-alle-data](981-2026-11-29-16-15-56-story-3-6-slett-alle-data.md) — Abhira går gjennom story 3.6 før den settes til `done` (løst 2026-11-29: godkjent av Abhira)
 - [ ] 2026-11-29 [story-3-7-eksport-og-import](980-2026-11-29-16-50-03-story-3-7-eksport-og-import.md) — Abhira går gjennom story 3.7 før den settes til `done`
+- [ ] 2026-11-29 [gjennomgang-story-4-2](979-2026-11-29-17-00-06-gjennomgang-story-4-2.md) — si fra til Abhira at 4.2 er godkjent
+- [ ] 2026-11-29 [gjennomgang-story-4-2](979-2026-11-29-17-00-06-gjennomgang-story-4-2.md) — e2e for KI-bryteren i Personvern og data med sperret skriving (testhull meldt av Abhira i 3.4)
+- [ ] 2026-11-29 [gjennomgang-story-4-2](979-2026-11-29-17-00-06-gjennomgang-story-4-2.md) — nye lagringsnøkler (f.eks. fra 4.4) må også slettes av `slettAlt` (merknad fra Abhira i 3.6)
