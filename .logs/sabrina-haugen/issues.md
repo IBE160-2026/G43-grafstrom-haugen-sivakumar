@@ -22,8 +22,10 @@
 - [x] 2026-11-28 [story-4-1-spec](996-2026-11-28-14-19-01-story-4-1-spec.md) — start implementeringen av 4.1 (`bmad-build` med specen) når Stine har godkjent story 3.1 (løst 2026-11-29: implementert av Stine, godkjent av Sabrina)
 - [ ] 2026-11-28 [story-4-1-spec](996-2026-11-28-14-19-01-story-4-1-spec.md) — lag `epic-4-context.md` på nytt hvis planleggingsdokumentene endres (ca. 9 KB, over målet)
 - [ ] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — si fra til Abhira at 4.1 er `done`, så 4.2 kan implementeres, og at `passerForespørsel` nå krever «nøyaktig ett»
-- [ ] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — 4.3: bekreft `modellsvarSkjema` med `zodOutputFormat`, og forklar i prompten at en nattevakt fra i går har dato før `periode.fra`
+- [x] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — 4.3: bekreft `modellsvarSkjema` med `zodOutputFormat`, og forklar i prompten at en nattevakt fra i går har dato før `periode.fra` (løst 2026-11-29 i story 4.3)
 - [ ] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — 4.5: avgjør om `nyTid` og forslag med økter skal sendes når fristen er passert
 - [x] 2026-11-29 [story-4-4-spec](994-2026-11-29-16-26-07-story-4-4-spec.md) — implementer 4.4 (`bmad-build` med specen) når 4.2 er `done` (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-4-spec](994-2026-11-29-16-26-07-story-4-4-spec.md) — si fra til Abhira at 4.4 legger til `millisekunder()` i `lib/klokke.ts`
 - [ ] 2026-11-29 [story-4-4-implementering](993-2026-11-29-17-54-41-story-4-4-implementering.md) — Stine gjennomgår 4.4 (står i `review` til da); regelen for klokke stilt tilbake er godkjent av Sabrina
+- [ ] 2026-11-29 [story-4-3-implementering](992-2026-11-29-18-36-02-story-4-3-implementering.md) — 4.3: kjør akseptkriteriet med ekte nøkkel (`npm run dev` uten `KI_MOCK`, én forespørsel med alle tre felt) og før resultatet i specen
+- [x] 2026-11-29 [story-4-3-implementering](992-2026-11-29-18-36-02-story-4-3-implementering.md) — installer Playwright-nettleseren (`npx playwright install`) og kjør hele `npm run test:e2e` for 4.3 (løst 2026-11-29: 499 grønne, 31 hoppet over, 0 feil)
