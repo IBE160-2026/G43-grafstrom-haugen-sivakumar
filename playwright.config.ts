@@ -4,6 +4,11 @@ import { defineConfig, devices } from "@playwright/test";
 // dev-server som bruker ekte Claude.
 export default defineConfig({
   testDir: "tests/e2e",
+  // Én dev-server kompilerer sidene ved første besøk. Med standard antall
+  // arbeidere (halvparten av kjernene) blir den overbelastet, og mange tester
+  // får tidsavbrudd på `page.goto`. Med 2 går hele pakken grønt på ca. 5 min.
+  // Overstyr ved behov med `npx playwright test --workers=N`.
+  workers: 2,
   use: {
     baseURL: "http://127.0.0.1:3001",
   },
