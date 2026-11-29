@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-29-2026 18:44
+last_updated: 11-29-2026 20:35
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -71,7 +71,7 @@ development_status:
   4-1-ki-kontrakt-og-utdrag: done  # spec av Sabrina 2026-11-28 (spec-4-1-…); implementert av Stine 2026-11-28 (ed4f753); godkjent av Sabrina 2026-11-29 (bmad-code-review, beslutning 1A strammet inn, 4 funn rettet), se Review Findings i specen. Låser formen på mock-filene i tests/ki-testsett/mock/ (oppfølging fra 5.1)
   4-2-serverrute-med-mock-ki: done  # spec godkjent av Abhira 2026-11-29 (spec-4-2-…), avklart med Sabrina at Abhira tar 4.2; godkjent av Lena 2026-11-29 (walkthrough + fem kall mot /api/ki med og uten KI_MOCK)
   4-3-claude-kallet: review  # Sabrina tar 4.3 (avklart 2026-11-29); spec godkjent av Sabrina 2026-11-29 (spec-4-3-…): KI_MOCK ignoreres ved NODE_ENV=production (beslutning B); implementert 2026-11-29 (server/claude.ts, server/systemprompt.ts), gjennomgått i bmad-build (10 funn rettet); full e2e grønn (499 grønne, 31 hoppet over); ekte nøkkel-kall gjenstår
-  4-4-ki-klient-med-tidsfrist-og-kallgrense: review  # spec godkjent av Sabrina 2026-11-29 (spec-4-4-…): bare sendte kall teller, millisekunder() i lib/klokke.ts; implementert 2026-11-29 (lib/ki/, millisekunder() i lib/klokke.ts), gjennomgått i bmad-build (3 funn rettet); godkjent av Sabrina 2026-11-29 (inkl. regelen for klokke stilt tilbake), venter på gjennomgang fra Stine
+  4-4-ki-klient-med-tidsfrist-og-kallgrense: done  # spec godkjent av Sabrina 2026-11-29 (spec-4-4-…): bare sendte kall teller, millisekunder() i lib/klokke.ts; implementert 2026-11-29 (lib/ki/, millisekunder() i lib/klokke.ts), gjennomgått i bmad-build (3 funn rettet); godkjent av Sabrina 2026-11-29 (inkl. regelen for klokke stilt tilbake), gjennomgått og godkjent av Stine 2026-11-29 (bmad-code-review, ingen funn som må rettes), se Review Findings i specen
   4-5-når-ki-spørres: backlog
   4-6-godta-og-endre-ki-forslag: backlog
   4-7-regelbaserte-forslag-når-ki-ikke-svarer: backlog  # Abhira tar 4.7 (avklart med Sabrina 2026-11-29); spec skrives når spec 4.6 er godkjent, implementering når 4.6 er done

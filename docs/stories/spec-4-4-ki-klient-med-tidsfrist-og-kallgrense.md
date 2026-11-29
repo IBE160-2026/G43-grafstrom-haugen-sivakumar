@@ -79,6 +79,25 @@ context:
 - [x] `tests/lib/ki-klient.test.ts` -- hver rad i matrisen med `vi.stubGlobal("fetch", …)`, at `AbortSignal.timeout` kalles med `15000`, at `fetch` ikke kalles ved `kallgrense`, at `forslag` og `nyTid` bruker samme grense, og at `spørKi` aldri avviser.
 - [x] `tests/lib/ki-grenser.test.ts` -- leser kildefilene: `/api/ki` står bare i `lib/ki/` (søk i `app/` utenom `app/api/`, `components/` og `lib/`), og `lib/ki/` importerer ikke `lib/store`, har ingen `console.`, `x-ki-mock`, `NEXT_PUBLIC_`, `localStorage`, `sessionStorage` eller `BroadcastChannel`.
 
+### Review Findings
+
+Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `866a555`): Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor. Ingen funn må rettes. Verifisert på nytt: de tre testfilene 45/45, `npm test` 734/734, typesjekk og eslint uten feil, og ingen treff på `/api/ki` utenfor `lib/ki/` og `app/api/`.
+
+**Avvist:**
+- Spec-en sier `done` mens sprint-status sier `review` (B, E, A) — low: retting betyr å endre spec-en som gjennomgås. Løses ved at sprint-status settes til `done` etter denne gjennomgangen.
+- `## Verification` er ikke oppdatert med resultater (B) — low: retting betyr å endre spec-en. Resultatene står i Review Triage Log.
+- Klokka hopper over 60 s framover, så alle kall faller ut (E) — low: beslutning 2 bestemmer `Date.now()` via `millisekunder()`. Etter et hopp framover har det også gått reell tid, og det er sjeldent.
+- Injisert klokke gir `NaN` (E) — false: standardklokka er `Date.now()`, og bare testene injiserer klokker.
+- Grensetesten fanger ikke `import "@/lib/store"` uten `from`, eller `../../lib/store` (E, B) — low: lite sannsynlige importformer, og retting gir flere mønstre.
+- Kallet telles selv om `AbortSignal.timeout` kaster før `fetch` (E, B, A) — low: der `AbortSignal.timeout` mangler, feiler alle kall uansett med `api-feil`. Telleren endrer ikke hva studenten ser. Det var vurdert før som E3 og B1.
+- Når klokka stilles tilbake, utløper de klemte kallene samtidig (B, A) — low: grensen holdes fortsatt i reell tid, regelen er godkjent og dokumentert i Design Notes, og den testes.
+- Testen «én kallgrense for fanen» beviser ikke at `kallgrense`-instansen deles (B) — low: `spørKi` har uansett én grense per fane, og ingen annen kode bruker `kallgrense` ennå.
+- Søket etter `/api/ki` dekker ikke `kjerne/` og `server/` (B) — low: følger omfanget oppgaven har satt. `kjerne/` er ren og kaller ikke nettverket.
+- Ikke-2xx med gyldig `ok`-body går gjennom, og har ingen egen test (B, A) — false: specen sier «Statuskoden alene avgjør ingenting». 400 med `reserve: ugyldig` dekker regelen.
+- `lagSpørKi` eksporteres uten returtype (B) — low: typen utledes, og funksjonen brukes bare av testene.
+- Testen av standardklokka beviser ikke at `millisekunder()` brukes (A) — low: var vurdert før som B8, og retting krever modul-mock.
+- Klemregelen ligger utenfor matrisen (A) — false: den er godkjent av Sabrina og dokumentert i Design Notes, så den er ikke en feil.
+
 **Acceptance Criteria:**
 - Given `lib/ki/`, when den kaller `/api/ki`, then er den eneste kode som gjør det, avbryter etter 15 s med `AbortSignal.timeout(15000)` og gir `reserve: tidsavbrudd` (NFR-12, AD-8), og den endrer aldri tilstand og importerer ikke butikken.
 - Given `lib/ki/kallgrense.ts`, when 10 kall er sendt innen 60 s, then gir neste kall `reserve: kallgrense` uten nettverkskall, grensen ligger i minnet per fane og teller `nyTid`, og Vitest tester vinduet med falsk tid.
