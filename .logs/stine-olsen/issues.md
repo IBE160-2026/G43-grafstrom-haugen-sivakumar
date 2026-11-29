@@ -12,7 +12,7 @@
 - [ ] 2026-11-27 [story-5-1-planleggingscaser](997-2026-11-27-20-06-50-story-5-1-planleggingscaser.md) — si fra til Abhira at punktet om planleggingscaser i hennes `issues.md` er løst
 - [x] 2026-11-27 [story-5-2-hendelsesregler](996-2026-11-27-20-27-00-story-5-2-hendelsesregler.md) — en i gruppa går gjennom story 5.2 (status `review`) (løst 2026-11-28)
 - [ ] 2026-11-27 [story-5-2-hendelsesregler](996-2026-11-27-20-27-00-story-5-2-hendelsesregler.md) — si fra til gruppa at `vitest.config.mts` låser tidssonen til Europe/Oslo
-- [ ] 2026-11-27 [story-5-2-hendelsesregler](996-2026-11-27-20-27-00-story-5-2-hendelsesregler.md) — story 5.3 trimmer tittelen før lagring og legger «Slutt må være etter start» i `kjerne/tekster.ts`
+- [x] 2026-11-27 [story-5-2-hendelsesregler](996-2026-11-27-20-27-00-story-5-2-hendelsesregler.md) — story 5.3 trimmer tittelen før lagring og legger «Slutt må være etter start» i `kjerne/tekster.ts` (løst 2026-11-29)
 - [x] 2026-11-27 [story-6-4-oktgrenser](995-2026-11-27-20-36-59-story-6-4-oktgrenser.md) — en i gruppa går gjennom story 6.4 (status `review`) (løst 2026-11-28)
 - [ ] 2026-11-27 [story-6-4-oktgrenser](995-2026-11-27-20-36-59-story-6-4-oktgrenser.md) — 6.6/6.8 lager egen kollisjonsfunksjon for «⚠ Kolliderer med <tittel>» (se `deferred-work.md`)
 - [x] 2026-11-28 [sabrinas-merknader-2-1-5-1-5-2-6-4](993-2026-11-28-16-36-40-sabrinas-merknader-2-1-5-1-5-2-6-4.md) — avtal med Sabrina om `reserve()` skal filtrere `forkastet` mot `ønsker.felt`, eller om kontrakten i 4.1 skal garantere det (2.1 merknad 3a), og legg til en test for «bare økter × `ok`» (løst 2026-11-28: spec 4.1 velger `passerForespørsel` i kontrakten, så `forkastet` aldri har felt kallet ikke ba om)
@@ -33,3 +33,7 @@
 - [ ] 2026-11-29 [gjennomgang-story-4-4](988-2026-11-29-20-35-47-gjennomgang-story-4-4.md) — 4.3 (står på `review`): bekreft at `modellsvarSkjema` virker med `zodOutputFormat` (begge nøklene, ingen `null`), se deferred-work.md
 - [ ] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Sabrina at 4.3 er satt til `in-progress`, og at testen for eksplisitt og trimmet nøkkel står i spec-en
 - [ ] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Lena at det ekte nøkkel-kallet for 4.3 må kjøres og føres i spec-en (kan gjøres med 4.8)
+- [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — story 5.3 står på `review`: gruppa må gå gjennom og godkjenne den
+- [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — avklar hjelpenavnet «Hva vil du legge inn?» på velgeren i Ny (står ikke i EXPERIENCE.md eller `kjerne/tekster.ts`)
+- [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — før «Skriv inn et klokkeslett» inn i EXPERIENCE.md, og endre testen i `tekster.test.ts`
+- [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — e2e for at Esc spør «Forkaste endringene?» når en dato eller et klokkeslett er halvt skrevet, i begge skjemaene (utsatt i deferred-work.md)
