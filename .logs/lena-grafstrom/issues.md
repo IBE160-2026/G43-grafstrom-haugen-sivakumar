@@ -42,7 +42,7 @@
 - [x] 2026-11-29 [fordeling-av-gjenstaende-stories](978-2026-11-29-21-16-56-fordeling-av-gjenstaende-stories.md) — ta 4.10 nå; 4.8 når 4.3 er godkjent (krever `ANTHROPIC_API_KEY` i `.env.local`); 5.6 når 5.4 er ferdig; 6.8 (Bør) når 6.6 er ferdig (4.10 løst 2026-11-29: bygget, commit 2f6ee17; 4.8, 5.6 og 6.8 flyttet til egne punkter)
 - [ ] 2026-11-29 [fordeling-av-gjenstaende-stories](978-2026-11-29-21-16-56-fordeling-av-gjenstaende-stories.md) — ansvar for brukertest 4.9 (venter på 4.7)
 - [ ] 2026-11-29 [gjennomgang-story-2-5](977-2026-11-29-21-50-41-gjennomgang-story-2-5.md) — si fra til Stine at 2.5 er godkjent
-- [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — Abhira går gjennom 4.10 før den settes til `done`
+- [x] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — Abhira går gjennom 4.10 før den settes til `done` (løst 2026-11-29: godkjent av Abhira, commit f550c51)
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — si fra til Sabrina at `lagUtdrag` maskerer nå (4.5), og at plassholdere i KI-svaret ikke settes tilbake
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — mockupen `key-personvern.html` har fortsatt den gamle linja om telefonnummer
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — ta 4.8 når 4.3 er godkjent (krever `ANTHROPIC_API_KEY` i `.env.local`), 5.6 når 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig
