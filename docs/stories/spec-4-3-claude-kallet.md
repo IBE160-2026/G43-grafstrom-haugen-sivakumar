@@ -2,7 +2,7 @@
 title: 'Story 4.3: Claude-kallet'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-review'
+status: 'in-progress'
 baseline_commit: '8389b7ad107d1d5f069222526930ab0668b61575'
 route: 'dispatch'
 story_key: '4-3-claude-kallet'
@@ -68,6 +68,29 @@ context:
 - [x] `tests/server/claude.test.ts` -- falsk klient med `messages.parse`: hver rad i matrisen. Testen sjekker også at kallet får riktig modell, effort, at det ikke er `fallbacks`, at signalet avbrytes av fristen (falsk tid), og at `console` aldri kalles.
 - [x] `tests/server/ki-rute.test.ts` -- stub nøkkelen tom i «uten KI_MOCK». Nye tester: `KI_MOCK=1` med nøkkel kaller ikke `hentClaudeSvar` (`vi.mock`), og `NODE_ENV=production` med `KI_MOCK=1` ignorerer mocken.
 - [x] `docs/stories/deferred-work.md` -- marker punktene som er lukket.
+
+### Review Findings
+
+Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `2448524`): Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor. Verifisert på nytt: `tests/server` 51/51, `npm test` 734/734, lint og typesjekk uten feil, og ingen treff på `console.` eller `NEXT_PUBLIC_` i `server/` eller `app/api/`.
+
+- [ ] [Review][Decision] Akseptkriteriet med ekte nøkkel er ikke kjørt — Kriteriet sjekker at `effort` sammen med `output_config.format` ikke gir 400 på `claude-sonnet-5-5`, og det er den største risikoen ved integrasjonen. Testene bruker falsk klient og kan ikke vise det. Det finnes ingen `.env.local` med nøkkel, verken hos Sabrina eller Stine. **Beslutning (Stine 2026-11-29):** koden godkjennes, men 4.3 står på `review` til noen med nøkkel har kjørt kallet og ført resultatet under Implementation Notes. Lena kan gjøre det sammen med 4.8, som også trenger nøkkel.
+- [ ] [Review][Patch] Testen av den ekte klienten fanger ikke at `apiKey: nøkkel` fjernes, eller at nøkkelen sendes utrimmet [tests/server/claude.test.ts]
+- [x] [Review][Defer] `nyTid` sender ikke hvor lang økta er eller når den ligger nå, siden økta som flyttes holdes utenfor `opptatt` (4.1). Modellen må derfor gjette varigheten [server/systemprompt.ts] — deferred: hører til 6.9 (Bør). Prompten kan bare ha én linje om økter i 4.3.
+- [x] [Review][Defer] Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden [server/systemprompt.ts] — deferred: uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
+
+**Avvist:**
+- Prioritetsregelen i prompten («hvor stor oppgaven virker», Middels uten frist) går lenger enn oppgaveteksten (A) — low: lagt til med vilje i triage #6, og 4.8 måler effekten.
+- Linja om økter er lang (A) — low: den er én linje, slik «Never» krever.
+- `deferred-work.md` kaller KI_MOCK-punktene og «begge nøklene» for «Løst» (A, B) — low: forbeholdene står åpent i teksten. Ordlyden er kosmetisk.
+- Klienten får `baseURL` og `logLevel` uten at specen nevner dem (A) — false: begge følger Always-reglene og NFR-3, og de er testet.
+- «høyst én økt» ved `nyTid` kan gi `[]` og dermed `tomt` (B) — low: `[]` betyr at modellen ikke fant noen ledig tid. «nøyaktig én» kunne tvunget fram ugyldige forslag.
+- Prompten sier ikke at økter må starte etter `nå` (B) — low: øktregler hører til 6.5. Prompten kan bare ha én linje om økter.
+- Ingen test sjekker innholdet i prompten eller at `PROMPTVERSJON` økes (B) — low: lite sannsynlig regresjon, og testene sjekker at det er `SYSTEMPROMPT` som sendes.
+- Rutetestene stubber ikke `ANTHROPIC_API_KEY` globalt (B) — low: alle testene som når Claude-grenen, stubber i dag, og Vitest leser ikke `.env.local`.
+- Statusfeltene i specen er uenige (B) — low: retting betyr å endre specen som gjennomgås.
+- `.env.example` nevner ikke beslutning B (B) — low: dokumentasjon, og beslutningen står i specen og i `deferred-work.md`.
+- Testen «uten nøkkel lages ingen klient» sjekker bare at `fetch` ikke kalles (B) — low: nøkkelsjekken står før klienten lages i koden, og det som betyr noe er at ingenting sendes.
+- Tidsavbrudd gjennom den ekte SDK-en er ikke testet (B) — false: SDK-en kaster `APIUserAbortError` når signalet er avbrutt (`node_modules/@anthropic-ai/sdk/client.js:638`). Den samme vakten gjelder også for fristen fra `AbortSignal.timeout`.
 
 **Acceptance Criteria:**
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npm run test:e2e`, when de kjøres, then går de uten feil.

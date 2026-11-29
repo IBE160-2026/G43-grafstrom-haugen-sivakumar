@@ -110,3 +110,12 @@
 - source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`
   summary: Ved import bør KI-kall som alt er i gang for det gamle dokumentet, avbrytes eller ignoreres, så et svar ikke havner på en oppgave med samme id i det importerte dokumentet.
   evidence: Gjennomgang av 3.7 (funn 9). Ingen KI-kall finnes før Epic 4; avgjøres i 4.4 (KI-klient med tidsfrist og kallgrense), f.eks. ved å sjekke at dokumentet er det samme når svaret kommer.
+
+## Deferred from: code review of spec-4-3-claude-kallet (2026-11-29)
+
+- source_spec: `docs/stories/spec-4-3-claude-kallet.md`
+  summary: `nyTid` sender ikke hvor lang økta er eller når den ligger nå, siden økta som flyttes holdes utenfor `opptatt` (4.1). Modellen må derfor gjette varigheten.
+  evidence: `nyTid`-forespørselen har bare `øktId` og `utdrag`, og systemprompten forklarer ikke varigheten. Hører til 6.9 (Bør): enten sendes varigheten i utdraget, eller så sier prompten hvordan den skal tolkes.
+- source_spec: `docs/stories/spec-4-3-claude-kallet.md`
+  summary: Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden.
+  evidence: Uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
