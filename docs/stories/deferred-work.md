@@ -68,7 +68,7 @@
   evidence: Ingen test i diffen simulerer IME-skriving. Uten vakten ville Enter for å velge et IME-forslag åpne skjemaet med halvferdig tekst. Playwright kan ikke simulere ekte IME billig.
 
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
-  summary: Story 4.2 må flytte ønskede felt som mangler i modellsvaret over til `forkastet`. `passerForespørsel` godtar et ønsket felt som verken står i `felt` eller `forkastet` ("høyst ett av stedene"), og da får feltet heller ikke noe reserveforslag.
+  summary: (Løst i gjennomgangen av 4.1 2026-11-29: `passerForespørsel` krever nå at hvert ønsket felt står nøyaktig ett sted, og `kontrollerModellsvar` i spec 4.2 legger manglende felt i `forkastet`.) Story 4.2 må flytte ønskede felt som mangler i modellsvaret over til `forkastet`. `passerForespørsel` godtar et ønsket felt som verken står i `felt` eller `forkastet` ("høyst ett av stedene"), og da får feltet heller ikke noe reserveforslag.
   evidence: Uverifisert (medium). Om dette er et reelt problem, avgjøres av hvordan 4.2 bygger `ok`-svaret: får hvert ønsket felt alltid enten en verdi eller en plass i `forkastet`? En test i 4.2 der modellen utelater et ønsket felt, vil vise det.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: `modellsvarSkjema` krever både `felt` og `økter` og avviser `null`. Mangler den ene nøkkelen i et svar, faller hele svaret til reserve, i stedet for at felt forkastes ett og ett (FR-14).
@@ -86,3 +86,15 @@
 - source_spec: `docs/stories/spec-2-3-arkiv-med-nedtelling.md`
   summary: Test `Meny` med to eller flere valg (piltaster rundt, Home/End, Shift+Tab) når *Slett nå* legges til i 2.4.
   evidence: Med bare *Gjenopprett* består tastaturtestene trivielt; `Meny` gjenbrukes i 2.4 og 6.2.
+
+## Deferred from: code review of spec-4-1-ki-kontrakt-og-utdrag (2026-11-29)
+
+- source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
+  summary: Story 5.7 må utvide gjentatte hendelser i `lagUtdrag` (`kjerne/utdrag.ts`). I dag regnes bare den lagrede raden som opptatt, ikke de senere forekomstene i perioden.
+  evidence: Ingen del av appen lager hendelser med `gjentakelse` ennå. Uten utvidelse kan KI foreslå økter oppå ukentlige forelesninger.
+- source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
+  summary: Story 4.5 må avgjøre om `nyTid` og forslag med økter skal sendes når fristen er passert. `lagUtdrag` gir da ingen periode og tomme `hendelser` og `opptatt`.
+  evidence: Triage #11 i spec 4.1 overlot dette til 4.5 uten at det ble ført opp her.
+- source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
+  summary: Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
+  evidence: `iPerioden` i `kjerne/utdrag.ts` tar med hendelser og økter fra i går som slutter i dag. Kode som krever at alt ligger i perioden, ville forkaste dem.

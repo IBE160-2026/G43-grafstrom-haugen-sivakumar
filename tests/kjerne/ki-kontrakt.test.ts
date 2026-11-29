@@ -115,6 +115,19 @@ describe("modellsvarSkjema", () => {
     ).toBe(true);
   });
 
+  it("godtar og fjerner ukjente nøkler (ikke strengt)", () => {
+    const resultat = modellsvarSkjema.safeParse({
+      felt: { etikett: "Skole", frist: "2026-11-06" },
+      økter: [{ id: "x", dato: "2026-11-04", start: "09:00", slutt: "10:00" }],
+      forklaring: "ekstra",
+    });
+    expect(resultat.success).toBe(true);
+    expect(resultat.data).toEqual({
+      felt: { etikett: "Skole" },
+      økter: [{ dato: "2026-11-04", start: "09:00", slutt: "10:00" }],
+    });
+  });
+
   it("avviser feil form", () => {
     expect(modellsvarSkjema.safeParse({ felt: {} }).success).toBe(false);
     expect(modellsvarSkjema.safeParse({ felt: { etikett: 1 }, økter: [] }).success).toBe(false);
@@ -206,6 +219,19 @@ describe("passerForespørsel", () => {
     expect(
       passerForespørsel(f(["etikett"], false), ok({ forkastet: ["etikett", "etikett"] })),
     ).toBe(false);
+  });
+
+  it("usann når et ønsket felt verken står i felt eller forkastet", () => {
+    expect(
+      passerForespørsel(f(["etikett", "prioritet"], false), ok({ felt: { etikett: "Skole" } })),
+    ).toBe(false);
+    expect(passerForespørsel(f(["sammendrag"], true), ok({ økter: [økt] }))).toBe(false);
+  });
+
+  it("sann når alle ønskede felt er forkastet", () => {
+    expect(
+      passerForespørsel(f(["etikett", "prioritet"], false), ok({ forkastet: ["prioritet", "etikett"] })),
+    ).toBe(true);
   });
 
   it("usann ved økter uten ønske om økter", () => {

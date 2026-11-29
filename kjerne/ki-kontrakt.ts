@@ -152,10 +152,12 @@ export type KiSvar = z.infer<typeof kiSvarSkjema>;
 
 /**
  * Om svaret passer forespørselen. Et `reserve`-svar passer alltid. Et
- * `ok`-svar på et forslagskall passer når `felt` og `forkastet` bare har felt
- * fra `ønsker.felt`, hvert felt står høyst ett sted, og `økter` er tom uten
- * `ønsker.økter`. Et `ok`-svar på `nyTid` har tomme `felt` og `forkastet` og
- * høyst én økt. 4.2 gir `reserve: ugyldig` når funksjonen er usann.
+ * `ok`-svar på et forslagskall passer når hvert felt i `ønsker.felt` står
+ * nøyaktig ett sted, i `felt` eller i `forkastet`, ingen andre felt står der,
+ * og `økter` er tom uten `ønsker.økter`. Da får hvert ønsket felt enten en
+ * verdi eller et reserveforslag. Et `ok`-svar på `nyTid` har tomme `felt` og
+ * `forkastet` og høyst én økt. 4.2 gir `reserve: ugyldig` når funksjonen er
+ * usann.
  */
 export function passerForespørsel(
   forespørsel: Forespørsel,
@@ -172,8 +174,9 @@ export function passerForespørsel(
   const ønsket: readonly Feltnavn[] = forespørsel.ønsker.felt;
   const brukt = [...felt, ...svar.forkastet];
   return (
-    brukt.every((navn) => ønsket.includes(navn)) &&
+    brukt.length === ønsket.length &&
     new Set(brukt).size === brukt.length &&
+    brukt.every((navn) => ønsket.includes(navn)) &&
     (forespørsel.ønsker.økter || svar.økter.length === 0)
   );
 }

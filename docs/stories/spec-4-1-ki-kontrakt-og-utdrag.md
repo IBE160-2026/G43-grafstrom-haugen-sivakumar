@@ -31,7 +31,7 @@ context:
 - Modellsvaret har formen til mock-svarene fra 5.1 (`felt` med `etikett`, `prioritet` og `sammendrag` som valgfrie strenger, `økter` med `dato`, `start` og `slutt`). Det er bevisst løst, slik at 4.2 kan forkaste ugyldige felt ett og ett (FR-14). API-svaret er strengt.
 
 **Beslutninger (Sabrina, 2026-11-28):**
-- **Spørsmål 1 → A: `passerForespørsel(forespørsel, svar)` i kontrakten** (oppfølging 3a fra 2.1). Et `ok`-svar passer bare når `felt` og `forkastet` har felt fra `ønsker.felt` og hvert felt står høyst ett av stedene, `økter` er tom uten `ønsker.økter`, og et `nyTid`-svar har tomme `felt` og `forkastet` og høyst én økt. Et `reserve`-svar passer alltid. 4.2 kaller funksjonen og gir `reserve: ugyldig` ved brudd. Da kan reserveløsningen aldri få `forkastet` med felt kallet ikke ba om.
+- **Spørsmål 1 → A: `passerForespørsel(forespørsel, svar)` i kontrakten** (oppfølging 3a fra 2.1). Et `ok`-svar passer bare når hvert felt i `ønsker.felt` står nøyaktig ett av stedene og ingen andre felt står der (endret fra «høyst ett» 2026-11-29, se Spec Change Log), `økter` er tom uten `ønsker.økter`, og et `nyTid`-svar har tomme `felt` og `forkastet` og høyst én økt. Et `reserve`-svar passer alltid. 4.2 kaller funksjonen og gir `reserve: ugyldig` ved brudd. Da kan reserveløsningen aldri få `forkastet` med felt kallet ikke ba om.
 - **Spørsmål 2 → A: `nå` sendes i hvert utdrag** som `YYYY-MM-DDTHH:mm` i lokal tid. KI trenger datoen for å unngå økter i fortiden og for å bedømme hvor nær fristen er. Det er ikke en personopplysning, og «Hva sendes til KI» endres ikke.
 - **Lengde:** specen beholdes samlet (ca. 2 500 tokens), fordi akseptansekriteriene i epics.md binder kontrakt og utdrag sammen, og fordi utdraget avhenger av `utdragSkjema`.
 - **Rekkefølge:** implementeringen starter først når story 3.1 er godkjent av Stine (`done`), etter arbeidsmetoden i epics.md.
@@ -63,6 +63,7 @@ context:
 | Svar passer | `forslag` ønsker etikett og prioritet, `ok` med etikett og `forkastet: ["prioritet"]` | `passerForespørsel` sann | N/A |
 | Uønsket felt | `forslag` ønsker bare økter, `ok` med `forkastet: ["etikett"]` | usann | 4.2 gir `reserve: ugyldig` |
 | Felt to steder | `felt.etikett` og `forkastet: ["etikett"]` | usann | 4.2 gir `reserve: ugyldig` |
+| Ønsket felt mangler | `forslag` ønsker etikett og prioritet, `ok` med bare etikett | usann | 4.2 gir `reserve: ugyldig` |
 | Økter uten ønske | `ønsker.økter: false`, `ok` med én økt | usann | 4.2 gir `reserve: ugyldig` |
 | `nyTid` | `ok` med to økter, eller med et felt | usann | 4.2 gir `reserve: ugyldig` |
 | Reserve | alle kall, `reserve` med en årsak | sann | N/A |
@@ -93,6 +94,34 @@ context:
 - Given `kjerne/utdrag.ts` og `kjerne/ki-kontrakt.ts`, when det søkes etter `Date.now(`, `new Date()`, `skjultForKi` og `samtykke.svar`, then finnes ingen treff, og importene er bare fra `kjerne/` og `zod`.
 - Given `npm test`, `npm run lint` og `npm run typecheck`, when de kjøres, then går de uten feil.
 
+### Review Findings
+
+Gjennomgang 2026-11-29 (Sabrina) av commit `ed4f753` med `bmad-code-review` (Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor). Fokus: personvernreglene (FR-15, FR-38, FR-58, AD-9), `modellsvarSkjema`, `passerForespørsel`, de tre utsatte punktene og samsvar med spec 4.2. Personvernreglene og samsvaret med spec 4.2 holder.
+
+- [x] [Review][Decision] `passerForespørsel` krever «høyst ett», mens `epic-4-context.md` krever at hvert ønsket felt ender med verdi eller i `forkastet` — Sabrina valgte B: strammet inn til «nøyaktig ett» (se Spec Change Log).
+- [x] [Review][Patch] Ingen test viser at avhukede økter i perioden er med i `opptatt` [tests/kjerne/utdrag.test.ts]
+- [x] [Review][Patch] Ingen test viser at `modellsvarSkjema` godtar og fjerner ukjente nøkler, som 4.2 er avhengig av [tests/kjerne/ki-kontrakt.test.ts]
+- [x] [Review][Patch] Specen sto som `done` mens sprint-status sto som `review` [docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md:5] — satt til `review` under gjennomgangen, og til `done` da Sabrina godkjente 2026-11-29
+- [x] [Review][Patch] Kommentaren på 4-1-linja i sprint-status sa fortsatt «venter på at Stine godkjenner 3.1» [docs/stories/sprint-status.yaml:71]
+- [x] [Review][Defer] Gjentatte hendelser utvides ikke i `lagUtdrag` [kjerne/utdrag.ts:94] — deferred: 5.7 må utvide forekomstene i perioden
+- [x] [Review][Defer] Passert frist gir `nyTid` og forslag med økter en tom kalender [kjerne/utdrag.ts:90] — deferred: 4.5 avgjør om kallet skal gjøres
+- [x] [Review][Defer] Nattevakt fra i går har `dato` før `periode.fra` [kjerne/utdrag.ts:38] — deferred: prompten (4.3) og overlappsjekken (6.5) må vite det
+
+**Status for de utsatte punktene fra runde 1:** punkt 1 (ønsket felt som mangler) er løst med beslutning B og `kontrollerModellsvar` i 4.2. Punkt 2 (begge nøklene i `modellsvarSkjema`) står åpent for 4.3. Spec 4.2 bygger bevisst på det. Punkt 3 (kommentaren i `reserve.ts`) står åpent, fordi spec 4.1 og 4.2 forbyr å endre `reserve.ts`.
+
+**Avvist:**
+- `low`: En hendelse fra i går som slutter kl. 00:00, regnes som nattevakt. Det sendes bare et tidspunkt uten overlapp, og det er uklart om midnatt er «slutter i dag».
+- `false`: `passerForespørsel` sjekker ikke økters dato mot perioden. Det er FR-49-kontrollen i 6.5, og specen sier at den ikke hører til her.
+- `low`: `review_loop_iteration` er ikke telt opp. Kosmetisk.
+- `false`: Feltnavnene i skjemaene er ikke typesjekket mot `FELTNAVN`. `svar.felt[navn]` i `passerForespørsel` gir allerede kompileringsfeil hvis `FELTNAVN` får et felt som `kiSvarSkjema` mangler.
+- `false`: Forslaget i utsatt punkt 3 gir importsyklus. En `import type` forsvinner ved kompilering.
+- `low`: Ingen test for `tittel: ""` eller ugyldige klokkeslett i økter. `hendelseSkjema` krever `min(1)`, og 4.2 bruker det samme øktskjemaet.
+- `low`: Ingen test for `nyTid` med passert frist eller ukjent `øktId`. Triagert i runde 1 (#9, #11).
+- `low`: Forespørselen godtar `fra` > `til` og `nyTid` med kalender uten periode. Bare en endret klient kan sende det, med studentens egne data (som #6 og #7).
+- `false`: `new Date(...)` i `fraDagnummer` bryter AD-5. Den gjør bare om et tall og leser ikke klokka.
+- `false`: `opptatt` tar «alle», ikke bare «godtatte», økter. KI-forslag ligger i `oppgave.forslag`, så alt i `dokument.økter` er godtatt.
+- `low`: Formatering i `deferred-work.md`. Kosmetisk.
+
 ## Implementation Notes
 
 - **Tom periode** (frist før i dag): `periode` utelates, og `hendelser` og `opptatt` er tomme lister. Da sendes ingen periode der `fra` er etter `til`.
@@ -104,6 +133,12 @@ context:
 - `lagUtdrag` tar oppgaven som `Pick<Oppgave, "tekst" | "frist" | "notater"> & Parameters<typeof kanSendes>[0]`, så feltnavnet for 🔒 ikke står i fila (akseptansekriteriet med grep).
 
 ## Spec Change Log
+
+- **2026-11-29, Sabrina (gjennomgang av 4.1): beslutning 1A strammet inn fra «høyst ett» til «nøyaktig ett».**
+  - Før: et `ok`-svar på et forslagskall passet når hvert ønsket felt sto *høyst* ett sted. Da kunne et ønsket felt mangle både i `felt` og `forkastet`, og feltet fikk verken verdi eller reserveforslag (utsatt punkt 1, triage #3).
+  - Nå: hvert felt i `ønsker.felt` må stå *nøyaktig* ett sted, i `felt` eller i `forkastet`. Det samsvarer med `epic-4-context.md` («Hvert ønsket felt må ende enten med en verdi eller i `forkastet`»).
+  - Hvorfor nå: spec 4.2 forbyr endringer i `kjerne/ki-kontrakt.ts`, og `kontrollerModellsvar` i 4.2 legger allerede manglende felt i `forkastet`. Testen i 4.2 som krever at hvert `ok`-resultat passer `passerForespørsel`, kontrollerer dermed regelen automatisk.
+  - Endret: `passerForespørsel` i `kjerne/ki-kontrakt.ts`, beslutningsteksten i den låste delen, og en ny rad «Ønsket felt mangler» i matrisen. Nye tester i `tests/kjerne/ki-kontrakt.test.ts`.
 
 ## Review Triage Log
 

@@ -192,6 +192,16 @@ describe("lagUtdrag – kalender", () => {
     expect(JSON.stringify(u)).not.toContain("Legetime");
   });
 
+  it("avhuket økt i perioden er fortsatt med som opptatt", () => {
+    const d = dokument({
+      økter: [{ ...økt("ø1", "2026-11-04", "09:00", "10:30"), avhuket: T }, økt("ø2", "2026-11-04", "12:00", "13:00")],
+    });
+    expect(lag(oppgave(), d, MED_ØKTER)?.opptatt).toEqual([
+      { dato: "2026-11-04", start: "09:00", slutt: "10:30" },
+      { dato: "2026-11-04", start: "12:00", slutt: "13:00" },
+    ]);
+  });
+
   it("godtatt økt på en annen oppgave med 🔒 er med som opptatt", () => {
     const d = dokument({
       oppgaver: [oppgave({ id: "låst", skjultForKi: true, tekst: "Hemmelig" })],
