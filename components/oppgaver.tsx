@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Hilsen } from "@/components/hilsen";
+import { useKiPåminnelse } from "@/components/ki-paminnelse";
 import { Oppgavedetalj } from "@/components/oppgavedetalj";
 import { Oppgaveliste } from "@/components/oppgaveliste";
 import { NyOppgaveskjema } from "@/components/oppgaveskjema";
@@ -39,6 +40,9 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
     ny || oppgaveId === null ? null : (s.dokument?.oppgaver.find((o) => o.id === oppgaveId) ?? null),
   );
   const klar = useButikk((s) => s.status === "klar" && s.dokument !== null);
+  // Under skrivefeltet på PC: en ny oppgave er aldri låst før skjemaet åpnes (3.5).
+  const påminnelse = useKiPåminnelse(false);
+  const påminnelseId = useId();
   const detaljId = oppgave?.id ?? null;
   const detaljFullført = oppgave !== null && oppgave.fullført !== null;
   const panelÅpent = ny || detaljId !== null;
@@ -169,12 +173,18 @@ export function Oppgaver({ ny, oppgaveId }: { ny: boolean; oppgaveId: string | n
           data-skrivefelt
           type="text"
           aria-label="Ny oppgave"
+          aria-describedby={påminnelse ? påminnelseId : undefined}
           autoComplete="off"
           enterKeyHint="go"
           placeholder="+ Ny oppgave … skriv med egne ord"
           onKeyDown={vedSkrivefeltTast}
           className="mt-4 hidden min-h-11 w-full rounded-md border border-border-input bg-surface-raised px-3 py-2 text-body text-text-primary placeholder:text-text-muted lg:block"
         />
+        {påminnelse && (
+          <p id={påminnelseId} data-ki-paminnelse data-skrivefelt-paminnelse className="mt-1 hidden text-meta text-text-on-glow lg:block">
+            {påminnelse}
+          </p>
+        )}
         <Oppgaveliste valgt={detaljId} erstatt={panelÅpent} />
       </div>
 

@@ -16,6 +16,8 @@ export type Utkast = {
   /** Bare i Endre-skjemaet (1.7). Står tomt i Ny, der KI foreslår det etter lagring (FR-8). */
   sammendrag: string;
   notater: string;
+  /** 🔒 Ikke send til KI (FR-38, 3.5). Standard av. */
+  skjultForKi: boolean;
 };
 
 /** Et tomt skjema: alt tomt og prioritet Middels (FR-4). */
@@ -27,6 +29,7 @@ export const TOMT_UTKAST: Utkast = {
   prioritet: "Middels",
   sammendrag: "",
   notater: "",
+  skjultForKi: false,
 };
 
 /** Om to utkast har nøyaktig like felt. Mellomrom teller, så dette er «skjemaet er endret». */
@@ -38,7 +41,8 @@ export function likeUtkast(a: Utkast, b: Utkast): boolean {
     a.etikett === b.etikett &&
     a.prioritet === b.prioritet &&
     a.sammendrag === b.sammendrag &&
-    a.notater === b.notater
+    a.notater === b.notater &&
+    a.skjultForKi === b.skjultForKi
   );
 }
 
@@ -57,6 +61,7 @@ export function utkastFra(oppgave: Oppgave): Utkast {
     prioritet: oppgave.prioritet,
     sammendrag: oppgave.sammendrag ?? "",
     notater: oppgave.notater ?? "",
+    skjultForKi: oppgave.skjultForKi,
   };
 }
 
@@ -99,7 +104,7 @@ export function nyOppgave(utkast: Utkast, id: string, nå: Date): Oppgave {
     // Ny-skjemaet har ikke Sammendrag: KI foreslår det etter lagring (FR-8).
     sammendrag: null,
     notater: valgfri(utkast.notater),
-    skjultForKi: false,
+    skjultForKi: utkast.skjultForKi,
     createdAt: nå.toISOString(),
     fullført: null,
     forslag: null,
@@ -109,8 +114,9 @@ export function nyOppgave(utkast: Utkast, id: string, nå: Date): Oppgave {
 
 /**
  * Oppgaven med feltene fra Endre-skjemaet (FR-6). Tekstfeltene trimmes, og
- * tomme felt blir `null`, som i `nyOppgave`. `id`, `createdAt`, `fullført`,
- * `skjultForKi`, `forslag` og `ventendeKall` beholdes. Sjekk utkastet med
+ * tomme felt blir `null`, som i `nyOppgave`, og 🔒 (`skjultForKi`) følger
+ * utkastet (3.5). `id`, `createdAt`, `fullført`,
+ * `forslag` og `ventendeKall` beholdes. Sjekk utkastet med
  * `sjekkUtkast` først.
  */
 export function endretOppgave(oppgave: Oppgave, utkast: Utkast): Oppgave {
@@ -123,6 +129,7 @@ export function endretOppgave(oppgave: Oppgave, utkast: Utkast): Oppgave {
     prioritet: utkast.prioritet,
     sammendrag: valgfri(utkast.sammendrag),
     notater: valgfri(utkast.notater),
+    skjultForKi: utkast.skjultForKi,
   };
 }
 

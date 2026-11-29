@@ -2,10 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { Bryter } from "@/components/bryter";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
+import { useKiPåminnelse } from "@/components/ki-paminnelse";
 import { TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
+import { LÅS_VALG } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 const ETIKETTER: readonly NonNullable<Oppgave["etikett"]>[] = etikettSkjema.options;
@@ -130,6 +133,8 @@ function Oppgaveskjema({
   const etikettId = `${id}-etikett`;
   const prioritetId = `${id}-prioritet`;
   const dialogTittel = `${id}-dialog`;
+  const påminnelseId = `${id}-paminnelse`;
+  const påminnelse = useKiPåminnelse(utkast.skjultForKi);
 
   useEffect(() => {
     tekst.current?.focus();
@@ -186,7 +191,7 @@ function Oppgaveskjema({
     e.currentTarget.querySelector<HTMLElement>(`[data-verdi="${ny}"]`)?.focus();
   }
 
-  const beskrivelse = feil ? `${feilId} ${hjelpId}` : hjelpId;
+  const beskrivelse = [feil && feilId, hjelpId, påminnelse && påminnelseId].filter(Boolean).join(" ");
 
   return (
     <div onKeyDown={vedTast}>
@@ -235,6 +240,11 @@ function Oppgaveskjema({
           <p id={hjelpId} className="mt-1 text-meta text-text-muted">
             Bare oppgaveteksten er påkrevd. Resten kan stå tomt.
           </p>
+          {påminnelse && (
+            <p id={påminnelseId} data-ki-paminnelse className="mt-1 text-meta text-text-muted">
+              {påminnelse}
+            </p>
+          )}
         </div>
 
         <div className="mt-4">
@@ -359,6 +369,15 @@ function Oppgaveskjema({
             value={utkast.notater}
             onChange={(e) => endre({ notater: e.target.value })}
             className={`${FELT} resize-y`}
+          />
+        </div>
+
+        {/* 🔒 (FR-38): nederst i skjemaet, også når KI er av. Følger utkastet og Lagre. */}
+        <div className="mt-4">
+          <Bryter
+            etikett={LÅS_VALG.oppgave}
+            på={utkast.skjultForKi}
+            vedEndring={(skjultForKi) => endre({ skjultForKi })}
           />
         </div>
       </form>

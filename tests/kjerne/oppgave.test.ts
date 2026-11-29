@@ -80,6 +80,7 @@ describe("nyOppgave", () => {
         // Ny-skjemaet har ikke Sammendrag-feltet, så verdien brukes aldri.
         sammendrag: "ignoreres",
         notater: "  Husk forsiden\n",
+        skjultForKi: false,
       },
       "id-2",
       NÅ,
@@ -166,12 +167,13 @@ describe("utkastFra", () => {
       prioritet: "Høy",
       sammendrag: "Oblig 2 i IBE160",
       notater: "Husk forsiden",
+      skjultForKi: true,
     });
   });
 
   it("tomme felt blir tom streng", () => {
     const tom = { ...EKSISTERENDE, frist: null, prosjekt: null, etikett: null, sammendrag: null, notater: null };
-    expect(utkastFra(tom)).toEqual({ ...TOMT_UTKAST, tekst: "Levere oblig", prioritet: "Høy" });
+    expect(utkastFra(tom)).toEqual({ ...TOMT_UTKAST, tekst: "Levere oblig", prioritet: "Høy", skjultForKi: true });
   });
 });
 
@@ -189,6 +191,7 @@ describe("endretOppgave", () => {
       prioritet: "Lav",
       sammendrag: "   ",
       notater: "",
+      skjultForKi: true,
     });
     expect(endret).toEqual({
       ...EKSISTERENDE,
@@ -264,5 +267,28 @@ describe("antallØkter og slettebekreftelse (2.4)", () => {
     );
     expect(experience).toContain(`«${SLETT_OPPGAVE.tittel} ${slettebekreftelse(0).tekst}»`);
     expect(experience).toContain(`«${slettebekreftelse(7).tekst.replace("7", "n")}»`);
+  });
+});
+
+describe("🔒 skjultForKi i utkastet (3.5)", () => {
+  it("TOMT_UTKAST har 🔒 av", () => {
+    expect(TOMT_UTKAST.skjultForKi).toBe(false);
+  });
+
+  it("likeUtkast ser forskjell på 🔒", () => {
+    expect(likeUtkast(utkast({ tekst: "A" }), utkast({ tekst: "A", skjultForKi: true }))).toBe(false);
+  });
+
+  it("nyOppgave tar 🔒 fra utkastet", () => {
+    expect(nyOppgave(utkast({ tekst: "Privat", skjultForKi: true }), "id-2", NÅ).skjultForKi).toBe(true);
+  });
+
+  it("endretOppgave låser opp og låser, og beholder forslag og ventende kall", () => {
+    const opp = endretOppgave(EKSISTERENDE, { ...utkastFra(EKSISTERENDE), skjultForKi: false });
+    expect(opp.skjultForKi).toBe(false);
+    expect(opp.forslag).toBe(EKSISTERENDE.forslag);
+    expect(opp.ventendeKall).toBe(EKSISTERENDE.ventendeKall);
+    const låst = endretOppgave({ ...EKSISTERENDE, skjultForKi: false }, utkastFra(EKSISTERENDE));
+    expect(låst.skjultForKi).toBe(true);
   });
 });
