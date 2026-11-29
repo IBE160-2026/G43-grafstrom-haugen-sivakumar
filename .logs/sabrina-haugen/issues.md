@@ -24,3 +24,5 @@
 - [ ] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — si fra til Abhira at 4.1 er `done`, så 4.2 kan implementeres, og at `passerForespørsel` nå krever «nøyaktig ett»
 - [ ] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — 4.3: bekreft `modellsvarSkjema` med `zodOutputFormat`, og forklar i prompten at en nattevakt fra i går har dato før `periode.fra`
 - [ ] 2026-11-29 [gjennomgang-story-4-1](995-2026-11-29-16-04-30-gjennomgang-story-4-1.md) — 4.5: avgjør om `nyTid` og forslag med økter skal sendes når fristen er passert
+- [ ] 2026-11-29 [story-4-4-spec](994-2026-11-29-16-26-07-story-4-4-spec.md) — implementer 4.4 (`bmad-build` med specen) når 4.2 er `done`
+- [ ] 2026-11-29 [story-4-4-spec](994-2026-11-29-16-26-07-story-4-4-spec.md) — si fra til Abhira at 4.4 legger til `millisekunder()` i `lib/klokke.ts`
