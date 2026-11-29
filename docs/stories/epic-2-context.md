@@ -31,7 +31,7 @@ Studenten huker av oppgaver og kan angre, ser fullførte oppgaver i Arkiv med ne
 
 ## Technical Decisions
 
-- Rene regler i `kjerne/` med «nå» som parameter: `reserve.ts` (nøkkelord + tabellen kalltype × `årsak`), arkivregelen (`ryddArkiv` og «Slettes om N dager» fra **samme** funksjon), filter, søk, sortering og prosjektlista. Avledede verdier lagres aldri.
+- Rene regler i `kjerne/` med «nå» som parameter: `reserve.ts` (nøkkelord + tabellen kalltype × `årsak`), arkivregelen (`ryddArkiv` og «Slettes om N dager» fra **samme** funksjon: 7 × 24 timer fra `fullført`, N = ceil((fullført + 7 d − nå) / 1 d), ikke kalenderdager), filter, søk, sortering og prosjektlista. Avledede verdier lagres aldri.
 - Reservetabellen: feltforslag gir etikett og prioritet bare for felt kallet ba om eller som står i `forkastet`; kall som bare gjelder økter, og `nyTid`, gir ingenting. Vitest dekker alle kombinasjoner. Nøkkelordene ligger bare i `kjerne/reserve.ts`.
 - `oppgave.fullført` er ISO-tidsstempel eller `null`; det finnes ikke noe `status`-felt. Fullføring og gjenåpning endrer aldri øktene; hvor de vises, avledes av `fullført`.
 - Kommandoer i butikken: `fullfør`, gjenopprett, `slettOppgave` (sletter øktene i samme kommando), `slettProsjekt(navn)` (setter `prosjekt` til `null`), `vedlikehold(nå)` som kjører `ryddArkiv` ved oppstart og hver time via takten i `lib/klokke.ts`.
