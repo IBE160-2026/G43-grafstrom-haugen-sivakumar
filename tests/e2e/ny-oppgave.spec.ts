@@ -148,20 +148,29 @@ test("prioritetsvelgeren: Middels er standard, og piltaster flytter valg og foku
   await expect(knapp("Lav")).toHaveAttribute("aria-pressed", "true");
 });
 
-test("fristfeltet har max 9999-12-31, så femsifret år ikke kan skrives inn", async ({ page }) => {
+test("fristfeltet har min 2000-01-01 og max 9999-12-31",async ({ page }) => {
   await start(page);
   await åpne(page);
+  await expect(page.getByLabel("Frist")).toHaveAttribute("min", "2000-01-01");
   await expect(page.getByLabel("Frist")).toHaveAttribute("max", "9999-12-31");
 });
 
-for (const [navn, taster] of [["halvt utfylt dato", "01"]] as const) {
+for (const [navn, fyll] of [
+  ["halvt utfylt dato", { taster: "01" }],
+  ["skrivefeil i året, 0001", { verdi: "0001-11-06" }],
+] as const) {
   test(`ugyldig frist (${navn}): feilteksten vises ved fristen, og ingenting lagres`, async ({ page }) => {
     await start(page);
     await åpne(page);
     await tekstfelt(page).fill("Lese kap. 4");
     const frist = page.getByLabel("Frist");
-    await frist.focus();
-    await page.keyboard.type(taster);
+    if ("taster" in fyll) {
+      await frist.focus();
+      await page.keyboard.type(fyll.taster);
+    } else {
+      await frist.fill(fyll.verdi);
+      await expect(frist).toHaveValue(fyll.verdi);
+    }
     await lagreKnapp(page).click();
 
     await expect(page.getByText("Skriv inn en gyldig dato")).toBeVisible();

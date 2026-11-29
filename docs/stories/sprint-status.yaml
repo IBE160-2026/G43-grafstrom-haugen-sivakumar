@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-29-2026 17:00
+last_updated: 11-29-2026 17:42
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -42,7 +42,7 @@ development_status:
   1-4-appens-ramme-navigasjon-og-utseende: done
   1-5-se-oppgavene-i-de-smarte-listene: done
   1-6-opprette-en-oppgave: done  # spec godkjent av Stine 2026-11-28 (spec-1-6-…): utkast i minnet ved tilbakeknapp, tilbake til lista etter Lagre
-  1-7-se-og-redigere-en-oppgave: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk, også mørk modus)
+  1-7-se-og-redigere-en-oppgave: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk, også mørk modus); oppfølging ferdig 2026-11-29 (Abhira): nedre grense 2000-01-01 for frist, spec-frist-nedre-grense
   1-8-fornavn-og-lys-eller-mørk-modus: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 2 funn rettet), se Review Findings i specen
   epic-1-retrospective: optional
 
@@ -70,11 +70,11 @@ development_status:
   epic-4: in-progress
   4-1-ki-kontrakt-og-utdrag: done  # spec av Sabrina 2026-11-28 (spec-4-1-…); implementert av Stine 2026-11-28 (ed4f753); godkjent av Sabrina 2026-11-29 (bmad-code-review, beslutning 1A strammet inn, 4 funn rettet), se Review Findings i specen. Låser formen på mock-filene i tests/ki-testsett/mock/ (oppfølging fra 5.1)
   4-2-serverrute-med-mock-ki: done  # spec godkjent av Abhira 2026-11-29 (spec-4-2-…), avklart med Sabrina at Abhira tar 4.2; godkjent av Lena 2026-11-29 (walkthrough + fem kall mot /api/ki med og uten KI_MOCK)
-  4-3-claude-kallet: backlog
+  4-3-claude-kallet: backlog  # Sabrina tar 4.3 (avklart 2026-11-29)
   4-4-ki-klient-med-tidsfrist-og-kallgrense: ready-for-dev  # spec godkjent av Sabrina 2026-11-29 (spec-4-4-…): bare sendte kall teller, millisekunder() i lib/klokke.ts; implementering venter på at 4.2 (Abhira) er done
   4-5-når-ki-spørres: backlog
   4-6-godta-og-endre-ki-forslag: backlog
-  4-7-regelbaserte-forslag-når-ki-ikke-svarer: backlog
+  4-7-regelbaserte-forslag-når-ki-ikke-svarer: backlog  # Abhira tar 4.7 (avklart med Sabrina 2026-11-29); spec skrives når spec 4.6 er godkjent, implementering når 4.6 er done
   4-8-måle-ki-forslagene-mot-testsettet: backlog
   4-9-brukertest-av-oppgaver-ki-forslag-og-samtykke: backlog
   4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: backlog

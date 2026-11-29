@@ -333,6 +333,29 @@ test("ugyldig frist: «Skriv inn en gyldig dato», og ingenting lagres", async (
   expect(await lagrede(page)).toEqual([OBLIG, HANDLE]);
 });
 
+test("lagret frist før 2000-01-01: står i Forfalt, Lagre uten endring gir feilen, og tømt frist lagres", async ({ page }) => {
+  const GAMMEL = oppgave({ id: "c", tekst: "Gammel frist", frist: "0001-11-06" });
+  await startPåLista(page, [OBLIG, HANDLE, GAMMEL]);
+  await expect(titler(page, "Forfalt · 1")).toHaveText(["Gammel frist"]);
+  await åpne(page, "Gammel frist");
+  await endreKnapp(page).click();
+  await expect(fristfelt(page)).toHaveValue("0001-11-06");
+  await lagreKnapp(page).click();
+  await expect(page.getByText("Skriv inn en gyldig dato")).toBeVisible();
+  await expect(fristfelt(page)).toHaveAttribute("aria-invalid", "true");
+  await expect(fristfelt(page)).toBeFocused();
+  expect(await lagrede(page)).toEqual([OBLIG, HANDLE, GAMMEL]);
+
+  // Studenten tømmer fristen: nå lagres oppgaven, i «Ingen frist».
+  await fristfelt(page).fill("");
+  await lagreKnapp(page).click();
+  await expect(verdi(page, "Frist")).toHaveText("–ingen");
+  expect((await lagrede(page)).find((o) => o.id === "c")!.frist).toBeNull();
+  if (erMobil(page)) await tilbake(page).click();
+  await expect(page.getByRole("heading", { level: 2, name: /^Forfalt/ })).toHaveCount(0);
+  await expect(titler(page, "Ingen frist · 2")).toContainText(["Gammel frist"]);
+});
+
 test("uendret: Esc og tilbakepil gir detaljen uten spørsmål, og én Esc lukker ikke detaljen", async ({ page }) => {
   await startPåLista(page);
   await åpne(page, "Levere oblig");

@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type Keybo
 import { Bryter } from "@/components/bryter";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
-import { TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
+import { TIDLIGSTE_FRIST, TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
 import { LÅS_VALG } from "@/kjerne/tekster";
@@ -255,6 +255,7 @@ function Oppgaveskjema({
             ref={frist}
             id={fristId}
             type="date"
+            min={TIDLIGSTE_FRIST}
             max="9999-12-31"
             aria-invalid={fristFeil || undefined}
             aria-describedby={fristFeil ? fristFeilId : undefined}

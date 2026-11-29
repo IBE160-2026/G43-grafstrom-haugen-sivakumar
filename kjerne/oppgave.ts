@@ -67,14 +67,25 @@ export function utkastFra(oppgave: Oppgave): Utkast {
 
 export type UtkastSjekk = { ok: true } | { ok: false; feil: "tom-tekst" | "ugyldig-frist" };
 
-/** Om fristen er tom eller en gyldig `YYYY-MM-DD`-dato (firesifret år), som skjemaet krever. */
+/**
+ * Tidligste frist oppgaveskjemaet godtar. Fast, så den fanger skrivefeil i året (0001, 0026,
+ * 1026), men lar studenten føre en frist som allerede er passert. Gjelder bare det som lagres
+ * fra skjemaet: lagrede dokumenter med eldre frister er fortsatt gyldige.
+ */
+export const TIDLIGSTE_FRIST = "2000-01-01";
+
+/**
+ * Om fristen er tom, eller en gyldig `YYYY-MM-DD`-dato (firesifret år) som skjemaet krever,
+ * fra og med `TIDLIGSTE_FRIST`. ISO-datoer kan sammenlignes som strenger.
+ */
 function gyldigFrist(frist: string): boolean {
-  return frist === "" || oppgaveSkjema.shape.frist.safeParse(frist).success;
+  return frist === "" || (oppgaveSkjema.shape.frist.safeParse(frist).success && frist >= TIDLIGSTE_FRIST);
 }
 
 /**
  * Teksten er eneste påkrevde felt (FR-3). Bare mellomrom regnes som tomt.
- * En frist som er fylt ut, må være en gyldig dato, ellers kan oppgaven ikke lagres.
+ * En frist som er fylt ut, må være en gyldig dato fra og med `TIDLIGSTE_FRIST`, ellers kan
+ * oppgaven ikke lagres.
  */
 export function sjekkUtkast(utkast: Utkast): UtkastSjekk {
   if (utkast.tekst.trim() === "") return { ok: false, feil: "tom-tekst" };

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   SLETT_OPPGAVE,
+  TIDLIGSTE_FRIST,
   TOMT_UTKAST,
   antallØkter,
   endretOppgave,
@@ -34,14 +35,26 @@ describe("sjekkUtkast", () => {
     expect(sjekkUtkast(utkast({ tekst, frist: "2026-11-04" }))).toEqual({ ok: false, feil: "tom-tekst" });
   });
 
-  it.each([["10000-01-15"], ["2026-02-30"], ["2026-13-01"], ["15.01.2026"]])(
-    "ugyldig frist (%s) gir ugyldig-frist",
-    (frist) => {
-      expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist }))).toEqual({ ok: false, feil: "ugyldig-frist" });
-    },
-  );
+  it.each([
+    ["10000-01-15"],
+    ["2026-02-30"],
+    ["2026-13-01"],
+    ["15.01.2026"],
+    ["0001-11-06"],
+    ["0026-11-06"],
+    ["1026-11-06"],
+    ["1999-12-31"],
+  ])("ugyldig frist (%s) gir ugyldig-frist", (frist) => {
+    expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist }))).toEqual({ ok: false, feil: "ugyldig-frist" });
+  });
+
+  it("tidligste frist er 2000-01-01", () => {
+    expect(TIDLIGSTE_FRIST).toBe("2000-01-01");
+  });
 
   it("gyldig eller tom frist er greit", () => {
+    expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist: TIDLIGSTE_FRIST }))).toEqual({ ok: true });
+    expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist: "2026-12-04" }))).toEqual({ ok: true });
     expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist: "9999-12-31" }))).toEqual({ ok: true });
     expect(sjekkUtkast(utkast({ tekst: "Lese kap. 4", frist: "" }))).toEqual({ ok: true });
   });
