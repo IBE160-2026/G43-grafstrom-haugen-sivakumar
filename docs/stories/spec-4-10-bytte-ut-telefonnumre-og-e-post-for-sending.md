@@ -77,10 +77,33 @@ context:
 - Gitt Personvern og data og personvernerklæringen, når de vises, så står linja om navn og helse og linja om plassholdere, og den gamle linja om telefonnummer står ikke der.
 - Gitt `npm test`, `npm run lint`, `npm run typecheck` og `npx playwright test tests/e2e/personvern.spec.ts tests/e2e/personvernerklaering.spec.ts`, når de kjøres, så går de uten feil.
 
+### Review Findings
+
+Gjennomgang av Abhira 2026-11-29 (`bmad-code-review` på `25e29f3`: blind, edge case, verification gap, acceptance auditor). Alle påstander om `masker` er kjørt mot koden.
+
+- [x] [Review][Decision] To nummer etter hverandre slipper gjennom umaskert — Kjørt: «Ring 91234567 92345678», «91234567 4. des», «Ring 91234567 2 ganger» og «Ring 91234567-91234568» sendes uendret, fordi vaktene `(?!S\p{N})` og `(?<!\p{N}S)` også gjelder nummer uten skilletegn. «Ring 91234567, 92345678» og «… eller …» maskeres. Vurdering: medium (personopplysning sendes). Besluttet av Abhira 2026-11-29: vakten gjelder bare grupperte nummer, så funn 2 står seg. Rettet i `kjerne/maskering.ts`, med de fire eksemplene og «4.12 91234567» som tester.
+- [x] [Review][Patch] Smalt og tynt hardt mellomrom (U+202F, U+2009) mellom gruppene fanges ikke [kjerne/maskering.ts:26] — rettet, med to nye tester
+- [x] [Review][Patch] Tidsgrensen på 100 ms i testen for lineær tid kan feile på en treg eller travel maskin [tests/kjerne/maskering.test.ts:64] — grensen er 1000 ms
+
+**Avvist:**
+- Spec `done` mot sprint-status `review` (blind, acceptance) — false: `bmad-build` setter specen til `done` og sprint-status til `review`; slik er alle stories i prosjektet.
+- `epic-4-context.md` omtaler 4.10 som framtidig (blind) — low: kontekstfila bygges på nytt fra planleggingsdokumentene og skader ingen kode.
+- EXPERIENCE.md sier «FR-42 er bygget» før godkjenning (blind) — false: funksjonen er bygget; godkjenningen endrer ikke det.
+- `navnelinjeFR42` er et misvisende navn (blind) — false: navnet viser til kravet FR-42, som linja fortsatt handler om.
+- «20 26 12 04» blir `[telefon]` (blind) — low: datoer skrives sjelden slik, og en vakt ville gjøre mønsteret mer sammensatt.
+- Eksempelet «12 34 56 78» i specen bryter regelen (blind, acceptance) — avvist: rettingen er å endre specen; allerede funn 14.
+- Linjenumrene i Code Map er utdaterte (blind) — avvist: rettingen er å endre specen.
+- Ingen e-posttest på `lagUtdrag`-nivå (blind) — false: alle tre kallene til `masker` i `lagUtdrag` er dekket, og e-post er dekket i `maskering.test.ts` (verification gap fant ingen hull).
+- E-post tar med ord eller apostrof rett foran («se til.kari@uib.no» → «se [e-post]», «'kari@uib.no'» → «[e-post]'») (acceptance) — low: kjørt og stemmer, men ingen lekkasje, og «til.kari» er en gyldig lokaldel.
+- «@kari@uib.no» sendes umaskert, og kommentaren lover at hele kjeden byttes (edge) — low: kjørt og stemmer, men skrivemåten er sjelden, og rettingen gjenåpner funn 4.
+- «47 91234567» uten `+`/`00` sendes umaskert (edge) — low: landskode uten pluss er sjelden, og rettingen gjør prefikset mer sammensatt.
+- «Frist 20261204» blir `[telefon]` (edge) — low: datoer skrives sjelden slik, og rettingen trenger en datovakt.
+- Toppdomene med bindestrek («kari@domene.xn--p1ai») gir rest (edge) — low: svært sjeldent, og adressen er i hovedsak maskert.
+
 ## Implementation Notes
 
 - Etter gjennomgangen (funn 1–4) har hvert nummer ett felles skilletegn, og U+00A0 regnes som mellomrom. Et treff avvises også når det står skilletegn og siffer rett før eller etter. E-post kan ikke starte midt i en rekke, og apostrof og `@`-ledd regnes med i lokaldelen, så «a@b.c@d.no» og «o'neil@uib.no» blir én `[e-post]`. Mønsteret går i lineær tid.
-- Bivirkning som er godtatt: et nummer rett etter siffer og skilletegn, som «4.12 91234567», maskeres ikke. Det er sjeldent, og alternativet ville maskere lengre tallrekker.
+- ~~Bivirkning som er godtatt: et nummer rett etter siffer og skilletegn, som «4.12 91234567», maskeres ikke.~~ Endret etter Abhiras gjennomgang: vakten mot skilletegn og siffer gjelder bare grupperte nummer. Et nummer uten skille maskeres også ved siden av andre tall («4.12 91234567», «91234567 92345678»).
 - «side 23 24 25 26» fra funn 2 er åtte sifre i 2-2-2-2 som starter på 2, altså et gyldig nummer etter specen. Testen bruker derfor «side 22 23 24 25 26».
 - Gamle formuleringer står fortsatt i mockupen `key-personvern.html` og i eldre gjennomgangsnotater. De er historikk og ble ikke endret.
 

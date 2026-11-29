@@ -22,20 +22,28 @@ const EPOST = new RegExp(
   "giu",
 );
 
-/** Skilletegn mellom gruppene i et telefonnummer, også hardt mellomrom. */
-const S = "[ .\\u00A0-]";
+/** Skilletegn mellom gruppene i et telefonnummer, også hardt, smalt og tynt mellomrom. */
+const S = "[ .\\u00A0\\u2009\\u202F-]";
+
+/** Landskoden `+47`/`0047` foran nummeret. */
+const LANDSKODE = `(?:(?:\\+|00)47${S}?)?`;
 
 /**
  * Norske nummer med 8 sifre som starter på 2–9, eventuelt med `+47`/`0047`
  * foran. Uten skille, eller i gruppene 2-2-2-2 og 3-2-3 med samme skilletegn
- * mellom alle gruppene. Sifre inntil bokstaver eller flere sifre, også etter et
- * skilletegn, er ikke et telefonnummer.
+ * mellom alle gruppene. Sifre inntil bokstaver eller flere sifre er ikke et
+ * telefonnummer. Et gruppert nummer avvises også når det står skilletegn og
+ * siffer rett før eller etter, så lengre tallrekker («91 23 45 67 89») ikke
+ * maskeres delvis. Et nummer uten skille kan ikke være del av en slik rekke,
+ * så det maskeres også ved siden av andre tall («91234567 92345678»).
  */
 const TELEFON = new RegExp(
-  `(?<![\\p{L}\\p{N}+])(?<!\\p{N}${S})` +
-    `(?:(?:\\+|00)47${S}?)?` +
-    `(?:[2-9]\\d{7}|[2-9]\\d(${S})\\d{2}\\1\\d{2}\\1\\d{2}|[2-9]\\d{2}(${S})\\d{2}\\2\\d{3})` +
-    `(?![\\p{L}\\p{N}])(?!${S}\\p{N})`,
+  `(?<![\\p{L}\\p{N}+])(?:` +
+    `${LANDSKODE}[2-9]\\d{7}(?![\\p{L}\\p{N}])` +
+    `|(?<!\\p{N}${S})${LANDSKODE}` +
+    `(?:[2-9]\\d(${S})\\d{2}\\1\\d{2}\\1\\d{2}|[2-9]\\d{2}(${S})\\d{2}\\2\\d{3})` +
+    `(?![\\p{L}\\p{N}])(?!${S}\\p{N})` +
+    `)`,
   "gu",
 );
 

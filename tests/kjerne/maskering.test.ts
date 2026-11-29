@@ -19,9 +19,21 @@ describe("masker – telefon", () => {
     ["91-23-45-67"],
     ["91.23.45.67"],
     ["912-34-567"],
+    ["91 23 45 67"],
+    ["912 34 567"],
     ["91 23 45 67"],
   ])("hele nummeret, også landskoden, byttes: %s", (nummer) => {
     expect(masker(`Ring ${nummer}, takk`)).toBe(`Ring ${T}, takk`);
+  });
+
+  it.each([
+    ["Ring 91234567 92345678", `Ring ${T} ${T}`],
+    ["91234567 4. des", `${T} 4. des`],
+    ["Ring 91234567 2 ganger", `Ring ${T} 2 ganger`],
+    ["Ring 91234567-91234568", `Ring ${T}-${T}`],
+    ["4.12 91234567", `4.12 ${T}`],
+  ])("nummer uten skille maskeres også ved siden av andre tall: %s", (tekst, forventet) => {
+    expect(masker(tekst)).toBe(forventet);
   });
 
   it.each([
@@ -61,7 +73,8 @@ describe("masker – e-post", () => {
     const tekst = "a.".repeat(20000);
     const start = performance.now();
     expect(masker(tekst)).toBe(tekst);
-    expect(performance.now() - start).toBeLessThan(100);
+    // Romslig grense: et mønster med tilbakesporing bruker sekunder, ikke millisekunder.
+    expect(performance.now() - start).toBeLessThan(1000);
   });
 });
 
