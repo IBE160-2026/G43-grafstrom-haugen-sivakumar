@@ -31,3 +31,5 @@
 - [ ] 2026-11-28 [story-4-1-implementering](989-2026-11-28-18-15-59-story-4-1-implementering.md) — utdatert kommentar øverst i `kjerne/reserve.ts` om at `ki-kontrakt.ts` ikke finnes
 - [ ] 2026-11-29 [gjennomgang-story-4-4](988-2026-11-29-20-35-47-gjennomgang-story-4-4.md) — nevn for gruppa at spec-status bør stå til gjennomgangen er ferdig (4.4 sto som `done` mens sprint-status sa `review`)
 - [ ] 2026-11-29 [gjennomgang-story-4-4](988-2026-11-29-20-35-47-gjennomgang-story-4-4.md) — 4.3 (står på `review`): bekreft at `modellsvarSkjema` virker med `zodOutputFormat` (begge nøklene, ingen `null`), se deferred-work.md
+- [ ] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Sabrina at 4.3 er satt til `in-progress`, og at testen for eksplisitt og trimmet nøkkel står i spec-en
+- [ ] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Lena at det ekte nøkkel-kallet for 4.3 må kjøres og føres i spec-en (kan gjøres med 4.8)
