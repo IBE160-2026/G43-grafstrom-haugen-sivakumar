@@ -112,3 +112,15 @@ Begge er kontrollert for hånd mot FR-49 (2026-11-27):
 | tor. 05.11 10:00–12:00 | 2 t | Holder FR-49 (mer enn 8 t etter forrige nattevakt, før neste starter 21:00) |
 
 Story 6.4 skal forkaste onsdagsøkta og beholde de to andre.
+
+### Mock-svar for feltforslag
+
+`/api/ki` bruker tre faste svar når `KI_MOCK=1` (story 4.2). De har formen `{ "beskrivelse", "svar" }`, der `svar` er et modellsvar som over, alltid med `økter: []`:
+
+| Fil | Innhold | Resultat fra ruta |
+|---|---|---|
+| `gyldig.json` | Skole, Høy og et kort norsk sammendrag | `ok` med de ønskede feltene |
+| `ugyldig.json` | Etiketten «Fritid», ellers gyldig | `ok` med `forkastet: ["etikett"]` |
+| `tomt.json` | Ingen felt og ingen økter | `reserve: tomt` |
+
+Headeren `x-ki-mock` velger svar: `gyldig` (også uten header), `ugyldig`, `tomt`, `tidsavbrudd` (svarer straks med `reserve: tidsavbrudd`) og `treg-10s` (gir `gyldig` etter 10 s, avbrytes når forespørselen avbrytes). En ukjent verdi gir 400 `reserve: ugyldig`. Uten `KI_MOCK=1` ignoreres headeren, og ruta svarer `reserve: ingen-nokkel` til Claude-kallet kommer i 4.3.

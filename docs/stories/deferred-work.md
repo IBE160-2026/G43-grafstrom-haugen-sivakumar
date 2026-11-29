@@ -4,7 +4,7 @@
   summary: (Løst i story 1.2.) Fjern `passWithNoTests` i `vitest.config.mts` og `--pass-with-no-tests` i `test:e2e` når første test finnes i hver mappe. Begge flaggene er fjernet.
   evidence: Med flaggene gikk `npm test` og `npm run test:e2e` grønt selv om en feil glob eller mappe gjorde at ingen tester ble kjørt.
 - source_spec: `docs/stories/spec-1-1-gjor-prosjektet-klart-etter-arkitekturen.md`
-  summary: Sørg i story 4.2/4.3 for at mock-KI sjekkes før nøkkelen brukes, og at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (uverifisert, middels).
+  summary: (Delvis løst i story 4.2: `/api/ki` sjekker `KI_MOCK` før alt annet som har med KI å gjøre. Resten er ført som egen oppføring.) Sørg i story 4.2/4.3 for at mock-KI sjekkes før nøkkelen brukes, og at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (uverifisert, middels).
   evidence: Playwrights dev-server laster `.env.local` med `ANTHROPIC_API_KEY`; garantien om at e2e aldri bruker ekte Claude hviler på rekkefølgen i `server/`. Avgjøres når ruta og mocken bygges.
 - source_spec: `docs/stories/spec-1-1-gjor-prosjektet-klart-etter-arkitekturen.md`
   summary: Vurder en automatisk sjekk av at `dev` og `start` bare lytter på 127.0.0.1.
@@ -98,3 +98,12 @@
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
   evidence: `iPerioden` i `kjerne/utdrag.ts` tar med hendelser og økter fra i går som slutter i dag. Kode som krever at alt ligger i perioden, ville forkaste dem.
+
+## Deferred from: code review of spec-4-2-serverrute-med-mock-ki (2026-11-29)
+
+- source_spec: `docs/stories/spec-4-2-serverrute-med-mock-ki.md`
+  summary: Sørg for at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (resten av punktet fra spec-1-1). `/api/ki` bruker mock så lenge `KI_MOCK === "1"`, også ved `npm run dev` eller `npm start` med `KI_MOCK=1` i `.env.local`.
+  evidence: Uverifisert (middels). Intent i 4.2 sa bare `KI_MOCK === "1"`. Avgjøres i 4.3, for eksempel med en vakt på `NODE_ENV` eller ved at Playwright setter variabelen bare for sin egen dev-server. En test som starter ruta med `KI_MOCK=1` uten testmiljø, vil vise det.
+- source_spec: `docs/stories/spec-4-2-serverrute-med-mock-ki.md`
+  summary: Like eller overlappende økter i samme modellsvar slipper gjennom både `kontrollerModellsvar` og `kontrollerØktforslag`.
+  evidence: `kontrollerØktforslag` i `kjerne/okter.ts` sier selv «Overlapp mellom forslagene sjekkes ikke». Får betydning først i 6.5, når klienten viser øktforslag.

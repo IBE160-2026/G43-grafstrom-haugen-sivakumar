@@ -1,0 +1,11 @@
+{
+  "beskrivelse": "Gyldig svar med alle tre feltene og ingen økter",
+  "svar": {
+    "felt": {
+      "etikett": "Skole",
+      "prioritet": "Høy",
+      "sammendrag": "Lese kapittel 3 før forelesningen fredag"
+    },
+    "økter": []
+  }
+}

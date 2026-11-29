@@ -2,7 +2,8 @@
 title: 'Story 4.2: Serverrute med mock-KI'
 type: 'feature'
 created: '2026-11-29'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '5656a922049c654e336af822ec1600c4051ca7b1'
 route: 'dispatch'
 story_key: '4-2-serverrute-med-mock-ki'
 review_loop_iteration: 0
@@ -77,15 +78,15 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/ki-kontroll.ts` -- `kontrollerModellsvar` etter Always. Ren, importerer bare fra `kjerne/` og `zod`.
-- [ ] `server/mock.ts` -- `import "server-only"`, typen `Modellresultat`, `MOCKVALG` og `hentMockSvar(valg, signal): Promise<Modellresultat>` som importerer JSON-filene statisk.
-- [ ] `tests/ki-testsett/mock/gyldig.json`, `ugyldig.json`, `tomt.json` -- faste modellsvar med `økter: []`. `gyldig` gir Skole/Høy og et kort norsk sammendrag.
-- [ ] `app/api/ki/route.ts` -- `POST`: vert, JSON, skjema, mockvalg (`KI_MOCK` først), ellers `ingen-nokkel`, så `kontrollerModellsvar`. `try/catch` rundt alt etter vertssjekken.
-- [ ] `vitest.config.ts` -- alias `server-only` → `server-only/empty.js`.
-- [ ] `tests/kjerne/ki-kontroll.test.ts` -- radene i matrisen som gjelder kontrollen, og at hvert `ok`-resultat passer `kiSvarSkjema` og `passerForespørsel`.
-- [ ] `tests/server/ki-rute.test.ts` -- kaller `POST` med `new Request(...)` og `vi.stubEnv`: vert, 400-tilfellene, hvert mockvalg, uten `KI_MOCK`, `treg-10s` med falsk tid og med avbrudd, og at `console` aldri kalles (spion på `log`, `info`, `warn` og `error`).
-- [ ] `tests/e2e/ki-rute.spec.ts` -- med Playwrights `request`: `gyldig` uten header gir `ok`, og `ugyldig` gir `forkastet: ["etikett"]` gjennom den ekte Next-serveren.
-- [ ] `tests/ki-testsett/README.md` -- kort avsnitt om de tre nye filene og header-valgene.
+- [x] `kjerne/ki-kontroll.ts` -- `kontrollerModellsvar` etter Always. Ren, importerer bare fra `kjerne/` og `zod`.
+- [x] `server/mock.ts` -- `import "server-only"`, typen `Modellresultat`, `MOCKVALG` og `hentMockSvar(valg, signal): Promise<Modellresultat>` som importerer JSON-filene statisk.
+- [x] `tests/ki-testsett/mock/gyldig.json`, `ugyldig.json`, `tomt.json` -- faste modellsvar med `økter: []`. `gyldig` gir Skole/Høy og et kort norsk sammendrag.
+- [x] `app/api/ki/route.ts` -- `POST`: vert, JSON, skjema, mockvalg (`KI_MOCK` først), ellers `ingen-nokkel`, så `kontrollerModellsvar`. `try/catch` rundt alt etter vertssjekken.
+- [x] `vitest.config.ts` -- alias `server-only` → `server-only/empty.js`.
+- [x] `tests/kjerne/ki-kontroll.test.ts` -- radene i matrisen som gjelder kontrollen, og at hvert `ok`-resultat passer `kiSvarSkjema` og `passerForespørsel`.
+- [x] `tests/server/ki-rute.test.ts` -- kaller `POST` med `new Request(...)` og `vi.stubEnv`: vert, 400-tilfellene, hvert mockvalg, uten `KI_MOCK`, `treg-10s` med falsk tid og med avbrudd, og at `console` aldri kalles (spion på `log`, `info`, `warn` og `error`).
+- [x] `tests/e2e/ki-rute.spec.ts` -- med Playwrights `request`: `gyldig` uten header gir `ok`, og `ugyldig` gir `forkastet: ["etikett"]` gjennom den ekte Next-serveren.
+- [x] `tests/ki-testsett/README.md` -- kort avsnitt om de tre nye filene og header-valgene.
 
 **Acceptance Criteria:**
 - Given `app/api/ki/route.ts`, `server/` og `kjerne/ki-kontroll.ts`, when det søkes etter `console.`, `ANTHROPIC_API_KEY` og `NEXT_PUBLIC_`, then finnes ingen treff.
@@ -96,6 +97,28 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Lag | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | edge | Ingen størrelsesgrense på body i `route.ts:56` | low | Bare lokale klienter slipper forbi vertssjekken. Fiksen krever ny vakt og ny status. | avvist |
+| 2 | edge, blind | `etikett`/`prioritet` trimmes og normaliseres ikke for store/små bokstaver, men `sammendrag` trimmes | false | Specen sier at en ugyldig verdi går til `forkastet`. Enum-verdiene skal matche eksakt, og feltet får reserveforslag. | avvist |
+| 3 | edge, blind | `sammendrag` har ingen maksimal lengde og kan bestå av bare tegn med null bredde | low | `kiSvarSkjema` og `oppgaveForslagSkjema` har heller ingen grense, så ingenting brytes. Mocken kan ikke gi slike svar. | avvist |
+| 4 | edge, blind | Økt der `slutt` ≤ `start` slipper gjennom | false | Intent: ingen FR-49-kontroll (6.5). `sjekkØktforslag` i `kjerne/okter.ts` gir `varighet` for slutt ≤ start og brukes i 6.5. | avvist |
+| 5 | edge, blind | Like økter slipper gjennom | low | Fantes fra før: `kontrollerØktforslag` sjekker ikke overlapp mellom forslagene. Ingen klient bruker økter før 6.5. | utsatt |
+| 6 | edge | Én økt der en verdi ikke er streng, gjør hele svaret `ugyldig` | false | `modellsvarSkjema` er låst (4.1), og første regel er at svar som ikke passer skjemaet, gir `ugyldig`. Allerede ført som utsatt i 4.1. | avvist |
+| 7 | edge | `null` eller tall i et felt gir `ugyldig` i stedet for `forkastet` | false | Samme som 6. | avvist |
+| 8 | blind | `new URL` godtar `127.1`, `2130706433` og `localhost/x` | false | DNS-rebinding krever angriperens vertsnavn, og det avvises. Disse aliasene kan bare sendes fra maskinen selv. Designnotatet ber om `new URL(...).hostname`. | avvist |
+| 9 | blind | Ingen e2e av `Host` gjennom Next | low | Enhetstestene dekker logikken. Ingen feil er vist. | avvist |
+| 10 | blind | E2e dekker ikke `tomt`, `tidsavbrudd`, ukjent header eller ødelagt body | low | Alt er dekket av enhetstestene i `tests/server/ki-rute.test.ts`. `treg-10s` brukes bare i tester. | avvist |
+| 11 | blind | Testen av at `tidsavbrudd` ikke venter, kan bare feile ved tidsavbrudd | false | Den feiler likevel, bare med en dårligere melding. | avvist |
+| 12 | blind | `api-feil`-testen avhenger av rekkefølgen headerne leses i | low | Bare testkvalitet. 4.3 legger til egne feilgrener med egne tester. | avvist |
+| 13 | blind | Mock og fixtures havner i produksjonsbunten | false | AD-14 legger mocken i `server/` med fixtures i `tests/ki-testsett/mock/`. Mocken aktiveres bare av `KI_MOCK === "1"`. | avvist |
+| 14 | blind | Typekonverteringer (`as`) i `gyldigVerdi` | low | Ingen kalle-side går feil. `kiSvarSkjema` og `passerForespørsel` kontrolleres i hver test. | avvist |
+| 15 | blind | Spec og sprint-status mangler i diffen, og specen sier `vitest.config.ts` | false | Holdt utenfor diffen med vilje. Fiksen ville vært å redigere specen. | avvist |
+| 16 | blind | Mangler tester for `[::1]`, `nyTid` med felt, 405 og tom `x-ki-mock` | false | `[::1]` avvises etter specen. `nyTid` med felt er testet («ingen felt, ingen forkastet»). 405 gir Next selv. `""` gir 400 etter `tolkMockvalg`. | avvist |
+| 17 | verification | Ingen hull i verifikasjonen | — | — | — |
+| 18 | verification | `deferred-work.md` er ikke oppdatert for punktene 4.2 lukker | medium | Begge punktene står fortsatt som åpne. | patch |
+| 19 | verification | Andre halvdel av utsatt punkt 7 (`KI_MOCK=1` i `.env.local` gir stille mock) er ikke løst | maybe-false (middels, uverifisert) | Intent sier bare `KI_MOCK === "1"`. En vakt på `NODE_ENV` ligger utenfor. | utsatt |
 
 ## Design Notes
 

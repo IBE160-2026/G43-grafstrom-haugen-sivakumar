@@ -1,0 +1,11 @@
+{
+  "beskrivelse": "Ugyldig etikett («Fritid» er ikke en av de faste verdiene). Prioritet og sammendrag er gyldige",
+  "svar": {
+    "felt": {
+      "etikett": "Fritid",
+      "prioritet": "Høy",
+      "sammendrag": "Lese kapittel 3 før forelesningen fredag"
+    },
+    "økter": []
+  }
+}
