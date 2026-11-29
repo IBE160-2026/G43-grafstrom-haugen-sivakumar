@@ -80,3 +80,5 @@
 - [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — `slettet`-vakten i `components/oppgaver.tsx` kan ikke testes; vurder å fjerne den i gjennomgangen
 - [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — fokus faller til `body` hvis en Arkiv-rad forsvinner mens slettedialogen er åpen (avvist som lite sannsynlig)
 - [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — *Slett* står øverst ved *Fullfør*, mockupen har den nederst; sjekk i gjennomgangen
+- [ ] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — send statusmeldingen til gruppa (Lena: 2.2–2.4; Sabrina: hjelp med 4.2; alle: 5 testbrukere innen 1.12)
+- [ ] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — gå gjennom Lenas 3.2, deretter Bør-storyene 2.7 og 2.8
