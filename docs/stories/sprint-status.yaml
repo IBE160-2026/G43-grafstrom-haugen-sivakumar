@@ -69,7 +69,7 @@ development_status:
 
   epic-4: in-progress
   4-1-ki-kontrakt-og-utdrag: review  # spec godkjent av Sabrina 2026-11-28 (spec-4-1-…); implementering venter på at Stine godkjenner 3.1. Låser formen på mock-filene i tests/ki-testsett/mock/ (oppfølging fra 5.1)
-  4-2-serverrute-med-mock-ki: backlog
+  4-2-serverrute-med-mock-ki: ready-for-dev  # spec godkjent av Abhira 2026-11-29 (spec-4-2-…), avklart med Sabrina at Abhira tar 4.2
   4-3-claude-kallet: backlog
   4-4-ki-klient-med-tidsfrist-og-kallgrense: backlog
   4-5-når-ki-spørres: backlog
