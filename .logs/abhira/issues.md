@@ -27,7 +27,7 @@
 - [x] 2026-11-09 [ux-design](987-2026-11-09-21-35-13-ux-design.md) — oppdater PRD-en med UX-avvikene (11 i EXPERIENCE og 13 fra personverngjennomgangen) med bmad-prd før arkitekturen — kilde nå `prd-avvik.md` i UX-mappa (løst 2026-11-11)
 - [x] 2026-11-11 [ux-design](987-2026-11-09-21-35-13-ux-design.md) — se gjennom `mockups/key-personvern.html` i nettleser (ikke visuelt sjekket) (løst 2026-11-11)
 - [x] 2026-11-11 [ux-design](987-2026-11-09-21-35-13-ux-design.md) — avgjør i arkitekturen hvor mange dager med hendelser/økter som sendes til KI (løst 2026-11-26: 14 dager)
-- [ ] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — utvid KI-testsettet med minst 5 planleggingscaser (frist + hendelser) for suksesskriteriet for øktforslag — nå et krav før skive 3 testes (2026-11-26)
+- [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — utvid KI-testsettet med minst 5 planleggingscaser (frist + hendelser) for suksesskriteriet for øktforslag — nå et krav før skive 3 testes (2026-11-26) (løst 2026-11-29: 5.1 er done)
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — rett utdaterte henvisninger i EXPERIENCE.md («Økter … står ikke i PRD-en», Prioritetsvelger → FR-4) (løst 2026-11-11)
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — vurder rubrikk- eller bmad-review-gjennomgang av den oppdaterte PRD-en før arkitekturen (løst 2026-11-11)
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — ta stilling til de 6 høye funnene i `validation-report.md` (økter/hendelser i smartlister, øktfelt og -grenser, frist lagt til senere, utdaterte øktforslag, standard for hendelsestitler, Må/Bør for FR-44–61) før epics og stories (løst 2026-11-11)
@@ -35,7 +35,7 @@
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — legg til Må-krav for å endre og slette én hendelse og én godtatt økt (høyt funn i ny validering) (løst 2026-11-11)
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — beskriv i EXPERIENCE.md hvordan én økt endres og slettes (FR-64) (løst 2026-11-11)
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — 4 middels valideringsfunn står igjen (brukertest for planlegging, regel for øktforslag samlet, øktmerker som tilstand, advarsel i FR-42). Kan tas i stories (løst 2026-11-26: brukertest for planlegging lagt inn, FR-62 som tabell; øktmerker er nå Bør)
-- [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — vurder å validere den oppdaterte PRD-en (demo-avgrensning, FR-65, NFR-11) med `bmad-prd` før arkitekturen
+- [x] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — vurder å validere den oppdaterte PRD-en (demo-avgrensning, FR-65, NFR-11) med `bmad-prd` før arkitekturen (løst 2026-11-29: utdatert: arkitekturen er laget)
 - [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — gruppa bekrefter at v1 bare brukes med fiktive data, og sier eventuelt fra til faglærer at spørsmålene om behandlingsansvarlig og TIA er trukket
 - [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — svar på refleksjonsspørsmålene i `tilbakemelding-prd.md` (FR-58-avveiningen, hvem tok initiativet til utvidelsen)
 - [x] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — oppdater `package.json` etter arkitekturen (fjern Prisma, legg til zustand/zod/server-only/vitest/vite/playwright/axe, SDK 1.x, @types/node ^24, `-H 127.0.0.1`) (løst 2026-11-26, story 1.1)
@@ -45,9 +45,9 @@
 - [x] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — kjør `bmad-sprint-planning` (sjekk at planen er klar, lag sprint-statusfila) (løst 2026-11-26)
 - [ ] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — rekrutter 5 testbrukere tidlig (brukertest 4.9, og 6.7 hvis skive 3 blir med)
 - [ ] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — følg med på de største storyene (4.6, 5.6, 6.5) og del dem hvis de blir for store
-- [ ] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — spor C (Sabrina) og D (Stine) avtaler hvem som definerer `årsak`/kalltype først (story 2.1 trenger dem før 4.1)
-- [ ] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — story 1.3 lager enkel «Slett alle data» på feilsiden, som 3.6 gjenbruker
-- [ ] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — vurder om storynøkler/-filnavn med æøå i `docs/stories/` skaper trøbbel i git
+- [x] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — spor C (Sabrina) og D (Stine) avtaler hvem som definerer `årsak`/kalltype først (story 2.1 trenger dem før 4.1) (løst 2026-11-29: 4.1 er done, kontrakten er låst)
+- [x] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — story 1.3 lager enkel «Slett alle data» på feilsiden, som 3.6 gjenbruker (løst 2026-11-29: 1.3 og 3.6 er done)
+- [x] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — vurder om storynøkler/-filnavn med æøå i `docs/stories/` skaper trøbbel i git (løst 2026-11-29: har fungert gjennom mange rebaser)
 - [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — Lena går gjennom story 1.1 før den settes til `done` (løst 2026-11-28: godkjent av Lena 27.11)
 - [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — gruppa avgjør om Next 16.3.5 skal oppgraderes (kritisk `npm audit`-funn) og ser på `sharp` (løst 2026-11-26: oppgradert til 16.4.6, npm audit 0 funn)
 - [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — fjern `passWithNoTests`/`--pass-with-no-tests` når første test finnes i hver mappe (løst 2026-11-26, story 1.2)
@@ -55,7 +55,7 @@
 - [x] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — Lena går gjennom story 1.2 før den settes til `done` (løst 2026-11-28: godkjent av Lena 27.11)
 - [x] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — i story 1.3: valider dokumentet før `skriv()`, så en kommandofeil ikke låser appen på feilsiden (løst 2026-11-26, story 1.3)
 - [ ] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — ved første migrering: hindre at en gammel fane skriver over et dokument fra nyere versjon
-- [ ] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — si fra til Sabrina: `tests/kjerne/tekster.test.ts` («deltekst står to ganger») feiler på Windows fordi `EXPERIENCE.md` sjekkes ut med CRLF; normaliser linjeskiftene (`.replace(/\r\n/g, "\n")`) eller legg `*.md text eol=lf` i `.gitattributes`
+- [x] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — si fra til Sabrina: `tests/kjerne/tekster.test.ts` («deltekst står to ganger») feiler på Windows fordi `EXPERIENCE.md` sjekkes ut med CRLF; normaliser linjeskiftene (`.replace(/\r\n/g, "\n")`) eller legg `*.md text eol=lf` i `.gitattributes` (løst 2026-11-29: testen normaliserer CRLF og går grønt på Windows)
 - [x] 2026-11-26 [story-1-3-butikk-og-klokke](981-2026-11-26-21-30-00-story-1-3-butikk-og-klokke.md) — Lena går gjennom story 1.3 før den settes til `done` (løst 2026-11-28: godkjent av Lena 27.11)
 - [x] 2026-11-26 [story-1-3-butikk-og-klokke](981-2026-11-26-21-30-00-story-1-3-butikk-og-klokke.md) — si fra til Lena: rammen i 1.4 skal ligge inni `AppTilstand` under banneret, og feilside/dialog/banner trenger farger, fokusring og varselfarge på *Slett alt* (løst 2026-11-28: bekreftet i gjennomgangen av 1.4)
 - [ ] 2026-11-26 [story-1-3-butikk-og-klokke](981-2026-11-26-21-30-00-story-1-3-butikk-og-klokke.md) — si fra til Sabrina: `LAGRINGSBANNER` og `FEILSIDE` er lagt til i `kjerne/tekster.ts` med regler i testen hennes
@@ -65,21 +65,21 @@
 - [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — e2e får tidsavbrudd ved parallell kjøring på denne maskinen; vurder `workers` eller `navigationTimeout` i `playwright.config.ts` (løst 2026-11-29: `workers: 2` i `playwright.config.ts`, se [playwright-workers](965-2026-11-29-17-10-00-playwright-workers.md))
 - [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — gå gjennom Lenas story 1.8 (løst 2026-11-29)
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — lista på `bg-surface-base` kutter gløden med en synlig kant; vurder å myke den opp i gjennomgangen
-- [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — Lena går gjennom story 1.5 før den settes til `done`
+- [x] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — Lena går gjennom story 1.5 før den settes til `done` (løst 2026-11-29: 1.5 er done)
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story (løst 2026-11-28: avklart: Abhira tar 1.7)
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — i 1.7: vurder `min` på fristfeltet (år som 0001 godtas) — fortsatt utsatt i 1.7 (specen), se [story-1-7](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) (løst 2026-11-29: `TIDLIGSTE_FRIST` 2000-01-01, se [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md))
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — sjekk manuelt om Esc i `datalist`/datovelger åpner forkaste-dialogen (løst 2026-11-29 i Chrome, også i Endre; Firefox ikke sjekket)
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — 4.6: `forslag` blir stående når etikett, prioritet eller sammendrag endres i Endre
 - [x] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — sjekk valgt kort og fokusring på kortet manuelt i lys og mørk modus (løst 2026-11-29, se [manuell-sjekk-valgt-kort-fokusring](962-2026-11-29-22-43-00-manuell-sjekk-valgt-kort-fokusring.md))
 - [x] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — Lena (eller Stine) går gjennom story 1.7 før den settes til `done` (løst 2026-11-29, godkjent av Lena)
-- [ ] 2026-11-29 [story-2-2-avhuking](976-2026-11-29-00-22-26-story-2-2-avhuking.md) — Lena (eller Stine) går gjennom story 2.2 før den settes til `done`
+- [x] 2026-11-29 [story-2-2-avhuking](976-2026-11-29-00-22-26-story-2-2-avhuking.md) — Lena (eller Stine) går gjennom story 2.2 før den settes til `done` (løst 2026-11-29: 2.2 er done)
 - [x] 2026-11-29 [story-2-2-avhuking](976-2026-11-29-00-22-26-story-2-2-avhuking.md) — hele e2e-suiten trenger 4–5 GB ledig minne; vurder færre prosjekter eller lavere ressursbruk i `playwright.config.ts` (løst 2026-11-29: `workers: 2` i `playwright.config.ts`, se [playwright-workers](965-2026-11-29-17-10-00-playwright-workers.md))
-- [ ] 2026-11-29 [story-2-3-arkiv](975-2026-11-29-00-58-09-story-2-3-arkiv.md) — Lena (eller Stine) går gjennom story 2.3 før den settes til `done`
+- [x] 2026-11-29 [story-2-3-arkiv](975-2026-11-29-00-58-09-story-2-3-arkiv.md) — Lena (eller Stine) går gjennom story 2.3 før den settes til `done` (løst 2026-11-29: 2.3 er done)
 - [ ] 2026-11-29 [story-2-3-arkiv](975-2026-11-29-00-58-09-story-2-3-arkiv.md) — si fra til gruppa: e2e-tester med fullførte oppgaver må låse klokka, ellers rydder `vedlikehold` dem ved oppstart
-- [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — Lena (eller Stine) går gjennom story 2.4 før den settes til `done`
-- [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — `slettet`-vakten i `components/oppgaver.tsx` kan ikke testes; vurder å fjerne den i gjennomgangen
-- [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — fokus faller til `body` hvis en Arkiv-rad forsvinner mens slettedialogen er åpen (avvist som lite sannsynlig)
-- [ ] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — *Slett* står øverst ved *Fullfør*, mockupen har den nederst; sjekk i gjennomgangen
+- [x] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — Lena (eller Stine) går gjennom story 2.4 før den settes til `done` (løst 2026-11-29: 2.4 er done)
+- [x] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — `slettet`-vakten i `components/oppgaver.tsx` kan ikke testes; vurder å fjerne den i gjennomgangen (løst 2026-11-29: 2.4 godkjent av Lena med vakten)
+- [x] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — fokus faller til `body` hvis en Arkiv-rad forsvinner mens slettedialogen er åpen (avvist som lite sannsynlig) (løst 2026-11-29: 2.4 godkjent, funnet var avvist)
+- [x] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — *Slett* står øverst ved *Fullfør*, mockupen har den nederst; sjekk i gjennomgangen (løst 2026-11-29: Lena besluttet at Slett står øverst)
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — send statusmeldingen til gruppa (Lena: 2.2–2.4; Sabrina: hjelp med 4.2; alle: 5 testbrukere innen 1.12) (løst 2026-11-29)
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — gå gjennom Lenas 3.2, deretter Bør-storyene 2.7 og 2.8 (løst 2026-11-29)
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere
@@ -89,14 +89,14 @@
  (løst 2026-11-29)
 - [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — 4.3: avgjør vakt mot stille mock når `KI_MOCK=1` ved vanlig bruk (løst 2026-11-29 i story 4.3: mocken ignoreres når `NODE_ENV=production`; `npm run dev` med `KI_MOCK=1` mocker fortsatt, akseptert av Sabrina)
-- [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — Lena legger til e2e for KI-bryteren med sperret skriving i `tests/e2e/personvern.spec.ts` (testhull fra gjennomgangen av 3.4)
+- [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — Lena legger til e2e for KI-bryteren med sperret skriving i `tests/e2e/personvern.spec.ts` (testhull fra gjennomgangen av 3.4) (løst 2026-11-29: Lena la til testen (2572dd1))
 - [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — si fra til Sabrina (4.4): nye lagringsnøkler må også slettes av `slettAlt` (merknad fra gjennomgangen av 3.6) (løst 2026-11-29)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — idé (3.7): oppfordre til eksport før import, siden importen erstatter alt uten sikkerhetskopi
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — avklar med Sabrina hvem som tar 4.3 (Claude-kallet) (løst 2026-11-29: Sabrina tar 4.3, Abhira tar 4.7)
-- [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina
+- [x] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina (løst 2026-11-29: fordelingen ble avklart 2026-11-29)
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — 4.7: skriv spec når spec 4.6 er godkjent; implementer når 4.6 er `done`
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — vurder egen feilmelding for en ekte dato før 2000-01-01 (krever ny tekst i `kjerne/tekster.ts`)
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — implementer 2.6 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29: `96ab20c`)
-- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — Lena går gjennom story 2.6 før den settes til `done`
-- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — fristen på treffkortet er «4. nov» uten punktum, matrisen i spec 2.6 skriver «4. nov.»; ta det opp i gjennomgangen
+- [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — Lena går gjennom story 2.6 før den settes til `done` (løst 2026-11-29: godkjent av Lena (3edf0d9))
+- [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — fristen på treffkortet er «4. nov» uten punktum, matrisen i spec 2.6 skriver «4. nov.»; ta det opp i gjennomgangen (løst 2026-11-29: Lena godkjente 2.6 uten å kreve endring)
 - [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — `avhuking.spec.ts:474` og `eksport-import.spec.ts:206` er ustabile ved full e2e-kjøring
