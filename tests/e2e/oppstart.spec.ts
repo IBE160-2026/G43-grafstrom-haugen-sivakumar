@@ -216,3 +216,45 @@ test("?steg gitt to ganger gir likevel steg 2", async ({ page }) => {
   await page.goto("/oppstart?steg=2&steg=2");
   await expect(steg2(page)).toBeVisible();
 });
+
+test("Fortsett og Hopp over gir fokus til overskriften på steg 2", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("textbox", { name: "Fornavn" }).fill("Ida");
+  await knapp(page, "Fortsett").click();
+  await expect(steg2(page)).toBeFocused();
+
+  await page.goBack();
+  await expect(steg1(page)).toBeVisible();
+  await knapp(page, "Hopp over").focus();
+  await page.keyboard.press("Enter");
+  await expect(steg2(page)).toBeFocused();
+});
+
+test("steg 1 har personvernlenken nederst, og den går til erklæringen", async ({ page }) => {
+  await page.goto("/oppstart");
+  const lenke = page.getByRole("link", { name: "Personvernerklæring", exact: true });
+  await expect(lenke).toBeVisible();
+  const [lenkeBoks, hoppOver] = [await lenke.boundingBox(), await knapp(page, "Hopp over").boundingBox()];
+  expect(lenkeBoks!.y).toBeGreaterThan(hoppOver!.y);
+  await lenke.click();
+  await expect(page).toHaveURL(/\/personvernerklaering$/);
+  await page.goBack();
+  await expect(steg1(page)).toBeVisible();
+});
+
+test("svarknappene står nederst på steg 2 også på en høy skjerm", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 2000 });
+  await page.goto("/oppstart?steg=2");
+  await expect(steg2(page)).toBeVisible();
+  const ja = await knapp(page, SAMTYKKETEKST.knapper.ja).boundingBox();
+  // `pb-8` (32 px) under knappene.
+  expect(2000 - (ja!.y + ja!.height)).toBeLessThanOrEqual(40);
+});
+
+test("uleselige data på /oppstart gir feilsiden, ikke oppsettet", async ({ page }) => {
+  await page.addInitScript((nøkkel) => localStorage.setItem(nøkkel, "{ikke json"), NØKKEL);
+  await page.goto("/oppstart?steg=2");
+  await expect(page.getByRole("heading", { name: "Appen kan ikke lese dataene dine" })).toBeVisible();
+  await expect(steg2(page)).toHaveCount(0);
+  await expect(steg1(page)).toHaveCount(0);
+});

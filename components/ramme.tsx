@@ -55,7 +55,8 @@ function SidemenyLenke({ fane, aktiv }: { fane: Fane; aktiv: boolean }) {
  * `privacy-link` (FR-41): liten, dempet og understreket. Står nederst i
  * sidemenyen på PC og nederst på hver side på mobil.
  */
-function PersonvernLenke({ aktiv, className = "" }: { aktiv: boolean; className?: string }) {
+/** Lenken «Personvernerklæring» (FR-41). Brukes også nederst i førstegangsoppsettet. */
+export function PersonvernLenke({ aktiv, className = "" }: { aktiv: boolean; className?: string }) {
   return (
     <Link
       href={PERSONVERNERKLÆRING}

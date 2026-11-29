@@ -73,6 +73,34 @@ context:
 - Given steg 2, when knappene måles, then er de like store, står på samme rad og ingen har `aria-pressed` eller fokus ved lasting
 - Given demo-advarselen, when den vises, then bruker den ikke `warn`
 
+### Review Findings
+
+Kodegjennomgang av `0e91c71` (Abhira, 2026-11-29), fire lag: Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor.
+
+- [x] [Review][Decision] Steg 1 har ingen lenke til personvernerklæringen (besluttet av Abhira 2026-11-29: legg lenken nederst på steg 1 → patch) — rettet: `PersonvernLenke` eksportert fra `components/ramme.tsx` og lagt nederst på steg 1; e2e — epic 3 (FR-41) sier at lenken står nederst på hver side på mobil, men `/oppstart` vises uten `Ramme`, så `PersonvernLenke` faller bort. Steg 2 har lenken i samtykketeksten. Specen sier bare «uten menyer».
+- [x] [Review][Patch] Fokus havner på `body` etter *Fortsett*/*Hopp over*; overskriften på steg 2 bør få fokus (som i oppgavedetaljen) [components/oppstart.tsx] — rettet: `h1` med `tabIndex={-1}` får fokus ved montering; e2e for Fortsett og Hopp over
+- [x] [Review][Patch] Svarknappene på steg 2 står ikke nederst på høye skjermer («knappene nederst») [components/oppstart.tsx] — rettet: `mt-auto pt-6`; e2e på 1280 × 2000
+- [x] [Review][Patch] Omdirigeringseffekten kjører ikke på nytt når stien endres mens målet er det samme, så skjelettet kan bli stående [components/app-tilstand.tsx:69] — rettet: `stinavn` i avhengighetene; ingen egen test (krever navigering midt i en `replace`)
+- [x] [Review][Patch] Ingen test for feilsiden på `/oppstart` med uleselige data; bytter man rekkefølgen på grenene, blir studenten stående fast i oppsettet [tests/e2e/oppstart.spec.ts] — rettet: e2e med `{ikke json` på `/oppstart?steg=2`; feiler når grenene byttes
+
+**Avvist:**
+- `status: 'done'` i specen mot `review` i sprint-status (blind, auditor) — false: gruppas flyt.
+- `settSamtykke` går ikke via `redigerbart()` (auditor) — false: bevisst avvik for matriseraden «Lagring feiler», dokumentert i Implementation Notes.
+- Tilbake fra erklæringen via menyen gir steg 1 (auditor, edge) — carried #3: utsatt.
+- `settFornavn` dropper navnet ved sperret skriving (blind, auditor) — carried #14: avvist.
+- `omdirigering()` har ingen enhetstest (blind) — carried #9: avvist.
+- Kjent CRLF-feil i `tekster.test.ts` følges ikke opp (blind) — false: rettet av Sabrina; `npm test` er grønn (575/575).
+- `harSvart` sjekker `samtykke !== null` utenfor `kjerne/samtykke.ts` (blind) — low: bryter ikke AD-12 (sammenligner verken `svar` eller `tekstversjon`); ingen kalt skade.
+- Tilbakeknappen fra Oppgaver gir et kort skjelett før appen sendes tilbake til `/` (blind) — low: ett ekstra trykk ut av appen; sjelden.
+- Samtykketeksten testes bare delvis ordrett (blind, auditor) — low: auditoren sjekket at alle feltene vises uendret; `tekster.test.ts` vokter kilden.
+- `settSamtykke` har ingen vakt mot uendret svar (blind) — low: knappene forsvinner etter svar; 3.4 avgjør oppførselen der.
+- Fiksturen avhenger av rekkefølgen på init-skriptene og hardkoder nøkkelen (blind) — low: ingen test feiler; rydding.
+- Nye tekster er hardkodet utenfor `kjerne/tekster.ts` (blind, auditor) — low: specen gir tekstene og forbyr endring i `tekster.ts`.
+- Testen for blink av menyer er smal (blind) — low: vakta er felles for alle ruter.
+- Steg 1 følger ikke et navn lagret i en annen fane (edge) — low: to faner i oppsettet samtidig er svært usannsynlig; rettingen krever synk.
+- AK om fokus testes bare ved direkte lasting (auditor) — dekkes av patchen for fokus på steg 2.
+- `tema.spec.ts` «blokkert lager» matcher `/^Hei/`, som også treffer oppsettet (gap) — low: testen sjekker temastandardene; overskriften er bare ventepunkt.
+
 ## Implementation Notes
 
 - Implementert direkte i hovedsesjonen. `kiErPå` importeres fra Sabrinas `kjerne/samtykke.ts`; ingen annen kode sammenligner `samtykke.svar` eller `tekstversjon`.

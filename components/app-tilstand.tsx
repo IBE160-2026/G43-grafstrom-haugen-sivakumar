@@ -67,8 +67,9 @@ export function AppTilstand({ children }: { children: ReactNode }) {
   const mål = status === "klar" && !laster ? omdirigering(stinavn, harSvart) : null;
 
   useEffect(() => {
+    // Også når stien endres med samme mål (f.eks. tilbake midt i en omdirigering).
     if (mål !== null) router.replace(mål);
-  }, [mål, router]);
+  }, [mål, stinavn, router]);
 
   return (
     <>

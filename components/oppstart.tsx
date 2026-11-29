@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { Logo } from "@/components/ramme";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Logo, PersonvernLenke } from "@/components/ramme";
 import { DEMO_ADVARSEL, SAMTYKKETEKST } from "@/kjerne/tekster";
 import type { Samtykke } from "@/kjerne/skjema";
 import { OPPSTART, PERSONVERNERKLÆRING } from "@/lib/ruter";
@@ -89,6 +89,8 @@ function Fornavn() {
             Hopp over
           </button>
         </div>
+        {/* Personvernlenken nederst på hver side (FR-41); oppsettet har ingen ramme. */}
+        <PersonvernLenke aktiv={false} className="mt-4 self-center" />
       </form>
     </Side>
   );
@@ -97,6 +99,7 @@ function Fornavn() {
 /** Steg 2: demo-advarselen og samtykketeksten ordrett, og Ja/Nei like store. */
 function KiValg() {
   const tittel = useId();
+  const overskriftRef = useRef<HTMLHeadingElement>(null);
   const { overskrift, innledning, hvaSendes, navnSendesAldri, hvemFårDet, hvorLenge } =
     SAMTYKKETEKST;
 
@@ -106,9 +109,14 @@ function KiValg() {
     butikk.getState().settSamtykke(valg);
   }
 
+  // Overskriften får fokus, så fokus ikke faller til `body` når steg 1 forsvinner.
+  useEffect(() => {
+    overskriftRef.current?.focus();
+  }, []);
+
   return (
     <Side nr={2}>
-      <h1 id={tittel} className="mt-6 text-greeting">
+      <h1 ref={overskriftRef} id={tittel} tabIndex={-1} className="mt-6 text-greeting outline-none">
         {overskrift}
       </h1>
 
@@ -158,7 +166,7 @@ function KiValg() {
       </div>
 
       {/* Like store, side om side, ingen forhåndsvalgt og ingen primær. */}
-      <div role="group" aria-labelledby={tittel} className="mt-6 grid grid-cols-2 gap-3">
+      <div role="group" aria-labelledby={tittel} className="mt-auto grid grid-cols-2 gap-3 pt-6">
         <button type="button" className={SEKUNDÆR} onClick={() => svar("nei")}>
           {SAMTYKKETEKST.knapper.nei}
         </button>
