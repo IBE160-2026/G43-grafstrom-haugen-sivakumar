@@ -1,5 +1,6 @@
 import { slutterNesteDag } from "./hendelser";
 import type { Utdrag } from "./ki-kontrakt";
+import { masker } from "./maskering";
 import { kanSendes } from "./samtykke";
 import type { Dokument, Hendelse, Oppgave } from "./skjema";
 import { dagnummer, lokalDato, lokaltKlokkeslett } from "./tid";
@@ -7,6 +8,9 @@ import { dagnummer, lokalDato, lokaltKlokkeslett } from "./tid";
 /**
  * Utdraget til KI (FR-15, FR-38, FR-39, FR-58, FR-59, AD-9). Eneste kilde til
  * det som sendes til `/api/ki`. 🔒 og samtykke avgjøres bare av `kanSendes`.
+ *
+ * Telefonnumre og e-post i tekst, notater og hendelsestitler byttes med
+ * plassholdere (FR-42). Oppgaven og dokumentet endres ikke.
  *
  * Ren TypeScript uten klokke: «nå» kommer inn som parameter.
  */
@@ -69,10 +73,10 @@ export function lagUtdrag(
 
   const utdrag: Utdrag = {
     oppgave: {
-      tekst: oppgave.tekst,
+      tekst: masker(oppgave.tekst),
       frist: oppgave.frist,
       ...(oppgave.notater !== null && !innstillinger.sendAldriNotater
-        ? { notater: oppgave.notater }
+        ? { notater: masker(oppgave.notater) }
         : {}),
     },
     nå: `${idag}T${lokaltKlokkeslett(nå)}`,
@@ -99,7 +103,7 @@ export function lagUtdrag(
       start: h.start,
       slutt: h.slutt,
       ...(innstillinger.sendHendelsestitler && !h.skjulTittelForKi
-        ? { tittel: h.tittel }
+        ? { tittel: masker(h.tittel) }
         : {}),
     }));
 

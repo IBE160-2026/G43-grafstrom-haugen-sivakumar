@@ -197,10 +197,6 @@ const ENHETER: Record<string, { deltekst: string; finn: Finn }> = {
     deltekst: "Innhold i Personvern og data",
     finn: sitatIPunkt(5),
   },
-  "HVA_SENDES_TIL_KI.navnelinjeFR42": {
-    deltekst: "Lagring",
-    finn: fang(/Da byttes den til: «([^«»]+)»/),
-  },
   "IMPORT_DIALOG.knapper.avbryt": { deltekst: "Import (dialog)", finn: fang(KNAPPER, 1) },
   "IMPORT_DIALOG.knapper.importer": { deltekst: "Import (dialog)", finn: fang(KNAPPER, 2) },
   "IMPORT_DIALOG.suksess": { deltekst: "Import (dialog)", finn: fang(/Suksess: «([^«»]+)»/) },
@@ -417,6 +413,27 @@ describe("fastsatte tekster", () => {
         "hvis det flagges for brudd på bruksreglene. Ingenting lagres på serveren.",
       );
       expect(stier(finnAvvik(md))).toEqual(["LAGRING.tekst"]);
+    });
+
+    it("linjene om navn og plassholdere i «Hva sendes til KI» (FR-42)", () => {
+      const navn = medEndring(
+        EXPERIENCE,
+        "> Skriv ikke navn eller helseopplysninger",
+        "> Skriv ikke navn, telefonnummer eller helseopplysninger",
+      );
+      expect(stier(finnAvvik(navn))).toEqual(["HVA_SENDES_TIL_KI.navnelinje"]);
+      const plassholder = medEndring(
+        EXPERIENCE,
+        "men kan ikke garantere at alt blir fanget.",
+        "og fanger alt.",
+      );
+      expect(stier(finnAvvik(plassholder))).toEqual(["HVA_SENDES_TIL_KI.navnelinjeFR42"]);
+      const uten = medEndring(
+        EXPERIENCE,
+        "\n> Appen prøver å bytte ut telefonnumre og e-post med plassholdere før sending, men kan ikke garantere at alt blir fanget.",
+        "",
+      );
+      expect(stier(finnAvvik(uten))).toEqual(["HVA_SENDES_TIL_KI.navnelinjeFR42"]);
     });
 
     it("en endret knapp", () => {

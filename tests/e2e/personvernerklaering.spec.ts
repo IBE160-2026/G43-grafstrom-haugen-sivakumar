@@ -120,6 +120,7 @@ test("erklæringen dekker FR-41 og nevner ikke behandlingsansvarlig eller SCC", 
     ...HVA_SENDES_TIL_KI.sendes,
     ...HVA_SENDES_TIL_KI.sendesIkke,
     HVA_SENDES_TIL_KI.navnelinje,
+    HVA_SENDES_TIL_KI.navnelinjeFR42,
     // «Du bestemmer» sier minst like mye som samtykket.
     SAMTYKKETEKST.duBestemmer.deler.map((del) => (typeof del === "string" ? del : del.uthevet)).join(" "),
     SAMTYKKETEKST.utenKi,
@@ -127,6 +128,8 @@ test("erklæringen dekker FR-41 og nevner ikke behandlingsansvarlig eller SCC", 
     expect(tekst, påkrevd).toContain(påkrevd.toLowerCase());
   }
   expect(tekst).not.toContain("behandlingsansvarlig");
+  // Den gamle linja om telefonnummer står ikke der etter FR-42 (4.10).
+  expect(tekst).not.toContain("skriv ikke navn, telefonnummer");
   expect(tekst).not.toMatch(/\bscc\b/);
 });
 

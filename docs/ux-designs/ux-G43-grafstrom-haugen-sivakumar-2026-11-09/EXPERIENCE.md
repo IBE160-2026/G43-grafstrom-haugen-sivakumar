@@ -313,13 +313,14 @@ Rekkefølge på siden: Demo-advarsel → KI-forslag → Send aldri notater til K
 > ✓ Bare hendelser og økter for en begrenset periode fram til fristen
 > ✕ Oppgaver merket 🔒
 > ✕ Fornavnet ditt
-> Skriv ikke navn, telefonnummer eller helseopplysninger – appen fjerner dem ikke automatisk.
+> Skriv ikke navn eller helseopplysninger – appen fjerner dem ikke automatisk.
+> Appen prøver å bytte ut telefonnumre og e-post med plassholdere før sending, men kan ikke garantere at alt blir fanget.
 
 **Lagring**
 
 > Alt ligger bare i denne nettleseren. Det som sendes til Anthropic, slettes normalt innen 30 dager, men kan lagres i inntil 2 år hvis det flagges for brudd på bruksreglene.
 
-Linjen om navn, telefonnummer og helseopplysninger gjelder til FR-42 eventuelt bygges. Da byttes den til: «Appen prøver å bytte ut telefonnumre og e-post med plassholdere før sending, men kan ikke garantere at alt blir fanget.»
+FR-42 er bygget (story 4.10): telefonnumre og e-post byttes med plassholderne «[telefon]» og «[e-post]» i det som sendes, mens det lagrede står uendret. Navn og helseopplysninger maskeres ikke, så advarselen om dem står fortsatt. Den gamle linjen «Skriv ikke navn, telefonnummer eller helseopplysninger …» brukes ikke lenger.
 
 **Eksport (advarsel før lagring av fila)**
 

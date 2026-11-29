@@ -59,9 +59,10 @@ Når studenten har lagret en oppgave, får hun KI-forslag til etikett, prioritet
 
 ## Cross-Story Dependencies
 
-- Spor C (Sabrina) går i rekkefølge: 4.1 (trenger 3.1, som er ferdig) → 4.2 → 4.3 og 4.4 → 4.5 (trenger også 1.7) → 4.6 → 4.7 (trenger også 2.1). 4.8 trenger 4.3 og gjøres sammen med spor D. 4.10 trenger 4.1. 4.9 gjøres av alle og trenger 4.7 og 3.3.
-- 4.1 er til gjennomgang. Den låser formen på mock-filene i `tests/ki-testsett/mock/`, som 5.1 allerede har lagt planleggingscaser i.
-- 4.8 og den ekte bekreftelsen av `effort` i 4.3 trenger en ekte nøkkel. Alt annet kjøres med mock.
+- Rekkefølgen følger avhengighetene: 4.1 (trenger 3.1) → 4.2 → 4.3 og 4.4 → 4.5 (trenger også 1.7) → 4.6 → 4.7 (trenger også 2.1). 4.8 trenger at 4.3 er godkjent. 4.10 trenger 4.1. 4.9 trenger 4.7 og 3.3.
+- Status 2026-11-29: 4.1, 4.2 og 4.4 er ferdige, og 4.3 er til gjennomgang hos Stine. 4.1 har låst formen på mock-filene i `tests/ki-testsett/mock/`, der 5.1 allerede har lagt planleggingscaser.
+- Fordelingen fra 2026-11-29 gjelder for det som gjenstår: Sabrina tar 4.5 → 4.6 (deretter 6.5, 6.6, 6.9). Abhira tar 4.7 og skriver specen når spec 4.6 er godkjent. Lena tar 4.10 (kan starte nå) og 4.8, og har ansvaret for brukertesten 4.9, der alle deltar. Sabrina og Stine går gjennom hverandres stories, Abhira og Lena hverandres.
+- 4.8 og den ekte bekreftelsen av `effort` i 4.3 trenger `ANTHROPIC_API_KEY` i `.env.local`. Alt annet kjøres med mock.
 - Når 4.10 er bygget, byttes bare telefonnummer-delen av «Hva sendes til KI» fra Epic 3 ut. Advarselen om navn og helseopplysninger blir stående.
 - Epic 6 (6.5, 6.6, 6.9) fyller `ønsker.økter`, økt-radene i trigger-tabellen og `nyTid` i samme vei, og forkaster øktforslag hvis fristen er endret siden kallet startet. Hendelser i utdraget forutsetter Epic 5. Epic 4 må ikke legge til noe som krever nye kall eller ruter senere.
 - Brukertesten i 4.9 skrives i `docs/`, og funn som må rettes, blir egne oppgaver. 4.6–4.8 er planlagt til 7.–9.12, før sjekkpunktet 9.12, og brukertesten til 10.–12.12.

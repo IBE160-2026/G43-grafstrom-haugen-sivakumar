@@ -73,6 +73,7 @@ function HvaSendes({ className }: { className: string }) {
         ))}
       </ul>
       <p className="mt-3 text-meta text-text-muted">{HVA_SENDES_TIL_KI.navnelinje}</p>
+      <p className="mt-1 text-meta text-text-muted">{HVA_SENDES_TIL_KI.navnelinjeFR42}</p>
     </Del>
   );
 }

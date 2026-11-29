@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-29-2026 22:25
+last_updated: 11-29-2026 22:40
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -77,7 +77,7 @@ development_status:
   4-7-regelbaserte-forslag-når-ki-ikke-svarer: backlog  # Abhira tar 4.7 (avklart med Sabrina 2026-11-29); spec skrives når spec 4.6 er godkjent, implementering når 4.6 er done
   4-8-måle-ki-forslagene-mot-testsettet: backlog  # Lena tar 4.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på at 4.3 er godkjent, krever ANTHROPIC_API_KEY i .env.local
   4-9-brukertest-av-oppgaver-ki-forslag-og-samtykke: backlog  # Lena har ansvaret for 4.9, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 4.7
-  4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: backlog  # Lena tar 4.10 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); kan starte nå
+  4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: review  # Lena tar 4.10 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); spec godkjent av Lena 2026-11-29 (spec-4-10-…): enkle plassholdere [telefon]/[e-post] uten tilbakeføring, advarselen om navn og helse blir stående; implementert 2026-11-29 (kjerne/maskering.ts, lagUtdrag), gjennomgått i bmad-build (4 funn rettet); må gjennomgås av Abhira
   epic-4-retrospective: optional
 
   epic-5: in-progress

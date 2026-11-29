@@ -319,3 +319,39 @@ describe("lagUtdrag – personvern", () => {
     expect(u?.hendelser).toEqual([{ dato: "2026-11-28", start: "23:00", slutt: "01:00" }]);
   });
 });
+
+describe("lagUtdrag – maskering (FR-42)", () => {
+  it("telefon i teksten: utdraget har ikke sifrene, og oppgaven er uendret", () => {
+    const o = oppgave({ tekst: "Ring veileder på 912 34 567 før innlevering" });
+    const før = structuredClone(o);
+    const d = dokument();
+    const dFør = structuredClone(d);
+    const u = lag(o, d, BARE_FELT);
+    expect(u?.oppgave.tekst).toBe("Ring veileder på [telefon] før innlevering");
+    expect(JSON.stringify(u)).not.toMatch(/912|34 567/);
+    expect(o).toEqual(før);
+    expect(d).toEqual(dFør);
+  });
+
+  it("nummer i notater og i en hendelsestittel byttes begge steder", () => {
+    const d = dokument({
+      hendelser: [hendelse("2026-11-04", "10:00", "11:00", { tittel: "Ring 91234567 / kari@uib.no" })],
+    });
+    const u = lag(oppgave({ notater: "Spør Kari på +47 91 23 45 67" }), d, MED_ØKTER);
+    expect(u?.oppgave.notater).toBe("Spør Kari på [telefon]");
+    expect(u?.hendelser?.[0].tittel).toBe("Ring [telefon] / [e-post]");
+    expect(d.hendelser[0].tittel).toBe("Ring 91234567 / kari@uib.no");
+  });
+
+  it("notater av: notatene sendes ikke, som før", () => {
+    const d = dokument({ innstillinger: { ...dokument().innstillinger, sendAldriNotater: true } });
+    const u = lag(oppgave({ notater: "Ring 91234567" }), d, BARE_FELT);
+    expect(u?.oppgave).not.toHaveProperty("notater");
+  });
+
+  it("bare et nummer: teksten er plassholderen og er fortsatt gyldig", () => {
+    const u = lag(oppgave({ tekst: "91234567" }), dokument(), BARE_FELT);
+    expect(u?.oppgave.tekst).toBe("[telefon]");
+    expect(utdragSkjema.safeParse(u).success).toBe(true);
+  });
+});

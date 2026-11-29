@@ -125,10 +125,9 @@ export const HVA_SENDES_TIL_KI = {
     "Bare hendelser og økter for en begrenset periode fram til fristen",
   ],
   sendesIkke: ["Oppgaver merket 🔒", "Fornavnet ditt"],
-  /** Gjelder til FR-42 eventuelt bygges. */
-  navnelinje:
-    "Skriv ikke navn, telefonnummer eller helseopplysninger – appen fjerner dem ikke automatisk.",
-  /** Erstatter `navnelinje` når FR-42 er bygget. */
+  /** Navn og helseopplysninger maskeres ikke (Å-4, V-4). */
+  navnelinje: "Skriv ikke navn eller helseopplysninger – appen fjerner dem ikke automatisk.",
+  /** FR-42 (4.10): telefonnumre og e-post byttes med plassholdere i utdraget. */
   navnelinjeFR42:
     "Appen prøver å bytte ut telefonnumre og e-post med plassholdere før sending, men kan ikke garantere at alt blir fanget.",
 } as const;

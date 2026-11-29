@@ -77,6 +77,7 @@ export default function Personvernerklaering() {
           <Punkter punkter={HVA_SENDES_TIL_KI.sendesIkke} />
         </div>
         <p>{HVA_SENDES_TIL_KI.navnelinje}</p>
+        <p>{HVA_SENDES_TIL_KI.navnelinjeFR42}</p>
       </Del>
 
       <Del tittel="Hvem får det og hvor lenge">

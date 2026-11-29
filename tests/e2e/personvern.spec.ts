@@ -62,9 +62,16 @@ test("innholdet står i fast rekkefølge, og demo-advarselen er nøytral også n
   const advarsel = page.getByRole("note");
   await expect(advarsel).toHaveText(`${DEMO_ADVARSEL.tittel} ${DEMO_ADVARSEL.tekst}`);
   await expect(advarsel).not.toHaveClass(/warn/);
-  for (const t of [...HVA_SENDES_TIL_KI.sendes, ...HVA_SENDES_TIL_KI.sendesIkke, HVA_SENDES_TIL_KI.navnelinje]) {
+  for (const t of [
+    ...HVA_SENDES_TIL_KI.sendes,
+    ...HVA_SENDES_TIL_KI.sendesIkke,
+    HVA_SENDES_TIL_KI.navnelinje,
+    HVA_SENDES_TIL_KI.navnelinjeFR42,
+  ]) {
     await expect(main.getByText(t, { exact: false }).first()).toBeVisible();
   }
+  // Den gamle linja om telefonnummer står ikke der etter FR-42 (4.10).
+  await expect(main.getByText("Skriv ikke navn, telefonnummer", { exact: false })).toHaveCount(0);
   // Ikke bygget ennå (5.3).
   await expect(page.getByText("Send hendelsestitler til KI", { exact: true })).toHaveCount(0);
 });
