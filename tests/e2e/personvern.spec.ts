@@ -214,6 +214,47 @@ test.describe("sperret skriving", () => {
     await expect(notatBryter(page)).toHaveAttribute("aria-checked", "false");
     await expect(banner).toBeVisible();
   });
+
+  test("KI-bryteren gjelder bare i økta: på via samtykket og av igjen, banneret står og ingenting lagres", async ({ page }) => {
+    await page.addInitScript(() => {
+      // Den ekte `getItem` tas vare på, så testen kan se at ingenting er skrevet.
+      const ekte = Storage.prototype.getItem;
+      (window as unknown as { lesEkte: (n: string) => string | null }).lesEkte = (n) =>
+        ekte.call(localStorage, n);
+      Storage.prototype.getItem = () => {
+        throw new DOMException("Blokkert", "SecurityError");
+      };
+    });
+    // Som over: oppsettet først, så Personvern og data uten ny lasting.
+    await page.goto("/personvern");
+    await page.getByRole("button", { name: "Hopp over" }).click();
+    await page.getByRole("button", { name: SAMTYKKETEKST.knapper.nei }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("link", { name: "Innstillinger" }).first().click();
+    await page.getByRole("main").getByRole("link", { name: "Personvern og data" }).click();
+    await expect(page).toHaveURL(/\/personvern$/);
+    const banner = page.getByRole("alert").filter({ hasText: "Nettleseren lar ikke appen lagre." });
+    await expect(banner).toBeVisible();
+    await expect(kiBryter(page)).toHaveAttribute("aria-checked", "false");
+
+    // På: samtykketeksten først, og «ja» slår KI på i økta (3.3, `settSamtykke`).
+    await kiBryter(page).click();
+    await expect(spørsmål(page)).toBeVisible();
+    await page.getByRole("button", { name: SAMTYKKETEKST.knapper.ja }).click();
+    await expect(spørsmål(page)).toHaveCount(0);
+    await expect(kiBryter(page)).toHaveAttribute("aria-checked", "true");
+    await expect(kiBryter(page)).toBeFocused();
+    await expect(banner).toBeVisible();
+
+    // Av: «nei» med en gang, uten spørsmål.
+    await kiBryter(page).click();
+    await expect(spørsmål(page)).toHaveCount(0);
+    await expect(kiBryter(page)).toHaveAttribute("aria-checked", "false");
+    await expect(banner).toBeVisible();
+
+    // Ingenting er skrevet til lageret i økta.
+    expect(await page.evaluate((n) => (window as unknown as { lesEkte: (n: string) => string | null }).lesEkte(n), NØKKEL)).toBeNull();
+  });
 });
 
 test("navigasjon: fra Innstillinger, tilbakepil og sidemenyen på PC", async ({ page }) => {
