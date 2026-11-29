@@ -296,6 +296,47 @@ describe("slettAlleData", () => {
     expect(s.skrivinger).toEqual([[LAGRINGSNØKKEL, JSON.stringify(nyttDokument())]]);
   });
 
+  it("setter visningen tilbake til start: utkast, snackbar, filter og avhukes forsvinner", () => {
+    const { butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst: "Hemmelig" });
+    butikk.getState().settFilter({ etikett: "Skole" });
+    butikk.setState({
+      visning: { ...butikk.getState().visning, snackbar: { id: "s", oppgaveId: "x" }, avhukes: ["x"] },
+    });
+    butikk.getState().slettAlleData();
+    expect(butikk.getState().visning).toEqual({
+      filter: TOMT_FILTER,
+      utkast: null,
+      åpnetFraListe: false,
+      snackbar: null,
+      avhukes: [],
+    });
+  });
+
+  it("sletting som feiler: visningen står (utkast og filter)", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst: "Står" });
+    butikk.getState().settFilter({ etikett: "Skole" });
+    s.kastVedSlett = true;
+    butikk.getState().slettAlleData();
+    expect(butikk.getState().lagringFeilet).toBe(true);
+    expect(butikk.getState().visning.utkast?.tekst).toBe("Står");
+    expect(butikk.getState().visning.filter.etikett).toBe("Skole");
+  });
+
+  it("med sperret skriving: ingenting endres, heller ikke visningen", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst: "Står" });
+    const før = butikk.getState().dokument;
+    butikk.getState().slettAlleData();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.utkast?.tekst).toBe("Står");
+  });
+
   it("sletting som feiler: står på feilsiden med banner", () => {
     const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: FOR_NY });
     butikk.getState().lastInn();

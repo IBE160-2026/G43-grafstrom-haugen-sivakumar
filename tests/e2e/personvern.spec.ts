@@ -63,9 +63,9 @@ test("innholdet står i fast rekkefølge, og demo-advarselen er nøytral også n
   for (const t of [...HVA_SENDES_TIL_KI.sendes, ...HVA_SENDES_TIL_KI.sendesIkke, HVA_SENDES_TIL_KI.navnelinje]) {
     await expect(main.getByText(t, { exact: false }).first()).toBeVisible();
   }
-  // Ikke bygget ennå (5.3, 3.7, 3.6).
+  // Ikke bygget ennå (5.3, 3.7).
   await expect(page.getByText("Send hendelsestitler til KI", { exact: true })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Eksporter|Importer|Slett alle data/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Eksporter|Importer/ })).toHaveCount(0);
 });
 
 test("to kolonner fra lg: «Hva sendes til KI» til høyre for bryterne", async ({ page }) => {

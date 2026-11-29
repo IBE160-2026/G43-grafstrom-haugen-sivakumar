@@ -63,6 +63,10 @@ export type Tilstand = {
   settNå(nå: Date): void;
   /** Leser dokumentet på nytt etter at en annen fane har skrevet. */
   lastPåNytt(): void;
+  /**
+   * Sletter alt i nettleseren og starter med et nytt dokument (FR-40). Også
+   * visningen settes tilbake (3.6). Gjør ingenting ved sperret skriving.
+   */
   slettAlleData(): void;
   /** Lagrer fornavnet trimmet. Tomt (eller bare mellomrom) gir `profil: null`. */
   settFornavn(fornavn: string): void;
@@ -136,6 +140,11 @@ export type Tilstand = {
 
 export type Butikk = StoreApi<Tilstand>;
 
+/** Visningen ved start, og etter «Slett alle data» (3.6). Alltid et nytt objekt. */
+function startvisning(): Tilstand["visning"] {
+  return { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [] };
+}
+
 /**
  * Lager butikken. Lagring skjer bare i abonnementet nederst (AD-2), og først
  * når innlastingen er ferdig (AD-10).
@@ -194,7 +203,7 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       nå: null,
       lagringFeilet: false,
       skrivingSperret: false,
-      visning: { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [] },
+      visning: startvisning(),
 
       lastInn() {
         // Kjører bare én gang, også når StrictMode kjører effekten to ganger.
@@ -221,7 +230,8 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
           return;
         }
         // Det nye dokumentet skrives av abonnementet.
-        set({ status: "klar", dokument: nyttDokument(), rå: null });
+        // Også det som bare ligger i minnet forsvinner: hele visningen settes tilbake (3.6).
+        set({ status: "klar", dokument: nyttDokument(), rå: null, visning: startvisning() });
       },
 
       settFornavn(fornavn) {

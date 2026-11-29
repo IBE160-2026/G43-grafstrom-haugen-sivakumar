@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Bryter } from "@/components/bryter";
 import { PilVenstreIkon } from "@/components/ikoner";
+import { FARE } from "@/components/oppgaveskjema";
 import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
+import { SlettAlleData } from "@/components/slett-alle-data";
 import { kiErPå, samtykkestatus } from "@/kjerne/samtykke";
 import type { Samtykke } from "@/kjerne/skjema";
 import { HVA_SENDES_TIL_KI, LAGRING, PERSONVERN_VALG, SAMTYKKETEKST } from "@/kjerne/tekster";
@@ -77,9 +79,9 @@ function HvaSendes({ className }: { className: string }) {
 /**
  * Personvern og data (FR-19, FR-36, FR-39, FR-65, UX-DR20, 3.4). Rekkefølgen
  * er fast: demo-advarsel, KI-forslag, Send aldri notater til KI, Hva sendes
- * til KI, Lagring og lenken til personvernerklæringen. «Send hendelsestitler
- * til KI» kommer med 5.3, Eksporter/Importer med 3.7 og Slett alle data med
- * 3.6. Fra `lg` står «Hva sendes til KI» i høyre kolonne og resten i venstre.
+ * til KI, Lagring, Slett alle data (3.6) og lenken til personvernerklæringen.
+ * «Send hendelsestitler til KI» kommer med 5.3 og Eksporter/Importer med 3.7.
+ * Fra `lg` står «Hva sendes til KI» i høyre kolonne og resten i venstre.
  *
  * KI-bryteren er på bare når `kiErPå` (AD-12). Av lagrer «nei» med en gang.
  * På viser samtykketeksten først, over bryterne, og ingenting lagres før
@@ -179,6 +181,11 @@ export function Personvern() {
         <Del tittel={PERSONVERN_VALG.lagring} className={VENSTRE}>
           <p>{LAGRING.tekst}</p>
         </Del>
+
+        {/* Eksporter / Importer kommer her med 3.7. */}
+        <div className={`mt-6 ${VENSTRE}`}>
+          <SlettAlleData tekst={PERSONVERN_VALG.slettAlleData} className={`${FARE} w-full`} />
+        </div>
 
         <Link
           href={PERSONVERNERKLÆRING}

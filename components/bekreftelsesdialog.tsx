@@ -24,12 +24,15 @@ export function Slettedialog({
   tekst,
   vedSlett,
   vedLukk,
+  bekreft = "Slett",
 }: {
   åpen: boolean;
   tittel: string;
   tekst: string;
   vedSlett: () => void;
   vedLukk: () => void;
+  /** Teksten på bekreftknappen, f.eks. «Slett alt» (3.6). Standard «Slett». */
+  bekreft?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const avbryt = useRef<HTMLButtonElement>(null);
@@ -102,7 +105,7 @@ export function Slettedialog({
           Avbryt
         </button>
         <button type="button" className={FARE} onClick={slett}>
-          Slett
+          {bekreft}
         </button>
       </div>
     </dialog>
