@@ -34,3 +34,4 @@
 - [ ] 2026-11-29 [story-3-4-personvern-og-data](983-2026-11-29-15-03-18-story-3-4-personvern-og-data.md) — Abhira går gjennom story 3.4 før den settes til `done`
 - [ ] 2026-11-29 [story-3-5-las-og-ki-paminnelser](982-2026-11-29-15-24-34-story-3-5-las-og-ki-paminnelser.md) — Abhira går gjennom story 3.5 før den settes til `done`
 - [ ] 2026-11-29 [story-3-6-slett-alle-data](981-2026-11-29-16-15-56-story-3-6-slett-alle-data.md) — Abhira går gjennom story 3.6 før den settes til `done`
+- [ ] 2026-11-29 [story-3-7-eksport-og-import](980-2026-11-29-16-50-03-story-3-7-eksport-og-import.md) — Abhira går gjennom story 3.7 før den settes til `done`
