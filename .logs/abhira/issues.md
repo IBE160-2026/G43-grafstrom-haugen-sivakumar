@@ -51,7 +51,7 @@
 - [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — Lena går gjennom story 1.1 før den settes til `done` (løst 2026-11-28: godkjent av Lena 27.11)
 - [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — gruppa avgjør om Next 16.3.5 skal oppgraderes (kritisk `npm audit`-funn) og ser på `sharp` (løst 2026-11-26: oppgradert til 16.4.6, npm audit 0 funn)
 - [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — fjern `passWithNoTests`/`--pass-with-no-tests` når første test finnes i hver mappe (løst 2026-11-26, story 1.2)
-- [ ] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — i story 4.2/4.3: mock-KI sjekkes før nøkkelen brukes
+- [x] 2026-11-26 [story-1-1-prosjektoppsett](983-2026-11-26-18-55-00-story-1-1-prosjektoppsett.md) — i story 4.2/4.3: mock-KI sjekkes før nøkkelen brukes (løst 2026-11-29, story 4.2)
 - [x] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — Lena går gjennom story 1.2 før den settes til `done` (løst 2026-11-28: godkjent av Lena 27.11)
 - [x] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — i story 1.3: valider dokumentet før `skriv()`, så en kommandofeil ikke låser appen på feilsiden (løst 2026-11-26, story 1.3)
 - [ ] 2026-11-26 [story-1-2-lagringsformat](982-2026-11-26-19-40-00-story-1-2-lagringsformat.md) — ved første migrering: hindre at en gammel fane skriver over et dokument fra nyere versjon
@@ -84,4 +84,7 @@
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — gå gjennom Lenas 3.2, deretter Bør-storyene 2.7 og 2.8 (løst 2026-11-29)
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — 3.4 må være ferdig før brukertesten 10.12, ellers trengs en annen vei ved nei til KI
-- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`)
+- [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29)
+- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done`
+- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige
+- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — 4.3: avgjør vakt mot stille mock når `KI_MOCK=1` ved vanlig bruk
