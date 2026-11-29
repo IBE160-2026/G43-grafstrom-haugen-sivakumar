@@ -67,7 +67,7 @@
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — lista på `bg-surface-base` kutter gløden med en synlig kant; vurder å myke den opp i gjennomgangen
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — Lena går gjennom story 1.5 før den settes til `done`
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story (løst 2026-11-28: avklart: Abhira tar 1.7)
-- [ ] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — i 1.7: vurder `min` på fristfeltet (år som 0001 godtas) — fortsatt utsatt i 1.7 (specen), se [story-1-7](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md)
+- [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — i 1.7: vurder `min` på fristfeltet (år som 0001 godtas) — fortsatt utsatt i 1.7 (specen), se [story-1-7](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) (løst 2026-11-29: `TIDLIGSTE_FRIST` 2000-01-01, se [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md))
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — sjekk manuelt om Esc i `datalist`/datovelger åpner forkaste-dialogen (løst 2026-11-29 i Chrome, også i Endre; Firefox ikke sjekket)
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — 4.6: `forslag` blir stående når etikett, prioritet eller sammendrag endres i Endre
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — sjekk valgt kort og fokusring på kortet manuelt i lys og mørk modus
@@ -91,5 +91,7 @@
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — Lena legger til e2e for KI-bryteren med sperret skriving i `tests/e2e/personvern.spec.ts` (testhull fra gjennomgangen av 3.4)
 - [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — si fra til Sabrina (4.4): nye lagringsnøkler må også slettes av `slettAlt` (merknad fra gjennomgangen av 3.6) (løst 2026-11-29)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — idé (3.7): oppfordre til eksport før import, siden importen erstatter alt uten sikkerhetskopi
-- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — avklar med Sabrina hvem som tar 4.3 (Claude-kallet)
+- [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — avklar med Sabrina hvem som tar 4.3 (Claude-kallet) (løst 2026-11-29: Sabrina tar 4.3, Abhira tar 4.7)
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina
+- [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — 4.7: skriv spec når spec 4.6 er godkjent; implementer når 4.6 er `done`
+- [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — vurder egen feilmelding for en ekte dato før 2000-01-01 (krever ny tekst i `kjerne/tekster.ts`)
