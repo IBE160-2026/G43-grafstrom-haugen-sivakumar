@@ -70,6 +70,8 @@ export type Tilstand = {
   settModus(modus: Innstillinger["modus"]): void;
   /** Bytter fargetema (2.8). */
   settTema(tema: Innstillinger["tema"]): void;
+  /** «Send aldri notater til KI» (FR-39, 3.4): lagres i `innstillinger`. */
+  settSendAldriNotater(verdi: boolean): void;
   /** Fjerner prosjektnavnet fra alle oppgaver som har akkurat det navnet (2.7). */
   slettProsjekt(navn: string): void;
   /** Lagrer KI-valget med tidspunkt fra `nå` og gjeldende tekstversjon (3.3). */
@@ -240,6 +242,14 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         const dokument = redigerbart();
         if (!dokument || dokument.innstillinger.tema === tema) return;
         set({ dokument: { ...dokument, innstillinger: { ...dokument.innstillinger, tema } } });
+      },
+
+      settSendAldriNotater(verdi) {
+        const dokument = redigerbart();
+        if (!dokument || dokument.innstillinger.sendAldriNotater === verdi) return;
+        set({
+          dokument: { ...dokument, innstillinger: { ...dokument.innstillinger, sendAldriNotater: verdi } },
+        });
       },
 
       slettProsjekt(navn) {

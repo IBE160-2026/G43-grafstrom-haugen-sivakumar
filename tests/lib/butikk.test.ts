@@ -307,6 +307,40 @@ describe("slettAlleData", () => {
   });
 });
 
+describe("settSendAldriNotater", () => {
+  it("snur valget med nye objekter og lagrer", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    const før = butikk.getState().dokument!;
+    butikk.getState().settSendAldriNotater(true);
+    const etter = butikk.getState().dokument!;
+    expect(etter.innstillinger.sendAldriNotater).toBe(true);
+    expect(etter.innstillinger).not.toBe(før.innstillinger);
+    expect(før.innstillinger.sendAldriNotater).toBe(false);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).innstillinger.sendAldriNotater).toBe(true);
+    butikk.getState().settSendAldriNotater(false);
+    expect(butikk.getState().dokument!.innstillinger.sendAldriNotater).toBe(false);
+  });
+
+  it("uendret verdi skriver ingenting", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().settSendAldriNotater(false);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gjør ingenting før innlasting eller med sperret skriving", () => {
+    const { s, butikk } = oppsett();
+    butikk.getState().settSendAldriNotater(true);
+    expect(butikk.getState().dokument).toBeNull();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settSendAldriNotater(true);
+    expect(butikk.getState().dokument!.innstillinger.sendAldriNotater).toBe(false);
+    expect(s.skrivinger).toEqual([]);
+  });
+});
+
 describe("settTema", () => {
   it("bytter tema med nye objekter og lagrer", () => {
     const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });

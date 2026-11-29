@@ -1,19 +1,17 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Logo, PersonvernLenke } from "@/components/ramme";
-import { DEMO_ADVARSEL, SAMTYKKETEKST } from "@/kjerne/tekster";
+import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
+import { SAMTYKKETEKST } from "@/kjerne/tekster";
 import type { Samtykke } from "@/kjerne/skjema";
-import { OPPSTART, PERSONVERNERKLÆRING } from "@/lib/ruter";
+import { OPPSTART } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
 
 const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
 /** button-primary: pastell og `text-on-pastel`. */
 const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
-/** button-secondary: kortflate og `border-input`. */
-const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
 
 /** To prikker øverst, og «Steg 1 av 2» for skjermlesere. */
 function Steg({ nr }: { nr: 1 | 2 }) {
@@ -100,8 +98,6 @@ function Fornavn() {
 function KiValg() {
   const tittel = useId();
   const overskriftRef = useRef<HTMLHeadingElement>(null);
-  const { overskrift, innledning, hvaSendes, navnSendesAldri, hvemFårDet, hvorLenge } =
-    SAMTYKKETEKST;
 
   // `AppTilstand` er eneste sted som omdirigerer (AD-15): med et svar sender
   // den bort fra `/oppstart` til Oppgaver.
@@ -117,63 +113,11 @@ function KiValg() {
   return (
     <Side nr={2}>
       <h1 ref={overskriftRef} id={tittel} tabIndex={-1} className="mt-6 text-greeting outline-none">
-        {overskrift}
+        {SAMTYKKETEKST.overskrift}
       </h1>
-
-      {/* Nøytral infoboks, ikke varselfarge (FR-65). */}
-      <div
-        role="note"
-        className="mt-4 rounded-lg border border-border-hairline bg-surface-raised p-4 text-body text-text-primary"
-      >
-        <strong>{DEMO_ADVARSEL.tittel}</strong> {DEMO_ADVARSEL.tekst}
-      </div>
-
-      <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border-hairline bg-surface-raised p-4 text-body text-text-primary">
-        <p>{innledning}</p>
-        <div>
-          <p>
-            <strong>{hvaSendes.tittel}</strong>
-          </p>
-          <ul className="list-disc pl-5">
-            {hvaSendes.punkter.map((punkt) => (
-              <li key={punkt}>{punkt}</li>
-            ))}
-          </ul>
-        </div>
-        <p>{navnSendesAldri}</p>
-        <p>
-          <strong>{hvemFårDet.tittel}</strong> {hvemFårDet.tekst}
-        </p>
-        <p>
-          <strong>{hvorLenge.tittel}</strong> {hvorLenge.tekst}
-        </p>
-        <p>
-          <strong>{SAMTYKKETEKST.duBestemmer.tittel}</strong>{" "}
-          {SAMTYKKETEKST.duBestemmer.deler.map((del, i) => (
-            <span key={i}>
-              {i > 0 && " "}
-              {typeof del === "string" ? del : <strong>{del.uthevet}</strong>}
-            </span>
-          ))}
-        </p>
-        <p>{SAMTYKKETEKST.utenKi}</p>
-        <Link
-          href={PERSONVERNERKLÆRING}
-          className="flex min-h-11 items-center self-start text-accent-ink underline"
-        >
-          {SAMTYKKETEKST.lenke}
-        </Link>
-      </div>
-
-      {/* Like store, side om side, ingen forhåndsvalgt og ingen primær. */}
-      <div role="group" aria-labelledby={tittel} className="mt-auto grid grid-cols-2 gap-3 pt-6">
-        <button type="button" className={SEKUNDÆR} onClick={() => svar("nei")}>
-          {SAMTYKKETEKST.knapper.nei}
-        </button>
-        <button type="button" className={SEKUNDÆR} onClick={() => svar("ja")}>
-          {SAMTYKKETEKST.knapper.ja}
-        </button>
-      </div>
+      <DemoAdvarsel className="mt-4" />
+      <Samtykketekst className="mt-4" />
+      <Svarknapper overskriftId={tittel} vedSvar={svar} className="mt-auto pt-6" />
     </Side>
   );
 }

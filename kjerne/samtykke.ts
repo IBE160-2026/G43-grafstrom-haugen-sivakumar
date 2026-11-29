@@ -34,3 +34,19 @@ export function kanSendes(
 ): boolean {
   return kiErPå(dokument) && !oppgave.skjultForKi;
 }
+
+/**
+ * Samtykkestatusen under KI-bryteren i Personvern og data (FR-36), for
+ * eksempel «Godkjent 9.11.2026 (tekst v1)». Datoen er lokal, uten nuller.
+ * «nei» gir «Avslått …», og «ja» til en annen tekstversjon får tillegget
+ * «– teksten er endret siden» (besluttet i spec 3.4). `null` før svar.
+ */
+export function samtykkestatus(samtykke: Dokument["samtykke"]): string | null {
+  if (samtykke === null) return null;
+  const t = new Date(samtykke.tidspunkt);
+  const dato = `${t.getDate()}.${t.getMonth() + 1}.${t.getFullYear()}`;
+  const versjon = `(tekst v${samtykke.tekstversjon})`;
+  if (samtykke.svar === "nei") return `Avslått ${dato} ${versjon}`;
+  const endret = samtykke.tekstversjon === GJELDENDE_SAMTYKKEVERSJON ? "" : " – teksten er endret siden";
+  return `Godkjent ${dato} ${versjon}${endret}`;
+}

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentType, ReactNode, SVGProps } from "react";
-import { ArkivIkon, InnstillingerIkon, OppgaverIkon } from "@/components/ikoner";
+import { ArkivIkon, InnstillingerIkon, LåsIkon, OppgaverIkon } from "@/components/ikoner";
 import { Snackbar } from "@/components/snackbar";
 import { PERSONVERN_VALG } from "@/kjerne/tekster";
-import { PERSONVERNERKLÆRING } from "@/lib/ruter";
+import { PERSONVERN, PERSONVERNERKLÆRING } from "@/lib/ruter";
 
 type Fane = {
-  href: "/" | "/arkiv" | "/innstillinger";
+  href: "/" | "/arkiv" | "/innstillinger" | typeof PERSONVERN;
   navn: string;
   Ikon: ComponentType<SVGProps<SVGSVGElement>>;
 };
@@ -21,6 +21,8 @@ const FANER: readonly Fane[] = [
 ];
 
 const INNSTILLINGER: Fane = { href: "/innstillinger", navn: "Innstillinger", Ikon: InnstillingerIkon };
+/** Personvern og data (3.4): nederst i sidemenyen på PC; på mobil via Innstillinger. */
+const PERSONVERN_FANE: Fane = { href: PERSONVERN, navn: "Personvern og data", Ikon: LåsIkon };
 
 function erAktiv(stinavn: string, href: Fane["href"]) {
   return href === "/" ? stinavn === "/" : stinavn === href || stinavn.startsWith(`${href}/`);
@@ -71,13 +73,17 @@ export function PersonvernLenke({ aktiv, className = "" }: { aktiv: boolean; cla
 /**
  * Appens ramme rundt sidene. Under `md` (768 px): toppfelt med logo og ⚙ og
  * bunnmeny med fanene. Fra `md`: sidemeny på 200 px med fanene øverst og
- * Innstillinger nederst. Hovedflaten har glød øverst og er bred nok til at
- * en side kan legge detaljpanelet (`w-panel`, 340 px) ved siden av lista fra `lg`.
+ * Innstillinger og Personvern og data nederst. Hovedflaten har glød øverst
+ * og er bred nok til at en side kan legge detaljpanelet (`w-panel`, 340 px)
+ * ved siden av lista fra `lg`.
  */
 export function Ramme({ children }: { children: ReactNode }) {
   const stinavn = usePathname();
   const innstillingerAktiv = erAktiv(stinavn, INNSTILLINGER.href);
   const personvernAktiv = stinavn === PERSONVERNERKLÆRING;
+  const personvernDataAktiv = erAktiv(stinavn, PERSONVERN);
+  // På mobil er Personvern og data en underside av Innstillinger, så tannhjulet er aktivt der også.
+  const tannhjulAktiv = innstillingerAktiv || personvernDataAktiv;
 
   return (
     <>
@@ -96,6 +102,7 @@ export function Ramme({ children }: { children: ReactNode }) {
           </ul>
           <div className="mt-auto">
             <SidemenyLenke fane={INNSTILLINGER} aktiv={innstillingerAktiv} />
+            <SidemenyLenke fane={PERSONVERN_FANE} aktiv={personvernDataAktiv} />
             <PersonvernLenke aktiv={personvernAktiv} className="px-3" />
           </div>
         </nav>
@@ -106,9 +113,9 @@ export function Ramme({ children }: { children: ReactNode }) {
             <Link
               href={INNSTILLINGER.href}
               aria-label={INNSTILLINGER.navn}
-              aria-current={innstillingerAktiv ? "page" : undefined}
+              aria-current={innstillingerAktiv ? "page" : personvernDataAktiv ? "true" : undefined}
               className={`-mr-2.5 ml-auto flex size-11 items-center justify-center rounded-full ${
-                innstillingerAktiv ? "text-accent-ink" : "text-text-on-glow"
+                tannhjulAktiv ? "text-accent-ink" : "text-text-on-glow"
               }`}
             >
               <InnstillingerIkon className="size-6" />

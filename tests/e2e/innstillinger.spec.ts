@@ -44,10 +44,10 @@ async function ingenAxeBrudd(page: Page) {
   expect(axe.violations).toEqual([]);
 }
 
-test("seksjonene står i rekkefølgen Profil, Utseende, Prosjekter, Om appen", async ({ page }) => {
+test("seksjonene står i rekkefølgen Profil, Utseende, Prosjekter, Personvern, Om appen", async ({ page }) => {
   await åpneInnstillinger(page);
-  await expect(page.locator("main section > h2")).toHaveText(["Profil", "Utseende", "Prosjekter", "Om appen"]);
-  await expect(page.locator("main section")).toHaveCount(4);
+  await expect(page.locator("main section > h2")).toHaveText(["Profil", "Utseende", "Prosjekter", "Personvern", "Om appen"]);
+  await expect(page.locator("main section")).toHaveCount(5);
   await expect(page.getByText(`Versjon ${pakke.version} · Gruppe 43, IBE160`)).toBeVisible();
   await expect(page.getByText("Bare for hilsenen. Lagres på denne enheten.")).toBeVisible();
   for (const navn of ["Tema", "Personvern og data"]) {

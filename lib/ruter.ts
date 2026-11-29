@@ -4,3 +4,5 @@
  */
 export const OPPSTART = "/oppstart";
 export const PERSONVERNERKLÆRING = "/personvernerklaering";
+/** Personvern og data (3.4). */
+export const PERSONVERN = "/personvern";

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { HakeIkon, SøppelbøtteIkon } from "@/components/ikoner";
+import Link from "next/link";
+import { HakeIkon, LåsIkon, SøppelbøtteIkon } from "@/components/ikoner";
 import { antallMedProsjekt, prosjektnavn } from "@/kjerne/prosjekter";
 import { innstillingerSkjema, type Innstillinger as InnstillingerData } from "@/kjerne/skjema";
+import { PERSONVERN } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
 
 const MODUSER: readonly { verdi: InnstillingerData["modus"]; navn: string }[] = [
@@ -303,7 +305,7 @@ function Prosjekter() {
   );
 }
 
-/** Innstillinger: Profil, Utseende, Prosjekter og Om appen. */
+/** Innstillinger: Profil, Utseende, Prosjekter, Personvern og Om appen. */
 export function Innstillinger({ versjon }: { versjon: string }) {
   return (
     <>
@@ -318,6 +320,16 @@ export function Innstillinger({ versjon }: { versjon: string }) {
         </Seksjon>
         <Seksjon tittel="Prosjekter">
           <Prosjekter />
+        </Seksjon>
+        <Seksjon tittel="Personvern">
+          {/* Personvern og data (3.4); på PC står lenken også i sidemenyen. */}
+          <Link
+            href={PERSONVERN}
+            className="-my-2 flex min-h-11 items-center gap-3 text-body text-text-primary underline-offset-2 hover:underline"
+          >
+            <LåsIkon className="size-5 shrink-0 text-text-muted" />
+            Personvern og data
+          </Link>
         </Seksjon>
         <Seksjon tittel="Om appen">
           <p className="text-body text-text-primary">Versjon {versjon} · Gruppe 43, IBE160</p>
