@@ -85,7 +85,8 @@
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere
 - [x] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — 3.4 må være ferdig før brukertesten 10.12, ellers trengs en annen vei ved nei til KI (løst 2026-11-29: 3.4 godkjent, testmanuset oppdatert)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29)
-- [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done` (løst 2026-11-29)
+- [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done`
+ (løst 2026-11-29)
 - [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — 4.3: avgjør vakt mot stille mock når `KI_MOCK=1` ved vanlig bruk (løst 2026-11-29 i story 4.3: mocken ignoreres når `NODE_ENV=production`; `npm run dev` med `KI_MOCK=1` mocker fortsatt, akseptert av Sabrina)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — Lena legger til e2e for KI-bryteren med sperret skriving i `tests/e2e/personvern.spec.ts` (testhull fra gjennomgangen av 3.4)
@@ -95,4 +96,7 @@
 - [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — 4.7: skriv spec når spec 4.6 er godkjent; implementer når 4.6 er `done`
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — vurder egen feilmelding for en ekte dato før 2000-01-01 (krever ny tekst i `kjerne/tekster.ts`)
-- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — implementer 2.6 i en ny `bmad-build`-økt (spec `ready-for-dev`)
+- [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — implementer 2.6 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29: `96ab20c`)
+- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — Lena går gjennom story 2.6 før den settes til `done`
+- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — fristen på treffkortet er «4. nov» uten punktum, matrisen i spec 2.6 skriver «4. nov.»; ta det opp i gjennomgangen
+- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — `avhuking.spec.ts:474` og `eksport-import.spec.ts:206` er ustabile ved full e2e-kjøring
