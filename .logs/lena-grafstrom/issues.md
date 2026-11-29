@@ -32,3 +32,4 @@
 - [ ] 2026-11-29 [gjennomgang-story-2-4](984-2026-11-29-14-06-17-gjennomgang-story-2-4.md) — si fra til Abhira at 2.4 er godkjent (knappene øverst, `slettet`-vakten beholdt)
 - [ ] 2026-11-29 [gjennomgang-story-2-4](984-2026-11-29-14-06-17-gjennomgang-story-2-4.md) — vurder å oppdatere mockupen `key-detalj.html` så *Fullfør* og *Slett* står øverst
 - [ ] 2026-11-29 [story-3-4-personvern-og-data](983-2026-11-29-15-03-18-story-3-4-personvern-og-data.md) — Abhira går gjennom story 3.4 før den settes til `done`
+- [ ] 2026-11-29 [story-3-5-las-og-ki-paminnelser](982-2026-11-29-15-24-34-story-3-5-las-og-ki-paminnelser.md) — Abhira går gjennom story 3.5 før den settes til `done`
