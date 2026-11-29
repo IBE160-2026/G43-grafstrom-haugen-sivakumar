@@ -46,3 +46,4 @@
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — si fra til Sabrina at `lagUtdrag` maskerer nå (4.5), og at plassholdere i KI-svaret ikke settes tilbake
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — mockupen `key-personvern.html` har fortsatt den gamle linja om telefonnummer
 - [ ] 2026-11-29 [story-4-10-maskering](976-2026-11-29-22-41-00-story-4-10-maskering.md) — ta 4.8 når 4.3 er godkjent (krever `ANTHROPIC_API_KEY` i `.env.local`), 5.6 når 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig
+- [ ] 2026-11-29 [gjennomgang-story-2-6](975-2026-11-29-23-06-00-gjennomgang-story-2-6.md) — si fra til Abhira at 2.6 er godkjent
