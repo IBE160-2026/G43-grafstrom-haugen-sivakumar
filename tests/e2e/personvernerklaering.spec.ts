@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fikstur";
-import { HVA_SENDES_TIL_KI } from "../../kjerne/tekster";
+import { HVA_SENDES_TIL_KI, SAMTYKKETEKST } from "../../kjerne/tekster";
 
 const RUTER = ["/", "/arkiv", "/innstillinger", "/personvernerklaering"] as const;
 
@@ -110,7 +110,8 @@ test("erklæringen dekker FR-41 og nevner ikke behandlingsansvarlig eller SCC", 
     "30 dager",
     "2 år",
     "kan ikke slettes fra appen",
-    "planlegge",
+    // Formålet, også planlegging av økter, med samme ordlyd som samtykket.
+    SAMTYKKETEKST.innledning,
     "ingen automatiske avgjørelser",
     "reserveløsningen sender ingenting",
     "13 år",
@@ -119,6 +120,9 @@ test("erklæringen dekker FR-41 og nevner ikke behandlingsansvarlig eller SCC", 
     ...HVA_SENDES_TIL_KI.sendes,
     ...HVA_SENDES_TIL_KI.sendesIkke,
     HVA_SENDES_TIL_KI.navnelinje,
+    // «Du bestemmer» sier minst like mye som samtykket.
+    SAMTYKKETEKST.duBestemmer.deler.map((del) => (typeof del === "string" ? del : del.uthevet)).join(" "),
+    SAMTYKKETEKST.utenKi,
   ]) {
     expect(tekst, påkrevd).toContain(påkrevd.toLowerCase());
   }

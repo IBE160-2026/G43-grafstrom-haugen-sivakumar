@@ -65,10 +65,8 @@ export default function Personvernerklaering() {
 
       <Del tittel="Når KI er på">
         <p>
-          KI er av til du sier ja. Sier du ja, sendes deler av det du skriver til KI-tjenesten
-          Claude. Formålet er å foreslå etikett, prioritet og sammendrag, og å planlegge når du
-          kan jobbe med oppgavene dine, også en ny tid hvis en økt kolliderer. Du kan slå KI av
-          når som helst.
+          KI er av til du sier ja. {SAMTYKKETEKST.innledning} Sier du ja, sendes deler av det du
+          skriver til Claude.
         </p>
         <div>
           <p>Dette sendes:</p>
@@ -90,6 +88,15 @@ export default function Personvernerklaering() {
       </Del>
 
       <Del tittel="Du bestemmer">
+        {/* Samme tekst som i samtykket, så erklæringen aldri sier mindre. */}
+        <p>
+          {SAMTYKKETEKST.duBestemmer.deler.map((del, i) => (
+            <span key={i}>
+              {i > 0 && " "}
+              {typeof del === "string" ? del : <strong>{del.uthevet}</strong>}
+            </span>
+          ))}
+        </p>
         <p>
           Appen tar ingen automatiske avgjørelser om deg. KI kommer bare med forslag, og ingenting
           endres før du selv godtar det.
@@ -98,6 +105,7 @@ export default function Personvernerklaering() {
           Når KI er av eller ikke svarer, foreslår appen etikett og prioritet ut fra ord i teksten.
           Denne reserveløsningen sender ingenting.
         </p>
+        <p>{SAMTYKKETEKST.utenKi}</p>
       </Del>
 
       <Del tittel="Aldersgrense">

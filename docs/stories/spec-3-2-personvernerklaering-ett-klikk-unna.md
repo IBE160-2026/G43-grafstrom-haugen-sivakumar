@@ -60,6 +60,31 @@ context:
 - Given erklæringen, when den leses med skjermleser, then er hver del en overskrift, og lenken har navnet «Personvernerklæring»
 - Given alle ruter i begge bredder, when axe kjøres, then er det ingen brudd
 
+### Review Findings
+
+Kodegjennomgang av `3c8f1b5` (Abhira, 2026-11-29), fire lag: Blind Hunter, Edge Case Hunter, Verification Gap (ingen hull), Acceptance Auditor (ingen blokkerende brudd).
+
+- [x] [Review][Decision] «Du bestemmer» i erklæringen sier mindre enn samtykketeksten (besluttet av Abhira 2026-11-29: ta med `duBestemmer` og `utenKi` → patch) — rettet: `duBestemmer.deler` og `utenKi` i «Du bestemmer»; e2e sjekker begge — `SAMTYKKETEKST.duBestemmer` (🔒 holder en oppgave utenfor, 🔒 på hendelser gir bare «opptatt», hendelsestitler sendes som standard) og `utenKi` («Appen virker fullt ut uten KI …») står ikke i erklæringen. FR-41 krever dem ikke, men den som leser hele erklæringen, får vite mindre enn den som leser samtykket.
+- [x] [Review][Patch] Formålssetningen er skrevet om for hånd i stedet for å bruke `SAMTYKKETEKST.innledning` (Always: fakta i `tekster.ts` importeres og skrives aldri på nytt) [app/personvernerklaering/page.tsx] — rettet: `SAMTYKKETEKST.innledning` i «Når KI er på»; e2e sjekker setningen i stedet for ordet «planlegge»
+
+**Avvist:**
+- En test i mobil-løkka (`toHaveCount(0)` i Hovedmeny) består alltid (edge) — false: `getByRole` hopper over den skjulte sidemenyen, så testen teller lenker i bunnmenyen og ville feilet om lenken havnet der.
+- `aria-current` mangler på `/personvernerklaering/` og underruter (edge, blind) — false: Next bruker ikke avsluttende skråstrek, og ruta har ingen underruter; konstanten ligger nå i `lib/ruter.ts` (3.3).
+- Glødgrensen 340 px er hardkodet, og layouttestene er heuristiske (edge, blind) — carried #9: avvist.
+- Kontrasten på mobillenken sjekkes ikke av axe (edge, auditor) — carried #20: utsatt.
+- Oppbevaringstiden (30 dager / 2 år) står to ganger (blind, auditor) — low: følger av Lenas patch #1; begge setningene er fastsatte tekster.
+- Faktasetninger om demo og lagring er skrevet for hånd og trenger Lenas godkjenning (auditor) — false: beslutningen tillater egen ordlyd der `tekster.ts` mangler tekst, og Lena har gått gjennom teksten.
+- «Du kan slå KI av når som helst» før 3.4 finnes (auditor) — carried #6: utsatt.
+- Reserveløsningen beskrives før 4.7 er bygget (auditor) — low: beskriver appen slik den leveres; 4.7 er en Må-story.
+- Unntaket for `/oppstart` finnes ikke i kode (auditor) — false: lagt inn i 3.3.
+- PC-lenken står under Innstillinger (auditor) — carried #11: utsatt.
+- Ingen «sist oppdatert»-dato (blind) — low: demo uten ekte data; erklæringen sier selv at den oppdateres før ekte bruk.
+- Ingen tekst om sletting av lokale data eller rettigheter (blind) — low: FR-41 krever det ikke; sletting kommer i 3.6.
+- FR-41-sjekkene i testen er svake, og tester gjentar lenketeksten (blind) — low: teksten er fast og vises; ingen kalt feil.
+- `min-h-dvh` kan få lenken til å flytte seg når adressefeltet skjules (blind) — low: bare på korte sider og bare noen piksler.
+- Verification har ingen registrerte resultater (blind) — false: hele suiten er grønn i dag (385 bestått etter 3.3).
+- `status: 'done'` i specen mot `review` i sprint-status (blind) — carried #13: false.
+
 ## Implementation Notes
 
 - Implementert direkte i hovedsesjonen (ingen implementeringsagent).
