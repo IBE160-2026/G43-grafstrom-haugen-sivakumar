@@ -2,7 +2,7 @@
 title: 'Story 4.3: Claude-kallet'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '8389b7ad107d1d5f069222526930ab0668b61575'
 route: 'dispatch'
 story_key: '4-3-claude-kallet'
@@ -74,7 +74,7 @@ context:
 Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `2448524`): Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor. Verifisert på nytt: `tests/server` 51/51, `npm test` 734/734, lint og typesjekk uten feil, og ingen treff på `console.` eller `NEXT_PUBLIC_` i `server/` eller `app/api/`.
 
 - [ ] [Review][Decision] Akseptkriteriet med ekte nøkkel er ikke kjørt — Kriteriet sjekker at `effort` sammen med `output_config.format` ikke gir 400 på `claude-sonnet-5-5`, og det er den største risikoen ved integrasjonen. Testene bruker falsk klient og kan ikke vise det. Det finnes ingen `.env.local` med nøkkel, verken hos Sabrina eller Stine. **Beslutning (Stine 2026-11-29):** koden godkjennes, men 4.3 står på `review` til noen med nøkkel har kjørt kallet og ført resultatet under Implementation Notes. Lena kan gjøre det sammen med 4.8, som også trenger nøkkel.
-- [ ] [Review][Patch] Testen av den ekte klienten fanger ikke at `apiKey: nøkkel` fjernes, eller at nøkkelen sendes utrimmet [tests/server/claude.test.ts]
+- [x] [Review][Patch] Testen av den ekte klienten fanger ikke at `apiKey: nøkkel` fjernes, eller at nøkkelen sendes utrimmet [tests/server/claude.test.ts] — rettet av Sabrina 2026-11-29: SDK-en leser og trimmer `ANTHROPIC_API_KEY` selv, så headeren er lik uansett. Testen «ekte klient: nøkkelen gis eksplisitt og trimmet til klienten» registrerer derfor opsjonene til klienten (`vi.mock` av `@anthropic-ai/sdk` med den ekte klassen) og krever `apiKey: "sk-test"` når miljøet har `"  sk-test\n"`. Kontrollert med to mutasjoner: uten `apiKey: nøkkel` og uten `.trim()` feiler testen.
 - [x] [Review][Defer] `nyTid` sender ikke hvor lang økta er eller når den ligger nå, siden økta som flyttes holdes utenfor `opptatt` (4.1). Modellen må derfor gjette varigheten [server/systemprompt.ts] — deferred: hører til 6.9 (Bør). Prompten kan bare ha én linje om økter i 4.3.
 - [x] [Review][Defer] Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden [server/systemprompt.ts] — deferred: uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
 
@@ -99,7 +99,8 @@ Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `2448524`): Blind 
 
 ## Implementation Notes
 
-- **Status 2026-11-29:** står i `review`. Alt er implementert og gjennomgått: `npm test` 734 grønne, `lint` og `typecheck` uten feil, full `npm run test:e2e` med 499 grønne og 31 hoppet over. **Gjenstår:** akseptkriteriet med ekte API-kall (se siste punkt). Storyen kan settes til `done` først når resultatet står her.
+- **Status 2026-11-29 (etter Stines gjennomgang):** står i `review`. Testen fra Review Findings er rettet: `tests/server` 52/52, `npm test` 753/753, `lint` og `typecheck` uten feil. Bare kallet med ekte nøkkel gjenstår.
+- **Status 2026-11-29 (før gjennomgang):** står i `review`. Alt er implementert og gjennomgått: `npm test` 734 grønne, `lint` og `typecheck` uten feil, full `npm run test:e2e` med 499 grønne og 31 hoppet over. **Gjenstår:** akseptkriteriet med ekte API-kall (se siste punkt). Storyen kan settes til `done` først når resultatet står her.
 - `server/claude.ts` sjekker nøkkelen før klienten brukes, også når en klient er injisert, så «Ingen nøkkel» kan testes med falsk klient. Klienten får nøkkelen eksplisitt (SDK-en leser da verken `ANTHROPIC_AUTH_TOKEN` eller profiler) og `logLevel: "off"`, så SDK-ens egen logger (standard `console`) heller ikke logger (NFR-3, også om `ANTHROPIC_LOG` er satt).
 - `max_tokens` er 4096 (specen sier ikke noe). Adaptiv tenkning på `effort: "low"` regnes med i grensen.
 - Feil som verken er `AnthropicError` eller underklasser, kastes videre, og ruta gir `api-feil` via sin `try/catch`.

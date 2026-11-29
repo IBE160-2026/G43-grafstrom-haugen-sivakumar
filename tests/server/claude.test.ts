@@ -12,6 +12,24 @@ import { type Claudeklient, hentClaudeSvar } from "@/server/claude";
 import { SYSTEMPROMPT } from "@/server/systemprompt";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
 
+/**
+ * Opsjonene den ekte klienten lages med. SDK-en leser og trimmer selv
+ * `ANTHROPIC_API_KEY`, så headeren alene viser ikke om koden sender nøkkelen
+ * eksplisitt og trimmet.
+ */
+const klientopsjoner = vi.hoisted(() => [] as unknown[]);
+
+vi.mock("@anthropic-ai/sdk", async (importOriginal) => {
+  const ekte = await importOriginal<typeof import("@anthropic-ai/sdk")>();
+  class RegistrerendeKlient extends ekte.default {
+    constructor(opsjoner?: ConstructorParameters<typeof ekte.default>[0]) {
+      klientopsjoner.push(opsjoner);
+      super(opsjoner);
+    }
+  }
+  return { ...ekte, default: RegistrerendeKlient, Anthropic: RegistrerendeKlient };
+});
+
 const forespørsel: Forespørsel = {
   type: "forslag",
   ønsker: { felt: ["etikett", "prioritet", "sammendrag"], økter: false },
@@ -163,6 +181,29 @@ describe("hentClaudeSvar: utfall", () => {
     // Nøkkelen, ikke `ANTHROPIC_AUTH_TOKEN`, skal stå der.
     expect(headers.get("authorization")).toBe("Bearer sk-test");
     expect(headers.has("x-api-key")).toBe(false);
+  });
+
+  it("ekte klient: nøkkelen gis eksplisitt og trimmet til klienten", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "  sk-test\n");
+    vi.stubEnv("ANTHROPIC_AUTH_TOKEN", "token-som-ikke-skal-brukes");
+    klientopsjoner.length = 0;
+    const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
+      Response.json(
+        { type: "error", error: { type: "api_error", message: "feil" } },
+        { status: 500 },
+      ),
+    );
+    expect(
+      await hentClaudeSvar(forespørsel, new AbortController().signal),
+    ).toEqual({ type: "reserve", årsak: "api-feil" });
+    expect(klientopsjoner).toHaveLength(1);
+    expect(klientopsjoner[0]).toMatchObject({ apiKey: "sk-test" });
+    expect(klientopsjoner[0]).not.toHaveProperty("authToken");
+    const [url, init] = fetch.mock.calls[0];
+    const headers = new Headers(
+      url instanceof Request ? url.headers : (init?.headers as HeadersInit),
+    );
+    expect(headers.get("authorization")).toBe("Bearer sk-test");
   });
 
   it("refusal gir avvist", async () => {
