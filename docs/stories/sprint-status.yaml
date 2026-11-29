@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-29-2026 16:54
+last_updated: 11-29-2026 17:00
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -64,7 +64,7 @@ development_status:
   3-4-personvern-og-data: done  # godkjent av Abhira 2026-11-29 (walkthrough); testhull meldt til Lena: KI-bryteren med sperret skriving mangler e2e
   3-5-på-oppgaver-og-ki-påminnelser: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn
   3-6-slett-alle-data: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn; merknad: nye lagringsnøkler (4.4, 3.7) må også slettes av slettAlt
-  3-7-bør-eksportere-og-importere-data: review
+  3-7-bør-eksportere-og-importere-data: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn; idé: oppfordre til eksport før import
   epic-3-retrospective: optional
 
   epic-4: in-progress
