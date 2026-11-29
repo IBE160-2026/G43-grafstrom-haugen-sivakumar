@@ -28,4 +28,6 @@
 - [ ] 2026-11-29 [gjennomgang-story-2-2](986-2026-11-29-13-24-55-gjennomgang-story-2-2.md) — si fra til Abhira at 2.2 er godkjent
 - [x] 2026-11-29 [gjennomgang-story-2-2](986-2026-11-29-13-24-55-gjennomgang-story-2-2.md) — gå gjennom Abhiras story 2.3 (arkiv med nedtelling) og 2.4 (slette en oppgave) (2.3 løst 2026-11-29: godkjent av Lena, commit 80022b7; 2.4 flyttet til eget punkt)
 - [ ] 2026-11-29 [gjennomgang-story-2-3](985-2026-11-29-14-01-20-gjennomgang-story-2-3.md) — si fra til Abhira at 2.3 er godkjent
-- [ ] 2026-11-29 [gjennomgang-story-2-3](985-2026-11-29-14-01-20-gjennomgang-story-2-3.md) — gå gjennom Abhiras story 2.4 (slette en oppgave)
+- [x] 2026-11-29 [gjennomgang-story-2-3](985-2026-11-29-14-01-20-gjennomgang-story-2-3.md) — gå gjennom Abhiras story 2.4 (slette en oppgave) (løst 2026-11-29: godkjent av Lena, commit 126f4f9)
+- [ ] 2026-11-29 [gjennomgang-story-2-4](984-2026-11-29-14-06-17-gjennomgang-story-2-4.md) — si fra til Abhira at 2.4 er godkjent (knappene øverst, `slettet`-vakten beholdt)
+- [ ] 2026-11-29 [gjennomgang-story-2-4](984-2026-11-29-14-06-17-gjennomgang-story-2-4.md) — vurder å oppdatere mockupen `key-detalj.html` så *Fullfør* og *Slett* står øverst
