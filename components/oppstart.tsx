@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Logo, PersonvernLenke } from "@/components/ramme";
 import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
-import { SAMTYKKETEKST } from "@/kjerne/tekster";
+import { IMPORT_DIALOG, SAMTYKKETEKST } from "@/kjerne/tekster";
 import type { Samtykke } from "@/kjerne/skjema";
 import { OPPSTART } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
@@ -45,6 +45,15 @@ function Side({ nr, children }: { nr: 1 | 2; children: ReactNode }) {
 function Fornavn() {
   const router = useRouter();
   const lagret = useButikk((s) => s.dokument?.profil?.fornavn ?? "");
+  const importert = useButikk((s) => s.visning.importert);
+  // Teksten settes litt etter montering, så live-regionen faktisk leses opp.
+  const [lest, settLest] = useState(false);
+  useEffect(() => {
+    if (!importert) return;
+    const t = setTimeout(() => settLest(true), 50);
+    return () => clearTimeout(t);
+  }, [importert]);
+  const visImport = importert && lest;
   const [utkast, settUtkast] = useState(lagret);
   const felt = useId();
   const hjelp = useId();
@@ -52,12 +61,17 @@ function Fornavn() {
   function fortsett(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     butikk.getState().settFornavn(utkast);
+    butikk.getState().lukkImportmelding();
     router.push(`${OPPSTART}?steg=2`);
   }
 
   return (
     <Side nr={1}>
-      <Logo className="mt-8" />
+      {/* Etter import (3.7): nøytral statuslinje, ikke varselfarge. Forsvinner når hun går videre. */}
+      <p role="status" className={visImport ? "mt-6 rounded-lg border border-border-hairline bg-surface-raised p-3 text-body text-text-primary" : ""}>
+        {visImport ? IMPORT_DIALOG.suksess : ""}
+      </p>
+      <Logo className={visImport ? "mt-6" : "mt-8"} />
       <h1 className="mt-6 text-greeting">Hei! Hva heter du?</h1>
       <form onSubmit={fortsett} className="mt-6 flex flex-1 flex-col">
         <label htmlFor={felt} className="block text-meta text-text-primary">
@@ -81,7 +95,10 @@ function Fornavn() {
           </button>
           <button
             type="button"
-            onClick={() => router.push(`${OPPSTART}?steg=2`)}
+            onClick={() => {
+              butikk.getState().lukkImportmelding();
+              router.push(`${OPPSTART}?steg=2`);
+            }}
             className={`${KNAPP} text-text-primary`}
           >
             Hopp over

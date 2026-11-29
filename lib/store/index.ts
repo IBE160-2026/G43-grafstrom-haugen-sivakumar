@@ -10,6 +10,7 @@ import {
   type Samtykke,
 } from "@/kjerne/skjema";
 import { ryddArkiv } from "@/kjerne/arkiv";
+import { importert } from "@/kjerne/import";
 import { TOMT_FILTER, type Filter } from "@/kjerne/filter";
 import {
   endretOppgave,
@@ -57,6 +58,8 @@ export type Tilstand = {
     åpnetFraListe: boolean;
     snackbar: Snackbar | null;
     avhukes: string[];
+    /** «Importen er fullført.» på steg 1 i oppsettet (3.7). Lagres aldri. */
+    importert: boolean;
   };
 
   lastInn(): void;
@@ -136,13 +139,22 @@ export type Tilstand = {
    * ingenting med sperret skriving eller før innlasting.
    */
   vedlikehold(nå: Date): void;
+  /**
+   * Erstatter alle data med en importert fil (FR-43, AD-3, 3.7). Fila går
+   * gjennom `importert` (samme `migrer` som lageret); ved feil endres
+   * ingenting. Ved suksess er `samtykke` `null`, så appen går til oppsettet,
+   * og visningen settes tilbake med `importert: true`. Starter ingen KI-kall.
+   */
+  importer(rå: string): "ok" | "feil" | "sperret";
+  /** Fjerner «Importen er fullført.» (når hun går videre fra steg 1). */
+  lukkImportmelding(): void;
 };
 
 export type Butikk = StoreApi<Tilstand>;
 
 /** Visningen ved start, og etter «Slett alle data» (3.6). Alltid et nytt objekt. */
 function startvisning(): Tilstand["visning"] {
-  return { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [] };
+  return { filter: TOMT_FILTER, utkast: null, åpnetFraListe: false, snackbar: null, avhukes: [], importert: false };
 }
 
 /**
@@ -415,6 +427,26 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         if (!dokument) return;
         const ryddet = ryddArkiv(dokument, nå);
         if (ryddet !== dokument) set({ dokument: ryddet });
+      },
+
+      importer(rå) {
+        const { status, skrivingSperret } = get();
+        if (skrivingSperret) return "sperret";
+        if (status !== "klar") return "feil";
+        const dokument = importert(rå);
+        if (!dokument) return "feil";
+        // Abonnementet skriver det nye dokumentet med en gang (synkront).
+        set({ dokument, visning: startvisning() });
+        // «Importen er fullført.» bare når fila faktisk ble lagret; ellers forklarer
+        // lagringsbanneret at dataene bare ligger i fanen.
+        if (!get().lagringFeilet) set({ visning: { ...get().visning, importert: true } });
+        return "ok";
+      },
+
+      lukkImportmelding() {
+        const { visning } = get();
+        if (!visning.importert) return;
+        set({ visning: { ...visning, importert: false } });
       },
     };
   });

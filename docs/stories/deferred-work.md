@@ -107,3 +107,6 @@
 - source_spec: `docs/stories/spec-4-2-serverrute-med-mock-ki.md`
   summary: Like eller overlappende økter i samme modellsvar slipper gjennom både `kontrollerModellsvar` og `kontrollerØktforslag`.
   evidence: `kontrollerØktforslag` i `kjerne/okter.ts` sier selv «Overlapp mellom forslagene sjekkes ikke». Får betydning først i 6.5, når klienten viser øktforslag.
+- source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`
+  summary: Ved import bør KI-kall som alt er i gang for det gamle dokumentet, avbrytes eller ignoreres, så et svar ikke havner på en oppgave med samme id i det importerte dokumentet.
+  evidence: Gjennomgang av 3.7 (funn 9). Ingen KI-kall finnes før Epic 4; avgjøres i 4.4 (KI-klient med tidsfrist og kallgrense), f.eks. ved å sjekke at dokumentet er det samme når svaret kommer.

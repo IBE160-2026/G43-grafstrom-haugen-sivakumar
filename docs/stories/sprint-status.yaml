@@ -64,7 +64,7 @@ development_status:
   3-4-personvern-og-data: done  # godkjent av Abhira 2026-11-29 (walkthrough); testhull meldt til Lena: KI-bryteren med sperret skriving mangler e2e
   3-5-på-oppgaver-og-ki-påminnelser: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn
   3-6-slett-alle-data: review
-  3-7-bør-eksportere-og-importere-data: backlog
+  3-7-bør-eksportere-og-importere-data: review
   epic-3-retrospective: optional
 
   epic-4: in-progress

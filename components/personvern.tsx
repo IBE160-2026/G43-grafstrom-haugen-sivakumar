@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Bryter } from "@/components/bryter";
+import { EksportImport } from "@/components/eksport-import";
 import { PilVenstreIkon } from "@/components/ikoner";
 import { FARE } from "@/components/oppgaveskjema";
 import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
@@ -79,8 +80,9 @@ function HvaSendes({ className }: { className: string }) {
 /**
  * Personvern og data (FR-19, FR-36, FR-39, FR-65, UX-DR20, 3.4). Rekkefølgen
  * er fast: demo-advarsel, KI-forslag, Send aldri notater til KI, Hva sendes
- * til KI, Lagring, Slett alle data (3.6) og lenken til personvernerklæringen.
- * «Send hendelsestitler til KI» kommer med 5.3 og Eksporter/Importer med 3.7.
+ * til KI, Lagring, Eksporter / Importer (3.7), Slett alle data (3.6) og lenken
+ * til personvernerklæringen.
+ * «Send hendelsestitler til KI» kommer med 5.3.
  * Fra `lg` står «Hva sendes til KI» i høyre kolonne og resten i venstre.
  *
  * KI-bryteren er på bare når `kiErPå` (AD-12). Av lagrer «nei» med en gang.
@@ -182,8 +184,8 @@ export function Personvern() {
           <p>{LAGRING.tekst}</p>
         </Del>
 
-        {/* Eksporter / Importer kommer her med 3.7. */}
-        <div className={`mt-6 ${VENSTRE}`}>
+        <div className={`mt-6 flex flex-col gap-3 ${VENSTRE}`}>
+          <EksportImport />
           <SlettAlleData tekst={PERSONVERN_VALG.slettAlleData} className={`${FARE} w-full`} />
         </div>
 

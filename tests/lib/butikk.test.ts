@@ -311,6 +311,7 @@ describe("slettAlleData", () => {
       åpnetFraListe: false,
       snackbar: null,
       avhukes: [],
+      importert: false,
     });
   });
 
@@ -698,6 +699,7 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
       åpnetFraListe: false,
       snackbar: null,
       avhukes: [],
+      importert: false,
     });
   });
 
@@ -1131,5 +1133,74 @@ describe("slettOppgave (2.4)", () => {
     butikk.getState().startAvhuking("b");
     butikk.getState().slettOppgave("a");
     expect(butikk.getState().visning.avhukes).toEqual(["b"]);
+  });
+});
+
+describe("importer", () => {
+  it("gyldig fil: erstatter dokumentet, nullstiller samtykke og ventende kall, lagrer og setter visningen tilbake", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst: "Gammelt utkast" });
+    butikk.getState().settFilter({ etikett: "Skole" });
+    butikk.setState({
+      visning: { ...butikk.getState().visning, snackbar: { id: "s", oppgaveId: "x" }, avhukes: ["x"] },
+    });
+    const fil = fulltDokument();
+    expect(butikk.getState().importer(JSON.stringify(fil))).toBe("ok");
+    const dokument = butikk.getState().dokument!;
+    expect(dokument.samtykke).toBeNull();
+    expect(dokument.oppgaver.every((o) => o.ventendeKall === null)).toBe(true);
+    expect(dokument.profil).toEqual(fil.profil);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!)).toEqual(dokument);
+    expect(butikk.getState().visning).toEqual({
+      filter: TOMT_FILTER,
+      utkast: null,
+      åpnetFraListe: false,
+      snackbar: null,
+      avhukes: [],
+      importert: true,
+    });
+  });
+
+  it("ugyldig fil: ingenting endres og ingenting skrives", () => {
+    const rå = JSON.stringify(fulltDokument());
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: rå });
+    butikk.getState().lastInn();
+    butikk.getState().settUtkast({ ...TOMT_UTKAST, tekst: "Står" });
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().importer("{ikke json")).toBe("feil");
+    expect(butikk.getState().importer(JSON.stringify({ ...fulltDokument(), schemaVersion: 99 }))).toBe("feil");
+    expect(butikk.getState().dokument).toBe(før);
+    expect(butikk.getState().visning.utkast?.tekst).toBe("Står");
+    expect(s.data.get(LAGRINGSNØKKEL)).toBe(rå);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("sperret skriving eller før innlasting: ingenting endres", () => {
+    const { s, butikk } = oppsett();
+    expect(butikk.getState().importer(JSON.stringify(fulltDokument()))).toBe("feil");
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().importer(JSON.stringify(fulltDokument()))).toBe("sperret");
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("lagringen feiler etter import: ingen «Importen er fullført.»", () => {
+    const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    s.kastVedSkriv = true;
+    expect(butikk.getState().importer(JSON.stringify(fulltDokument()))).toBe("ok");
+    expect(butikk.getState().lagringFeilet).toBe(true);
+    expect(butikk.getState().visning.importert).toBe(false);
+  });
+
+  it("lukkImportmelding fjerner meldingen", () => {
+    const { butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(nyttDokument()) });
+    butikk.getState().lastInn();
+    butikk.getState().importer(JSON.stringify(fulltDokument()));
+    butikk.getState().lukkImportmelding();
+    expect(butikk.getState().visning.importert).toBe(false);
   });
 });

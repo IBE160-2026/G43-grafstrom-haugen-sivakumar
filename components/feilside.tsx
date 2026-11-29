@@ -2,24 +2,11 @@
 
 import { SlettAlleData } from "@/components/slett-alle-data";
 import { FEILSIDE } from "@/kjerne/tekster";
+import { lastNed } from "@/lib/nedlasting";
 
-const FILNAVN = "duenext-data.json";
 const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
 /** button-secondary: kortflate og `border-input`. */
 const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
-
-/** Lagrer rådataene ordrett som fil. */
-function lastNed(rå: string) {
-  const url = URL.createObjectURL(new Blob([rå], { type: "application/json" }));
-  const lenke = document.createElement("a");
-  lenke.href = url;
-  lenke.download = FILNAVN;
-  document.body.append(lenke);
-  lenke.click();
-  lenke.remove();
-  // Utsatt, så nedlastingen rekker å starte i alle nettlesere.
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-}
 
 /** Vises når dataene er fra en nyere versjon eller skadet. Endrer aldri det lagrede selv. */
 export function Feilside({ type, rå }: { type: "for-ny" | "ugyldig"; rå: string }) {
