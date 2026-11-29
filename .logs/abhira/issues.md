@@ -63,7 +63,7 @@
 - [ ] 2026-11-28 [bytte-api-nokkel](980-2026-11-28-01-11-20-bytte-api-nokkel.md) — bekreft at kontoen har kreditt med en ekte KI-forespørsel i appen
 - [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — i story 1.7: lista får 436 px ved 1024 px (ikke 484 px som specen for 1.4 sier) (løst 2026-11-28: tatt hensyn til i 1.7 (panelet ved siden av lista))
 - [ ] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — e2e får tidsavbrudd ved parallell kjøring på denne maskinen; vurder `workers` eller `navigationTimeout` i `playwright.config.ts`
-- [ ] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — gå gjennom Lenas story 1.8
+- [x] 2026-11-28 [gjennomgang-story-1-4](980-2026-11-28-01-41-15-gjennomgang-story-1-4.md) — gå gjennom Lenas story 1.8 (løst 2026-11-29)
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — lista på `bg-surface-base` kutter gløden med en synlig kant; vurder å myke den opp i gjennomgangen
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — Lena går gjennom story 1.5 før den settes til `done`
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story (løst 2026-11-28: avklart: Abhira tar 1.7)
