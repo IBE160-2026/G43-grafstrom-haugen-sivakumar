@@ -68,7 +68,7 @@
 - [ ] 2026-11-28 [story-1-5-smarte-lister](979-2026-11-28-02-02-46-story-1-5-smarte-lister.md) — Lena går gjennom story 1.5 før den settes til `done`
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story (løst 2026-11-28: avklart: Abhira tar 1.7)
 - [ ] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — i 1.7: vurder `min` på fristfeltet (år som 0001 godtas) — fortsatt utsatt i 1.7 (specen), se [story-1-7](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md)
-- [ ] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — sjekk manuelt om Esc i `datalist`/datovelger åpner forkaste-dialogen
+- [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — sjekk manuelt om Esc i `datalist`/datovelger åpner forkaste-dialogen (løst 2026-11-29 i Chrome, også i Endre; Firefox ikke sjekket)
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — 4.6: `forslag` blir stående når etikett, prioritet eller sammendrag endres i Endre
 - [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — sjekk valgt kort og fokusring på kortet manuelt i lys og mørk modus
 - [x] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — Lena (eller Stine) går gjennom story 1.7 før den settes til `done` (løst 2026-11-29, godkjent av Lena)
