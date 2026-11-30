@@ -13,8 +13,11 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3001",
   },
   projects: [
-    { name: "mobil", use: { ...devices["Pixel 7"] } },
-    { name: "pc", use: { ...devices["Desktop Chrome"] } },
+    // Kompilerer alle sidene før testene, så første `page.goto` ikke får
+    // tidsavbrudd (se `tests/e2e/oppvarming.setup.ts`).
+    { name: "oppvarming", testMatch: /oppvarming\.setup\.ts/ },
+    { name: "mobil", use: { ...devices["Pixel 7"] }, dependencies: ["oppvarming"] },
+    { name: "pc", use: { ...devices["Desktop Chrome"] }, dependencies: ["oppvarming"] },
   ],
   webServer: {
     command: "npm run dev -- -p 3001",

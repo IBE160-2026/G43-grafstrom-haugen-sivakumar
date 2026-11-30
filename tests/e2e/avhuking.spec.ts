@@ -474,9 +474,17 @@ for (const modus of ["light", "dark"] as const) {
   test(`axe med snackbaren synlig i ${modus === "light" ? "lys" : "mørk"} modus`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: modus });
     await start(page);
-    await hukAv(page, "Levere oblig");
-    // Fokus på Angre holder snackbaren mens axe kjører.
+    // Klokka står, så snackbaren (5 s) ikke rekker å forsvinne før fokus
+    // settes på Angre når maskinen er travel (hel e2e-kjøring).
+    await stoppKlokka(page);
+    await ring(page, "Levere oblig").click();
+    await page.clock.runFor(600);
+    await expect(kortlenke(page, "Levere oblig")).toHaveCount(0);
+    await expect(melding(page)).toBeVisible();
+    // Fokus på Angre holder snackbaren mens axe kjører. Axe bruker tidtakere,
+    // så klokka må gå igjen før analysen.
     await angre(page).focus();
+    await page.clock.resume();
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
   });
