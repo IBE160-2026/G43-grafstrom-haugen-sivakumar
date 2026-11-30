@@ -34,3 +34,5 @@
 - [x] 2026-11-30 [story-4-5-implementering](991-2026-11-29-23-22-19-story-4-5-implementering.md) — Stine går gjennom 4.5 (står i `review` til da) (løst 2026-11-30: godkjent av Stine, 4.5 er `done`)
 - [ ] 2026-11-30 [story-4-6-implementering](990-2026-11-30-12-02-41-story-4-6-implementering.md) — 4.6 e2e: kortet i lista på mobil får 5 s (RSC-navigering i `next dev`), bare lagringen måles mot 1 s; avklar i gjennomgangen
 - [ ] 2026-11-30 [story-4-6-implementering](990-2026-11-30-12-02-41-story-4-6-implementering.md) — Stine går gjennom 4.6
+- [ ] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: avgjør de to beslutningene i gjennomgangen og gi funnene til Stine (ikke godkjent ennå)
+- [ ] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — spec 4.3: før inn at det ekte kallet ikke er kjørt (ingen kreditt, faglærers svar); 4.3 til `done` etter Stines godkjenning
