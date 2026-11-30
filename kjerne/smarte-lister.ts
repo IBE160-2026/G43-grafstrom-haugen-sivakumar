@@ -1,4 +1,5 @@
-import type { Oppgave } from "./skjema";
+import { dagensHendelser } from "./hendelser";
+import type { Hendelse, Oppgave } from "./skjema";
 import { dagnummer, lokalDato, ukedag } from "./tid";
 
 /**
@@ -13,15 +14,18 @@ export const LISTER = ["Forfalt", "I dag", "Denne uken", "Senere", "Ingen frist"
 export type Liste = (typeof LISTER)[number];
 
 /**
- * Et element i en liste. 6.1 legger til `{ type: "økt", … }` (teller i
- * `antall`), og 5.4 legger hendelser øverst i «I dag» uten å telle.
+ * Et element i en liste. Dagens hendelser (5.4) står øverst i «I dag» og
+ * teller ikke i `antall`. 6.1 legger til `{ type: "økt", … }` (teller i
+ * `antall`).
  */
-export type Listeelement = { type: "oppgave"; oppgave: Oppgave };
+export type Listeelement =
+  | { type: "oppgave"; oppgave: Oppgave }
+  | { type: "hendelse"; hendelse: Hendelse };
 
 export type SmartListe = {
   liste: Liste;
   elementer: Listeelement[];
-  /** Antallet i overskriften. */
+  /** Antallet i overskriften. Teller oppgaver, aldri hendelser. */
   antall: number;
 };
 
@@ -67,10 +71,15 @@ export function sammenlignOppgaver(a: Oppgave, b: Oppgave): number {
 
 /**
  * Alle fem listene i fast rekkefølge, også de tomme. Fullførte oppgaver er
- * utelatt, og hver aktiv oppgave ligger i nøyaktig én liste. Tar et objekt
- * så økter (6.1) og hendelser (5.4) kan legges til.
+ * utelatt, og hver aktiv oppgave ligger i nøyaktig én liste. Dagens hendelser
+ * (`dagensHendelser`, FR-48) står først i «I dag» og teller ikke i `antall`.
+ * Hendelser fra andre dager er ikke med. Tar et objekt så økter (6.1) kan
+ * legges til.
  */
-export function smarteLister({ oppgaver }: { oppgaver: readonly Oppgave[] }, nå: Date): SmartListe[] {
+export function smarteLister(
+  { oppgaver, hendelser = [] }: { oppgaver: readonly Oppgave[]; hendelser?: readonly Hendelse[] },
+  nå: Date,
+): SmartListe[] {
   const grupper = new Map<Liste, Oppgave[]>(LISTER.map((liste) => [liste, []]));
   for (const oppgave of oppgaver) {
     if (oppgave.fullført !== null) continue;
@@ -81,7 +90,9 @@ export function smarteLister({ oppgaver }: { oppgaver: readonly Oppgave[] }, nå
       .get(liste)!
       .sort(sammenlignOppgaver)
       .map((oppgave): Listeelement => ({ type: "oppgave", oppgave }));
-    return { liste, elementer, antall: elementer.length };
+    if (liste !== "I dag") return { liste, elementer, antall: elementer.length };
+    const idag = dagensHendelser(hendelser, nå).map((hendelse): Listeelement => ({ type: "hendelse", hendelse }));
+    return { liste, elementer: [...idag, ...elementer], antall: elementer.length };
   });
 }
 

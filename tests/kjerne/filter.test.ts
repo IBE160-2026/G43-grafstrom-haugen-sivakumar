@@ -176,7 +176,7 @@ describe("sortering", () => {
   it("Frist på filtrerte oppgaver gir de vanlige gruppene", () => {
     const filtrert = OPPGAVER.filter((o) => passerFilter(o, filter({ etikett: "Skole" }), ONSDAG));
     const lister = smarteLister({ oppgaver: filtrert }, ONSDAG);
-    expect(lister.find((l) => l.liste === "I dag")!.elementer.map((e) => e.oppgave.id)).toEqual(["s1", "s2"]);
+    expect(lister.find((l) => l.liste === "I dag")!.elementer.map((e) => (e.type === "oppgave" ? e.oppgave.id : null))).toEqual(["s1", "s2"]);
     expect(lister.find((l) => l.liste === "Denne uken")!.antall).toBe(1);
   });
 });

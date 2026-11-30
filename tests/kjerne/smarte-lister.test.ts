@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Oppgave } from "@/kjerne/skjema";
+import type { Hendelse, Oppgave } from "@/kjerne/skjema";
 import {
   LISTER,
   fristMerkelapp,
@@ -7,6 +7,7 @@ import {
   listeFor,
   sammenlignOppgaver,
   smarteLister,
+  type SmartListe,
 } from "@/kjerne/smarte-lister";
 import testsett from "../ki-testsett/testsett.json";
 
@@ -26,6 +27,25 @@ function oppgave(felt: Partial<Oppgave> & { id: string }): Oppgave {
     ventendeKall: null,
     ...felt,
   };
+}
+
+function hendelse(felt: Partial<Hendelse> & { id: string }): Hendelse {
+  return {
+    tittel: `Hendelse ${felt.id}`,
+    dato: "2026-11-04",
+    start: "08:00",
+    slutt: "10:00",
+    skjulTittelForKi: false,
+    seriesId: null,
+    gjentakelse: null,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    ...felt,
+  };
+}
+
+/** ID-ene i elementene, oppgaver og hendelser om hverandre. */
+function ider(elementer: SmartListe["elementer"]): string[] {
+  return elementer.map((e) => (e.type === "oppgave" ? e.oppgave.id : e.hendelse.id));
 }
 
 /** Lokal tid (TZ er låst til Europe/Oslo i vitest.config.mts). */
@@ -167,7 +187,7 @@ describe("rekkefølge", () => {
       nå,
     );
     const ingen = lister.find((l) => l.liste === "Ingen frist")!;
-    expect(ingen.elementer.map((e) => e.oppgave.id)).toEqual(["a", "b", "c"]);
+    expect(ider(ingen.elementer)).toEqual(["a", "b", "c"]);
   });
 });
 
@@ -189,7 +209,7 @@ describe("smarteLister", () => {
       oppgave({ id: "i", frist: null }),
     ];
     const lister = smarteLister({ oppgaver }, nå);
-    expect(lister.map((l) => l.elementer.map((e) => e.oppgave.id))).toEqual([
+    expect(lister.map((l) => ider(l.elementer))).toEqual([
       ["f"],
       ["d"],
       ["u"],
@@ -204,6 +224,58 @@ describe("smarteLister", () => {
     const oppgaver = [oppgave({ id: "b", prioritet: "Lav" }), oppgave({ id: "a", prioritet: "Høy" })];
     smarteLister({ oppgaver }, lokal("2026-11-04"));
     expect(oppgaver.map((o) => o.id)).toEqual(["b", "a"]);
+  });
+});
+
+describe("smarteLister med hendelser (5.4)", () => {
+  const iDag = (lister: SmartListe[]) => lister.find((l) => l.liste === "I dag")!;
+
+  it("dagens hendelser står først i «I dag», sortert etter start, og teller ikke", () => {
+    const lister = smarteLister(
+      {
+        oppgaver: [oppgave({ id: "o1", frist: "2026-11-04" }), oppgave({ id: "o2", frist: "2026-11-04" })],
+        hendelser: [
+          hendelse({ id: "kveld", start: "18:00", slutt: "20:00" }),
+          hendelse({ id: "morgen", start: "08:00", slutt: "10:00" }),
+        ],
+      },
+      lokal("2026-11-04", 7),
+    );
+    expect(ider(iDag(lister).elementer)).toEqual(["morgen", "kveld", "o1", "o2"]);
+    expect(iDag(lister).antall).toBe(2);
+    expect(iDag(lister).elementer.slice(0, 2).every((e) => e.type === "hendelse")).toBe(true);
+  });
+
+  it("hendelser som er over, er ikke med", () => {
+    const hendelser = [hendelse({ id: "h", start: "08:00", slutt: "10:00" })];
+    expect(ider(iDag(smarteLister({ oppgaver: [], hendelser }, lokal("2026-11-04", 9, 59))).elementer)).toEqual(["h"]);
+    expect(iDag(smarteLister({ oppgaver: [], hendelser }, lokal("2026-11-04", 10))).elementer).toEqual([]);
+  });
+
+  it("nattevakt fra i går som ikke er over, er med", () => {
+    const hendelser = [hendelse({ id: "natt", dato: "2026-11-03", start: "21:00", slutt: "07:30" })];
+    expect(ider(iDag(smarteLister({ oppgaver: [], hendelser }, lokal("2026-11-04", 6))).elementer)).toEqual(["natt"]);
+  });
+
+  it("hendelser på andre dager er ikke i noen liste", () => {
+    const lister = smarteLister(
+      {
+        oppgaver: [],
+        hendelser: [hendelse({ id: "imorgen", dato: "2026-11-05" }), hendelse({ id: "igår", dato: "2026-11-03" })],
+      },
+      lokal("2026-11-04", 7),
+    );
+    expect(lister.every((l) => l.elementer.length === 0)).toBe(true);
+    expect(lister.map((l) => l.antall)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("bare hendelser i dag gir «I dag» med antall 0", () => {
+    const lister = smarteLister(
+      { oppgaver: [oppgave({ id: "senere", frist: "2026-12-01" })], hendelser: [hendelse({ id: "h" })] },
+      lokal("2026-11-04", 7),
+    );
+    expect(ider(iDag(lister).elementer)).toEqual(["h"]);
+    expect(iDag(lister).antall).toBe(0);
   });
 });
 
