@@ -31,6 +31,6 @@
 - [x] 2026-11-29 [story-4-3-implementering](992-2026-11-29-18-36-02-story-4-3-implementering.md) — installer Playwright-nettleseren (`npx playwright install`) og kjør hele `npm run test:e2e` for 4.3 (løst 2026-11-29: 499 grønne, 31 hoppet over, 0 feil)
 - [x] 2026-11-29 [story-4-5-implementering](991-2026-11-29-23-22-19-story-4-5-implementering.md) — kjør hele `npm run test:e2e` for 4.5 når maskinen har nok minne; bekreft `eksport-import.spec.ts:98` og om `:149` er ustabil (løst 2026-11-30: full e2e grønn i deler, `:98` og «Hopp over etter import» grønne)
 - [x] 2026-11-29 [story-4-5-implementering](991-2026-11-29-23-22-19-story-4-5-implementering.md) — 🔒 slått på mens et kall venter: `ventendeKall` står til neste oppstart; vurder i 4.6 om det skal vises noe (løst 2026-11-30: beslutning 3, `mottaKiSvar` nullstiller `ventendeKall`)
-- [ ] 2026-11-30 [story-4-5-implementering](991-2026-11-29-23-22-19-story-4-5-implementering.md) — Stine går gjennom 4.5 (står i `review` til da)
+- [x] 2026-11-30 [story-4-5-implementering](991-2026-11-29-23-22-19-story-4-5-implementering.md) — Stine går gjennom 4.5 (står i `review` til da) (løst 2026-11-30: godkjent av Stine, 4.5 er `done`)
 - [ ] 2026-11-30 [story-4-6-implementering](990-2026-11-30-12-02-41-story-4-6-implementering.md) — 4.6 e2e: kortet i lista på mobil får 5 s (RSC-navigering i `next dev`), bare lagringen måles mot 1 s; avklar i gjennomgangen
 - [ ] 2026-11-30 [story-4-6-implementering](990-2026-11-30-12-02-41-story-4-6-implementering.md) — Stine går gjennom 4.6
