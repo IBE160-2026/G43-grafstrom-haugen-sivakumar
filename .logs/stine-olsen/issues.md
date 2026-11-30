@@ -38,3 +38,5 @@
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — før «Skriv inn et klokkeslett» inn i EXPERIENCE.md, og endre testen i `tekster.test.ts`
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — e2e for at Esc spør «Forkaste endringene?» når en dato eller et klokkeslett er halvt skrevet, i begge skjemaene (utsatt i deferred-work.md)
 - [ ] 2026-11-30 [gjennomgang-story-4-5](985-2026-11-30-11-22-44-gjennomgang-story-4-5.md) — si fra til Sabrina at 4.5 er godkjent, og at to små rettinger er gjort i testen og i doc-kommentaren
+- [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — story 5.4 står på `review`: Sabrina må gå gjennom den
+- [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — si fra til Lena at 5.4 er bygget, så hun kan begynne på 5.6 (Kalender)
