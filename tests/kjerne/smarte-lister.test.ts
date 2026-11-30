@@ -43,9 +43,9 @@ function hendelse(felt: Partial<Hendelse> & { id: string }): Hendelse {
   };
 }
 
-/** ID-ene i elementene, oppgaver og hendelser om hverandre. */
+/** ID-ene i elementene, oppgaver, hendelser og økter om hverandre. */
 function ider(elementer: SmartListe["elementer"]): string[] {
-  return elementer.map((e) => (e.type === "oppgave" ? e.oppgave.id : e.hendelse.id));
+  return elementer.map((e) => (e.type === "oppgave" ? e.oppgave.id : e.type === "hendelse" ? e.hendelse.id : e.økt.id));
 }
 
 /** Lokal tid (TZ er låst til Europe/Oslo i vitest.config.mts). */

@@ -1,4 +1,5 @@
-import type { Oppgave } from "./skjema";
+import { øktelementer, type Øktelement } from "./okt-liste";
+import type { Oppgave, Økt } from "./skjema";
 import { PRIORITETSRANG, fristMerkelapp, listeFor, sammenlignOppgaver, type Liste } from "./smarte-lister";
 
 /**
@@ -74,6 +75,31 @@ export function sammenligning(sortering: Sortering): (a: Oppgave, b: Oppgave) =>
  */
 export function flatListe(oppgaver: readonly Oppgave[], sortering: Sortering): Oppgave[] {
   return oppgaver.filter((o) => o.fullført === null).sort(sammenligning(sortering));
+}
+
+/** Et element i den flate lista: en oppgave eller en av øktene dens. */
+export type FlatElement = { type: "oppgave"; oppgave: Oppgave } | Øktelement;
+
+/**
+ * Den flate lista med økter (6.1): som `flatListe`, med hver oppgaves økter
+ * rett etter oppgaven, sortert etter dato og start. Økter vises bare når
+ * oppgaven er med i `oppgaver`, så filteret på oppgavene gjelder øktene også.
+ */
+export function flatElementer(
+  { oppgaver, økter }: { oppgaver: readonly Oppgave[]; økter: readonly Økt[] },
+  sortering: Sortering,
+  nå: Date,
+): FlatElement[] {
+  const etterOppgave = new Map<string, Øktelement[]>();
+  for (const element of øktelementer({ oppgaver, økter }, nå)) {
+    const liste = etterOppgave.get(element.oppgave.id) ?? [];
+    liste.push(element);
+    etterOppgave.set(element.oppgave.id, liste);
+  }
+  return flatListe(oppgaver, sortering).flatMap((oppgave): FlatElement[] => [
+    { type: "oppgave", oppgave },
+    ...(etterOppgave.get(oppgave.id) ?? []),
+  ]);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { dagensHendelser } from "./hendelser";
-import type { Hendelse, Oppgave } from "./skjema";
+import { sammenlignØkter, øktelementer, type Øktelement } from "./okt-liste";
+import type { Hendelse, Oppgave, Økt } from "./skjema";
 import { dagnummer, lokalDato, ukedag } from "./tid";
 
 /**
@@ -15,17 +16,17 @@ export type Liste = (typeof LISTER)[number];
 
 /**
  * Et element i en liste. Dagens hendelser (5.4) står øverst i «I dag» og
- * teller ikke i `antall`. 6.1 legger til `{ type: "økt", … }` (teller i
- * `antall`).
+ * teller ikke i `antall`. Økter (6.1) teller i `antall`.
  */
 export type Listeelement =
   | { type: "oppgave"; oppgave: Oppgave }
-  | { type: "hendelse"; hendelse: Hendelse };
+  | { type: "hendelse"; hendelse: Hendelse }
+  | Øktelement;
 
 export type SmartListe = {
   liste: Liste;
   elementer: Listeelement[];
-  /** Antallet i overskriften. Teller oppgaver, aldri hendelser. */
+  /** Antallet i overskriften. Teller oppgaver og økter, aldri hendelser. */
   antall: number;
 };
 
@@ -69,27 +70,62 @@ export function sammenlignOppgaver(a: Oppgave, b: Oppgave): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
+/** Datoen et element sorteres på i lista: fristen for en oppgave, datoen for en økt. */
+function datoFor(element: Øktelement | { type: "oppgave"; oppgave: Oppgave }): string | null {
+  return element.type === "økt" ? element.økt.dato : element.oppgave.frist;
+}
+
+/**
+ * Rekkefølgen i en liste: dato stigende (uten frist sist). På samme dato
+ * står økter først, etter starttid, så oppgavene i standardrekkefølgen.
+ */
+function sammenlignElementer(
+  a: Øktelement | { type: "oppgave"; oppgave: Oppgave },
+  b: Øktelement | { type: "oppgave"; oppgave: Oppgave },
+): number {
+  const da = datoFor(a);
+  const db = datoFor(b);
+  if (da !== db) {
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da < db ? -1 : 1;
+  }
+  if (a.type === "økt" && b.type === "økt") return sammenlignØkter(a.økt, b.økt);
+  if (a.type === "økt") return -1;
+  if (b.type === "økt") return 1;
+  return sammenlignOppgaver(a.oppgave, b.oppgave);
+}
+
 /**
  * Alle fem listene i fast rekkefølge, også de tomme. Fullførte oppgaver er
  * utelatt, og hver aktiv oppgave ligger i nøyaktig én liste. Dagens hendelser
  * (`dagensHendelser`, FR-48) står først i «I dag» og teller ikke i `antall`.
- * Hendelser fra andre dager er ikke med. Tar et objekt så økter (6.1) kan
- * legges til.
+ * Hendelser fra andre dager er ikke med.
+ *
+ * Øktene (6.1) til aktive oppgaver i `oppgaver` står i lista for sin dato
+ * (samme regel som frist), så en økt som ikke er huket av når dagen er over,
+ * står i «Forfalt». De teller i `antall`. Økter til oppgaver som ikke er med
+ * i `oppgaver` (filtrert bort), vises ikke.
  */
 export function smarteLister(
-  { oppgaver, hendelser = [] }: { oppgaver: readonly Oppgave[]; hendelser?: readonly Hendelse[] },
+  {
+    oppgaver,
+    hendelser = [],
+    økter = [],
+  }: { oppgaver: readonly Oppgave[]; hendelser?: readonly Hendelse[]; økter?: readonly Økt[] },
   nå: Date,
 ): SmartListe[] {
-  const grupper = new Map<Liste, Oppgave[]>(LISTER.map((liste) => [liste, []]));
+  type Element = Øktelement | { type: "oppgave"; oppgave: Oppgave };
+  const grupper = new Map<Liste, Element[]>(LISTER.map((liste) => [liste, []]));
   for (const oppgave of oppgaver) {
     if (oppgave.fullført !== null) continue;
-    grupper.get(listeFor(oppgave.frist, nå))!.push(oppgave);
+    grupper.get(listeFor(oppgave.frist, nå))!.push({ type: "oppgave", oppgave });
+  }
+  for (const element of øktelementer({ oppgaver, økter }, nå)) {
+    grupper.get(listeFor(element.økt.dato, nå))!.push(element);
   }
   return LISTER.map((liste) => {
-    const elementer = grupper
-      .get(liste)!
-      .sort(sammenlignOppgaver)
-      .map((oppgave): Listeelement => ({ type: "oppgave", oppgave }));
+    const elementer: Listeelement[] = grupper.get(liste)!.sort(sammenlignElementer);
     if (liste !== "I dag") return { liste, elementer, antall: elementer.length };
     const idag = dagensHendelser(hendelser, nå).map((hendelse): Listeelement => ({ type: "hendelse", hendelse }));
     return { liste, elementer: [...idag, ...elementer], antall: elementer.length };

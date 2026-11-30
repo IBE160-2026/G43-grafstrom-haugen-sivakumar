@@ -1826,3 +1826,120 @@ describe("godtaForslag, godtaAlleForslag og besvarForslag (4.6)", () => {
     expect(ny.getState().besvarForslag("a", "etikett")).toBe(false);
   });
 });
+
+describe("leggTilØkt (6.1)", () => {
+  const NÅ = new Date("2026-12-03T11:00:00.000Z");
+  const OPPGAVE: Oppgave = {
+    id: "o1",
+    tekst: "Innlevering",
+    frist: "2026-12-05",
+    prosjekt: null,
+    etikett: "Skole",
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-12-01T10:00:00.000Z",
+    fullført: null,
+    forslag: null,
+    ventendeKall: null,
+  };
+  const ØKT = { dato: "2026-12-04", start: "10:00", slutt: "12:00" };
+
+  function klar(oppgaver: Oppgave[] = [OPPGAVE], samtykke: Dokument["samtykke"] = null) {
+    const dokument: Dokument = { ...nyttDokument(), oppgaver, samtykke };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(dokument) });
+    const spørKi = vi.fn<(f: Forespørsel) => Promise<KiSvar>>();
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, spørKi };
+  }
+
+  it("lagrer økta med kilde «manuell», avhuket null og createdAt fra nå, uten KI-kall", () => {
+    const { s, butikk, spørKi } = klar();
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(true);
+    const økter = butikk.getState().dokument!.økter;
+    expect(økter).toEqual([
+      {
+        id: expect.any(String),
+        oppgaveId: "o1",
+        dato: "2026-12-04",
+        start: "10:00",
+        slutt: "12:00",
+        kilde: "manuell",
+        avhuket: null,
+        createdAt: "2026-12-03T11:00:00.000Z",
+      },
+    ]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).økter).toEqual(økter);
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["15 minutter", { dato: "2026-12-04", start: "10:00", slutt: "10:15" }],
+    ["kl. 02:00", { dato: "2026-12-04", start: "02:00", slutt: "03:00" }],
+    ["i går", { dato: "2026-12-02", start: "10:00", slutt: "12:00" }],
+    ["etter fristen", { dato: "2026-12-20", start: "10:00", slutt: "12:00" }],
+  ])("ingen grenser: %s lagres", (_, utkast) => {
+    const { butikk } = klar();
+    expect(butikk.getState().leggTilØkt("o1", utkast)).toBe(true);
+    expect(butikk.getState().dokument!.økter).toHaveLength(1);
+  });
+
+  it("ingen grenser: overlappende økter lagres begge", () => {
+    const { butikk } = klar();
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(true);
+    expect(butikk.getState().leggTilØkt("o1", { ...ØKT, start: "11:00", slutt: "13:00" })).toBe(true);
+    expect(butikk.getState().dokument!.økter).toHaveLength(2);
+  });
+
+  it("virker med KI av og med 🔒", () => {
+    const { butikk } = klar(
+      [{ ...OPPGAVE, skjultForKi: true }],
+      { svar: "nei", tidspunkt: "2026-12-01T10:00:00.000Z", tekstversjon: GJELDENDE_SAMTYKKEVERSJON },
+    );
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(true);
+  });
+
+  it.each([
+    ["slutt før start", { ...ØKT, start: "12:00", slutt: "10:00" }],
+    ["lik start og slutt", { ...ØKT, slutt: "10:00" }],
+    ["ugyldig dato", { ...ØKT, dato: "2026-02-30" }],
+    ["tomt klokkeslett", { ...ØKT, start: "" }],
+  ])("%s gir false og endrer ingenting", (_, utkast) => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().leggTilØkt("o1", utkast)).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("ukjent eller fullført oppgave gir false", () => {
+    const { butikk } = klar([{ ...OPPGAVE, fullført: "2026-12-02T10:00:00.000Z" }]);
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(false);
+    expect(butikk.getState().leggTilØkt("finnes-ikke", ØKT)).toBe(false);
+    expect(butikk.getState().dokument!.økter).toEqual([]);
+  });
+
+  it("sperret skriving gir false og endrer ingenting", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    butikk.setState({ dokument: { ...butikk.getState().dokument!, oppgaver: [OPPGAVE] } });
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gir false før innlasting og uten nå", () => {
+    const dokument: Dokument = { ...nyttDokument(), oppgaver: [OPPGAVE] };
+    const { butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(dokument) });
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(false);
+    butikk.getState().lastInn();
+    expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(false);
+    expect(butikk.getState().dokument!.økter).toEqual([]);
+  });
+});

@@ -6,6 +6,7 @@ import {
   hendelseSkjema,
   nyttDokument,
   oppgaveSkjema,
+  øktSkjema,
   type Dokument,
   type Innstillinger,
   type Samtykke,
@@ -23,6 +24,7 @@ import {
   type Utkast,
 } from "@/kjerne/oppgave";
 import { validerHendelse } from "@/kjerne/hendelser";
+import { nyØkt, validerØkt, type Øktutkast } from "@/kjerne/okt-utkast";
 import {
   endretHendelse,
   likeHendelsesutkast,
@@ -138,6 +140,14 @@ export type Tilstand = {
    * ved ukjent id, sperret skriving og før innlasting. Kan ikke angres.
    */
   slettHendelse(id: string): boolean;
+  /**
+   * Legger til en økt studenten har valgt selv (FR-51, 6.1) på den aktive
+   * oppgaven `oppgaveId`, med `kilde: "manuell"`. Ingen grenser fra FR-49 og
+   * ingen KI-kall. Gir `false` (og endrer ingenting) ved ukjent eller
+   * fullført oppgave, ugyldig utkast, sperret skriving, før innlasting og
+   * uten `nå`.
+   */
+  leggTilØkt(oppgaveId: string, utkast: Øktutkast): boolean;
   /** Setter om detaljen ble åpnet fra et kort i lista (1.7). Lagres aldri. */
   settÅpnetFraListe(åpnet: boolean): void;
   /**
@@ -486,6 +496,18 @@ export function lagButikk({
         const dokument = redigerbart();
         if (!dokument || !dokument.hendelser.some((h) => h.id === id)) return false;
         set({ dokument: { ...dokument, hendelser: dokument.hendelser.filter((h) => h.id !== id) } });
+        return true;
+      },
+
+      leggTilØkt(oppgaveId, utkast) {
+        const dokument = redigerbart();
+        const { nå } = get();
+        if (!dokument || !nå || !validerØkt(utkast).gyldig) return false;
+        const oppgave = dokument.oppgaver.find((o) => o.id === oppgaveId);
+        if (!oppgave || oppgave.fullført !== null) return false;
+        const økt = nyØkt(oppgaveId, utkast, crypto.randomUUID(), nå);
+        if (!øktSkjema.safeParse(økt).success) return false;
+        set({ dokument: { ...dokument, økter: [...dokument.økter, økt] } });
         return true;
       },
 

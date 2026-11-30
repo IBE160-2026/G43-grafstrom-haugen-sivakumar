@@ -198,6 +198,30 @@ export const SLETT_HENDELSE = {
   tekst: "Hendelsen kan ikke gjenopprettes.",
 } as const;
 
+/**
+ * Øktene (6.1): knappen `add-session-button`, skjemaet for dag og tid og
+ * overskriften i detaljen. «+ Legg til økt» står ordrett i EXPERIENCE.md;
+ * resten er besluttet i spec 6.1. Står utenfor seksjonen med fastsatte
+ * personverntekster og sjekkes for seg i `tests/kjerne/tekster.test.ts`.
+ */
+export const ØKTER = {
+  leggTil: "+ Legg til økt",
+  /** Overskriften over øktene i detaljen og navnet på lista. */
+  overskrift: "Økter",
+  /** Navnet på skjemaet for dag og tid. */
+  skjema: "Ny økt",
+  dato: "Dato",
+  start: "Start",
+  slutt: "Slutt",
+  lagre: "Lagre",
+  avbryt: AVBRYT,
+} as const;
+
+/** Tittelen på øktkortet (`session-card`), for eksempel «Økt 1/3 – Innlevering». */
+export function øktTittel(nummer: number, av: number, oppgave: string): string {
+  return `Økt ${nummer}/${av} – ${oppgave}`;
+}
+
 /** Lagringsbanneret. Står øverst, kan ikke lukkes og vises så lenge feilen varer. */
 export const LAGRINGSBANNER = {
   tekst: "Nettleseren lar ikke appen lagre. Det du skriver nå, forsvinner når du lukker fanen.",

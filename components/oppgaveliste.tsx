@@ -5,10 +5,11 @@ import { Filterlinje } from "@/components/filterlinje";
 import { Hendelsesrad } from "@/components/hendelsesrad";
 import { PilNedIkon } from "@/components/ikoner";
 import { Oppgavekort } from "@/components/oppgavekort";
+import { Oktkort } from "@/components/oktkort";
 import { Søkefelt, ingenTreffTekst } from "@/components/sokefelt";
 import { arkivet } from "@/kjerne/arkiv";
 import { dagensHendelser } from "@/kjerne/hendelser";
-import { erTomt, flatListe, flatMerkelapp, passerFilter, type Sortering } from "@/kjerne/filter";
+import { erTomt, flatElementer, flatMerkelapp, passerFilter, type Sortering } from "@/kjerne/filter";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import { kiErPå } from "@/kjerne/samtykke";
 import { erAktivtSøk, søk as søkI } from "@/kjerne/sok";
@@ -30,6 +31,11 @@ const FLATE =
  * vanlige lista: aktive og fullførte treff uten filter, med *Aktiv* eller
  * *Fullført* og fristen på kortet.
  *
+ * Øktene (6.1) står i lista for sin dato som «Økt n/N – <oppgave>», og ved
+ * Prioritet og Nyeste rett etter oppgaven sin. De teller i antallet i
+ * gruppeoverskriftene (den flate lista har ikke antall), og vises bare når
+ * oppgaven deres passerer filteret.
+ *
  * Dagens hendelser (5.4) står øverst i «I dag» og teller ikke i antallet.
  * Filteret gjelder ikke dem, så med filter vises «I dag» når den har
  * hendelser. Ved Prioritet og Nyeste står de øverst i den flate lista, og
@@ -50,6 +56,7 @@ export function Oppgaveliste({
   // Hver verdi for seg: en selektor som lager nye objekter gir evig rendering.
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const hendelser = useButikk((s) => s.dokument?.hendelser ?? null);
+  const økter = useButikk((s) => s.dokument?.økter ?? null);
   const nå = useButikk((s) => s.nå);
   const kiPå = useButikk((s) => s.dokument !== null && kiErPå(s.dokument));
   const filter = useButikk((s) => s.visning.filter);
@@ -67,14 +74,18 @@ export function Oppgaveliste({
   const lister = useMemo(
     () =>
       filtrert && nå && sortering === "Frist"
-        ? smarteLister({ oppgaver: filtrert, hendelser: hendelser ?? [] }, nå)
+        ? smarteLister({ oppgaver: filtrert, hendelser: hendelser ?? [], økter: økter ?? [] }, nå)
         : null,
-    [filtrert, hendelser, nå, sortering],
+    [filtrert, hendelser, økter, nå, sortering],
   );
   const dagens = useMemo(() => (hendelser && nå ? dagensHendelser(hendelser, nå) : []), [hendelser, nå]);
   const flat = useMemo(
-    () => (filtrert && sortering !== "Frist" ? flatListe(filtrert, sortering) : null),
-    [filtrert, sortering],
+    // Øktene følger oppgaven sin, og bare når oppgaven passerer filteret (6.1).
+    () =>
+      filtrert && nå && sortering !== "Frist"
+        ? flatElementer({ oppgaver: filtrert, økter: økter ?? [] }, sortering, nå)
+        : null,
+    [filtrert, økter, nå, sortering],
   );
   const søker = erAktivtSøk(søk);
   const treff = useMemo(() => (oppgaver && nå && søker ? søkI(oppgaver, søk, nå) : null), [oppgaver, nå, søk, søker]);
@@ -176,17 +187,29 @@ export function Oppgaveliste({
                       <Hendelsesrad hendelse={hendelse} valgt={hendelse.id === valgtHendelse} erstatt={erstatt} />
                     </li>
                   ))}
-                  {flat.map((oppgave) => (
-                    <li key={oppgave.id}>
-                      <Oppgavekort
-                        oppgave={oppgave}
-                        frist={flatMerkelapp(oppgave.frist, nå)}
-                        forfalt={listeFor(oppgave.frist, nå) === "Forfalt"}
-                        valgt={oppgave.id === valgt}
-                        erstatt={erstatt}
-                      />
-                    </li>
-                  ))}
+                  {flat.map((element) =>
+                    element.type === "økt" ? (
+                      <li key={`okt-${element.økt.id}`}>
+                        <Oktkort
+                          element={element}
+                          dag={flatMerkelapp(element.økt.dato, nå)}
+                          forfalt={listeFor(element.økt.dato, nå) === "Forfalt"}
+                          valgt={element.oppgave.id === valgt}
+                          erstatt={erstatt}
+                        />
+                      </li>
+                    ) : (
+                      <li key={element.oppgave.id}>
+                        <Oppgavekort
+                          oppgave={element.oppgave}
+                          frist={flatMerkelapp(element.oppgave.frist, nå)}
+                          forfalt={listeFor(element.oppgave.frist, nå) === "Forfalt"}
+                          valgt={element.oppgave.id === valgt}
+                          erstatt={erstatt}
+                        />
+                      </li>
+                    ),
+                  )}
                 </ul>
               )
             : lister!
@@ -246,7 +269,17 @@ function Kort({
   return (
     <ul id={id} hidden={hidden} className="flex flex-col gap-1.5">
       {gruppe.elementer.map((element) =>
-        element.type === "hendelse" ? (
+        element.type === "økt" ? (
+          <li key={`okt-${element.økt.id}`}>
+            <Oktkort
+              element={element}
+              dag={fristMerkelapp(element.økt.dato, nå)}
+              forfalt={gruppe.liste === "Forfalt"}
+              valgt={element.oppgave.id === valgt}
+              erstatt={erstatt}
+            />
+          </li>
+        ) : element.type === "hendelse" ? (
           <li key={`hendelse-${element.hendelse.id}`}>
             <Hendelsesrad
               hendelse={element.hendelse}

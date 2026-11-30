@@ -2,7 +2,8 @@
 title: 'Story 6.1: Legge til en økt selv'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: 'e314adafb9090567232200103e9675829c002d5e'
 route: 'dispatch'
 story_key: '6-1-legge-til-en-økt-selv'
 review_loop_iteration: 0
@@ -75,13 +76,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/okt-liste.ts` (ny) eller `kjerne/smarte-lister.ts` -- n/N, plassering i listene (dato, forfalt), økter før oppgaver på samme dato, `antall` med økter -- én ren regel
-- [ ] `kjerne/filter.ts` -- `flatListe` og filter tar økter: økta rett etter oppgaven og bare når oppgaven passerer
-- [ ] `lib/store/index.ts` -- `leggTilØkt(oppgaveId, { dato, start, slutt })` via `redigerbart()`
-- [ ] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- «+ Legg til økt», «Økt n/N – <oppgave>» og knappenavn, sjekket mot EXPERIENCE.md
-- [ ] `components/` -- øktraden i lista, øktene og «+ Legg til økt» i detaljen, og det lille skjemaet for dag og tid (beslutning 2)
-- [ ] `tests/kjerne/…`, `tests/lib/butikk.test.ts` -- hver rad i matrisen
-- [ ] `tests/e2e/okter.spec.ts` -- mobil og PC: legg til, økta i riktig liste, n/N, feil ved slutt før start, KI av og 🔒, axe i lys og mørk modus
+- [x] `kjerne/okt-liste.ts` (ny) eller `kjerne/smarte-lister.ts` -- n/N, plassering i listene (dato, forfalt), økter før oppgaver på samme dato, `antall` med økter -- én ren regel
+- [x] `kjerne/filter.ts` -- `flatListe` og filter tar økter: økta rett etter oppgaven og bare når oppgaven passerer
+- [x] `lib/store/index.ts` -- `leggTilØkt(oppgaveId, { dato, start, slutt })` via `redigerbart()`
+- [x] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- «+ Legg til økt», «Økt n/N – <oppgave>» og knappenavn, sjekket mot EXPERIENCE.md
+- [x] `components/` -- øktraden i lista, øktene og «+ Legg til økt» i detaljen, og det lille skjemaet for dag og tid (beslutning 2)
+- [x] `tests/kjerne/…`, `tests/lib/butikk.test.ts` -- hver rad i matrisen
+- [x] `tests/e2e/okter.spec.ts` -- mobil og PC: legg til, økta i riktig liste, n/N, feil ved slutt før start, KI av og 🔒, axe i lys og mørk modus
 
 **Acceptance Criteria:**
 - Given en aktiv oppgave, when studenten legger til en økt, then står den i detaljen og i lista for sin dato som «Økt n/N – <oppgave>», og trykk på raden åpner oppgaven.
@@ -89,9 +90,39 @@ context:
 
 ## Implementation Notes
 
+- **Kjerne:** `kjerne/okt-utkast.ts` (`validerØkt`: gyldig dato og klokkeslett, slutt etter start samme dag, ingen FR-49-grenser; `nyØkt` med `kilde: "manuell"`, `avhuket: null`). `kjerne/okt-liste.ts` (`sammenlignØkter`, `oppgavensØkter`, `øktVises`, `øktelementer` med n/N; N teller alle oppgavens økter, bare økter til aktive oppgaver i lista vises, så filteret på oppgaven gjelder økta). `kjerne/smarte-lister.ts` tar `økter`: økta står i lista for sin dato (samme regel som frist), økter først på samme dato etter start, og de teller i `antall`. `kjerne/filter.ts` har ny `flatElementer` som setter økta rett etter oppgaven ved Prioritet og Nyeste; `flatListe` er uendret.
+- **Butikken:** `leggTilØkt(oppgaveId, utkast): boolean` via `redigerbart()`, sjekket mot `øktSkjema`, uten KI-kall. Gir `false` ved ugyldig utkast, ukjent eller fullført oppgave, sperret skriving, før innlasting eller uten `nå`.
+- **Tekster:** `ØKTER` og `øktTittel(n, N, oppgave)` i `kjerne/tekster.ts`, sjekket mot EXPERIENCE.md og DESIGN.md.
+- **UI:** `components/oktkort.tsx` (øktraden med dag og tid som merkelapp og forfalt-stripe, uten ring, lenke til `/?oppgave=<id>`), `components/oktskjema.tsx` (dato, start, slutt, *Lagre*, *Avbryt*, Esc som *Avbryt*, feil med `SKJEMAFEIL` og `aria-invalid`), og øktene med «+ Legg til økt» i `components/oppgavedetalj.tsx` bare på aktive oppgaver, også med KI av og 🔒. Komponentnavnene er uten «Ø» fordi lint-regelen for hooks ikke regner «Ø» som stor bokstav.
+- **Merkelappen** viser dag og tid når dagen ikke er i dag (for eksempel «i går 10:00 – 12:00»), etter samme regel som fristen, så økter i «Forfalt», «Denne uken» og «Senere» kan skilles.
+- **Endret test:** `tests/e2e/oppgavedetalj.spec.ts` lister knappene i detaljen og har nå «+ Legg til økt» til slutt.
+- **Etter gjennomgangen:** øktkortet har `valgt` (kant og `aria-current`) og skjult tekst «(Forfalt)»; nye e2e for den flate lista og rekkefølgen i detaljen.
+- **Verifisering 2026-11-30:** `npm test` 968 grønne, lint og typecheck uten feil. Hel e2e før rettingene: 698 grønne, 4 feil på tidsavbrudd i `hendelsesdetalj` og `innstillinger` under tung last (27,7 min); de to filene ga 89 grønne ved ny kjøring. Etter rettingene: e2e for økter, oppgaveliste, filter, oppgavedetalj og dagens hendelser 134 grønne.
+- **Ikke gjort:** Kalendervisningen (beslutning 1).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-11-30): Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | V, B | Den flate lista (Prioritet/Nyeste) med økter er ikke testet i e2e | medium | Forhåndsverifisert: ingen e2e legger inn økter i en flat sortering. Merkelapp og forfalt regnes annerledes der enn i gruppene. | patch |
+| 2 | V | Rekkefølgen på øktene i detaljen er ikke testet i e2e | low | Forhåndsverifisert: e2e har bare én økt eller økter i riktig rekkefølge. Billig å utvide testen. | patch |
+| 3 | B, E | Øktkortene får ikke `valgt` når oppgaven står i detaljen (PC) | low | Stemmer: `valgt` sendes bare til `Oppgavekort`. Direkte retting. | patch |
+| 4 | B | Forfalt vises bare med farge på øktkortet; i den flate lista finnes ingen overskrift | medium | Stemmer (WCAG 1.4.1). Nytt kort, så det bør ikke arve svakheten fra `Oppgavekort`. | patch |
+| 5 | B | Kommentaren i `oppgaveliste.tsx` sier at øktene teller i antallet også i den flate lista | low | Stemmer; den flate lista har ikke antall. | patch |
+| 6 | V, B, E | *Lagre* gir ingen melding når `leggTilØkt` gir `false` etter at skjemaet er gyldig | low | Skjer ved sperret skriving (banneret forklarer det), `nå` null (settes synkront ved oppstart) eller oppgaven fullført i en annen fane. Samme mønster som de andre kommandoene (4.6, B6). | avvist |
+| 7 | B, E | `sammenlignØkter` gir `NaN` når `createdAt` ikke kan leses | false | `createdAt` sjekkes som tidsstempel av `øktSkjema`, så ugyldige verdier kommer aldri inn i dokumentet. | avvist |
+| 8 | B | Detaljen viser rå ISO-dato når `nå` er `null` | false | `nå` settes synkront i samme effekt som `lastInn` (`components/app-tilstand.tsx`), før detaljen kan vises. | avvist |
+| 9 | B | Halvt utfylt dato eller klokkeslett (`badInput`) er ikke testet | low | Sjelden, og vanskelig å fremkalle i e2e. Feilen vises uansett ved feltet. | avvist |
+| 10 | B | Fullført oppgave med økter er ikke testet | low | Knappen mangler på fullførte oppgaver (testet uten økter); lista er den samme komponenten. | avvist |
+| 11 | B | Lenkelogikken i `Oktkort` er kopiert fra `Oppgavekort` | low | Ingen feil i dag; utskilling er en omstrukturering. | avvist |
+| 12 | B | Ingen samlet melding når flere felt har feil | low | Følger mønsteret i hendelsesskjemaet: fokus på første feil og feil ved hvert felt. | avvist |
+| 13 | E | Oppgaven fullføres mens øktskjemaet har fokus, så fokus faller til `body` | low | *Fullfør* i detaljen lukker detaljen uansett; fullføring fra en annen fane er sjelden. | avvist |
+| 14 | E | *Endre* mens øktskjemaet har innhold forkaster utkastet uten spørsmål | low | Sjelden, og utkastet er tre felt. Rettingen krever at tilstanden løftes ut av `Visning`. | avvist |
+| 15 | B | Spec `in-review` mot sprint-status `in-progress` | false | Arbeidsflyten oppdaterer sprint-status når gjennomgangen er ferdig. | avvist |
 
 ## Design Notes
 

@@ -9,11 +9,13 @@ import {
   SAMTYKKETEKST,
   SKJEMAFEIL,
   SLETT_HENDELSE,
+  ØKTER,
   endreForslagNavn,
   godtaForslagNavn,
   hendelseLåsHjelpetekst,
   kiForslagKlare,
   oppgavePåminnelse,
+  øktTittel,
 } from "@/kjerne/tekster";
 
 const EXPERIENCE_STI = fileURLToPath(
@@ -49,7 +51,7 @@ type Avvik = { sti: string; tekst: string };
  * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5).
  * De sjekkes i egne tester.
  */
-const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE"];
+const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "ØKTER"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -383,11 +385,13 @@ describe("fastsatte tekster", () => {
         "SKJEMAFEIL",
         "SLETT_ALLE_DATA_DIALOG",
         "SLETT_HENDELSE",
+        "ØKTER",
         "endreForslagNavn",
         "godtaForslagNavn",
         "hendelseLåsHjelpetekst",
         "kiForslagKlare",
         "oppgavePåminnelse",
+        "øktTittel",
       ].sort(),
     );
   });
@@ -607,6 +611,38 @@ describe("KI_BOKS (4.6)", () => {
 describe("SLETT_HENDELSE (5.5)", () => {
   it("følger mønsteret for oppgaver (besluttet i spec 5.5)", () => {
     expect(SLETT_HENDELSE).toEqual({ tittel: "Er du sikker?", tekst: "Hendelsen kan ikke gjenopprettes." });
+  });
+});
+
+describe("ØKTER og øktTittel (6.1)", () => {
+  const design = lf(readFileSync(EXPERIENCE_STI.replace(/EXPERIENCE\.md$/, "DESIGN.md"), "utf8"));
+
+  it("«+ Legg til økt» står ordrett i EXPERIENCE.md og DESIGN.md", () => {
+    expect(EXPERIENCE).toContain(`| «${ØKTER.leggTil}» | \`add-session-button\``);
+    expect(design).toContain(`| «${ØKTER.leggTil}» | \`add-session-button\``);
+  });
+
+  it("øktkortet følger malen i EXPERIENCE.md og eksemplet i DESIGN.md", () => {
+    expect(EXPERIENCE).toContain("«Økt n/N – <oppgave>»");
+    expect(design).toContain(`«${øktTittel(1, 3, "Innlevering")}»`);
+  });
+
+  it("Avbryt er den samme teksten som i dialogene", () => {
+    expect(ØKTER.avbryt).toBe("Avbryt");
+    expect(EXPERIENCE).toContain(`*${ØKTER.avbryt}*`);
+  });
+
+  it("knappene og feltene er besluttet i spec 6.1", () => {
+    expect(ØKTER).toEqual({
+      leggTil: "+ Legg til økt",
+      overskrift: "Økter",
+      skjema: "Ny økt",
+      dato: "Dato",
+      start: "Start",
+      slutt: "Slutt",
+      lagre: "Lagre",
+      avbryt: "Avbryt",
+    });
   });
 });
 
