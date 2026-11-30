@@ -40,3 +40,4 @@
 - [ ] 2026-11-30 [gjennomgang-story-4-5](985-2026-11-30-11-22-44-gjennomgang-story-4-5.md) — si fra til Sabrina at 4.5 er godkjent, og at to små rettinger er gjort i testen og i doc-kommentaren
 - [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — story 5.4 står på `review`: Sabrina må gå gjennom den
 - [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — si fra til Lena at 5.4 er bygget, så hun kan begynne på 5.6 (Kalender)
+- [ ] 2026-11-30 [story-5-5-spec](983-2026-11-30-12-18-40-story-5-5-spec.md) — implementer 5.5 i en ny økt: `/bmad-build docs/stories/spec-5-5-endre-og-slette-en-hendelse.md`
