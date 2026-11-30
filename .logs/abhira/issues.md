@@ -103,6 +103,8 @@
 - [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — få kreditt på Anthropic-kontoen (spurt faglærer; ellers minstebeløp, automatisk påfylling av) (løst 2026-11-30: faglærer: trenger ikke betale, fortsett med regelbasert løsning og mock)
 - [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — kjør det ekte kallet for 4.3 på nytt og før resultatet i spec 4.3 (løst 2026-11-30: dokumenteres som begrensning etter faglærers råd; Sabrina og Stine oppdaterer spec 4.3)
 - [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12 (løst 2026-11-30: sagt fra til gruppa, venter på svar fra faglærer)
-- [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — venter på svar fra Sabrina om KI-boksen i spec 4.6 (komponent og rad, tekstene, Godta/Endre for regelbasert) og om å sende forespørselen med til `mottaKiSvar`
+- [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — venter på svar fra Sabrina om KI-boksen i spec 4.6 (komponent og rad, tekstene, Godta/Endre for regelbasert) og om å sende forespørselen med til `mottaKiSvar` (løst 2026-11-30: spec 4.6 svarte på det meste; avgjort i spec 4.7)
 - [ ] 2026-11-30 [ustabile-e2e-tester](957-2026-11-30-12-30-30-ustabile-e2e-tester.md) — følg med på om e2e er stabil; eksport-import.spec.ts:206 ble ikke gjenskapt
 - [ ] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — følg opp at rapporten har begrensningen (KI-forslag ikke målt, regelbaserte forslag i brukertesten) og at spec 4.3 og 4.8 er oppdatert
+- [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — implementer 4.7 når 4.6 er done (spec ready-for-dev)
+- [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — si fra til Sabrina at mottaKiSvar (4.5) får parameteren kall i 4.7
