@@ -2,7 +2,7 @@
 title: 'Story 4.6: Godta og endre KI-forslag'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'done'
 baseline_commit: '751bd7e730308576244b6b568e78dd742c859395'
 route: 'dispatch'
 story_key: '4-6-godta-og-endre-ki-forslag'
@@ -89,6 +89,37 @@ context:
 - Given en oppgave lagres med KI på og mock `treg-10s`, when hun trykker «Lagre», then står oppgaven i lista innen 1 sekund og detaljen viser skeletonen (FR-2, NFR-5).
 - Given forslagene kommer, when detaljen er åpen, then annonseres «3 KI-forslag klare», og boksen har tekst bare i `text-primary` eller `accent-ink`, med axe uten brudd.
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npm run test:e2e`, when de kjøres, then går de uten feil.
+
+### Review Findings
+
+Kodegjennomgang 2026-11-30 av Stine (`bmad-code-review` med Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V) og Acceptance Auditor (A)) mot commit `e27eaca` (diff `4120fdf..e27eaca`, uten 5.4/5.5 som kom inn mellom baseline og commit). Ingen akseptkriterier er brutt i koden, og ingen funn er kritiske.
+
+- [x] [Review][Decision] **1 s-kravet er ikke målt på mobil (V3+A1+B8)** — Akseptkriterium 1 sier at oppgaven står i lista innen 1 s. På mobil gir `tests/e2e/ki-forslag.spec.ts:997` kortet 5 s, og Implementation Notes sier at det bør måles mot `next build` i gjennomgangen. Avviket er ikke ført noe sted, så det kan bli borte når 4.6 settes til `done`. Valg: måle mot `next build` nå, eller godta avviket og føre det i `deferred-work.md`.
+  - Besluttet av Stine: målt nå. Midlertidig konfig med `next build` + `next start` (KI_MOCK virker ikke i produksjon, så KI-kallet ble holdt igjen med `page.route` i stedet for `treg-10s`), og testen strammet til 1 s også på mobil: 10/10 grønne (5 mobil, 5 PC). Akseptkriterium 1 holder i produksjonsbygget. 5 s på mobil i testen skyldes `next dev` og beholdes. Ingen kodeendring.
+- [x] [Review][Patch] **Test: `aria-live` nullstilles og annonserer på nytt ved ny overgang fra skeleton til rader (V1)** [tests/e2e/ki-forslag.spec.ts] — Rettingen B1+E1+E2 fra gjennomgang 1 er ikke testet. Går koden tilbake til å aldri tømme meldingen, feiler ingen test. Legg til: Endre teksten og Lagre med `holdKi`, live-regionen er `""` under skeletonen, og «N KI-forslag klare» igjen etter `slipp()`.
+- [x] [Review][Patch] **Test: Lagre som feiler valideringen fra *Endre* på en rad lar forslaget stå (V2+B7)** [tests/e2e/ki-forslag.spec.ts] — Flyttes `besvarForslag` foran `valider()`, mister hun forslaget ved en mislykket Lagre uten at noen test feiler (beslutning 1A).
+- [x] [Review][Patch] **Fokus etter *Godta* går til første *Godta*, ikke neste (B1+E5)** [components/ki-boks.tsx:47-53] — `flyttFokus` velger første `[data-ki-godta]`. Godtar hun prioritetsraden, hopper fokus tilbake til etikett, mens Implementation Notes sier «neste *Godta*». Fokuser knappen som tok radens plass (samme indeks, ellers den siste), og test med midterste rad.
+- [x] [Review][Patch] **«N KI-forslag klare» blir stående i live-regionen etter at radene er besvart (E1)** [components/ki-boks.tsx:39-61] — Meldingen tømmes bare når skeletonen kommer. Etter *Godta alle* er boksen borte, men den skjulte teksten «3 KI-forslag klare» kan fortsatt leses med skjermleseren. Tøm meldingen etter et vellykket svar.
+
+Alle fire patch-funnene er rettet av Stine 2026-11-30. `etterSvar(indeks)` i `components/ki-boks.tsx` tømmer meldingen og gir fokus til *Godta* på samme plass (ellers den siste). Nye e2e i `tests/e2e/ki-forslag.spec.ts`: «Godta på midterste rad …», «ny overgang fra skeleton til rader …», et steg med mislykket Lagre i Endre-testen og en sjekk av tom live-region etter *Godta alle*. Testene for fokus og live-regionen feiler uten rettingen. Verifisering: `npm test` 906 grønne, lint og typecheck uten feil, e2e for `ki-forslag` og `oppgavedetalj` 64 grønne og 5 hoppet over med vilje. 4.6 er godkjent.
+
+**Avvist (16), kort:**
+- **A2** *Godta* bruker `text-on-pastel`, ikke `text-primary`/`accent-ink` — low: samme vurdering som E7 i gjennomgang 1. Knappen følger `button-primary`, og axe går uten brudd i lys og mørk modus.
+- **A3** Godtatt sammendrag vises med ✦ — allerede utsatt som B3 i `deferred-work.md` (fantes før 4.6).
+- **A4+B2** Kortet har prikk mens detaljen viser skeleton (gamle forslag + nytt kall) — low: varer bare til svaret kommer, og begge deler stemmer (forslagene er ubesvarte, et nytt kall venter). Matrisen sier ikke noe om tilfellet.
+- **A5** Akseptkriterium 2 er ikke testet som ett scenario — low: annonsering, farger og axe er testet hver for seg. V1-testen dekker overgangen.
+- **A6** Kommandoene i butikken sjekker ikke `kanSendes` — avvist før som B8+E4. Ingen vei i appen når hit.
+- **E2+B3** Forslag som kommer mens Endre-skjemaet er åpent, annonseres ikke — low: kallet starter når Lagre lukker skjemaet, så boksen er montert med skeletonen før svaret kommer. Bare hvis hun åpner Endre på nytt mens kallet venter. Rettingen krever at live-regionen flyttes ut av `Visning`.
+- **E3** Lagre med 🔒 slått på fra *Endre* fjerner forslaget — false: beslutning 1A sier at forslaget for feltet fjernes ved Lagre. «`forslag` blir liggende» gjelder synligheten med KI av eller 🔒, ikke et felt hun har besvart.
+- **E4** Testene har `tekstversjon: 1` hardkodet — low: samme mønster i hele testsettet (`fikstur.ts`, `ki-trigger.test.ts`, `utdrag.test.ts`). En ny samtykkeversjon må oppdatere alle uansett.
+- **B4** Ingen bekreftelse for skjermleser etter *Godta* — low: står ikke i specen. Fokus flyttes, og verdien står i detaljen.
+- **B5** Endre-skjemaet viser ikke det foreslåtte — beslutning 1A (Sabrina): skjemaet åpnes med nåværende verdi.
+- **B6** En rad der forslaget er lik nåverdien, må fortsatt besvares — low: *Godta* virker og er ufarlig. Sjeldent.
+- **B7b** Ingen test av Endre med endret tekst som starter et nytt kall — low: begrunnelsen i B4+E5 holder ved lesing av koden (skeletonen skjuler radene mens kallet venter).
+- **B9** ✦ leses opp av skjermleseren — low: rettingen krever at tekstene i `KI_BOKS` deles opp, og de er testet mot EXPERIENCE.md.
+- **B10** Langt tilgjengelig navn på *Godta* for sammendrag — specen gir mønsteret «Godta foreslått etikett: Skole».
+- **B11** Ikke-null-påstander i `besvarFelt` — ingen konkret skade. Filteret over gjør dem trygge, og feltene er låst av skjemaet.
+- **B12** DESIGN.md-stien i `tekster.test.ts` er avledet fra EXPERIENCE.md — low: filene ligger i samme mappe. Flyttes de, feiler testen tydelig.
 
 ## Implementation Notes
 

@@ -16,8 +16,8 @@ import { butikk, useButikk } from "@/lib/store";
  * kjernen, så med KI av eller 🔒 vises ingenting.
  *
  * Live-regionen står alltid i DOM-en, så «N KI-forslag klare» leses opp når
- * skeletonen blir til en boks mens detaljen er åpen. Etter *Godta* får neste
- * *Godta*-knapp fokus, eller `vedTom` når boksen er borte.
+ * skeletonen blir til en boks mens detaljen er åpen, og tømmes etter et svar.
+ * Etter *Godta* får neste *Godta*-knapp fokus, eller `vedTom` når boksen er borte.
  */
 export function KiBoks({
   oppgave,
@@ -43,21 +43,26 @@ export function KiBoks({
     settMelding(!skeleton && rader.length > 0 ? annonsering(rader.length) : "");
   }
 
-  /** Etter et svar: fokus på første *Godta* som står igjen, ellers `vedTom`. */
-  function flyttFokus() {
+  /**
+   * Etter et svar: tømmer meldingen og gir fokus til *Godta* på raden som tok
+   * plassen til den besvarte (neste rad), eller den siste. Uten rader `vedTom`.
+   */
+  function etterSvar(indeks: number) {
+    settMelding("");
     requestAnimationFrame(() => {
-      const neste = boks.current?.querySelector<HTMLElement>("[data-ki-godta]");
+      const knapper = boks.current?.querySelectorAll<HTMLElement>("[data-ki-godta]") ?? [];
+      const neste = knapper[Math.min(indeks, knapper.length - 1)];
       if (neste) neste.focus();
       else vedTom();
     });
   }
 
-  function godta(felt: Feltnavn) {
-    if (butikk.getState().godtaForslag(oppgave.id, felt)) flyttFokus();
+  function godta(felt: Feltnavn, indeks: number) {
+    if (butikk.getState().godtaForslag(oppgave.id, felt)) etterSvar(indeks);
   }
 
   function godtaAlle() {
-    if (butikk.getState().godtaAlleForslag(oppgave.id)) flyttFokus();
+    if (butikk.getState().godtaAlleForslag(oppgave.id)) etterSvar(0);
   }
 
   return (
@@ -88,7 +93,7 @@ export function KiBoks({
               </button>
             </div>
             <ul className="mt-2 flex flex-col">
-              {rader.map((rad) => (
+              {rader.map((rad, indeks) => (
                 <li
                   key={rad.felt}
                   data-ki-rad={rad.felt}
@@ -100,7 +105,7 @@ export function KiBoks({
                       type="button"
                       data-ki-godta
                       aria-label={godtaForslagNavn(rad.felt, rad.verdi)}
-                      onClick={() => godta(rad.felt)}
+                      onClick={() => godta(rad.felt, indeks)}
                       className={PRIMÆR_LITEN}
                     >
                       {KI_BOKS.godta}

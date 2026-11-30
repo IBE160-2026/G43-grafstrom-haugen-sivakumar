@@ -184,6 +184,8 @@ test("forslagene kommer mens detaljen er åpen: «3 KI-forslag klare», boks og 
 
   await knapp(page, "Godta alle").click();
   await expect(boks(page)).toHaveCount(0);
+  // Meldingen blir ikke stående i live-regionen når boksen er borte.
+  await expect(detalj(page).locator("[aria-live=polite]")).toHaveText("");
   await expect(verdi(page, "Prioritet")).toHaveText(PRIORITET);
   await expect(verdi(page, "Sammendrag")).toHaveText(`✦ ${SAMMENDRAG}`);
   await expect(detaljtittel(page)).toBeFocused();
@@ -212,6 +214,17 @@ test("Endre: forkastet lar forslaget stå; lagret fjerner bare den raden; «(nå
   await expect(rader(page)).toHaveCount(3);
   expect((await lagrede(page))[0].forslag).toEqual(FORSLAG);
 
+  // Lagre som feiler valideringen, lar forslaget stå (beslutning 1A).
+  await knapp(page, "Endre foreslått prioritet").click();
+  await tekstfelt(page).fill("");
+  await knapp(page, "Lagre").click();
+  await expect(tekstfelt(page)).toHaveAttribute("aria-invalid", "true");
+  await knapp(page, "Tilbake").click();
+  await page.getByRole("dialog", { name: "Forkaste endringene?" }).getByRole("button", { name: "Forkast" }).click();
+  await expect(detaljtittel(page)).toHaveText("Les kapittel 3");
+  await expect(rader(page)).toHaveCount(3);
+  expect((await lagrede(page))[0].forslag).toEqual(FORSLAG);
+
   await knapp(page, "Endre foreslått prioritet").click();
   await knapp(page, "Lagre").click();
   await expect(detaljtittel(page)).toHaveText("Les kapittel 3");
@@ -229,6 +242,48 @@ test("Endre: forkastet lar forslaget stå; lagret fjerner bare den raden; «(nå
   await knapp(page, "Lagre").click();
   await expect(verdi(page, "Sammendrag")).toHaveText("✦ Mitt eget");
   await expect(rader(page)).toHaveCount(1);
+});
+
+test("Godta på midterste rad: fokus til neste Godta, og på siste rad til den som står igjen", async ({ page }) => {
+  await start(page, [oppgave()]);
+  await åpne(page, "Les kapittel 3");
+  await knapp(page, `Godta foreslått prioritet: ${PRIORITET}`).click();
+  await expect(rader(page)).toHaveCount(2);
+  await expect(knapp(page, `Godta foreslått sammendrag: ${SAMMENDRAG}`)).toBeFocused();
+  await knapp(page, `Godta foreslått sammendrag: ${SAMMENDRAG}`).click();
+  await expect(rader(page)).toHaveCount(1);
+  await expect(knapp(page, `Godta foreslått etikett: ${ETIKETT}`)).toBeFocused();
+});
+
+test("ny overgang fra skeleton til rader: live-regionen tømmes og annonserer på nytt", async ({ page }) => {
+  // Holder hvert kall til `/api/ki` til testen slipper det.
+  const ventende: (() => void)[] = [];
+  await page.route("**/api/ki", async (route) => {
+    await new Promise<void>((r) => ventende.push(r));
+    await route.continue();
+  });
+  const slippNeste = async () => {
+    await expect.poll(() => ventende.length, VENT).toBe(1);
+    ventende.shift()!();
+  };
+  await start(page);
+  await nyOppgave(page, "Les kapittel 3");
+  await åpne(page, "Les kapittel 3");
+  const live = detalj(page).locator("[aria-live=polite]");
+  await expect(skeleton(page)).toBeVisible();
+  await slippNeste();
+  await expect(boks(page)).toBeVisible(VENT);
+  await expect(live).toHaveText("3 KI-forslag klare");
+
+  // Endret tekst gir et nytt kall (4.5): skeletonen kommer, og meldingen tømmes.
+  await knapp(page, "Endre").click();
+  await tekstfelt(page).fill("Les kapittel 4");
+  await knapp(page, "Lagre").click();
+  await expect(skeleton(page)).toBeVisible();
+  await expect(live).toHaveText("");
+  await slippNeste();
+  await expect(boks(page)).toBeVisible(VENT);
+  await expect(live).toHaveText("3 KI-forslag klare");
 });
 
 test("Endre foreslått etikett: fokus på første etikett, eller på den valgte", async ({ page }) => {
