@@ -6,6 +6,8 @@
 
 Studenten planlegger når hun skal jobbe med en oppgave. Hun legger inn økter selv eller godtar øktforslag fra KI, som legges utenom hendelsene (vakter, kamper, nattevakter). Hun huker av økter og ser dem i smartlistene og i Kalender. Øktene følger oppgaven når den fullføres, gjenopprettes eller slettes. Epicen avsluttes med en brukertest av planleggingen (hendelse + godta økt). Den er skive 3, som kuttes først, og Bør-storyene 6.8 og 6.9 kuttes før resten. Appen skal virke fullt ut uten KI: «+ Legg til økt» er alltid tilgjengelig.
 
+**KI-situasjonen nå (2026-11-30):** Faglærer har sagt at gruppa ikke skal betale for kall til Anthropic-API-et. Appen kjører derfor med den regelbaserte reserven og mock-svar, og reserven gir aldri øktforslag. I praksis får studenten bare økter hun legger inn selv. Gruppa diskuterer om KI-storyene for økter (6.5, 6.6, 6.9) skal kuttes eller skrives om. De manuelle øktene (6.1–6.3) berøres ikke.
+
 ## Stories
 
 - Story 6.1: Legge til en økt selv
@@ -29,7 +31,7 @@ Studenten planlegger når hun skal jobbe med en oppgave. Hun legger inn økter s
 - **Når KI ikke brukes:** Når KI er av, studenten har sagt nei til KI eller oppgaven har 🔒, vises ingen øktforslag og ingen «Foreslå ny tid», bare «+ Legg til økt» og *Endre tid*. Godtatte økter på 🔒-oppgaver kan likevel sendes som «opptatt».
 - **Merker (Bør):** «⚠ Kolliderer med <tittel>» og «⚠ Etter fristen» i varselfarge med *Endre tid*. De står så lenge tilstanden varer. Uten frist får ingen økt «Etter fristen», og to økter som overlapper hverandre, gir ikke merke. Appen endrer aldri en godtatt økt selv.
 - **Foreslå ny tid (Bør):** eget KI-kall som gir én ny tid innenfor grensene. Svarer ikke KI: «KI svarte ikke. Flytt økta selv med Endre tid.»
-- **Suksesskriterier:** Alle øktforslag i planleggingscasene holder grensene, og hver case får minst én økt (sjekkes med regler, med ekte nøkkel). Brukertest: minst 4 av 5 legger inn en hendelse og godtar en økt uten hjelp innen 5 minutter. Testbrukerne bruker fiktive data.
+- **Suksesskriterier:** Alle øktforslag i planleggingscasene holder grensene, og hver case får minst én økt. Kriteriet forutsetter et måleskript fra 4.8 og en ekte nøkkel, men 4.8 lager ikke noe skript, og det gjøres ingen betalte kall. Kriteriet må skrives om eller dokumenteres som begrensning når 6.5 spesifiseres (ført i `deferred-work.md`). Med mock-svar kan grensene likevel sjekkes med Vitest. Brukertest: minst 4 av 5 legger inn en hendelse og godtar en økt uten hjelp innen 5 minutter. Testbrukerne bruker fiktive data.
 - Norsk, WCAG 2.1 AA, farge aldri eneste signal (merker har ⚠ og tekst), og fastsatte tekster brukes ordrett.
 
 ## Technical Decisions
@@ -58,6 +60,12 @@ Studenten planlegger når hun skal jobbe med en oppgave. Hun legger inn økter s
 
 - 6.1 → 5.6 (Kalender). 6.2 → 6.1. 6.3 → 6.2, og bygger på avhuking, Arkiv og sletting fra Epic 2 (2.2–2.4).
 - 6.4 → 5.2 (hendelsesregler, «+1 dag») og bruker mock-svarene fra 5.1.
-- 6.5 → 6.4, 4.7 og 5.1. Den utvider `ki-trigger`, kontrakt, serverkontroll og reserve fra Epic 4 og kjører måleskriptet fra 4.8 med planleggingscasene. Epic 4 er ikke bygget ennå, så KI-sporet (6.5, 6.6, 6.9) venter på den.
+- 6.5 → 6.4, 4.7 og 5.1 (alle done). Den utvider `ki-trigger`, kontrakt, serverkontroll og reserve fra Epic 4. Måleskriptet fra 4.8 finnes ikke (se suksesskriteriet).
 - 6.6 → 6.5 og 6.1, og utvider KI-boksen og *Godta alle* fra 4.6. 6.7 → 6.6 og utvider testmanuset fra 4.9. 6.8 (Bør) → 6.6. 6.9 (Bør) → 6.8.
+- 6.1 venter på 5.6 (Kalender, Lena, backlog), som venter på 5.4 og 2.5.
 - 🔒 på oppgaver, `kiErPå` og bryteren «Send hendelsestitler til KI» kommer fra Epic 3 og 5.3.
+
+## Status og ansvar
+
+- 6.4 er done. 6.1–6.3: Abhira, backlog. 6.5, 6.6 og 6.9 (Bør): Sabrina, backlog, og kan bli kuttet eller skrevet om (se Goal). 6.7: Stine har ansvaret, alle deltar. 6.8 (Bør): Lena. Oppdatert status står i `sprint-status.yaml`.
+- Før 6.6: les merknad a under Gjennomgang i specen for 6.4.
