@@ -49,23 +49,23 @@ Studenten planlegger når hun skal jobbe med en oppgave. Hun legger inn økter s
 ## UX & Interaction Patterns
 
 - **Øktkort** (`session-card`): «Økt n/N – <oppgave>» med tid og avkrysningsring. Avhuket økt får strek over. Trykk åpner oppgavedetaljen. I detaljen har hver økt en «…»-meny med *Endre tid* og *Slett*. *Slett* gir dialogen «Slette økta? Det kan ikke angres.».
-- **«+ Legg til økt»** (`add-session-button`) står alltid i oppgavedetaljen og åpner valg av dag og tid. *Endre tid* bruker samme valg.
+- **«+ Legg til økt»** (`add-session-button`) står alltid i oppgavedetaljen og åpner et lite skjema for dag og tid i selve detaljen (`components/oktskjema.tsx`, fra 6.1). *Endre tid* i 6.2 gjenbruker samme skjema.
 - **Foreslått økt-rad** (`suggested-session-row`) står i KI-boksen under «✦ Foreslåtte økter» med dag og tid, for eksempel «Man 08:00–10:00», og *Godta* / *Endre*. *Godta alle* godtar også øktene.
-- **Kalender:** bare godtatte økter, som hul ring på mobil og med klokkeslett på PC. Skjermlesertekst per dag teller økter («…, 1 økt, …»).
+- **Kalender:** bare godtatte økter, som hul ring på mobil og med klokkeslett på PC. Skjermlesertekst per dag teller økter («…, 1 økt, …»). Ikke bygd ennå: 6.1 flyttet visningen ut, og 5.6 tar ikke med økter. Den bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`.
 - **Dialoger:** fokusfelle, Esc = *Avbryt*, *Avbryt* har standardfokus ved sletting, og fokus går tilbake. Sletting av oppgave med økter: «Oppgaven og n økter slettes. Det kan ikke angres.».
 - **Øktvarsel (Bør)** (`session-warning`): ⚠ og tekst i varselfarge, *Endre tid* og *Foreslå ny tid* bare når KI er på og oppgaven ikke har 🔒.
 - Det finnes ingen fremdriftsstrek for økter.
 
 ## Cross-Story Dependencies
 
-- 6.1 → 5.6 (Kalender). 6.2 → 6.1. 6.3 → 6.2, og bygger på avhuking, Arkiv og sletting fra Epic 2 (2.2–2.4).
+- 6.1 venter ikke lenger på 5.6. 6.2 → 6.1 (gjenbruker øktkort og øktskjema). 6.3 → 6.2, og bygger på avhuking, Arkiv og sletting fra Epic 2 (2.2–2.4).
 - 6.4 → 5.2 (hendelsesregler, «+1 dag») og bruker mock-svarene fra 5.1.
 - 6.5 → 6.4, 4.7 og 5.1 (alle done). Den utvider `ki-trigger`, kontrakt, serverkontroll og reserve fra Epic 4. Måleskriptet fra 4.8 finnes ikke (se suksesskriteriet).
 - 6.6 → 6.5 og 6.1, og utvider KI-boksen og *Godta alle* fra 4.6. 6.7 → 6.6 og utvider testmanuset fra 4.9. 6.8 (Bør) → 6.6. 6.9 (Bør) → 6.8.
-- 6.1 venter på 5.6 (Kalender, Lena, backlog), som venter på 5.4 og 2.5.
+- Kalender-visningen av økter → 5.6 (Kalender, Lena, ready-for-dev, implementeres når 5.4 er done). Tas med i 6.2 hvis 5.6 er done da, ellers som egen liten story.
 - 🔒 på oppgaver, `kiErPå` og bryteren «Send hendelsestitler til KI» kommer fra Epic 3 og 5.3.
 
 ## Status og ansvar
 
-- 6.4 er done. 6.1–6.3: Abhira, backlog. 6.5, 6.6 og 6.9 (Bør): Sabrina, backlog, og kan bli kuttet eller skrevet om (se Goal). 6.7: Stine har ansvaret, alle deltar. 6.8 (Bør): Lena. Oppdatert status står i `sprint-status.yaml`.
+- 6.4 er done. 6.1: Abhira, review (Lena går gjennom). 6.2 og 6.3: Abhira, backlog. 6.5, 6.6 og 6.9 (Bør): Sabrina, backlog, og kan bli kuttet eller skrevet om (se Goal). 6.7: Stine har ansvaret, alle deltar. 6.8 (Bør): Lena. Oppdatert status står i `sprint-status.yaml`.
 - Før 6.6: les merknad a under Gjennomgang i specen for 6.4.
