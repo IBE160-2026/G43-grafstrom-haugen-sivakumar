@@ -18,7 +18,7 @@
 - [x] 2026-11-28 [sabrinas-merknader-2-1-5-1-5-2-6-4](993-2026-11-28-16-36-40-sabrinas-merknader-2-1-5-1-5-2-6-4.md) — avtal med Sabrina om `reserve()` skal filtrere `forkastet` mot `ønsker.felt`, eller om kontrakten i 4.1 skal garantere det (2.1 merknad 3a), og legg til en test for «bare økter × `ok`» (løst 2026-11-28: spec 4.1 velger `passerForespørsel` i kontrakten, så `forkastet` aldri har felt kallet ikke ba om)
 - [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — implementer story 2.5 i en ny økt: `/bmad-build docs/stories/spec-2-5-filtrere-og-sortere.md` (løst 2026-11-28)
 - [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — si fra til Sabrina at 3.1 er godkjent, så 4.1 kan implementeres (løst 2026-11-28)
-- [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — story 2.5 står på `review`: gruppa må gjennomgå og godkjenne den
+- [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — story 2.5 står på `review`: gruppa må gjennomgå og godkjenne den (løst 2026-11-30: 2.5 er godkjent av Lena og `done`)
 - [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — e2e for lukkeveier i filterarket/sorteringsmenyen utover Esc og fokus etter «Fjern filter» (utsatt i deferred-work.md)
 - [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — `oppstart.spec.ts` «Flyt 3 med nei og Hopp over» er trolig ustabil på mobil (feilet én gang, 3/3 ved ny kjøring)
 - [x] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — implementer story 1.6 i en ny økt: `/bmad-build docs/stories/spec-1-6-opprette-en-oppgave.md` (løst 2026-11-28)
@@ -32,7 +32,7 @@
 - [ ] 2026-11-29 [gjennomgang-story-4-4](988-2026-11-29-20-35-47-gjennomgang-story-4-4.md) — nevn for gruppa at spec-status bør stå til gjennomgangen er ferdig (4.4 sto som `done` mens sprint-status sa `review`)
 - [ ] 2026-11-29 [gjennomgang-story-4-4](988-2026-11-29-20-35-47-gjennomgang-story-4-4.md) — 4.3 (står på `review`): bekreft at `modellsvarSkjema` virker med `zodOutputFormat` (begge nøklene, ingen `null`), se deferred-work.md
 - [ ] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Sabrina at 4.3 er satt til `in-progress`, og at testen for eksplisitt og trimmet nøkkel står i spec-en
-- [ ] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Lena at det ekte nøkkel-kallet for 4.3 må kjøres og føres i spec-en (kan gjøres med 4.8)
+- [x] 2026-11-29 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Lena at det ekte nøkkel-kallet for 4.3 må kjøres og føres i spec-en (kan gjøres med 4.8) (løst 2026-11-30: utgått, Abhira tar kallet med ekte nøkkel etter endringen i fordelingen 2026-11-29)
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — story 5.3 står på `review`: gruppa må gå gjennom og godkjenne den
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — avklar hjelpenavnet «Hva vil du legge inn?» på velgeren i Ny (står ikke i EXPERIENCE.md eller `kjerne/tekster.ts`)
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — før «Skriv inn et klokkeslett» inn i EXPERIENCE.md, og endre testen i `tekster.test.ts`
