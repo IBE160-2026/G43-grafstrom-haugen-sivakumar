@@ -46,3 +46,5 @@
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — dobbel Esc eller dobbeltklikk på Tilbake kan kalle `router.back()` to ganger i `lukkDetalj`. Prøv i nettleseren (utsatt i deferred-work.md)
 - [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — 5.3 er rettet etter gjennomgangen og står på `review`: Sabrina må gå gjennom rettingene
 - [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
+- [ ] 2026-11-30 [gjennomgang-story-4-6](981-2026-11-30-13-52-08-gjennomgang-story-4-6.md) — si fra til Sabrina at 4.6 er godkjent, og hva som ble endret i `ki-boks.tsx` og testene
+- [ ] 2026-11-30 [gjennomgang-story-4-6](981-2026-11-30-13-52-08-gjennomgang-story-4-6.md) — si fra til Abhira at 4.6 er `done`, så hun kan starte på 4.7
