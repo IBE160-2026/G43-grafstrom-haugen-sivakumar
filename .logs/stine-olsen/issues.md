@@ -42,9 +42,11 @@
 - [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — si fra til Lena at 5.4 er bygget, så hun kan begynne på 5.6 (Kalender)
 - [x] 2026-11-30 [story-5-5-spec](983-2026-11-30-12-18-40-story-5-5-spec.md) — implementer 5.5 i en ny økt: `/bmad-build docs/stories/spec-5-5-endre-og-slette-en-hendelse.md` (løst 2026-11-30: commit 2bf90f3)
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — story 5.5 står på `review`: Sabrina må gå gjennom den
-- [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — 5.7: bestem hva Endre og Slett gjør med hendelser i en serie (utsatt i deferred-work.md)
+- [x] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — 5.7: bestem hva Endre og Slett gjør med hendelser i en serie (utsatt i deferred-work.md) (løst 2026-11-30: avgjort i spec-5-7)
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — dobbel Esc eller dobbeltklikk på Tilbake kan kalle `router.back()` to ganger i `lukkDetalj`. Prøv i nettleseren (utsatt i deferred-work.md)
 - [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — 5.3 er rettet etter gjennomgangen og står på `review`: Sabrina må gå gjennom rettingene
 - [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
 - [ ] 2026-11-30 [gjennomgang-story-4-6](981-2026-11-30-13-52-08-gjennomgang-story-4-6.md) — si fra til Sabrina at 4.6 er godkjent, og hva som ble endret i `ki-boks.tsx` og testene
 - [ ] 2026-11-30 [gjennomgang-story-4-6](981-2026-11-30-13-52-08-gjennomgang-story-4-6.md) — si fra til Abhira at 4.6 er `done`, så hun kan starte på 4.7
+- [ ] 2026-11-30 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — implementer 5.7 i en ny økt når 5.5 er godkjent: `/bmad-build docs/stories/spec-5-7-gjentakende-hendelser.md`
+- [ ] 2026-11-30 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — de nye tekstene i 5.7 (dialoger, «Til og med», feiltekstene for sluttdato) står ikke i EXPERIENCE.md: gi beskjed til gruppa, og før dem eventuelt inn
