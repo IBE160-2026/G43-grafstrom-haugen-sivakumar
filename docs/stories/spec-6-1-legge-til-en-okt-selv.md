@@ -98,7 +98,7 @@ context:
 - **Endret test:** `tests/e2e/oppgavedetalj.spec.ts` lister knappene i detaljen og har nå «+ Legg til økt» til slutt.
 - **Etter gjennomgangen:** øktkortet har `valgt` (kant og `aria-current`) og skjult tekst «(Forfalt)»; nye e2e for den flate lista og rekkefølgen i detaljen.
 - **Verifisering 2026-11-30:** `npm test` 968 grønne, lint og typecheck uten feil. Hel e2e før rettingene: 698 grønne, 4 feil på tidsavbrudd i `hendelsesdetalj` og `innstillinger` under tung last (27,7 min); de to filene ga 89 grønne ved ny kjøring. Etter rettingene: e2e for økter, oppgaveliste, filter, oppgavedetalj og dagens hendelser 134 grønne.
-- **Ikke gjort:** Kalendervisningen (beslutning 1).
+- **Ikke gjort:** Kalendervisningen (beslutning 1). Spec 5.6 (Lena, 2026-11-30) tar den uttrykkelig ikke med, så den bygges som oppfølging etter 5.6, helst i 6.2 (Abhira), ellers som egen liten story.
 
 ## Spec Change Log
 
