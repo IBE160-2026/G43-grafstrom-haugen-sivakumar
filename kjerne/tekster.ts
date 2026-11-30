@@ -215,7 +215,36 @@ export const ØKTER = {
   slutt: "Slutt",
   lagre: "Lagre",
   avbryt: AVBRYT,
+  /** Valgene i «…»-menyen på en økt i detaljen (6.2), ordrett i EXPERIENCE.md. */
+  endreTid: "Endre tid",
+  slett: "Slett",
+  /** Navnet på skjemaet når *Endre tid* er åpent (6.2). */
+  endreSkjema: "Endre økt",
+  /** Bare for skjermlesere etter en avhuket økt i detaljen, der streken er eneste tegn (6.2). */
+  avhuket: "(huket av)",
 } as const;
+
+/**
+ * Slettedialogen for en økt (6.2). Tittel og tekst gir til sammen
+ * «Slette økta? Det kan ikke angres.» (EXPERIENCE.md, livsløp rad 6).
+ */
+export const SLETT_ØKT = {
+  tittel: "Slette økta?",
+  tekst: "Det kan ikke angres.",
+} as const;
+
+/** Navnet på «…»-menyen på en økt i detaljen (6.2), for eksempel «Mer for Økt 1/3 – Innlevering». */
+export function øktMenyNavn(nummer: number, av: number, oppgave: string): string {
+  return `Mer for ${øktTittel(nummer, av, oppgave)}`;
+}
+
+/**
+ * Navnet på ringen på øktkortet (6.2). Ringen er en bryter: «Huk av: …»
+ * når økta ikke er huket av, ellers «Angre avhuking: …».
+ */
+export function øktRingNavn(nummer: number, av: number, oppgave: string, avhuket: boolean): string {
+  return `${avhuket ? "Angre avhuking" : "Huk av"}: ${øktTittel(nummer, av, oppgave)}`;
+}
 
 /** Tittelen på øktkortet (`session-card`), for eksempel «Økt 1/3 – Innlevering». */
 export function øktTittel(nummer: number, av: number, oppgave: string): string {

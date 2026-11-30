@@ -151,7 +151,7 @@ export function Oppgaver({
     if (ny || detaljId !== null || hendelseDetaljId !== null) return;
     if (!før.ny && før.detaljId === null && før.hendelseDetaljId === null) return;
     // Avhukingen i lista har alt flyttet fokus til ringen på neste kort.
-    if (document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-ring-id]")) return;
+    if (document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-ring-id], [data-okt-ring]")) return;
     if (før.detaljId !== null) {
       const kort = document.querySelector<HTMLElement>(`a[data-oppgave-id="${CSS.escape(før.detaljId)}"]`);
       kort?.focus();

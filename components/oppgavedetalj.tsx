@@ -4,15 +4,18 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { HakeIkon, LåsIkon, PilVenstreIkon } from "@/components/ikoner";
 import { KiBoks } from "@/components/ki-boks";
+import { fokuser } from "@/components/fokus";
+import { Meny } from "@/components/meny";
 import { Oktskjema } from "@/components/oktskjema";
 import { EndreOppgaveskjema, FARE, PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
 import { visTid } from "@/kjerne/hendelser";
 import { oppgavensØkter } from "@/kjerne/okt-liste";
+import { utkastFraØkt } from "@/kjerne/okt-utkast";
 import { antallØkter, slettebekreftelse } from "@/kjerne/oppgave";
 import type { Feltnavn } from "@/kjerne/reserve";
 import type { Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
-import { ØKTER } from "@/kjerne/tekster";
+import { SLETT_ØKT, ØKTER, øktMenyNavn } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 /**
@@ -193,23 +196,50 @@ function Visning({
  * «+ Legg til økt» (`add-session-button`) under dem på alle aktive oppgaver,
  * også med KI av og 🔒 (FR-51, FR-38). Knappen åpner skjemaet for dag og tid
  * rett under øktene; *Lagre* og *Avbryt* lukker det, og fokus går tilbake
- * til knappen. *Endre tid*, *Slett* og avhuking kommer i 6.2.
+ * til knappen.
+ *
+ * 6.2: på en aktiv oppgave har hver økt en «…»-meny med *Endre tid* og
+ * *Slett* (FR-64). *Endre tid* åpner det samme skjemaet på raden, fylt ut
+ * med øktas tid; *Lagre* og *Avbryt* gir fokus tilbake til «…»-knappen.
+ * *Slett* bekreftes i slettedialogen, og fokus går så til neste økt, ellers
+ * til «+ Legg til økt». Bare ett skjema står åpent om gangen. En avhuket økt
+ * har strek over. n/N regnes av kjernen og lagres ikke.
  */
 function Oktliste({ oppgave }: { oppgave: Oppgave }) {
   const nå = useButikk((s) => s.nå);
   const alle = useButikk((s) => s.dokument?.økter ?? null);
   const økter = useMemo(() => (alle ? oppgavensØkter(alle, oppgave.id) : []), [alle, oppgave.id]);
-  const [skjemaÅpent, settSkjemaÅpent] = useState(false);
+  /** `"ny"`: «+ Legg til økt» er åpent. En øktid: *Endre tid* på den økta. */
+  const [skjema, settSkjema] = useState<string | null>(null);
+  /** Økta som står i slettedialogen. */
+  const [sletter, settSletter] = useState<string | null>(null);
   const knapp = useRef<HTMLButtonElement>(null);
+  const liste = useRef<HTMLUListElement>(null);
   const overskrift = useId();
   const aktiv = oppgave.fullført === null;
 
   if (!aktiv && økter.length === 0) return null;
 
-  function lukk() {
-    settSkjemaÅpent(false);
+  /** «…»-knappen til økta `id`, når den står. */
+  const menyknapp = (id: string) =>
+    liste.current?.querySelector<HTMLElement>(`[data-okt-meny="${CSS.escape(id)}"]`) ?? null;
+
+  function lukk(fokus: string | null) {
+    settSkjema(null);
     // Knappen står igjen etter neste rendering.
-    requestAnimationFrame(() => knapp.current?.focus());
+    requestAnimationFrame(() => {
+      if (fokus === null || !fokuser(menyknapp(fokus))) knapp.current?.focus();
+    });
+  }
+
+  function slett(id: string) {
+    const i = økter.findIndex((ø) => ø.id === id);
+    const neste = i >= 0 ? (økter[i + 1]?.id ?? null) : null;
+    // Ved sperret skriving står fokus igjen på «…»-knappen.
+    if (!butikk.getState().slettØkt(id)) return;
+    requestAnimationFrame(() => {
+      if (neste === null || !fokuser(menyknapp(neste))) knapp.current?.focus();
+    });
   }
 
   return (
@@ -218,34 +248,74 @@ function Oktliste({ oppgave }: { oppgave: Oppgave }) {
         {ØKTER.overskrift}
       </h2>
       {økter.length > 0 && (
-        <ul className="mt-1 flex flex-col gap-1">
-          {økter.map((økt) => (
+        <ul ref={liste} className="mt-1 flex flex-col gap-1">
+          {økter.map((økt, i) => (
             <li key={økt.id} data-okt-id={økt.id} className="text-body text-text-primary">
-              {nå ? fristTekst(økt.dato, nå) : økt.dato} {visTid(økt)}
+              <div className="flex min-h-11 items-center justify-between gap-3">
+                <span data-okt-tid className={økt.avhuket !== null ? "line-through" : undefined}>
+                  {nå ? fristTekst(økt.dato, nå) : økt.dato} {visTid(økt)}
+                  {økt.avhuket !== null && <span className="sr-only"> {ØKTER.avhuket}</span>}
+                </span>
+                {aktiv && skjema !== økt.id && (
+                  <Meny
+                    navn={øktMenyNavn(i + 1, økter.length, oppgave.tekst)}
+                    knappData={{ "data-okt-meny": økt.id }}
+                    valg={[
+                      { tekst: ØKTER.endreTid, vedValg: () => settSkjema(økt.id) },
+                      { tekst: ØKTER.slett, vedValg: () => settSletter(økt.id) },
+                    ]}
+                  >
+                    <span aria-hidden="true" className="text-title leading-none">
+                      …
+                    </span>
+                  </Meny>
+                )}
+              </div>
+              {aktiv && skjema === økt.id && (
+                <Oktskjema
+                  start={utkastFraØkt(økt)}
+                  navn={ØKTER.endreSkjema}
+                  vedLagre={(utkast) => {
+                    const ok = butikk.getState().endreØktTid(økt.id, utkast);
+                    if (ok) lukk(økt.id);
+                    return ok;
+                  }}
+                  vedAvbryt={() => lukk(økt.id)}
+                />
+              )}
             </li>
           ))}
         </ul>
       )}
       {aktiv &&
-        (skjemaÅpent ? (
+        (skjema === "ny" ? (
           <Oktskjema
             vedLagre={(utkast) => {
               const ok = butikk.getState().leggTilØkt(oppgave.id, utkast);
-              if (ok) lukk();
+              if (ok) lukk(null);
               return ok;
             }}
-            vedAvbryt={lukk}
+            vedAvbryt={() => lukk(null)}
           />
         ) : (
           <button
             ref={knapp}
             type="button"
-            onClick={() => settSkjemaÅpent(true)}
+            onClick={() => settSkjema("ny")}
             className="mt-3 min-h-11 rounded-full border border-border-input bg-surface-raised px-5 text-body font-medium text-accent-ink"
           >
             {ØKTER.leggTil}
           </button>
         ))}
+      <Slettedialog
+        åpen={sletter !== null}
+        tittel={SLETT_ØKT.tittel}
+        tekst={SLETT_ØKT.tekst}
+        vedSlett={() => {
+          if (sletter !== null) slett(sletter);
+        }}
+        vedLukk={() => settSletter(null)}
+      />
     </section>
   );
 }

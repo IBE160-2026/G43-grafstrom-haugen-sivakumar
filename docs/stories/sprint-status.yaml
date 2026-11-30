@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 11-30-2026 18:38
+last_updated: 11-30-2026 20:49
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -92,7 +92,7 @@ development_status:
 
   epic-6: in-progress
   6-1-legge-til-en-økt-selv: done  # godkjent av Lena 2026-11-30 (bmad-walkthrough + manuell sjekk: legge til, n/N og rekkefølge, feil ved slutt før start, ingen grenser og Forfalt, sortering og filter, 🔒 og fullført, Esc); implementert 2026-11-30 (kjerne/okt-liste.ts, kjerne/okt-utkast.ts, components/oktkort.tsx, components/oktskjema.tsx), gjennomgått i bmad-build (5 funn rettet, 10 avvist); Kalender-visningen av økter bygges etter 5.6 som oppfølging (avtalt med Lena 2026-11-30, spec 5.6 tar den ikke med); Abhira tar 6.1 (avklart med gruppa 2026-11-29); spec godkjent av Abhira 2026-11-30 (spec-6-1-…): kalendervisningen flyttet til 5.6 (1B), lite skjema i detaljen (2A); venter ikke lenger på 5.6
-  6-2-endre-slette-og-huke-av-en-økt: ready-for-dev  # spec godkjent av Abhira 2026-11-30 (spec-6-2-…): ringen er en bryter (1A), Kalender-visningen av økter er ikke med (5.6 ikke ferdig, egen liten story); implementering når 6.1 er done; Abhira tar 6.2 (avklart med gruppa 2026-11-29)
+  6-2-endre-slette-og-huke-av-en-økt: review  # Lena går gjennom 6.2; implementert 2026-11-30 (endreØktTid, slettØkt, hukAvØkt, «…»-meny i detaljen, ring på øktkortet), gjennomgått i bmad-build (6 funn rettet, 9 avvist), full e2e grønn (731 grønne, 38 hoppet over); spec godkjent av Abhira 2026-11-30 (spec-6-2-…): ringen er en bryter (1A), Kalender-visningen av økter er ikke med (5.6 ikke ferdig, egen liten story); implementering når 6.1 er done; Abhira tar 6.2 (avklart med gruppa 2026-11-29)
   6-3-fullføre-og-slette-oppgaver-med-økter: ready-for-dev  # spec godkjent av Abhira 2026-11-30 (spec-6-3-…): dialog før fullføring med uferdige økter fra ringen og Fullfør, resten virker fra før; implementering når 6.2 er done; Abhira tar 6.3 (avklart med gruppa 2026-11-29)
   6-4-øktgrenser-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang), se punkt a før 6.6
   6-5-ki-foreslår-økter: backlog  # Sabrina tar 6.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 4.7

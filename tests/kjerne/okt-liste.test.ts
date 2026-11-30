@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { flatElementer, passerFilter, TOMT_FILTER } from "@/kjerne/filter";
 import { oppgavensØkter, øktelementer, øktVises } from "@/kjerne/okt-liste";
-import { nyØkt, validerØkt } from "@/kjerne/okt-utkast";
+import { endretØkt, nyØkt, utkastFraØkt, validerØkt } from "@/kjerne/okt-utkast";
 import type { Hendelse, Oppgave, Økt } from "@/kjerne/skjema";
 import { smarteLister, type SmartListe } from "@/kjerne/smarte-lister";
 
@@ -115,6 +115,64 @@ describe("validerØkt", () => {
       avhuket: null,
       createdAt: "2026-12-03T11:00:00.000Z",
     });
+  });
+});
+
+describe("Endre tid (6.2)", () => {
+  it("utkastFraØkt gir øktas dato, start og slutt", () => {
+    expect(utkastFraØkt(økt({ id: "a", oppgaveId: "o" }))).toEqual({
+      dato: "2026-12-04",
+      start: "10:00",
+      slutt: "12:00",
+    });
+  });
+
+  it("endretØkt endrer bare tiden og beholder id, kilde, avhuket og createdAt", () => {
+    const gammel = økt({ id: "a", oppgaveId: "o", kilde: "ki", avhuket: "2026-12-04T09:00:00.000Z" });
+    expect(endretØkt(gammel, { dato: "2026-12-05", start: "14:00", slutt: "15:00" })).toEqual({
+      ...gammel,
+      dato: "2026-12-05",
+      start: "14:00",
+      slutt: "15:00",
+    });
+  });
+
+  it("utkastet fra en økt er gyldig med den samme valideringen", () => {
+    expect(validerØkt(utkastFraØkt(økt({ id: "a", oppgaveId: "o" })))).toEqual({ gyldig: true });
+  });
+});
+
+describe("n/N og lista etter endring, sletting og avhuking (6.2)", () => {
+  const tre = [
+    økt({ id: "a", oppgaveId: "o", dato: "2026-12-04" }),
+    økt({ id: "b", oppgaveId: "o", dato: "2026-12-05" }),
+    økt({ id: "c", oppgaveId: "o", dato: "2026-12-06" }),
+  ];
+  const nr = (økter: Økt[]) =>
+    øktelementer({ oppgaver: [oppgave({ id: "o" })], økter }, FREDAG).map((e) => `${e.økt.id} ${e.nummer}/${e.av}`);
+
+  it("sletter 2/3: de to andre blir 1/2 og 2/2", () => {
+    expect(nr(tre.filter((ø) => ø.id !== "b"))).toEqual(["a 1/2", "c 2/2"]);
+  });
+
+  it("ny dato flytter økta og nummeret", () => {
+    const flyttet = tre.map((ø) => (ø.id === "a" ? endretØkt(ø, { dato: "2026-12-07", start: "14:00", slutt: "15:00" }) : ø));
+    expect(nr(flyttet)).toEqual(["b 1/3", "c 2/3", "a 3/3"]);
+  });
+
+  it("avhuket økt i dag står i «I dag»; avhuket økt i går forsvinner fra «Forfalt»", () => {
+    const oppgaver = [oppgave({ id: "o" })];
+    const idag = økt({ id: "i", oppgaveId: "o", dato: "2026-12-04", avhuket: "2026-12-04T07:00:00.000Z" });
+    const igår = økt({ id: "g", oppgaveId: "o", dato: "2026-12-03" });
+    const lister = smarteLister({ oppgaver, hendelser: [], økter: [idag, igår] }, FREDAG);
+    expect(ider(liste(lister, "I dag").elementer)).toContain("i");
+    expect(ider(liste(lister, "Forfalt").elementer)).toEqual(["g"]);
+
+    const avhuketIgår = { ...igår, avhuket: "2026-12-04T07:00:00.000Z" };
+    const etter = smarteLister({ oppgaver, hendelser: [], økter: [idag, avhuketIgår] }, FREDAG);
+    expect(ider(liste(etter, "Forfalt").elementer)).toEqual([]);
+    // N teller fortsatt alle øktene.
+    expect(nr([idag, avhuketIgår])).toEqual(["i 2/2"]);
   });
 });
 

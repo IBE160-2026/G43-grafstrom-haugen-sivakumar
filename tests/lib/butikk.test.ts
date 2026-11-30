@@ -5,7 +5,7 @@ import { TOMT_HENDELSESUTKAST, type Hendelsesskjemautkast } from "@/kjerne/hende
 import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
 import { TOMT_UTKAST, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
-import { nyttDokument, type Dokument, type Hendelse, type Oppgave } from "@/kjerne/skjema";
+import { nyttDokument, type Dokument, type Hendelse, type Oppgave, type Økt } from "@/kjerne/skjema";
 import { LAGRINGSNØKKEL, lagLagring } from "@/lib/storage";
 import { lagButikk } from "@/lib/store";
 import { fulltDokument } from "../kjerne/fikstur";
@@ -1941,5 +1941,159 @@ describe("leggTilØkt (6.1)", () => {
     butikk.getState().lastInn();
     expect(butikk.getState().leggTilØkt("o1", ØKT)).toBe(false);
     expect(butikk.getState().dokument!.økter).toEqual([]);
+  });
+});
+
+describe("endreØktTid, slettØkt og hukAvØkt (6.2)", () => {
+  const NÅ = new Date("2026-12-04T09:00:00.000Z");
+  const OPPGAVE: Oppgave = {
+    id: "o1",
+    tekst: "Innlevering",
+    frist: "2026-12-10",
+    prosjekt: null,
+    etikett: "Skole",
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-12-01T10:00:00.000Z",
+    fullført: null,
+    forslag: null,
+    ventendeKall: null,
+  };
+  const økt = (felt: Partial<Økt> & { id: string; dato: string }): Økt => ({
+    oppgaveId: "o1",
+    start: "10:00",
+    slutt: "12:00",
+    kilde: "manuell",
+    avhuket: null,
+    createdAt: "2026-12-01T10:00:00.000Z",
+    ...felt,
+  });
+  const TRE = [
+    økt({ id: "ø1", dato: "2026-12-04", kilde: "ki", avhuket: "2026-12-04T08:00:00.000Z" }),
+    økt({ id: "ø2", dato: "2026-12-05" }),
+    økt({ id: "ø3", dato: "2026-12-06" }),
+  ];
+  const NY_TID = { dato: "2026-12-05", start: "14:00", slutt: "15:00" };
+
+  function klar(oppgaver: Oppgave[] = [OPPGAVE], økter: Økt[] = TRE) {
+    const dokument: Dokument = { ...nyttDokument(), oppgaver, økter };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(dokument) });
+    const spørKi = vi.fn<(f: Forespørsel) => Promise<KiSvar>>();
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, spørKi };
+  }
+
+  it("Endre tid: bare den ene økta endres, og id, kilde, avhuket og createdAt beholdes, uten KI-kall", () => {
+    const { s, butikk, spørKi } = klar();
+    expect(butikk.getState().endreØktTid("ø1", NY_TID)).toBe(true);
+    const økter = butikk.getState().dokument!.økter;
+    expect(økter).toEqual([{ ...TRE[0], ...NY_TID }, TRE[1], TRE[2]]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).økter).toEqual(økter);
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("Endre tid uten endring skriver ikke", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreØktTid("ø2", { dato: "2026-12-05", start: "10:00", slutt: "12:00" })).toBe(true);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it.each([
+    ["slutt før start", { ...NY_TID, start: "15:00", slutt: "14:00" }],
+    ["ugyldig dato", { ...NY_TID, dato: "2026-02-30" }],
+    ["tomt klokkeslett", { ...NY_TID, slutt: "" }],
+  ])("Endre tid med %s gir false og endrer ingenting", (_, utkast) => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreØktTid("ø1", utkast)).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("Slett fjerner bare den ene økta", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().slettØkt("ø2")).toBe(true);
+    expect(butikk.getState().dokument!.økter).toEqual([TRE[0], TRE[2]]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).økter).toEqual([TRE[0], TRE[2]]);
+  });
+
+  it("huk av setter avhuket til nå; oppgaven fullføres ikke", () => {
+    const { butikk, spørKi } = klar();
+    expect(butikk.getState().hukAvØkt("ø2")).toBe(true);
+    const { økter, oppgaver } = butikk.getState().dokument!;
+    expect(økter[1]).toEqual({ ...TRE[1], avhuket: NÅ.toISOString() });
+    expect(økter[0]).toEqual(TRE[0]);
+    expect(økter[2]).toEqual(TRE[2]);
+    expect(oppgaver[0].fullført).toBeNull();
+    expect(butikk.getState().visning.snackbar).toBeNull();
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("ringen er en bryter: huk av en avhuket økt setter avhuket tilbake til null", () => {
+    const { butikk } = klar();
+    expect(butikk.getState().hukAvØkt("ø1")).toBe(true);
+    expect(butikk.getState().dokument!.økter[0]).toEqual({ ...TRE[0], avhuket: null });
+    expect(butikk.getState().hukAvØkt("ø1")).toBe(true);
+    expect(butikk.getState().dokument!.økter[0].avhuket).toBe(NÅ.toISOString());
+  });
+
+  it("ukjent økt gir false for alle tre", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().endreØktTid("finnes-ikke", NY_TID)).toBe(false);
+    expect(butikk.getState().slettØkt("finnes-ikke")).toBe(false);
+    expect(butikk.getState().hukAvØkt("finnes-ikke")).toBe(false);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("økt uten oppgave: alle tre gir false og endrer ingenting", () => {
+    const { s, butikk } = klar([], TRE);
+    const før = butikk.getState().dokument;
+    expect(før!.økter).toEqual(TRE);
+    expect(butikk.getState().endreØktTid("ø2", NY_TID)).toBe(false);
+    expect(butikk.getState().slettØkt("ø2")).toBe(false);
+    expect(butikk.getState().hukAvØkt("ø2")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("fullført oppgave: alle tre gir false og endrer ingenting", () => {
+    const { s, butikk } = klar([{ ...OPPGAVE, fullført: "2026-12-03T10:00:00.000Z" }]);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreØktTid("ø2", NY_TID)).toBe(false);
+    expect(butikk.getState().slettØkt("ø2")).toBe(false);
+    expect(butikk.getState().hukAvØkt("ø2")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("sperret skriving: alle tre gir false og endrer ingenting", () => {
+    const { s, butikk } = oppsett();
+    s.kastVedLes = true;
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    butikk.setState({ dokument: { ...butikk.getState().dokument!, oppgaver: [OPPGAVE], økter: TRE } });
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreØktTid("ø2", NY_TID)).toBe(false);
+    expect(butikk.getState().slettØkt("ø2")).toBe(false);
+    expect(butikk.getState().hukAvØkt("ø2")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("før innlasting gir alle tre false, og hukAvØkt gir false uten nå", () => {
+    const dokument: Dokument = { ...nyttDokument(), oppgaver: [OPPGAVE], økter: TRE };
+    const { butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(dokument) });
+    expect(butikk.getState().endreØktTid("ø2", NY_TID)).toBe(false);
+    expect(butikk.getState().slettØkt("ø2")).toBe(false);
+    expect(butikk.getState().hukAvØkt("ø2")).toBe(false);
+    butikk.getState().lastInn();
+    expect(butikk.getState().hukAvØkt("ø2")).toBe(false);
+    expect(butikk.getState().dokument!.økter).toEqual(TRE);
   });
 });

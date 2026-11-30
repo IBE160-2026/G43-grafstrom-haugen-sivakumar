@@ -2,7 +2,8 @@ import { øktSkjema, type Økt } from "./skjema";
 
 /**
  * Skjemaet for en økt studenten legger inn selv (FR-51, 6.1): validering og
- * den nye økta. *Endre tid* i 6.2 skal bruke det samme skjemaet.
+ * den nye økta. *Endre tid* (6.2) bruker det samme skjemaet og den samme
+ * valideringen.
  *
  * Ren TypeScript: ingen klokke og ingen `crypto`. `id` og `nå` kommer inn fra
  * butikken. Datoer er `YYYY-MM-DD` og klokkeslett `HH:mm` i lokal tid.
@@ -68,4 +69,18 @@ export function nyØkt(oppgaveId: string, utkast: Øktutkast, id: string, nå: D
     avhuket: null,
     createdAt: nå.toISOString(),
   };
+}
+
+/** Skjemaverdiene for *Endre tid* (6.2): øktas dato, start og slutt. */
+export function utkastFraØkt(økt: Økt): Øktutkast {
+  return { dato: økt.dato, start: økt.start, slutt: økt.slutt };
+}
+
+/**
+ * Økta med ny tid fra *Endre tid* (6.2). Bare `dato`, `start` og `slutt`
+ * endres; `id`, `oppgaveId`, `kilde`, `avhuket` og `createdAt` beholdes.
+ * Sjekk utkastet med `validerØkt` først.
+ */
+export function endretØkt(økt: Økt, utkast: Øktutkast): Økt {
+  return { ...økt, dato: utkast.dato, start: utkast.start, slutt: utkast.slutt };
 }

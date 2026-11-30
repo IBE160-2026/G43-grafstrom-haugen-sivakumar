@@ -18,16 +18,20 @@ function feiltekst(felt: Øktfelt, feil: Øktfeil): string {
  * Det lille skjemaet for dag og tid (6.1, beslutning 2) rett i
  * oppgavedetaljen: Dato, Start og Slutt med *Lagre* og *Avbryt*. Feilene står
  * ved feltet med `aria-invalid` og vises ved Lagre, og innholdet beholdes.
- * Esc er *Avbryt*. *Endre tid* i 6.2 skal bruke det samme skjemaet.
+ * Esc er *Avbryt*. *Endre tid* (6.2) bruker det samme skjemaet, fylt ut via
+ * `start` og med eget navn.
  *
  * `vedLagre` gir `true` når økta er lagret; da lukker kalleren skjemaet.
  */
 export function Oktskjema({
   start: startverdi = TOMT_ØKTUTKAST,
+  navn = ØKTER.skjema,
   vedLagre,
   vedAvbryt,
 }: {
   start?: Øktutkast;
+  /** Det tilgjengelige navnet på skjemaet. Standard «Ny økt». */
+  navn?: string;
   vedLagre: (utkast: Øktutkast) => boolean;
   vedAvbryt: () => void;
 }) {
@@ -101,7 +105,7 @@ export function Oktskjema({
 
   return (
     <form
-      aria-label={ØKTER.skjema}
+      aria-label={navn}
       noValidate
       onSubmit={(e) => {
         e.preventDefault();

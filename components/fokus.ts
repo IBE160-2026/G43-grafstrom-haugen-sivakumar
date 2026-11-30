@@ -24,7 +24,7 @@ export function fokuserKort(oppgaveId: string): boolean {
   return fokuser(document.querySelector<HTMLElement>(`a[data-oppgave-id="${CSS.escape(oppgaveId)}"]`));
 }
 
-/** Avkrysningsringene i lista, i rekkefølgen de står. */
+/** Avkrysningsringene i lista (oppgaver og økter, 6.2), i rekkefølgen de står. */
 export function ringer(): HTMLElement[] {
-  return Array.from(document.querySelectorAll<HTMLElement>("button[data-ring-id]"));
+  return Array.from(document.querySelectorAll<HTMLElement>("button[data-ring-id], button[data-okt-ring]"));
 }

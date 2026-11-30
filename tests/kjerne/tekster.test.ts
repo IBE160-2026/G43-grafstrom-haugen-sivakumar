@@ -9,12 +9,15 @@ import {
   SAMTYKKETEKST,
   SKJEMAFEIL,
   SLETT_HENDELSE,
+  SLETT_ØKT,
   ØKTER,
   endreForslagNavn,
   godtaForslagNavn,
   hendelseLåsHjelpetekst,
   kiForslagKlare,
   oppgavePåminnelse,
+  øktMenyNavn,
+  øktRingNavn,
   øktTittel,
 } from "@/kjerne/tekster";
 
@@ -51,7 +54,7 @@ type Avvik = { sti: string; tekst: string };
  * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5).
  * De sjekkes i egne tester.
  */
-const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "ØKTER"];
+const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -385,12 +388,15 @@ describe("fastsatte tekster", () => {
         "SKJEMAFEIL",
         "SLETT_ALLE_DATA_DIALOG",
         "SLETT_HENDELSE",
+        "SLETT_ØKT",
         "ØKTER",
         "endreForslagNavn",
         "godtaForslagNavn",
         "hendelseLåsHjelpetekst",
         "kiForslagKlare",
         "oppgavePåminnelse",
+        "øktMenyNavn",
+        "øktRingNavn",
         "øktTittel",
       ].sort(),
     );
@@ -642,7 +648,31 @@ describe("ØKTER og øktTittel (6.1)", () => {
       slutt: "Slutt",
       lagre: "Lagre",
       avbryt: "Avbryt",
+      endreTid: "Endre tid",
+      slett: "Slett",
+      endreSkjema: "Endre økt",
+      avhuket: "(huket av)",
     });
+  });
+});
+
+describe("SLETT_ØKT, øktMenyNavn og øktRingNavn (6.2)", () => {
+  it("«…»-menyen har *Endre tid* og *Slett* som i EXPERIENCE.md", () => {
+    expect(EXPERIENCE).toContain(`«…»-meny med *${ØKTER.endreTid}* og *${ØKTER.slett}*`);
+  });
+
+  it("slettedialogen står ordrett i EXPERIENCE.md", () => {
+    expect(EXPERIENCE).toContain(`«${SLETT_ØKT.tittel} ${SLETT_ØKT.tekst}»`);
+  });
+
+  it("menyen heter «Mer for <økt>»", () => {
+    expect(øktMenyNavn(2, 3, "Innlevering")).toBe("Mer for Økt 2/3 – Innlevering");
+  });
+
+  it("ringen følger mønsteret «Huk av: …» i EXPERIENCE.md og er en bryter", () => {
+    expect(EXPERIENCE).toContain("«Huk av: Lese kapittel 4–5»");
+    expect(øktRingNavn(1, 3, "Innlevering", false)).toBe("Huk av: Økt 1/3 – Innlevering");
+    expect(øktRingNavn(1, 3, "Innlevering", true)).toBe("Angre avhuking: Økt 1/3 – Innlevering");
   });
 });
 

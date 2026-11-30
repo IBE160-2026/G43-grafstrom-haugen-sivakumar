@@ -64,6 +64,8 @@ const sluttfelt = (page: Page) => skjema(page).getByLabel("Slutt");
 const øktkort = (page: Page) => page.locator("[data-okt-id]").filter({ has: page.getByRole("link") });
 const detaljøkter = (page: Page) =>
   detalj(page).getByRole("region", { name: "Økter" }).getByRole("listitem");
+/** Dato og tid på øktene i detaljen, uten «…»-knappen. */
+const detaljtider = (page: Page) => detaljøkter(page).locator("[data-okt-tid]");
 
 async function lagrede(page: Page): Promise<Økt[]> {
   return page.evaluate((nøkkel) => JSON.parse(localStorage.getItem(nøkkel)!).økter, NØKKEL);
@@ -101,7 +103,7 @@ test("legg til en økt: lagret som manuell, i detaljen og i lista for sin dato, 
 
   await expect(skjema(page)).toHaveCount(0);
   await expect(leggTil(page)).toBeFocused();
-  await expect(detaljøkter(page)).toHaveText(["Fredag 4. des 10:00 – 12:00"]);
+  await expect(detaljtider(page)).toHaveText(["Fredag 4. des 10:00 – 12:00"]);
   expect(await lagrede(page)).toEqual([
     {
       id: expect.any(String),
@@ -121,8 +123,8 @@ test("legg til en økt: lagret som manuell, i detaljen og i lista for sin dato, 
   await expect(idag).toHaveCount(1);
   await expect(idag.nth(0).getByRole("link")).toHaveText("Økt 1/1 – Innlevering");
   await expect(idag.nth(0)).toContainText("10:00 – 12:00");
-  // Ingen avkrysningsring ennå (6.2).
-  await expect(idag.nth(0).getByRole("button")).toHaveCount(0);
+  // Avkrysningsringen (6.2).
+  await expect(idag.nth(0).getByRole("button")).toHaveAccessibleName("Huk av: Økt 1/1 – Innlevering");
 
   await idag.nth(0).getByRole("link").click();
   await expect(page).toHaveURL(/\?oppgave=a$/);
@@ -197,7 +199,7 @@ test("detaljen viser øktene sortert etter dato", async ({ page }) => {
     },
     "/?oppgave=a",
   );
-  await expect(detaljøkter(page)).toHaveText([
+  await expect(detaljtider(page)).toHaveText([
     "Fredag 4. des 10:00 – 12:00",
     "Lørdag 5. des 10:00 – 12:00",
     "Søndag 6. des 10:00 – 12:00",
@@ -270,7 +272,7 @@ test("KI av og 🔒: knappen vises og virker", async ({ page }) => {
   await leggTil(page).click();
   await fyllUt(page, { dato: "2026-12-05", start: "02:00", slutt: "02:15" });
   await skjema(page).getByRole("button", { name: "Lagre" }).click();
-  await expect(detaljøkter(page)).toHaveText(["Lørdag 5. des 02:00 – 02:15"]);
+  await expect(detaljtider(page)).toHaveText(["Lørdag 5. des 02:00 – 02:15"]);
 });
 
 test("KI av (svar nei): knappen vises og virker", async ({ page }) => {
@@ -279,7 +281,7 @@ test("KI av (svar nei): knappen vises og virker", async ({ page }) => {
   await leggTil(page).click();
   await fyllUt(page, { dato: "2026-12-20", start: "10:00", slutt: "11:00" });
   await skjema(page).getByRole("button", { name: "Lagre" }).click();
-  await expect(detaljøkter(page)).toHaveText(["Søndag 20. des 10:00 – 11:00"]);
+  await expect(detaljtider(page)).toHaveText(["Søndag 20. des 10:00 – 11:00"]);
   expect(await lagrede(page)).toHaveLength(1);
 });
 
@@ -318,5 +320,270 @@ for (const modus of ["light", "dark"] as const) {
     for (const kort of await øktkort(page).all()) {
       if (await kort.isVisible()) expect((await kort.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 6.2: Endre tid, Slett og avhuking
+// ---------------------------------------------------------------------------
+
+const TRE = [
+  økt({ id: "x1", oppgaveId: "a", dato: "2026-12-04" }),
+  økt({ id: "x2", oppgaveId: "a", dato: "2026-12-05" }),
+  økt({ id: "x3", oppgaveId: "a", dato: "2026-12-06" }),
+];
+const meny = (page: Page, id: string) => page.locator(`[data-okt-meny="${id}"]`);
+const endreSkjema = (page: Page) => page.getByRole("form", { name: "Endre økt" });
+const slettedialog = (page: Page) => page.getByRole("dialog", { name: "Slette økta?" });
+const ring = (page: Page, id: string) => page.locator(`[data-okt-ring="${id}"]`);
+
+async function velg(page: Page, id: string, valg: "Endre tid" | "Slett") {
+  await meny(page, id).click();
+  await page.getByRole("menuitem", { name: valg }).click();
+}
+
+test("Endre tid: skjemaet er fylt ut, bare den ene økta endres, og n/N og lista følger ny dato", async ({ page }) => {
+  const avhuket = { ...TRE[0], kilde: "ki" as const, avhuket: "2026-12-04T07:00:00.000Z" };
+  await start(page, { økter: [avhuket, TRE[1], TRE[2]] }, "/?oppgave=a");
+  await expect(meny(page, "x1")).toHaveAccessibleName("Mer for Økt 1/3 – Innlevering");
+  await velg(page, "x1", "Endre tid");
+
+  const f = endreSkjema(page);
+  await expect(f.getByLabel("Dato")).toBeFocused();
+  await expect(f.getByLabel("Dato")).toHaveValue("2026-12-04");
+  await expect(f.getByLabel("Start")).toHaveValue("10:00");
+  await expect(f.getByLabel("Slutt")).toHaveValue("12:00");
+  await f.getByLabel("Dato").fill("2026-12-07");
+  await f.getByLabel("Start").fill("14:00");
+  await f.getByLabel("Slutt").fill("15:00");
+  await f.getByRole("button", { name: "Lagre" }).click();
+
+  await expect(endreSkjema(page)).toHaveCount(0);
+  await expect(meny(page, "x1")).toBeFocused();
+  await expect(meny(page, "x1")).toHaveAccessibleName("Mer for Økt 3/3 – Innlevering");
+  await expect(detaljtider(page)).toHaveText([
+    "Lørdag 5. des 10:00 – 12:00",
+    "Søndag 6. des 10:00 – 12:00",
+    "Mandag 7. des 14:00 – 15:00 (huket av)",
+  ]);
+  expect(await lagrede(page)).toEqual([
+    { ...avhuket, dato: "2026-12-07", start: "14:00", slutt: "15:00" },
+    TRE[1],
+    TRE[2],
+  ]);
+
+  await tilLista(page);
+  await expect(elementer(page, "Denne uken · 2").getByRole("link")).toHaveText([
+    "Økt 1/3 – Innlevering",
+    "Økt 2/3 – Innlevering",
+  ]);
+  await expect(page.locator('[data-okt-id="x1"]').getByRole("link")).toHaveText("Økt 3/3 – Innlevering (huket av)");
+});
+
+test("Endre tid med slutt før start: feilen står ved feltet og ingenting lagres; Avbryt gir fokus til «…»", async ({
+  page,
+}) => {
+  await start(page, { økter: TRE }, "/?oppgave=a");
+  await velg(page, "x2", "Endre tid");
+  const f = endreSkjema(page);
+  await f.getByLabel("Slutt").fill("09:00");
+  await f.getByRole("button", { name: "Lagre" }).click();
+  await expect(f.getByText("Slutt må være etter start")).toBeVisible();
+  await expect(f.getByLabel("Slutt")).toHaveValue("09:00");
+  expect(await lagrede(page)).toEqual(TRE);
+
+  await f.getByRole("button", { name: "Avbryt" }).click();
+  await expect(endreSkjema(page)).toHaveCount(0);
+  await expect(meny(page, "x2")).toBeFocused();
+  expect(await lagrede(page)).toEqual(TRE);
+});
+
+test("Slett: dialogen med Avbryt først, så er økta borte, n/N regnes på nytt og fokus går videre", async ({ page }) => {
+  await start(page, { økter: TRE }, "/?oppgave=a");
+  await velg(page, "x2", "Slett");
+  await expect(slettedialog(page)).toBeVisible();
+  await expect(slettedialog(page)).toHaveAccessibleDescription("Det kan ikke angres.");
+  await expect(slettedialog(page).getByRole("button", { name: "Avbryt" })).toBeFocused();
+
+  // Avbryt endrer ingenting.
+  await slettedialog(page).getByRole("button", { name: "Avbryt" }).click();
+  await expect(slettedialog(page)).toHaveCount(0);
+  await expect(meny(page, "x2")).toBeFocused();
+  expect(await lagrede(page)).toEqual(TRE);
+
+  await velg(page, "x2", "Slett");
+  await slettedialog(page).getByRole("button", { name: "Slett" }).click();
+  await expect(slettedialog(page)).toHaveCount(0);
+  await expect(detaljtider(page)).toHaveText(["Fredag 4. des 10:00 – 12:00", "Søndag 6. des 10:00 – 12:00"]);
+  await expect(meny(page, "x3")).toBeFocused();
+  await expect(meny(page, "x3")).toHaveAccessibleName("Mer for Økt 2/2 – Innlevering");
+  expect(await lagrede(page)).toEqual([TRE[0], TRE[2]]);
+
+  // Siste økt: fokus til «+ Legg til økt».
+  await velg(page, "x3", "Slett");
+  await slettedialog(page).getByRole("button", { name: "Slett" }).click();
+  await expect(leggTil(page)).toBeFocused();
+
+  await tilLista(page);
+  await expect(elementer(page, "I dag · 1").getByRole("link")).toHaveText(["Økt 1/1 – Innlevering"]);
+});
+
+test("tastatur i «…»-menyen, slettedialogen og Endre tid", async ({ page }) => {
+  await start(page, { økter: TRE }, "/?oppgave=a");
+  await meny(page, "x1").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Endre tid" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Slett" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(meny(page, "x1")).toBeFocused();
+  await expect(detalj(page)).toBeVisible();
+
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("End");
+  await page.keyboard.press("Enter");
+  await expect(slettedialog(page).getByRole("button", { name: "Avbryt" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(slettedialog(page)).toHaveCount(0);
+  await expect(meny(page, "x1")).toBeFocused();
+  await expect(detalj(page)).toBeVisible();
+  expect(await lagrede(page)).toEqual(TRE);
+
+  // Endre tid med tastaturet, og Esc i skjemaet er Avbryt.
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(endreSkjema(page).getByLabel("Dato")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(endreSkjema(page)).toHaveCount(0);
+  await expect(meny(page, "x1")).toBeFocused();
+  await expect(detalj(page)).toBeVisible();
+});
+
+test("ringen: huk av en økt i dag, den står med strek over i «I dag», og trykk igjen angrer", async ({ page }) => {
+  await start(page, { økter: [TRE[0]] });
+  const r = ring(page, "x1");
+  await expect(r).toHaveAccessibleName("Huk av: Økt 1/1 – Innlevering");
+  const boks = (await r.boundingBox())!;
+  expect(boks.width).toBeGreaterThanOrEqual(44);
+  expect(boks.height).toBeGreaterThanOrEqual(44);
+
+  await r.click();
+  await expect(r).toHaveAccessibleName("Angre avhuking: Økt 1/1 – Innlevering");
+  await expect(r.locator("[data-ring]")).toHaveClass(/bg-accent/);
+  const idag = elementer(page, "I dag · 1");
+  // «(huket av)» står bare for skjermlesere.
+  await expect(idag.getByRole("link")).toHaveText(["Økt 1/1 – Innlevering (huket av)"]);
+  await expect(idag.locator("p.text-task-title")).toHaveClass(/line-through/);
+  const [lagret] = await lagrede(page);
+  expect(lagret.avhuket).toMatch(/^2026-12-04T07:0/);
+  const oppgaver = await page.evaluate((n) => JSON.parse(localStorage.getItem(n)!).oppgaver, NØKKEL);
+  expect(oppgaver[0].fullført).toBeNull();
+  await expect(page.getByText("Flyttet til Arkiv")).toHaveCount(0);
+
+  await r.click();
+  await expect(r).toHaveAccessibleName("Huk av: Økt 1/1 – Innlevering");
+  await expect(idag.locator("p.text-task-title")).not.toHaveClass(/line-through/);
+  await expect(idag.getByRole("link")).toHaveText(["Økt 1/1 – Innlevering"]);
+  expect((await lagrede(page))[0].avhuket).toBeNull();
+});
+
+test("fokus: når oppgaven i «I dag» hukes av med tastaturet, går fokus til ringen på økta under", async ({ page }) => {
+  // Økter står først på samme dato, så økta ligger i morgen, rett under oppgaven. Den hører til
+  // en annen oppgave, fordi øktene til en fullført oppgave forsvinner fra lista.
+  await start(page, {
+    oppgaver: [oppgave({ id: "v", tekst: "Vakt", frist: "2026-12-04" }), INNLEVERING],
+    økter: [økt({ id: "x2", oppgaveId: "a", dato: "2026-12-05" })],
+  });
+  const oppgavering = page.getByRole("button", { name: "Huk av: Vakt" });
+  await oppgavering.focus();
+  await page.keyboard.press("Enter");
+  await expect(ring(page, "x2")).toBeFocused();
+});
+
+test("fokus: hukes den eneste synlige ringen av og kortet forsvinner, går fokus til skrivefeltet eller FAB-en", async ({
+  page,
+}) => {
+  // Oppgaven uten frist står i «Ingen frist», som felles sammen, så den forfalte økta har eneste synlige ring.
+  await start(page, {
+    oppgaver: [{ ...INNLEVERING, frist: null }],
+    økter: [økt({ id: "g", oppgaveId: "a", dato: "2026-12-03" })],
+  });
+  await page.getByRole("button", { name: "Ingen frist · 1" }).click();
+  await ring(page, "g").focus();
+  await page.keyboard.press("Enter");
+  await expect(ring(page, "g")).toHaveCount(0);
+  if (erMobil(page)) await expect(page.getByRole("link", { name: "Ny oppgave" })).toBeFocused();
+  else await expect(page.getByRole("textbox", { name: "Ny oppgave" })).toBeFocused();
+});
+
+test("ett skjema om gangen: Endre tid lukker «Ny økt»", async ({ page }) => {
+  await start(page, { økter: TRE }, "/?oppgave=a");
+  await leggTil(page).click();
+  await expect(skjema(page)).toBeVisible();
+  await velg(page, "x2", "Endre tid");
+  await expect(skjema(page)).toHaveCount(0);
+  await expect(endreSkjema(page)).toBeVisible();
+});
+
+test("ringen: en forfalt økt som hukes av, forsvinner fra lista og står med strek over i detaljen", async ({
+  page,
+}) => {
+  await start(page, { økter: [økt({ id: "g", oppgaveId: "a", dato: "2026-12-03" }), TRE[0]] });
+  await expect(elementer(page, "Forfalt · 1").getByRole("link")).toHaveText(["Økt 1/2 – Innlevering (Forfalt)"]);
+  await ring(page, "g").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 2, name: /^Forfalt/ })).toHaveCount(0);
+  await expect(ring(page, "g")).toHaveCount(0);
+  // Fokus går til neste ring.
+  await expect(ring(page, "x1")).toBeFocused();
+  // N teller fortsatt begge.
+  await expect(elementer(page, "I dag · 1").getByRole("link")).toHaveText(["Økt 2/2 – Innlevering"]);
+
+  await page.locator('[data-okt-id="x1"]').getByRole("link").click();
+  await expect(detaljtider(page).first()).toHaveText("Torsdag 3. des 10:00 – 12:00 (huket av)");
+  await expect(detaljtider(page).first()).toHaveClass(/line-through/);
+  await expect(detaljtider(page).nth(1)).not.toHaveClass(/line-through/);
+});
+
+test("fullført oppgave: øktene står i detaljen uten «…»-meny", async ({ page }) => {
+  await start(
+    page,
+    { oppgaver: [{ ...INNLEVERING, fullført: "2026-12-03T10:00:00.000Z" }], økter: TRE },
+    "/?oppgave=a",
+  );
+  await expect(detaljtider(page)).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /^Mer for Økt/ })).toHaveCount(0);
+});
+
+for (const modus of ["light", "dark"] as const) {
+  test(`axe i ${modus === "light" ? "lys" : "mørk"} modus: ringen, «…»-menyen, Endre tid og slettedialogen`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: modus });
+    await start(page, {
+      økter: [
+        { ...TRE[0], avhuket: "2026-12-04T07:00:00.000Z" },
+        TRE[1],
+        økt({ id: "g", oppgaveId: "a", dato: "2026-12-03" }),
+      ],
+    });
+    await expect(ring(page, "x1")).toHaveAccessibleName(/^Angre avhuking/);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.locator('[data-okt-id="x1"]').getByRole("link").click();
+    await meny(page, "x1").click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.getByRole("menuitem", { name: "Endre tid" }).click();
+    await expect(endreSkjema(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await endreSkjema(page).getByRole("button", { name: "Avbryt" }).click();
+
+    await velg(page, "x2", "Slett");
+    await expect(slettedialog(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect((await slettedialog(page).getByRole("button", { name: "Slett" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 }

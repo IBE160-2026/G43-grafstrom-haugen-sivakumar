@@ -10,6 +10,7 @@ import {
   type Dokument,
   type Innstillinger,
   type Samtykke,
+  type Økt,
 } from "@/kjerne/skjema";
 import { ryddArkiv } from "@/kjerne/arkiv";
 import { importert } from "@/kjerne/import";
@@ -24,7 +25,7 @@ import {
   type Utkast,
 } from "@/kjerne/oppgave";
 import { validerHendelse } from "@/kjerne/hendelser";
-import { nyØkt, validerØkt, type Øktutkast } from "@/kjerne/okt-utkast";
+import { endretØkt, nyØkt, validerØkt, type Øktutkast } from "@/kjerne/okt-utkast";
 import {
   endretHendelse,
   likeHendelsesutkast,
@@ -148,6 +149,28 @@ export type Tilstand = {
    * uten `nå`.
    */
   leggTilØkt(oppgaveId: string, utkast: Øktutkast): boolean;
+  /**
+   * *Endre tid* på økta `id` (FR-64, 6.2): bare `dato`, `start` og `slutt`
+   * endres; `id`, `kilde`, `avhuket` og `createdAt` beholdes. Samme
+   * validering som `leggTilØkt`, ingen grenser og ingen KI-kall. Gir `false`
+   * (og endrer ingenting) ved ukjent økt, fullført eller manglende oppgave,
+   * ugyldig utkast, sperret skriving og før innlasting, og `true` uten å
+   * skrive når ingenting er endret.
+   */
+  endreØktTid(id: string, utkast: Øktutkast): boolean;
+  /**
+   * Sletter økta `id` (FR-64, 6.2). n/N regnes på nytt av kjernen. Gir
+   * `false` (og endrer ingenting) ved ukjent økt, fullført oppgave, sperret
+   * skriving og før innlasting. Kan ikke angres.
+   */
+  slettØkt(id: string): boolean;
+  /**
+   * Ringen på øktkortet (FR-56, 6.2), som en bryter: setter `avhuket` til
+   * `nå` når økta ikke er huket av, ellers tilbake til `null`. Oppgaven
+   * fullføres ikke. Gir `false` (og endrer ingenting) ved ukjent økt,
+   * fullført oppgave, sperret skriving, før innlasting og uten `nå`.
+   */
+  hukAvØkt(id: string): boolean;
   /** Setter om detaljen ble åpnet fra et kort i lista (1.7). Lagres aldri. */
   settÅpnetFraListe(åpnet: boolean): void;
   /**
@@ -295,6 +318,14 @@ export function lagButikk({
       const { status, dokument, skrivingSperret } = get();
       if (status !== "klar" || dokument === null || skrivingSperret) return null;
       return dokument;
+    }
+
+    /** Økta `id` når den finnes og oppgaven dens er aktiv (6.2), ellers `null`. */
+    function redigerbarØkt(dokument: Dokument, id: string): Økt | null {
+      const økt = dokument.økter.find((ø) => ø.id === id);
+      if (!økt) return null;
+      const oppgave = dokument.oppgaver.find((o) => o.id === økt.oppgaveId);
+      return oppgave && oppgave.fullført === null ? økt : null;
     }
 
     /**
@@ -508,6 +539,37 @@ export function lagButikk({
         const økt = nyØkt(oppgaveId, utkast, crypto.randomUUID(), nå);
         if (!øktSkjema.safeParse(økt).success) return false;
         set({ dokument: { ...dokument, økter: [...dokument.økter, økt] } });
+        return true;
+      },
+
+      endreØktTid(id, utkast) {
+        const dokument = redigerbart();
+        if (!dokument || !validerØkt(utkast).gyldig) return false;
+        const gammel = redigerbarØkt(dokument, id);
+        if (!gammel) return false;
+        const endret = endretØkt(gammel, utkast);
+        if (!øktSkjema.safeParse(endret).success) return false;
+        // Ingenting endret: ingen skriving.
+        if (endret.dato === gammel.dato && endret.start === gammel.start && endret.slutt === gammel.slutt) return true;
+        set({ dokument: { ...dokument, økter: dokument.økter.map((ø) => (ø.id === id ? endret : ø)) } });
+        return true;
+      },
+
+      slettØkt(id) {
+        const dokument = redigerbart();
+        if (!dokument || !redigerbarØkt(dokument, id)) return false;
+        set({ dokument: { ...dokument, økter: dokument.økter.filter((ø) => ø.id !== id) } });
+        return true;
+      },
+
+      hukAvØkt(id) {
+        const dokument = redigerbart();
+        const { nå } = get();
+        if (!dokument || !nå) return false;
+        const økt = redigerbarØkt(dokument, id);
+        if (!økt) return false;
+        const avhuket = økt.avhuket === null ? nå.toISOString() : null;
+        set({ dokument: { ...dokument, økter: dokument.økter.map((ø) => (ø.id === id ? { ...ø, avhuket } : ø)) } });
         return true;
       },
 

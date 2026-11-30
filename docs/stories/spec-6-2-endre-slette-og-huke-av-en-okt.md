@@ -2,7 +2,8 @@
 title: 'Story 6.2: Endre, slette og huke av en økt'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '4a67070040402bb4478203736ea86853f7aa5471'
 route: 'dispatch'
 story_key: '6-2-endre-slette-og-huke-av-en-økt'
 review_loop_iteration: 0
@@ -73,14 +74,14 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/okt-utkast.ts` -- utkast fra en eksisterende økt, og ren endring av tid -- én regel for validering
-- [ ] `lib/store/index.ts` -- `endreØktTid`, `slettØkt`, `hukAvØkt` (bryter: setter eller fjerner `avhuket`, beslutning 1) via `redigerbart()`
-- [ ] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- «Endre tid», «Slett», «Endre økt», «Slette økta? Det kan ikke angres.», menynavn og ringnavn
-- [ ] `components/oktskjema.tsx` -- navnet som prop
-- [ ] `components/oppgavedetalj.tsx` -- «…»-meny per økt, *Endre tid* på raden, slettedialogen, strek over avhukede, fokus
-- [ ] `components/oktkort.tsx` -- ringen og strek over
-- [ ] `tests/kjerne/…`, `tests/lib/butikk.test.ts` -- hver rad i matrisen
-- [ ] `tests/e2e/okter.spec.ts` -- mobil og PC: *Endre tid*, *Slett* med dialog og n/N, ringen og angre med ringen, forfalt som forsvinner, fullført oppgave uten meny, tastatur i menyen, axe i lys og mørk modus
+- [x] `kjerne/okt-utkast.ts` -- utkast fra en eksisterende økt, og ren endring av tid -- én regel for validering
+- [x] `lib/store/index.ts` -- `endreØktTid`, `slettØkt`, `hukAvØkt` (bryter: setter eller fjerner `avhuket`, beslutning 1) via `redigerbart()`
+- [x] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- «Endre tid», «Slett», «Endre økt», «Slette økta? Det kan ikke angres.», menynavn og ringnavn
+- [x] `components/oktskjema.tsx` -- navnet som prop
+- [x] `components/oppgavedetalj.tsx` -- «…»-meny per økt, *Endre tid* på raden, slettedialogen, strek over avhukede, fokus
+- [x] `components/oktkort.tsx` -- ringen og strek over
+- [x] `tests/kjerne/…`, `tests/lib/butikk.test.ts` -- hver rad i matrisen
+- [x] `tests/e2e/okter.spec.ts` -- mobil og PC: *Endre tid*, *Slett* med dialog og n/N, ringen og angre med ringen, forfalt som forsvinner, fullført oppgave uten meny, tastatur i menyen, axe i lys og mørk modus
 
 **Acceptance Criteria:**
 - Given «…»-menyen på en økt, when studenten velger *Endre tid* og lagrer, then er bare den økta endret, og lista viser ny dato og n/N.
@@ -88,9 +89,40 @@ context:
 
 ## Implementation Notes
 
+- **Kjerne:** `utkastFraØkt` og `endretØkt` i `kjerne/okt-utkast.ts` (endrer bare `dato`, `start` og `slutt`).
+- **Butikken:** `endreØktTid` (validerer, skriver ikke når ingenting er endret), `slettØkt` og `hukAvØkt` (bryter: `avhuket` settes til `nå` eller tilbake til `null`), alle via `redigerbart()` og en felles sjekk `redigerbarØkt()`. Gir `false` ved ukjent økt, fullført oppgave, sperret skriving eller uten `nå`.
+- **Tekster:** `ØKTER` har «Endre tid», «Slett», «Endre økt» og «(huket av)»; `SLETT_ØKT` for dialogen; `øktMenyNavn` («Mer for Økt n/N – <oppgave>») og `øktRingNavn` («Huk av: …» / «Angre avhuking: …»). Sjekket mot EXPERIENCE.md.
+- **UI:** `Oktskjema` har prop `navn`. I detaljen har hver økt på en aktiv oppgave en «…»-meny; *Endre tid* åpner skjemaet på raden (ett skjema om gangen), *Slett* åpner slettedialogen, og fokus går til neste økts «…» eller «+ Legg til økt». Avhukede økter har strek over og skjult tekst «(huket av)». Øktkortet har ringen (44 px) og strek over, uten animasjon og snackbar.
+- **Valg agenten tok:** skjult tekst «(huket av)» i detaljen (står ikke i EXPERIENCE); menynavnet bruker økttittelen; når ringen på en forfalt økt hukes av og kortet forsvinner, går fokus til neste ring, så forrige, så skrivefeltet eller den flytende knappen.
+- **Endrede tester:** e2e-hjelperen `detaljtider` leser bare `[data-okt-tid]`, siden raden nå har menyknappen; 6.1-testen «ingen ring ennå» sjekker nå ringens navn.
+- **Verifisering:** `npm test` 990 grønne, lint og typecheck uten feil, `tests/e2e/okter.spec.ts` 46 grønne. Hel e2e: 723 grønne, 2 feil på mobil i `oppstart.spec.ts:245` og `personvern.spec.ts:237` (tidsavbrudd); filene ga 126 grønne ved ny kjøring sammen med `oppgavedetalj` og `oppgaveliste`.
+
+- **Etter gjennomgangen:** `ringer()` i `components/fokus.ts` finner både oppgave- og øktringer og brukes av begge kortene (og vakten i `components/oppgaver.tsx`); skjult «(huket av)» på øktkortet; ubrukt gren i `slett` fjernet; nye e2e for fokus fra oppgave til økt, eneste ring og ett skjema om gangen, og butikktest for økt uten oppgave.
+- **Verifisering etter rettingene:** `npm test` 991 grønne, lint og typecheck uten feil, hel e2e 731 grønne og 38 hoppet over, ingen feil (12,6 min).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-11-30): Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | V | Ringen på oppgavekortet hopper over øktringer når fokus flyttes (`ringer()` i `components/fokus.ts` tar bare `data-ring-id`) | medium | Forhåndsverifisert: med oppgave og økt i «I dag» går fokus forbi økta. Øktringen bruker en egen `alleRinger()`. | patch |
+| 2 | V, B | Reservene for fokus etter avhuking av forfalt økt (forrige ring, skrivefelt/knapp) er ikke testet | low | Forhåndsverifisert: bare «neste ring» er testet. | patch |
+| 3 | V | «Ett skjema om gangen» har ingen test | low | Forhåndsverifisert. | patch |
+| 4 | B | Øktkortet i lista sier ikke til skjermleser at økta er huket av | medium | Stemmer: bare streken og navnet på ringen viser det; detaljen har «(huket av)». | patch |
+| 5 | B | Grenen `if (skjema === id) settSkjema(null)` i `slett` kan ikke nås | low | Stemmer: menyen er skjult mens radens skjema er åpent, og dialogen er modal. Direkte sletting. | patch |
+| 6 | B | Butikken testes ikke for økt der oppgaven er borte | low | Stemmer; én test. | patch |
+| 7 | B, E, V | Innhold i et åpent skjema forsvinner uten varsel når et annet skjema åpnes | low | Følger «ett skjema om gangen». Et varsel krever en ny dialog. | avvist |
+| 8 | B, E | Ingen melding når kommandoene gir `false` av andre grunner enn validering | low | Samme mønster som resten av appen (4.6 B6, 6.1 #6); banneret forklarer sperret skriving. | avvist |
+| 9 | B | Menynavnet regner n/N i komponenten | false | `oppgavensØkter` og `øktelementer` sorterer begge med `sammenlignØkter`, så tallene kan ikke skille lag. | avvist |
+| 10 | E | Sletter man siste økt mens «+ Legg til økt»-skjemaet er åpent, faller fokus til `body` | low | Sjeldent, og rettingen gir en ny gren. | avvist |
+| 11 | E | Safari fokuserer ikke knapper ved museklikk, så fokus flyttes ikke | low | Gjelder bare mus, der fokus ikke trengs; samme som ringen på oppgavekortet. | avvist |
+| 12 | B | Ringen har ikke `aria-pressed` | low | Navnet skifter mellom «Huk av» og «Angre avhuking», som på oppgavekortet (testet uten `aria-pressed` i 2.2). | avvist |
+| 13 | B | Agentens valg («(huket av)», menynavnet) står ikke som beslutninger | low | De står i Implementation Notes og vises i gjennomgangen; rettingen er å endre specen. | avvist |
+| 14 | B, E | To e2e-feil på mobil er ikke ført som åpent punkt; AC krever hel e2e uten feil | low | Tidsavbrudd under last, grønne ved ny kjøring. Føres i `issues.md` under «følg med på om e2e er stabil». | avvist |
+| 15 | B | Spec `in-review` mot sprint-status `in-progress` | false | Arbeidsflyten oppdaterer sprint-status når gjennomgangen er ferdig. | avvist |
 
 ## Design Notes
 
