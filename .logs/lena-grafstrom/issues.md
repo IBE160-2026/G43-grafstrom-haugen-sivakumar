@@ -50,7 +50,7 @@
 - [ ] 2026-11-29 [e2e-ki-bryter-sperret](974-2026-11-29-23-20-00-e2e-ki-bryter-sperret.md) — si fra til Abhira at testhullet fra 3.4 (KI-bryteren med sperret skriving) er tettet
 - [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — avklar med gruppa eller faglæreren hvem som betaler for API-nøkkelen (trengs for kallet med ekte nøkkel i 4.3 og for 4.8) (4.3 løst 2026-11-29: Abhira kjører kallet med sin nøkkel; 4.8 flyttet til eget punkt)
 - [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — 4.8 trenger API-nøkkel: få nøkkelen delt trygt fra Abhira (aldri i Git eller chat), eller avklar betaling i gruppa (løst 2026-11-29: 4.8 flyttet til Abhira)
-- [ ] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — ta 5.6 når Stines 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig
+- [ ] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — ta 5.6 når Stines 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig (5.6: spec godkjent 2026-11-30, se eget punkt)
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — si fra til Abhira at 4.8 er godkjent
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — si fra til Sabrina at akseptkriteriet i 6.5 (`docs/epics.md:1430`) forutsetter et måleskript fra 4.8 som ikke finnes
 - [x] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — rett testmanuset for 4.9 (`docs/brukertest/testmanus-4-9.md:18`): uten kreditt blir det bare reserveforslag, ikke en API-nøkkel som virker (løst 2026-11-30: rettet av Abhira, commit 4511bf6)
@@ -59,3 +59,4 @@
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — testmanus 4.9 linje 88 nevner sammendrag, som reserveløsningen aldri gir; vurder å stryke det
 - [ ] 2026-11-30 [gjennomgang-story-4-7](971-2026-11-30-15-45-07-gjennomgang-story-4-7.md) — si fra til Abhira at 4.7 er godkjent
 - [ ] 2026-11-30 [gjennomgang-story-4-7](971-2026-11-30-15-45-07-gjennomgang-story-4-7.md) — brukertest 4.9: avklar roller, PC eller mobil, rekruttering og tider i gruppa (se forslagene fra Abhira i testmanuset)
+- [ ] 2026-11-30 [spec-story-5-6-kalender](970-2026-11-30-15-50-42-spec-story-5-6-kalender.md) — implementer 5.6 når 5.4 er `done`: `/bmad-build docs/stories/spec-5-6-kalender-med-manedsvisning.md`
