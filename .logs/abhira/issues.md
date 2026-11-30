@@ -12,12 +12,12 @@
 - [x] 2026-10-29 [endre-dato-og-etikett](993-2026-10-29-19-55-00-endre-dato-og-etikett.md) — bestem om etiketter er faste eller om brukeren kan lage egne (løst 2026-10-29)
 - [x] 2026-10-29 [endre-dato-og-etikett](993-2026-10-29-19-55-00-endre-dato-og-etikett.md) — bestem om KI skal foreslå på nytt når oppgaveteksten endres (løst 2026-10-29)
 - [x] 2026-10-29 [env-example](991-2026-10-29-20-20-00-env-example.md) — beskriv i README hvordan .env.example kopieres til .env.local, og at appen virker uten nøkkel (løst 2026-10-29)
-- [ ] 2026-10-29 [readme-oppsett](990-2026-10-29-20-45-00-readme-oppsett.md) — bygg regelbasert reserveløsning, slik at README stemmer når den sier at appen virker uten nøkkel
+- [x] 2026-10-29 [readme-oppsett](990-2026-10-29-20-45-00-readme-oppsett.md) — bygg regelbasert reserveløsning, slik at README stemmer når den sier at appen virker uten nøkkel (løst 2026-11-30: 4.7 er done)
 - [x] 2026-11-02 [bmad-installasjon](989-2026-11-02-17-15-35-bmad-installasjon.md) — lag PRD med `bmad-prd` fra product brief og tilbakemelding, og lagre promptene (løst 2026-11-02)
 - [ ] 2026-11-02 [bmad-installasjon](989-2026-11-02-17-15-35-bmad-installasjon.md) — gruppemedlemmene kjører `npx bmad-method install` for egen `config.user.toml`
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — bestem hvem i gruppen som er behandlingsansvarlig i personvernerklæringen (Å-3) — venter på svar fra faglærer (spurt 2026-11-11) (løst 2026-11-26: ikke relevant for v1 med fiktive data, se NFR-11)
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — avgjør om gruppen skal skrive en overføringsvurdering (TIA) for Anthropic (Å-6) — venter på svar fra faglærer (spurt 2026-11-11) (løst 2026-11-26: ikke relevant for v1 med fiktive data, se NFR-11)
-- [ ] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — gå gjennom forventede svar i det oppdaterte KI-testsettet
+- [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — gå gjennom forventede svar i det oppdaterte KI-testsettet (løst 2026-11-30: gjort i 4.8; gruppas avgjørelse følges opp i eget punkt)
 - [ ] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — sjekk tallene i forskningsnotatet mot fulltekst før de siteres
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — lagre promptene fra PRD-økta som dokumentasjon av KI-styringen (løst 2026-11-02)
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — lag arkitektur med `bmad-architecture` (lagring, Sonnet-versjon, navnemaskering, nøkkelord) (løst 2026-11-26)
@@ -43,7 +43,7 @@
 - [ ] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — del faglærer-oversikten (https://claude.ai/artifact/D9GSk4vhdT4AfE4gFJwGQz) når den skal vurderes
 - [x] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — gruppa fordeler spor A–D i `docs/epics.md` mellom seg (løst 2026-11-26: A Abhira, B Lena, C Sabrina, D Stine)
 - [x] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — kjør `bmad-sprint-planning` (sjekk at planen er klar, lag sprint-statusfila) (løst 2026-11-26)
-- [ ] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — rekrutter 5 testbrukere tidlig (brukertest 4.9, og 6.7 hvis skive 3 blir med)
+- [x] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — rekrutter 5 testbrukere tidlig (brukertest 4.9, og 6.7 hvis skive 3 blir med) (løst 2026-11-30: fem testbrukere rekruttert, én hver og to hos Abhira)
 - [ ] 2026-11-26 [epics-og-stories](985-2026-11-26-18-14-06-epics-og-stories.md) — følg med på de største storyene (4.6, 5.6, 6.5) og del dem hvis de blir for store
 - [x] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — spor C (Sabrina) og D (Stine) avtaler hvem som definerer `årsak`/kalltype først (story 2.1 trenger dem før 4.1) (løst 2026-11-29: 4.1 er done, kontrakten er låst)
 - [x] 2026-11-26 [sprint-planning](984-2026-11-26-18-18-45-sprint-planning.md) — story 1.3 lager enkel «Slett alle data» på feilsiden, som 3.6 gjenbruker (løst 2026-11-29: 1.3 og 3.6 er done)
@@ -87,14 +87,14 @@
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done`
  (løst 2026-11-29)
-- [ ] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige
+- [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — rett designnotatet «`tomt` mot `forkastet`» i spec 4.2: koden og den låste delen gir `reserve: tomt` når ingen felt er gyldige (løst 2026-11-30: notatet rettet i spec 4.2)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — 4.3: avgjør vakt mot stille mock når `KI_MOCK=1` ved vanlig bruk (løst 2026-11-29 i story 4.3: mocken ignoreres når `NODE_ENV=production`; `npm run dev` med `KI_MOCK=1` mocker fortsatt, akseptert av Sabrina)
 - [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — Lena legger til e2e for KI-bryteren med sperret skriving i `tests/e2e/personvern.spec.ts` (testhull fra gjennomgangen av 3.4) (løst 2026-11-29: Lena la til testen (2572dd1))
 - [x] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — si fra til Sabrina (4.4): nye lagringsnøkler må også slettes av `slettAlt` (merknad fra gjennomgangen av 3.6) (løst 2026-11-29)
 - [ ] 2026-11-29 [gjennomgang-story-3-4-3-5](966-2026-11-29-16-49-16-gjennomgang-story-3-4-3-5.md) — idé (3.7): oppfordre til eksport før import, siden importen erstatter alt uten sikkerhetskopi
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — avklar med Sabrina hvem som tar 4.3 (Claude-kallet) (løst 2026-11-29: Sabrina tar 4.3, Abhira tar 4.7)
 - [x] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — KI-veien 4.3–4.7 må være ferdig før brukertesten 10.12; avklar fordeling av spor C med Sabrina (løst 2026-11-29: fordelingen ble avklart 2026-11-29)
-- [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — 4.7: skriv spec når spec 4.6 er godkjent; implementer når 4.6 er `done`
+- [x] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — 4.7: skriv spec når spec 4.6 er godkjent; implementer når 4.6 er `done` (løst 2026-11-30: 4.7 er done)
 - [ ] 2026-11-29 [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md) — vurder egen feilmelding for en ekte dato før 2000-01-01 (krever ny tekst i `kjerne/tekster.ts`)
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — implementer 2.6 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29: `96ab20c`)
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — Lena går gjennom story 2.6 før den settes til `done` (løst 2026-11-29: godkjent av Lena (3edf0d9))
@@ -105,9 +105,10 @@
 - [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12 (løst 2026-11-30: sagt fra til gruppa, venter på svar fra faglærer)
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — venter på svar fra Sabrina om KI-boksen i spec 4.6 (komponent og rad, tekstene, Godta/Endre for regelbasert) og om å sende forespørselen med til `mottaKiSvar` (løst 2026-11-30: spec 4.6 svarte på det meste; avgjort i spec 4.7)
 - [ ] 2026-11-30 [ustabile-e2e-tester](957-2026-11-30-12-30-30-ustabile-e2e-tester.md) — følg med på om e2e er stabil; eksport-import.spec.ts:206 ble ikke gjenskapt
-- [ ] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — følg opp at rapporten har begrensningen (KI-forslag ikke målt, regelbaserte forslag i brukertesten) og at spec 4.3 og 4.8 er oppdatert
+- [x] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — følg opp at rapporten har begrensningen (KI-forslag ikke målt, regelbaserte forslag i brukertesten) og at spec 4.3 og 4.8 er oppdatert (løst 2026-11-30: spec 4.3 og 4.8 er oppdatert; rapportdelen følges opp i punktet under)
+- [ ] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — rapporten skal ha begrensningen: KI-forslagene er ikke målt (ingen kreditt, faglærer 2026-11-30), og testbrukerne ser regelbaserte forslag
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — implementer 4.7 når 4.6 er done (spec ready-for-dev) (løst 2026-11-30: 450ecbb)
-- [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — si fra til Sabrina at mottaKiSvar (4.5) får parameteren kall i 4.7
+- [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — si fra til Sabrina at mottaKiSvar (4.5) får parameteren kall i 4.7 (løst 2026-11-30: sendt)
 - [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — gruppa avgjør regelen for prioritet og oppgave 6 og 7 i README for KI-testsettet; ved endring: testsett.json, ny reservemåling, README og reserve.test.ts
 - [x] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — Lena går gjennom 4.8 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — Lena går gjennom 4.7 (løst 2026-11-30: godkjent av Lena)
