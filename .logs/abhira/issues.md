@@ -108,3 +108,5 @@
 - [ ] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — følg opp at rapporten har begrensningen (KI-forslag ikke målt, regelbaserte forslag i brukertesten) og at spec 4.3 og 4.8 er oppdatert
 - [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — implementer 4.7 når 4.6 er done (spec ready-for-dev)
 - [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — si fra til Sabrina at mottaKiSvar (4.5) får parameteren kall i 4.7
+- [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — gruppa avgjør regelen for prioritet og oppgave 6 og 7 i README for KI-testsettet; ved endring: testsett.json, ny reservemåling, README og reserve.test.ts
+- [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — Lena går gjennom 4.8
