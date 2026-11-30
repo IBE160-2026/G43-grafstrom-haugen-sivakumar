@@ -2,7 +2,7 @@
 title: 'Story 5.4: Dagens hendelser øverst i «I dag»'
 type: 'feature'
 created: '2026-11-30'
-status: 'done'
+status: 'in-review'
 baseline_commit: '7fa99748883de6a16226dceae490729c82db8f62'
 route: 'dispatch'
 story_key: '5-4-dagens-hendelser-øverst-i-i-dag'

@@ -2,7 +2,7 @@
 title: 'Story 5.3: Legge inn en hendelse'
 type: 'feature'
 created: '2026-11-29'
-status: 'done'
+status: 'in-review'
 baseline_commit: 'cab1807d3d6174ba81ec2ef186e7471edeee370c'
 route: 'dispatch'
 story_key: '5-3-legge-inn-en-hendelse'
