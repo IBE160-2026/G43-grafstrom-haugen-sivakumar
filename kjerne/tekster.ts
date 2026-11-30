@@ -188,6 +188,16 @@ export const SLETT_ALLE_DATA_DIALOG = {
   },
 } as const;
 
+/**
+ * Slettedialogen for en hendelse (5.5): samme mønster som for oppgaver
+ * (`SLETT_OPPGAVE` i `kjerne/oppgave.ts`). Besluttet i spec 5.5, står ikke i
+ * EXPERIENCE.md. *Avbryt* har standardfokus.
+ */
+export const SLETT_HENDELSE = {
+  tittel: "Er du sikker?",
+  tekst: "Hendelsen kan ikke gjenopprettes.",
+} as const;
+
 /** Lagringsbanneret. Står øverst, kan ikke lukkes og vises så lenge feilen varer. */
 export const LAGRINGSBANNER = {
   tekst: "Nettleseren lar ikke appen lagre. Det du skriver nå, forsvinner når du lukker fanen.",

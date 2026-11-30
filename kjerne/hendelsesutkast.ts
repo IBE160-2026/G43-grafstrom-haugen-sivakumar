@@ -48,3 +48,30 @@ export function nyHendelse(utkast: Hendelsesskjemautkast, id: string, nå: Date)
     createdAt: nå.toISOString(),
   };
 }
+
+/** Skjemaverdiene for Endre (5.5): hendelsens felt slik de står i skjemaet. */
+export function utkastFraHendelse(hendelse: Hendelse): Hendelsesskjemautkast {
+  return {
+    tittel: hendelse.tittel,
+    dato: hendelse.dato,
+    start: hendelse.start,
+    slutt: hendelse.slutt,
+    skjulTittelForKi: hendelse.skjulTittelForKi,
+  };
+}
+
+/**
+ * Hendelsen med feltene fra Endre-skjemaet (5.5) og trimmet tittel. `id`,
+ * `createdAt`, `seriesId` og `gjentakelse` beholdes. Sjekk utkastet med
+ * `validerHendelse` først.
+ */
+export function endretHendelse(hendelse: Hendelse, utkast: Hendelsesskjemautkast): Hendelse {
+  return {
+    ...hendelse,
+    tittel: utkast.tittel.trim(),
+    dato: utkast.dato,
+    start: utkast.start,
+    slutt: utkast.slutt,
+    skjulTittelForKi: utkast.skjulTittelForKi,
+  };
+}

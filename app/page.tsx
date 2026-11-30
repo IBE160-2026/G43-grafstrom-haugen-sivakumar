@@ -11,31 +11,34 @@ function første(verdi: string | string[] | undefined): string | undefined {
 
 /**
  * Hva som er åpent: `?ny=oppgave` åpner skjemaet «Ny oppgave» (1.6),
- * `?ny=hendelse` «Ny hendelse» (5.3), og `?oppgave=<id>` detaljen (1.7).
- * `?ny=` vinner over `?oppgave=`.
+ * `?ny=hendelse` «Ny hendelse» (5.3), `?oppgave=<id>` oppgavedetaljen (1.7)
+ * og `?hendelse=<id>` hendelsesdetaljen (5.5). `?ny=` vinner over
+ * `?hendelse=`, og `?hendelse=` over `?oppgave=`.
  */
 async function lesÅpent(
   searchParams: Søkeparametre,
-): Promise<{ ny: Nymodus | null; oppgave: string | null }> {
+): Promise<{ ny: Nymodus | null; oppgave: string | null; hendelse: string | null }> {
   const parametre = await searchParams;
   const verdi = første(parametre.ny);
   const ny = verdi === "oppgave" || verdi === "hendelse" ? verdi : null;
+  const hendelseParam = første(parametre.hendelse);
+  const hendelse = ny === null && hendelseParam ? hendelseParam : null;
   const oppgave = første(parametre.oppgave);
-  return { ny, oppgave: ny === null && oppgave ? oppgave : null };
+  return { ny, hendelse, oppgave: ny === null && hendelse === null && oppgave ? oppgave : null };
 }
 
 /**
  * Egen tittel når skjemaet eller detaljen er åpen, så skjermlesere får
- * beskjed. Serveren kjenner ikke oppgaveteksten, så detaljen heter «Oppgave».
+ * beskjed. Serveren kjenner ikke teksten, så detaljen heter «Oppgave» eller «Hendelse».
  * Malen i layouten gjelder ikke sider i samme segment, så tittelen er satt helt.
  */
 export async function generateMetadata({ searchParams }: PageProps<"/">): Promise<Metadata> {
-  const { ny, oppgave } = await lesÅpent(searchParams);
-  const navn = ny ? nyOverskrift(ny) : oppgave ? "Oppgave" : "Oppgaver";
+  const { ny, oppgave, hendelse } = await lesÅpent(searchParams);
+  const navn = ny ? nyOverskrift(ny) : hendelse ? "Hendelse" : oppgave ? "Oppgave" : "Oppgaver";
   return { title: { absolute: `${navn} – dueNext` } };
 }
 
 export default async function OppgaverSide({ searchParams }: PageProps<"/">) {
-  const { ny, oppgave } = await lesÅpent(searchParams);
-  return <Oppgaver ny={ny} oppgaveId={oppgave} />;
+  const { ny, oppgave, hendelse } = await lesÅpent(searchParams);
+  return <Oppgaver ny={ny} oppgaveId={oppgave} hendelseId={hendelse} />;
 }

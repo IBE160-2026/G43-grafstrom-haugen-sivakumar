@@ -85,9 +85,9 @@ test("dagens hendelser står øverst i I dag etter start, uten ring og uten å t
   await expect(li.nth(2)).toContainText("Svare veileder");
   await expect(li.nth(3)).toContainText("Lese kapittel 4");
 
-  // Ingen ring og ingen lenke: raden er ikke klikkbar i 5.4.
+  // Ingen ring. Raden er én lenke til hendelsesdetaljen (5.5).
   await expect(li.nth(0).getByRole("button")).toHaveCount(0);
-  await expect(li.nth(0).getByRole("link")).toHaveCount(0);
+  await expect(li.nth(0).getByRole("link")).toHaveCount(1);
 
   // Hendelser på andre dager vises ikke i Oppgaver.
   await expect(page.getByText("Vakt i morgen")).toHaveCount(0);

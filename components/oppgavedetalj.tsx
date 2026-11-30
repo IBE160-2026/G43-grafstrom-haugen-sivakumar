@@ -80,7 +80,8 @@ function Tomt() {
   );
 }
 
-function Felt({ navn, children }: { navn: string; children: ReactNode }) {
+/** Et felt i detaljen: navnet i `dt`, verdien i `dd`. Gjenbrukes av hendelsesdetaljen (5.5). */
+export function Felt({ navn, children }: { navn: string; children: ReactNode }) {
   return (
     <div>
       <dt className="text-meta text-text-muted">{navn}</dt>

@@ -37,10 +37,13 @@ const FLATE =
  */
 export function Oppgaveliste({
   valgt = null,
+  valgtHendelse = null,
   erstatt = false,
 }: {
   /** Id-en til oppgaven i detaljen (1.7), eller `null`. */
   valgt?: string | null;
+  /** Id-en til hendelsen i detaljen (5.5), eller `null`. */
+  valgtHendelse?: string | null;
   /** Et panel står åpent, så kortene erstatter adressen i stedet for å legge til. */
   erstatt?: boolean;
 } = {}) {
@@ -125,7 +128,7 @@ export function Oppgaveliste({
               <ul aria-label="Dagens hendelser" className="mt-4 mb-3 flex flex-col gap-1.5">
                 {dagens.map((hendelse) => (
                   <li key={hendelse.id}>
-                    <Hendelsesrad hendelse={hendelse} />
+                    <Hendelsesrad hendelse={hendelse} valgt={hendelse.id === valgtHendelse} erstatt={erstatt} />
                   </li>
                 ))}
               </ul>
@@ -170,7 +173,7 @@ export function Oppgaveliste({
                 <ul aria-label={`Oppgaver sortert etter ${sortering.toLowerCase()}`} className="mt-6 flex flex-col gap-1.5">
                   {dagens.map((hendelse) => (
                     <li key={`hendelse-${hendelse.id}`}>
-                      <Hendelsesrad hendelse={hendelse} />
+                      <Hendelsesrad hendelse={hendelse} valgt={hendelse.id === valgtHendelse} erstatt={erstatt} />
                     </li>
                   ))}
                   {flat.map((oppgave) => (
@@ -191,7 +194,7 @@ export function Oppgaveliste({
                 .filter((l) => l.antall > 0 || (l.liste === "I dag" && (utenFilter || l.elementer.length > 0)))
                 .map((l) =>
                   l.liste === "Ingen frist" ? (
-                    <IngenFrist key={l.liste} gruppe={l} nå={nå} valgt={valgt} erstatt={erstatt} />
+                    <IngenFrist key={l.liste} gruppe={l} nå={nå} valgt={valgt} valgtHendelse={valgtHendelse} erstatt={erstatt} />
                   ) : (
                     <div key={l.liste} className="mt-6">
                       <h2
@@ -203,7 +206,7 @@ export function Oppgaveliste({
                       {l.elementer.length === 0 ? (
                         <p className="text-meta text-text-muted">Alt unna i dag 🎉 Nyt kvelden!</p>
                       ) : (
-                        <Kort gruppe={l} nå={nå} valgt={valgt} erstatt={erstatt} />
+                        <Kort gruppe={l} nå={nå} valgt={valgt} valgtHendelse={valgtHendelse} erstatt={erstatt} />
                       )}
                     </div>
                   ),
@@ -229,7 +232,7 @@ export function Oppgaveliste({
   );
 }
 
-type Kortvalg = { valgt: string | null; erstatt: boolean };
+type Kortvalg = { valgt: string | null; valgtHendelse: string | null; erstatt: boolean };
 
 function Kort({
   gruppe,
@@ -237,6 +240,7 @@ function Kort({
   id,
   hidden,
   valgt,
+  valgtHendelse,
   erstatt,
 }: { gruppe: SmartListe; nå: Date; id?: string; hidden?: boolean } & Kortvalg) {
   return (
@@ -244,7 +248,11 @@ function Kort({
       {gruppe.elementer.map((element) =>
         element.type === "hendelse" ? (
           <li key={`hendelse-${element.hendelse.id}`}>
-            <Hendelsesrad hendelse={element.hendelse} />
+            <Hendelsesrad
+              hendelse={element.hendelse}
+              valgt={element.hendelse.id === valgtHendelse}
+              erstatt={erstatt}
+            />
           </li>
         ) : (
           <li key={element.oppgave.id}>
@@ -263,7 +271,7 @@ function Kort({
 }
 
 /** «Ingen frist» kan felles sammen. Åpen som standard, og valget lagres ikke. */
-function IngenFrist({ gruppe, nå, valgt, erstatt }: { gruppe: SmartListe; nå: Date } & Kortvalg) {
+function IngenFrist({ gruppe, nå, valgt, valgtHendelse, erstatt }: { gruppe: SmartListe; nå: Date } & Kortvalg) {
   const [åpen, settÅpen] = useState(true);
   const id = useId();
   return (
@@ -280,7 +288,7 @@ function IngenFrist({ gruppe, nå, valgt, erstatt }: { gruppe: SmartListe; nå: 
           <PilNedIkon className={`size-4 transition-transform ${åpen ? "" : "-rotate-90"}`} />
         </button>
       </h2>
-      <Kort gruppe={gruppe} nå={nå} id={id} hidden={!åpen} valgt={valgt} erstatt={erstatt} />
+      <Kort gruppe={gruppe} nå={nå} id={id} hidden={!åpen} valgt={valgt} valgtHendelse={valgtHendelse} erstatt={erstatt} />
     </div>
   );
 }

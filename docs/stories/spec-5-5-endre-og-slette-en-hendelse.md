@@ -2,7 +2,8 @@
 title: 'Story 5.5: Endre og slette en hendelse'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: '5ae62fd8980859ac97aebd82472a4b408c4971b4'
 route: 'dispatch'
 story_key: '5-5-endre-og-slette-en-hendelse'
 review_loop_iteration: 0
@@ -73,11 +74,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/hendelsesutkast.ts` + `kjerne/tekster.ts` -- `utkastFraHendelse`, `endretHendelse` og teksten i slettedialogen.
-- [ ] `lib/store/index.ts` + `tests/lib/butikk.test.ts` -- `endreHendelse` og `slettHendelse`. Test radene i matrisen som gjelder butikken, også sperret skriving.
-- [ ] `components/hendelsesdetalj.tsx` (ny) + `components/oppgaveskjema.tsx` -- detaljen og `EndreHendelsesskjema`.
-- [ ] `components/hendelsesrad.tsx`, `components/oppgaveliste.tsx`, `components/oppgaver.tsx`, `app/page.tsx` -- lenken, `?hendelse=<id>`, panelet og sidetittelen.
-- [ ] `tests/e2e/hendelsesdetalj.spec.ts` (ny) -- radene for appen i matrisen, fokus og Esc, og axe med detaljen og Endre åpne, i `mobil` og `pc`.
+- [x] `kjerne/hendelsesutkast.ts` + `kjerne/tekster.ts` -- `utkastFraHendelse`, `endretHendelse` og teksten i slettedialogen.
+- [x] `lib/store/index.ts` + `tests/lib/butikk.test.ts` -- `endreHendelse` og `slettHendelse`. Test radene i matrisen som gjelder butikken, også sperret skriving.
+- [x] `components/hendelsesdetalj.tsx` (ny) + `components/oppgaveskjema.tsx` -- detaljen og `EndreHendelsesskjema`.
+- [x] `components/hendelsesrad.tsx`, `components/oppgaveliste.tsx`, `components/oppgaver.tsx`, `app/page.tsx` -- lenken, `?hendelse=<id>`, panelet og sidetittelen.
+- [x] `tests/e2e/hendelsesdetalj.spec.ts` (ny) -- radene for appen i matrisen, fokus og Esc, og axe med detaljen og Endre åpne, i `mobil` og `pc`.
 
 **Acceptance Criteria:**
 - Given en hendelsesrad, when studenten trykker, then åpnes detaljen på `?hendelse=<id>` med tittel, dato, start–slutt, låsikon ved 🔒, *Endre* og *Slett*.
@@ -89,6 +90,25 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+Runde 1 (2026-11-30), lagene blind-hunter (B), edge-case-hunter (E) og verification-gap (V).
+
+| # | Funn | Vurdering | Rute | Begrunnelse |
+|---|------|-----------|------|-------------|
+| V1 | Enter i skrivefeltet fra hendelsesdetaljen (`detaljÅpen` → `router.replace`) er ikke testet | medium | patch | Bekreftet av verification-gap. Går `detaljÅpen` tilbake til bare `detaljId`, åpner tilbake detaljen igjen uten at noen test feiler. Test legges til i `hendelsesdetalj.spec.ts`. |
+| V2/B6 | `aria-current`/`erstatt` prøves bare i den grupperte lista, ikke i flat sortering eller uten aktive oppgaver | low | avvist | Alle tre kallene sender `valgt` og `erstatt` likt (diffen). Bare et testhull for en markør på PC i sjeldnere visninger. |
+| B1 | sprint-status sier `in-progress` mens specen sier `in-review` | false | avvist | Arbeidsflyten setter `review` i sprint-status når gjennomgangen er ferdig (steg 5). |
+| B2 | Kommentaren på `UTENFOR_SEKSJONEN` stemmer ikke for `SLETT_HENDELSE`, som ikke står i EXPERIENCE.md | low | patch | Kommentaren sier «tekster fra andre deler av EXPERIENCE.md». Rettes direkte i kommentaren. |
+| B3 | `utkastFraHendelse`/`endretHendelse` har ingen egne tester i `tests/kjerne` | low | avvist | Trimming og at `id`, `createdAt`, `seriesId` og `gjentakelse` beholdes, testes i `butikk.test.ts` (5.5-blokken). |
+| B4/E4 | Hendelser med `seriesId`/`gjentakelse` endres og slettes som enkelthendelser | medium (ubekreftet) | defer | Intensjonen holder gjentakelse utenfor 5.5 (5.7). Ingen kode lager serier ennå (`nyHendelse` setter `seriesId: null`). Noteres for 5.7. |
+| B5 | Flyttes hendelsen bort fra i dag, finnes ikke raden ved lukking | low | avvist | Fokuskoden faller tilbake til skrivefeltet eller knappen (`oppgaver.tsx`), som når et oppgavekort mangler. |
+| B7/E3 | En endring i en annen fane mens Endre er åpen, overskrives ved Lagre | low | avvist | Samme sist-vinner-oppførsel som `EndreOppgaveskjema`. Slettes hendelsen i en annen fane, lukkes detaljen via `ukjent`. |
+| B8 | `Felt`, `FARE` og `SEKUNDÆR` importeres fra oppgavekomponentene | low | avvist | Ingen konkret skade. Code Map ba om å følge oppgavedetaljen tett. |
+| B9 | Esc-lytteren er kopiert fra `Oppgavedetalj` | low | avvist | Ingen konkret skade. Speiler mønsteret med vilje. |
+| B10 | Lenkenavnet på raden har ikke klokkeslettet | low | avvist | Samme som `Oppgavekort`, der fristen står utenfor lenken. Tiden leses med raden. |
+| B11/E2 | Ukjent `?hendelse=` sammen med gyldig `?oppgave=` gir `/` og ingen oppgavedetalj | false | avvist | Specen sier at `?hendelse=` vinner over `?oppgave=`, og at ukjent id gir `/`. Tittelen rettes når adressen erstattes. |
+| B12 | 44 px-testen måler bare raden | low | avvist | Tilbake er `size-11`, Endre/Slett bruker de felles klassene som allerede er sjekket. Raden dekkes av `after:inset-0`. |
+| E1 | Dobbel Esc eller dobbeltklikk på Tilbake kan kalle `router.back()` to ganger | low (ubekreftet) | defer | Samme `lukkDetalj` og samme mangel i `Oppgavedetalj` fra før. Rettes best felles i `lukkDetalj`. |
 
 ## Verification
 

@@ -23,7 +23,13 @@ import {
   type Utkast,
 } from "@/kjerne/oppgave";
 import { validerHendelse } from "@/kjerne/hendelser";
-import { nyHendelse, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
+import {
+  endretHendelse,
+  likeHendelsesutkast,
+  nyHendelse,
+  utkastFraHendelse,
+  type Hendelsesskjemautkast,
+} from "@/kjerne/hendelsesutkast";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
 import { mottaKiSvar, utenVentendeKall, ønskerVedLagring } from "@/kjerne/ki-trigger";
@@ -119,6 +125,19 @@ export type Tilstand = {
    * før innlasting og uten `nå`. Da endres ingenting.
    */
   opprettHendelse(utkast: Hendelsesskjemautkast): string | null;
+  /**
+   * Lagrer feltene fra «Endre hendelse» på hendelsen `id` (FR-64, 5.5) med
+   * trimmet tittel. `id`, `createdAt`, `seriesId` og `gjentakelse` beholdes.
+   * Gir `false` ved ukjent id, ugyldig utkast, sperret skriving og før
+   * innlasting, og `true` uten å skrive når ingenting er endret. Rører ikke
+   * `visning.hendelsesutkast`.
+   */
+  endreHendelse(id: string, utkast: Hendelsesskjemautkast): boolean;
+  /**
+   * Sletter hendelsen `id` (FR-64, 5.5). Gir `false` (og endrer ingenting)
+   * ved ukjent id, sperret skriving og før innlasting. Kan ikke angres.
+   */
+  slettHendelse(id: string): boolean;
   /** Setter om detaljen ble åpnet fra et kort i lista (1.7). Lagres aldri. */
   settÅpnetFraListe(åpnet: boolean): void;
   /**
@@ -448,6 +467,26 @@ export function lagButikk({
           visning: { ...get().visning, utkast: null, hendelsesutkast: null },
         });
         return hendelse.id;
+      },
+
+      endreHendelse(id, utkast) {
+        const dokument = redigerbart();
+        if (!dokument || !validerHendelse(utkast).gyldig) return false;
+        const gammel = dokument.hendelser.find((h) => h.id === id);
+        if (!gammel) return false;
+        const endret = endretHendelse(gammel, utkast);
+        if (!hendelseSkjema.safeParse(endret).success) return false;
+        // Ingenting endret: ingen skriving.
+        if (likeHendelsesutkast(utkastFraHendelse(gammel), utkastFraHendelse(endret))) return true;
+        set({ dokument: { ...dokument, hendelser: dokument.hendelser.map((h) => (h.id === id ? endret : h)) } });
+        return true;
+      },
+
+      slettHendelse(id) {
+        const dokument = redigerbart();
+        if (!dokument || !dokument.hendelser.some((h) => h.id === id)) return false;
+        set({ dokument: { ...dokument, hendelser: dokument.hendelser.filter((h) => h.id !== id) } });
+        return true;
       },
 
       settÅpnetFraListe(åpnet) {

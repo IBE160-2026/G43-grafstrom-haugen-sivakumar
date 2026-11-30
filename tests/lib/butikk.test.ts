@@ -5,7 +5,7 @@ import { TOMT_HENDELSESUTKAST, type Hendelsesskjemautkast } from "@/kjerne/hende
 import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
 import { TOMT_UTKAST, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
-import { nyttDokument, type Dokument, type Oppgave } from "@/kjerne/skjema";
+import { nyttDokument, type Dokument, type Hendelse, type Oppgave } from "@/kjerne/skjema";
 import { LAGRINGSNØKKEL, lagLagring } from "@/lib/storage";
 import { lagButikk } from "@/lib/store";
 import { fulltDokument } from "../kjerne/fikstur";
@@ -923,6 +923,123 @@ describe("opprettHendelse og visning.hendelsesutkast (5.3)", () => {
     expect(butikk.getState().opprettOppgave(oppgave)).not.toBeNull();
     expect(butikk.getState().visning.utkast).toBeNull();
     expect(butikk.getState().visning.hendelsesutkast).toBeNull();
+  });
+});
+
+describe("endreHendelse og slettHendelse (5.5)", () => {
+  const FORELESNING: Hendelse = {
+    id: "h1",
+    tittel: "Forelesning",
+    dato: "2026-11-04",
+    start: "13:00",
+    slutt: "15:00",
+    skjulTittelForKi: false,
+    seriesId: "serie-1",
+    gjentakelse: { hver: "uke", sluttdato: "2026-12-16" },
+    createdAt: "2026-11-01T10:00:00.000Z",
+  };
+  const ANNEN: Hendelse = { ...FORELESNING, id: "h2", tittel: "Vakt", seriesId: null, gjentakelse: null };
+  const UTKAST: Hendelsesskjemautkast = {
+    tittel: "Forelesning",
+    dato: "2026-11-04",
+    start: "13:00",
+    slutt: "15:00",
+    skjulTittelForKi: false,
+  };
+
+  function klar() {
+    const dokument = { ...nyttDokument(), hendelser: [FORELESNING, ANNEN] };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(dokument) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    return { s, butikk };
+  }
+
+  it("endrer tiden, trimmer tittelen og beholder id, createdAt, seriesId og gjentakelse", () => {
+    const { s, butikk } = klar();
+    expect(
+      butikk.getState().endreHendelse("h1", { ...UTKAST, tittel: "  Forelesning STAT100 ", start: "14:00", slutt: "16:00" }),
+    ).toBe(true);
+    expect(butikk.getState().dokument!.hendelser).toEqual([
+      { ...FORELESNING, tittel: "Forelesning STAT100", start: "14:00", slutt: "16:00" },
+      ANNEN,
+    ]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).hendelser[0]).toMatchObject({ start: "14:00", slutt: "16:00" });
+  });
+
+  it("🔒 og nattevakt kan endres", () => {
+    const { butikk } = klar();
+    expect(
+      butikk.getState().endreHendelse("h1", { ...UTKAST, start: "21:00", slutt: "07:30", skjulTittelForKi: true }),
+    ).toBe(true);
+    expect(butikk.getState().dokument!.hendelser[0]).toMatchObject({
+      start: "21:00",
+      slutt: "07:30",
+      skjulTittelForKi: true,
+    });
+  });
+
+  it("ingenting endret gir true uten skriving", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    // Bare mellomrom rundt tittelen regnes ikke som endring.
+    expect(butikk.getState().endreHendelse("h1", { ...UTKAST, tittel: " Forelesning " })).toBe(true);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it.each<[string, Partial<Hendelsesskjemautkast>]>([
+    ["slutt lik start", { start: "14:00", slutt: "14:00" }],
+    ["tom tittel", { tittel: "   " }],
+    ["ugyldig dato", { dato: "2026-02-30" }],
+    ["ugyldig klokkeslett", { slutt: "25:00" }],
+  ])("%s gir false og endrer ingenting", (_, endring) => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreHendelse("h1", { ...UTKAST, ...endring })).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("ukjent id gir false for begge og endrer ingenting", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreHendelse("finnes-ikke", { ...UTKAST, start: "14:00" })).toBe(false);
+    expect(butikk.getState().slettHendelse("finnes-ikke")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("slettHendelse fjerner bare den ene hendelsen", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().slettHendelse("h1")).toBe(true);
+    expect(butikk.getState().dokument!.hendelser).toEqual([ANNEN]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).hendelser).toEqual([ANNEN]);
+  });
+
+  it("sperret skriving: begge gir false og endrer ingenting", () => {
+    const { s, butikk } = klar();
+    butikk.setState({ skrivingSperret: true });
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreHendelse("h1", { ...UTKAST, start: "14:00", slutt: "16:00" })).toBe(false);
+    expect(butikk.getState().slettHendelse("h1")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("gir false før innlasting", () => {
+    const { butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify({ ...nyttDokument(), hendelser: [FORELESNING] }) });
+    expect(butikk.getState().endreHendelse("h1", { ...UTKAST, start: "14:00" })).toBe(false);
+    expect(butikk.getState().slettHendelse("h1")).toBe(false);
+  });
+
+  it("rører ikke visning.hendelsesutkast", () => {
+    const { butikk } = klar();
+    const påbegynt = { ...TOMT_HENDELSESUTKAST, tittel: "Påbegynt" };
+    butikk.getState().settHendelsesutkast(påbegynt);
+    butikk.getState().endreHendelse("h1", { ...UTKAST, start: "14:00", slutt: "16:00" });
+    butikk.getState().slettHendelse("h2");
+    expect(butikk.getState().visning.hendelsesutkast).toBe(påbegynt);
   });
 });
 

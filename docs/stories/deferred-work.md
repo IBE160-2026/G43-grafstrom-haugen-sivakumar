@@ -146,3 +146,12 @@
 - source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
   summary: Ved omskrivingen av `docs/stories/epic-5-context.md` i 5.3 falt to ting ut: FR-49-grensene (1–5 økter, 30 min–3 t, 07–23, ingen økt de 8 timene etter en nattevakt) og at mock-svarene fra 5.1 (ett gyldig, og ett med en økt som bryter FR-49) brukes i Epic 6.
   evidence: Gjennomgang av 5.3 (Blind Hunter). Begge står fortsatt i `docs/epics.md` (FR-49, FR-14). Ta dem med i `epic-6-context.md` når specene for 6.5 og 6.6 skrives, eller lag epic-5-konteksten på nytt.
+
+## Deferred from: code review of spec-5-5-endre-og-slette-en-hendelse.md (2026-11-30)
+
+- source_spec: `docs/stories/spec-5-5-endre-og-slette-en-hendelse.md`
+  summary: `endreHendelse` og `slettHendelse` behandler en hendelse med `seriesId`/`gjentakelse` som en enkelthendelse. 5.7 må bestemme hva Endre og Slett gjør med serier («Bare denne / Denne og alle senere»).
+  evidence: Gjennomgang av 5.5 (funn B4/E4). Ubekreftet som feil i dag, fordi ingen kode lager serier ennå (`nyHendelse` setter `seriesId: null`). Butikktesten viser at feltene på en seriehendelse kan endres.
+- source_spec: `docs/stories/spec-5-5-endre-og-slette-en-hendelse.md`
+  summary: Dobbel Esc eller dobbeltklikk på Tilbake før detaljen er borte kan kalle `router.back()` to ganger i `lukkDetalj` (`components/oppgaver.tsx`). Det gjelder både oppgave- og hendelsesdetaljen.
+  evidence: Gjennomgang av 5.5 (funn E1). Ubekreftet: det må prøves i nettleseren om to raske kall faktisk går to steg tilbake. En sperre i `lukkDetalj` ville rette begge detaljene.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Hendelsesdetalj } from "@/components/hendelsesdetalj";
 import { Hilsen } from "@/components/hilsen";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
 import { Oppgavedetalj } from "@/components/oppgavedetalj";
@@ -26,39 +27,56 @@ function iFelt(mål: EventTarget | null): boolean {
 
 /**
  * Oppgaver med skjemaet Ny på `?ny=oppgave` (1.6) eller `?ny=hendelse` (5.3)
- * og detaljen på `?oppgave=<id>` (1.7) (AD-15, UX-DR9/10/13). Under `lg` er skjemaet og
+ * og detaljen på `?oppgave=<id>` (1.7) eller `?hendelse=<id>` (5.5) (AD-15, UX-DR9/10/13). Under `lg` er skjemaet og
  * detaljen en egen side, og lista har den flytende knappen. Fra `lg` står
  * lista med skrivefeltet til venstre og skjemaet eller detaljen i panelet
  * til høyre. Oppsettet styres bare med CSS-brytepunkt.
  */
-export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppgaveId: string | null }) {
+export function Oppgaver({
+  ny: nymodus,
+  oppgaveId,
+  hendelseId = null,
+}: {
+  ny: Nymodus | null;
+  oppgaveId: string | null;
+  hendelseId?: string | null;
+}) {
   const router = useRouter();
   const ny = nymodus !== null;
   const skrivefelt = useRef<HTMLInputElement>(null);
   const knapp = useRef<HTMLAnchorElement>(null);
   const [skjemanøkkel, settSkjemanøkkel] = useState(0);
 
+  // `?ny=` vinner over `?hendelse=`, og `?hendelse=` over `?oppgave=`.
+  const hendelse = useButikk((s) =>
+    ny || hendelseId === null ? null : (s.dokument?.hendelser.find((h) => h.id === hendelseId) ?? null),
+  );
   const oppgave = useButikk((s) =>
-    ny || oppgaveId === null ? null : (s.dokument?.oppgaver.find((o) => o.id === oppgaveId) ?? null),
+    ny || hendelseId !== null || oppgaveId === null
+      ? null
+      : (s.dokument?.oppgaver.find((o) => o.id === oppgaveId) ?? null),
   );
   const klar = useButikk((s) => s.status === "klar" && s.dokument !== null);
   // Under skrivefeltet på PC: en ny oppgave er aldri låst før skjemaet åpnes (3.5).
   const påminnelse = useKiPåminnelse(false);
   const påminnelseId = useId();
   const detaljId = oppgave?.id ?? null;
+  const hendelseDetaljId = hendelse?.id ?? null;
   const detaljFullført = oppgave !== null && oppgave.fullført !== null;
-  const panelÅpent = ny || detaljId !== null;
+  const detaljÅpen = detaljId !== null || hendelseDetaljId !== null;
+  const panelÅpent = ny || detaljÅpen;
 
-  // Oppgaven som er slettet fra detaljen (2.4). Detaljen er alt på vei til å
-  // lukkes, så `ukjent` skal ikke erstatte adressen i tillegg.
+  // Oppgaven eller hendelsen som er slettet fra detaljen (2.4, 5.5). Detaljen
+  // er alt på vei til å lukkes, så `ukjent` skal ikke erstatte adressen i tillegg.
   const slettet = useRef<string | null>(null);
 
   // Ukjent id (eller slettet i en annen fane): lista uten detalj, uten feilmelding.
-  const ukjent = !ny && oppgaveId !== null && klar && oppgave === null;
+  const åpenId = ny ? null : (hendelseId ?? oppgaveId);
+  const ukjent = åpenId !== null && klar && (hendelseId !== null ? hendelse === null : oppgave === null);
   useEffect(() => {
-    if (slettet.current !== null && oppgaveId !== slettet.current) slettet.current = null;
-    if (ukjent && slettet.current !== oppgaveId) router.replace("/", { scroll: false });
-  }, [ukjent, oppgaveId, router]);
+    if (slettet.current !== null && åpenId !== slettet.current) slettet.current = null;
+    if (ukjent && slettet.current !== åpenId) router.replace("/", { scroll: false });
+  }, [ukjent, åpenId, router]);
 
   /** Tilbake i historikken når et kort åpnet detaljen, ellers erstatt med `/`. */
   const lukkDetalj = useCallback(() => {
@@ -96,6 +114,17 @@ export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppga
     [lukkDetalj],
   );
 
+  /** *Slett* bekreftet i hendelsesdetaljen (5.5): som `slettFraDetalj`, med `slettHendelse`. */
+  const slettHendelseFraDetalj = useCallback(
+    (id: string) => {
+      if (butikk.getState().skrivingSperret) return;
+      slettet.current = id;
+      lukkDetalj();
+      butikk.getState().slettHendelse(id);
+    },
+    [lukkDetalj],
+  );
+
   // Fullføres oppgaven i detaljen et annet sted (ringen i lista, en annen
   // fane), lukkes detaljen. Bare ved overgangen fra aktiv til fullført for
   // samme oppgave: en detalj som åpnes for en alt fullført oppgave, står.
@@ -113,16 +142,14 @@ export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppga
   // nettleserens tilbake), går fokus til kortet som var åpent, ellers til
   // skrivefeltet fra `lg` eller den flytende knappen under. Står et nytt
   // panel åpent, har det selv tatt fokus.
-  const forrige = useRef({ ny, detaljId });
+  const forrige = useRef({ ny, detaljId, hendelseDetaljId });
   useEffect(() => {
     const før = forrige.current;
-    forrige.current = { ny, detaljId };
-    if (detaljId === null) {
-      butikk.getState().settÅpnetFraListe(false);
-      lukker.current = null;
-    }
-    if (ny || detaljId !== null) return;
-    if (!før.ny && før.detaljId === null) return;
+    forrige.current = { ny, detaljId, hendelseDetaljId };
+    if (detaljId === null) lukker.current = null;
+    if (detaljId === null && hendelseDetaljId === null) butikk.getState().settÅpnetFraListe(false);
+    if (ny || detaljId !== null || hendelseDetaljId !== null) return;
+    if (!før.ny && før.detaljId === null && før.hendelseDetaljId === null) return;
     // Avhukingen i lista har alt flyttet fokus til ringen på neste kort.
     if (document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-ring-id]")) return;
     if (før.detaljId !== null) {
@@ -131,9 +158,14 @@ export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppga
       // Kortet kan mangle (slettet, filtrert bort) eller ligge i en sammenfelt gruppe.
       if (kort && document.activeElement === kort) return;
     }
+    if (før.hendelseDetaljId !== null) {
+      const rad = document.querySelector<HTMLElement>(`[data-hendelse-id="${CSS.escape(før.hendelseDetaljId)}"] a`);
+      rad?.focus();
+      if (rad && document.activeElement === rad) return;
+    }
     skrivefelt.current?.focus();
     if (document.activeElement !== skrivefelt.current) knapp.current?.focus();
-  }, [ny, detaljId]);
+  }, [ny, detaljId, hendelseDetaljId]);
 
   // Flagget gjelder bare så lenge Oppgaver står: kommer studenten tilbake
   // til detaljen fra en annen side, skal ikke lukking gå tilbake dit.
@@ -166,7 +198,7 @@ export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppga
       if (nymodus === "hendelse") router.replace(NY_OPPGAVE);
     }
     // Fra en detalj erstattes adressen, så tilbake etter Lagre/Esc ikke åpner den igjen.
-    else if (detaljId !== null) router.replace(NY_OPPGAVE);
+    else if (detaljÅpen) router.replace(NY_OPPGAVE);
     else router.push(NY_OPPGAVE);
   }
 
@@ -191,12 +223,21 @@ export function Oppgaver({ ny: nymodus, oppgaveId }: { ny: Nymodus | null; oppga
             {påminnelse}
           </p>
         )}
-        <Oppgaveliste valgt={detaljId} erstatt={panelÅpent} />
+        <Oppgaveliste valgt={detaljId} valgtHendelse={hendelseDetaljId} erstatt={panelÅpent} />
       </div>
 
       {nymodus !== null ? (
         <section aria-label={nyOverskrift(nymodus)} className={PANEL}>
           <Nyskjema key={skjemanøkkel} modus={nymodus} />
+        </section>
+      ) : hendelse ? (
+        <section aria-label="Hendelse" className={PANEL}>
+          <Hendelsesdetalj
+            key={hendelse.id}
+            hendelse={hendelse}
+            vedLukk={lukkDetalj}
+            vedSlett={slettHendelseFraDetalj}
+          />
         </section>
       ) : oppgave ? (
         <section aria-label="Oppgave" className={PANEL}>

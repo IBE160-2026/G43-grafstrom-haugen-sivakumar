@@ -19,11 +19,16 @@ import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
 import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
-import { TOMT_HENDELSESUTKAST, likeHendelsesutkast, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
+import {
+  TOMT_HENDELSESUTKAST,
+  likeHendelsesutkast,
+  utkastFraHendelse,
+  type Hendelsesskjemautkast,
+} from "@/kjerne/hendelsesutkast";
 import { TIDLIGSTE_FRIST, TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import type { Feltnavn } from "@/kjerne/reserve";
-import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
+import { etikettSkjema, type Hendelse, type Oppgave } from "@/kjerne/skjema";
 import { LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
@@ -200,6 +205,34 @@ export function EndreOppgaveskjema({
         endre={(endring) => settVerdi({ ...verdi, ...endring })}
         fokusVedStart
         fokusFelt={forslagsfelt}
+      />
+    </Skjemaramme>
+  );
+}
+
+/**
+ * Skjemaet «Endre hendelse» (FR-64, 5.5): feltene fra «Ny hendelse», utfylt
+ * med hendelsens verdier og uten velger. Endringene står i lokal tilstand og
+ * rører aldri `visning.hendelsesutkast`. «Endret» måles mot hendelsen slik
+ * den var da skjemaet ble åpnet.
+ */
+export function EndreHendelsesskjema({ hendelse, vedLukk }: { hendelse: Hendelse; vedLukk: () => void }) {
+  const [start] = useState(() => utkastFraHendelse(hendelse));
+  const [verdi, settVerdi] = useState(start);
+  const felt = useRef<Feltsjekk>(null);
+  return (
+    <Skjemaramme
+      overskrift="Endre hendelse"
+      endret={() => !likeHendelsesutkast(verdi, start) || (felt.current?.ufullstendig() ?? false)}
+      vedLagre={() => (felt.current?.valider() ?? false) && butikk.getState().endreHendelse(hendelse.id, verdi)}
+      vedForkast={() => settVerdi(start)}
+      vedLukk={vedLukk}
+    >
+      <Hendelsesfelt
+        ref={felt}
+        verdi={verdi}
+        endre={(endring) => settVerdi({ ...verdi, ...endring })}
+        fokusVedStart
       />
     </Skjemaramme>
   );

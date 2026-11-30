@@ -8,6 +8,7 @@ import {
   KI_BOKS,
   SAMTYKKETEKST,
   SKJEMAFEIL,
+  SLETT_HENDELSE,
   endreForslagNavn,
   godtaForslagNavn,
   hendelseLåsHjelpetekst,
@@ -43,8 +44,12 @@ const SAMTYKKEHASHER: Record<number, string> = {
 
 type Avvik = { sti: string; tekst: string };
 
-/** Konstanter med tekster fra andre deler av EXPERIENCE.md. De sjekkes i egne tester. */
-const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS"];
+/**
+ * Konstanter med tekster fra andre deler av EXPERIENCE.md, eller tekster som er
+ * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5).
+ * De sjekkes i egne tester.
+ */
+const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -377,6 +382,7 @@ describe("fastsatte tekster", () => {
         "SAMTYKKETEKST",
         "SKJEMAFEIL",
         "SLETT_ALLE_DATA_DIALOG",
+        "SLETT_HENDELSE",
         "endreForslagNavn",
         "godtaForslagNavn",
         "hendelseLåsHjelpetekst",
@@ -590,6 +596,12 @@ describe("KI_BOKS (4.6)", () => {
     expect(EXPERIENCE).toContain(`«${godtaForslagNavn("etikett", "Skole")}»`);
     expect(EXPERIENCE).toContain(`«${kiForslagKlare(3)}»`);
     expect(endreForslagNavn("prioritet")).toBe("Endre foreslått prioritet");
+  });
+});
+
+describe("SLETT_HENDELSE (5.5)", () => {
+  it("følger mønsteret for oppgaver (besluttet i spec 5.5)", () => {
+    expect(SLETT_HENDELSE).toEqual({ tittel: "Er du sikker?", tekst: "Hendelsen kan ikke gjenopprettes." });
   });
 });
 
