@@ -124,7 +124,7 @@ context:
 
 - **Hvorfor 400 med et `KiSvar`:** klienten i 4.4 kan da alltid lese body-en med `kiSvarSkjema` og havner i reserve, uansett status. 403 ved feil vert har tom body fordi det ikke er en klient fra appen.
 - **Vertsnavn:** `new URL(\`http://${host}\`).hostname`. Mangler headeren eller kan den ikke tolkes, regnes den som feil vert.
-- **`tomt` mot `forkastet`:** når alle ønskede felt er ugyldige, men minst ett hadde en verdi, blir det `ok` med alt i `forkastet`. `tomt` betyr at modellen ikke svarte noe brukbart. Begge gir de samme reserveforslagene etter `RESERVETABELL`.
+- **`tomt` mot `forkastet`:** er ingen ønskede felt gyldige og det ikke er noen økter, gir kontrollen `reserve: tomt`, også når modellen svarte med ugyldige verdier (`kjerne/ki-kontroll.ts:83`). `ok` med `forkastet` gis bare når minst ett felt er gyldig. Begge gir de samme reserveforslagene etter `RESERVETABELL`. (Rettet 2026-11-30: notatet sa før at alt ugyldig ga `ok` med alt i `forkastet`.)
 - **`gyldig` uten økter:** et kall som bare ønsker økter, gir `tomt` med `gyldig`. Epic 6 legger til egne mockvalg for økter (`okter-*.json`) når det trengs.
 
 ## Verification
