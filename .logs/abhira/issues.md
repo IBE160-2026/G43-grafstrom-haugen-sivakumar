@@ -103,3 +103,4 @@
 - [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — få kreditt på Anthropic-kontoen (spurt faglærer; ellers minstebeløp, automatisk påfylling av)
 - [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — kjør det ekte kallet for 4.3 på nytt og før resultatet i spec 4.3
 - [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12
+- [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — venter på svar fra Sabrina om KI-boksen i spec 4.6 (komponent og rad, tekstene, Godta/Endre for regelbasert) og om å sende forespørselen med til `mottaKiSvar`
