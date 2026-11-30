@@ -112,3 +112,5 @@
 - [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — Lena går gjennom 4.8
 - [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — Lena går gjennom 4.7
 - [ ] 2026-11-30 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena godkjenner forslagene i testmanuset (én person per testbruker, PC) og avtaler commit før 10.12
+- [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom 6.1
+- [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — si fra til Lena at Kalender i 5.6 skal vise øktene (hul ring på mobil, klokkeslett på PC)
