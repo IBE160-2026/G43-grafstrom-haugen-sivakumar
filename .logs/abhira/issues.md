@@ -82,7 +82,7 @@
 - [x] 2026-11-29 [story-2-4-slette](974-2026-11-29-09-55-53-story-2-4-slette.md) — *Slett* står øverst ved *Fullfør*, mockupen har den nederst; sjekk i gjennomgangen (løst 2026-11-29: Lena besluttet at Slett står øverst)
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — send statusmeldingen til gruppa (Lena: 2.2–2.4; Sabrina: hjelp med 4.2; alle: 5 testbrukere innen 1.12) (løst 2026-11-29)
 - [x] 2026-11-29 [gjennomgang-story-3-3](972-2026-11-29-10-36-28-gjennomgang-story-3-3.md) — gå gjennom Lenas 3.2, deretter Bør-storyene 2.7 og 2.8 (løst 2026-11-29)
-- [ ] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere
+- [x] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avklarer testleder, notatskriver, mobil eller PC, og hvem som rekrutterer fem testbrukere (løst 2026-11-30: rekruttering avklart; forslag om roller og PC i testmanuset)
 - [x] 2026-11-29 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — 3.4 må være ferdig før brukertesten 10.12, ellers trengs en annen vei ved nei til KI (løst 2026-11-29: 3.4 godkjent, testmanuset oppdatert)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — implementer story 4.2 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29)
 - [x] 2026-11-29 [spec-story-4-2-serverrute](967-2026-11-29-15-44-48-spec-story-4-2-serverrute.md) — Lena går gjennom story 4.2 før den settes til `done`
@@ -111,3 +111,4 @@
 - [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — gruppa avgjør regelen for prioritet og oppgave 6 og 7 i README for KI-testsettet; ved endring: testsett.json, ny reservemåling, README og reserve.test.ts
 - [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — Lena går gjennom 4.8
 - [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — Lena går gjennom 4.7
+- [ ] 2026-11-30 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena godkjenner forslagene i testmanuset (én person per testbruker, PC) og avtaler commit før 10.12
