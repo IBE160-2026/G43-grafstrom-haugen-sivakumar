@@ -62,3 +62,4 @@
 - [ ] 2026-11-30 [spec-story-5-6-kalender](970-2026-11-30-15-50-42-spec-story-5-6-kalender.md) — implementer 5.6 når 5.4 er `done`: `/bmad-build docs/stories/spec-5-6-kalender-med-manedsvisning.md`
 - [ ] 2026-11-30 [gjennomgang-story-6-1](969-2026-11-30-19-46-34-gjennomgang-story-6-1.md) — si fra til Abhira at 6.1 er godkjent, og bekreft at Abhira (helst i 6.2) tar visningen av økter i Kalender etter 5.6
 - [ ] 2026-11-30 [gjennomgang-story-6-2](968-2026-11-30-21-03-01-gjennomgang-story-6-2.md) — si fra til Abhira at 6.2 er godkjent
+- [ ] 2026-11-30 [gjennomgang-story-6-3](967-2026-11-30-22-34-31-gjennomgang-story-6-3.md) — si fra til Abhira at 6.3 er godkjent
