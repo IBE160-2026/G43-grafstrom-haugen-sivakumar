@@ -99,6 +99,10 @@ Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `2448524`): Blind 
 
 ## Implementation Notes
 
+- **Ekte nøkkel-kall (kjørt av Abhira 2026-11-29, dokumentert 2026-11-30):** `npm run dev` uten `KI_MOCK`, én forespørsel til `/api/ki` med alle tre felt og en fiktiv oppgave («Lever statistikkinnlevering i IBE160», frist 2026-12-04). Svaret var HTTP 200 med `{"type":"reserve","årsak":"api-feil"}` etter 1,7 s. Et direkte kall til Anthropic med samme nøkkel ga `invalid_request_error`: «Your credit balance is too low to access the Anthropic API» (`req_011ChY17U8FtykCdGvy8iBxQ`).
+  - **Vist:** nøkkelen leses og brukes, kallet når Anthropic, og en API-feil gir `reserve` med `api-feil` uten at appen feiler (reserveløsningen virker).
+  - **Ikke vist:** at `effort: "low"` sammen med `output_config.format` ikke gir 400 på `claude-sonnet-5-5`. Kontoen avviste kallet på kreditt før forespørselen ble behandlet.
+  - **Begrensning (faglærer 2026-11-30):** gruppa trenger ikke betale for API-kall. Akseptkriteriet med ekte nøkkel dokumenteres som en begrensning i prosjektet, og appen bruker den regelbaserte løsningen og mock-svar. Om 4.3 settes til `done` med denne begrensningen, avgjør Sabrina og Stine (beslutningen i Review Findings).
 - **Status 2026-11-29 (etter Stines gjennomgang):** står i `review`. Testen fra Review Findings er rettet: `tests/server` 52/52, `npm test` 753/753, `lint` og `typecheck` uten feil. Bare kallet med ekte nøkkel gjenstår.
 - **Status 2026-11-29 (før gjennomgang):** står i `review`. Alt er implementert og gjennomgått: `npm test` 734 grønne, `lint` og `typecheck` uten feil, full `npm run test:e2e` med 499 grønne og 31 hoppet over. **Gjenstår:** akseptkriteriet med ekte API-kall (se siste punkt). Storyen kan settes til `done` først når resultatet står her.
 - `server/claude.ts` sjekker nøkkelen før klienten brukes, også når en klient er injisert, så «Ingen nøkkel» kan testes med falsk klient. Klienten får nøkkelen eksplisitt (SDK-en leser da verken `ANTHROPIC_AUTH_TOKEN` eller profiler) og `logLevel: "off"`, så SDK-ens egen logger (standard `console`) heller ikke logger (NFR-3, også om `ANTHROPIC_LOG` er satt).
