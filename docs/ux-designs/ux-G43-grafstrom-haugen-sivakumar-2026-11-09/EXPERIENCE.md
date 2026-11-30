@@ -98,7 +98,7 @@ Her beskrives oppførselen. Navnene er de samme som i `DESIGN.md` → Components
 | KI-påminnelse | `ai-reminder` | Under oppgavetekst i skjemaet, under skrivefeltet (PC) og under tittel på hendelse | Vises bare når KI er på, med teksten som passer innstillingene. Tekstene står i [Personvern og data – fastsatte tekster](#personvern-og-data--fastsatte-tekster). |
 | KI-forslagsboks | `ai-suggestion-box` | Oppgavedetalj | Én rad per felt med *Godta* og *Endre*. Kortform i teksten: «KI-boksen». Se [KI-forslagsboks](#ki-forslagsboks). |
 | Foreslått økt-rad | `suggested-session-row` | I KI-boksen, under «✦ Foreslåtte økter» | Dag og tid (for eksempel «Man 08:00–10:00») med *Godta* / *Endre*. Se KI-planlegging. |
-| Merket «regelbasert» | `fallback-badge` | Forslagsrader fra reserveløsningen | Står på hver rad. KI-boksen har i tillegg linjen «Forslag basert på nøkkelord – KI var ikke tilgjengelig» (FR-18). |
+| Merket «regelbasert» | `fallback-badge` | Forslagsrader fra reserveløsningen | Står på hver regelbaserte rad. Når alle radene er regelbaserte, har KI-boksen i tillegg linjen «Forslag basert på nøkkelord – KI var ikke tilgjengelig» (FR-18). Har KI svart, men ett felt ble forkastet og fikk reserveforslag, står bare merket på den raden (story 4.7, beslutning B). |
 | Ubesvarte forslag | `unanswered-dot` | Oppgavekort | «✦»-prikken vises til alle forslag er besvart (FR-12). |
 | «+ Legg til økt» | `add-session-button` | Oppgavedetalj | Alltid tilgjengelig. Eneste måte å få økter på uten KI. Åpner valg av dag og tid for en ny økt. |
 | Oppgavedetalj | `detail-panel` | Egen side (mobil), panel (PC) | *Endre* åpner skjemaet. *Fullfør* huker av som ringen. *Slett* åpner slettedialogen. Se [mockups/key-detalj.html](mockups/key-detalj.html). |

@@ -163,7 +163,7 @@
   evidence: Beslutning 1A i spec 4.8 (ingen måleskript, ingen betalte kall etter faglærers råd 2026-11-30). Kriteriet må skrives om eller dokumenteres som begrensning når 6.5 spesifiseres.
 - source_spec: `docs/stories/spec-4-7-regelbaserte-forslag-nar-ki-ikke-svarer.md`
   summary: Beslutning B i 4.7 (reservelinjen vises bare når alle radene er regelbaserte) står ikke som avvik i `EXPERIENCE.md` (:101, :154) eller `prd-avvik.md`.
-  evidence: EXPERIENCE.md sier at boksen har reservelinjen «i tillegg» til merket. Beslutningen ble tatt av Abhira 2026-11-30 i spec 4.7; UX-dokumentet bør få samme regel.
+  evidence: EXPERIENCE.md sier at boksen har reservelinjen «i tillegg» til merket. Beslutningen ble tatt av Abhira 2026-11-30 i spec 4.7; UX-dokumentet bør få samme regel. **Løst 2026-11-30:** EXPERIENCE.md:101 oppdatert (linje 154 og 385 gjelder når KI ikke er tilgjengelig, og stemmer).
 - source_spec: `docs/stories/spec-6-1-legge-til-en-okt-selv.md`
   summary: Kalender viser ikke økter (hul ring på mobil, klokkeslett på PC); verken 6.1 eller 5.6 tar det med.
   evidence: Beslutning 1B i spec 6.1 flyttet visningen ut av 6.1, og spec 5.6 (Never, linje 45) utelater økter. Avtalt 2026-11-30: bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`.
