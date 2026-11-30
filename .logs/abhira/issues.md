@@ -104,7 +104,7 @@
 - [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — kjør det ekte kallet for 4.3 på nytt og før resultatet i spec 4.3 (løst 2026-11-30: dokumenteres som begrensning etter faglærers råd; Sabrina og Stine oppdaterer spec 4.3)
 - [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12 (løst 2026-11-30: sagt fra til gruppa, venter på svar fra faglærer)
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — venter på svar fra Sabrina om KI-boksen i spec 4.6 (komponent og rad, tekstene, Godta/Endre for regelbasert) og om å sende forespørselen med til `mottaKiSvar` (løst 2026-11-30: spec 4.6 svarte på det meste; avgjort i spec 4.7)
-- [ ] 2026-11-30 [ustabile-e2e-tester](957-2026-11-30-12-30-30-ustabile-e2e-tester.md) — følg med på om e2e er stabil; eksport-import.spec.ts:206 ble ikke gjenskapt
+- [ ] 2026-11-30 [ustabile-e2e-tester](957-2026-11-30-12-30-30-ustabile-e2e-tester.md) — følg med på om e2e er stabil; eksport-import.spec.ts:206 ble ikke gjenskapt; også arkiv.spec.ts:411 (mobil, 2026-11-30)
 - [x] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — følg opp at rapporten har begrensningen (KI-forslag ikke målt, regelbaserte forslag i brukertesten) og at spec 4.3 og 4.8 er oppdatert (løst 2026-11-30: spec 4.3 og 4.8 er oppdatert; rapportdelen følges opp i punktet under)
 - [ ] 2026-11-30 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — rapporten skal ha begrensningen: KI-forslagene er ikke målt (ingen kreditt, faglærer 2026-11-30), og testbrukerne ser regelbaserte forslag
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — implementer 4.7 når 4.6 er done (spec ready-for-dev) (løst 2026-11-30: 450ecbb)
@@ -117,5 +117,6 @@
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — si fra til Lena at Kalender i 5.6 skal vise øktene (hul ring på mobil, klokkeslett på PC) (løst 2026-11-30: spec 5.6 tar det ikke med; bygges etter 5.6, se punktet under)
 - [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg Kalender-visningen av økter (hul ring på mobil, klokkeslett på PC) etter 5.6 som egen liten story (ikke med i spec 6.2, fordi 5.6 ikke var ferdig)
 - [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — implementer 6.2 når 6.1 er done (løst 2026-11-30: 2447fbb)
-- [ ] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done
+- [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done (løst 2026-11-30: 44c41ed)
 - [ ] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2
+- [ ] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — Lena går gjennom 6.3
