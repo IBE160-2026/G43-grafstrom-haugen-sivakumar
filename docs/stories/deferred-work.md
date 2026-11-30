@@ -134,3 +134,9 @@
 - source_spec: `docs/stories/spec-4-5-nar-ki-sporres.md`
   summary: Regelen `kanSpørreOmØkter` (beslutning A) blir aldri kalt fra `ønskerVedLagring`, fordi alle radene i tabellen har `økter: false`. Testen «frist passert» ville derfor bestått også uten regelen.
   evidence: Fjerner man `&& kanSpørreOmØkter(ny.frist, nå)` i `kjerne/ki-trigger.ts:73`, feiler ingen test. 6.5/6.9 må legge til tester av `ønskerVedLagring`: passert frist gir `økter: false`, frist i dag eller senere gir `true`, og bare frist med passert frist gir `null`.
+
+## Deferred from: code review of spec-4-6-godta-og-endre-ki-forslag (2026-11-30)
+
+- source_spec: `docs/stories/spec-4-6-godta-og-endre-ki-forslag.md`
+  summary: Et sammendrag studenten har skrevet selv i Endre, vises med «✦» i detaljen og på kortet, som om det kom fra KI.
+  evidence: Gjennomgang av 4.6 (funn B3). Fantes før 4.6, fordi Endre-skjemaet har hatt Sammendrag siden 1.7 og visningen alltid viser ✦. Rettingen krever at dokumentet lagrer hvor verdien kom fra (ny skjemaversjon) eller en annen regel for ✦.

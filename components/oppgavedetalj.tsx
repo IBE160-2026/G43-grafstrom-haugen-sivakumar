@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { HakeIkon, LåsIkon, PilVenstreIkon } from "@/components/ikoner";
+import { KiBoks } from "@/components/ki-boks";
 import { EndreOppgaveskjema, FARE, PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
 import { antallØkter, slettebekreftelse } from "@/kjerne/oppgave";
+import type { Feltnavn } from "@/kjerne/reserve";
 import type { Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
 import { useButikk } from "@/lib/store";
@@ -13,7 +15,8 @@ import { useButikk } from "@/lib/store";
  * Oppgavedetaljen på `/?oppgave=<id>` (FR-6, FR-23, UX-DR13/26): egen side
  * under `lg`, panel fra `lg`. Rendres med `key={id}`, så et annet kort gir en
  * ny detalj og forkaster det som står i Endre. *Endre* åpner skjemaet i
- * samme flate, som lokal tilstand og ikke som egen adresse (AD-15).
+ * samme flate, som lokal tilstand og ikke som egen adresse (AD-15). Det
+ * gjør også *Endre* på en rad i KI-boksen (4.6), med fokus på feltet.
  *
  * Esc lytter på dokumentet og lukker detaljen bare når Endre og ingen
  * dialog er åpen, så én Esc aldri lukker både Endre og detaljen, eller både
@@ -32,7 +35,8 @@ export function Oppgavedetalj({
   /** *Slett* bekreftet i dialogen (2.4): lukker detaljen og sletter oppgaven med øktene. */
   vedSlett: (id: string) => void;
 }) {
-  const [endrer, settEndrer] = useState(false);
+  /** `null`: visningen. Ellers Endre, med feltet fra KI-boksen når det ble åpnet derfra. */
+  const [endrer, settEndrer] = useState<{ forslagsfelt?: Feltnavn } | null>(null);
 
   useEffect(() => {
     if (endrer) return;
@@ -47,12 +51,19 @@ export function Oppgavedetalj({
     return () => document.removeEventListener("keydown", vedTast);
   }, [endrer, vedLukk]);
 
-  if (endrer) return <EndreOppgaveskjema oppgave={oppgave} vedLukk={() => settEndrer(false)} />;
+  if (endrer)
+    return (
+      <EndreOppgaveskjema
+        oppgave={oppgave}
+        forslagsfelt={endrer.forslagsfelt}
+        vedLukk={() => settEndrer(null)}
+      />
+    );
   return (
     <Visning
       oppgave={oppgave}
       vedLukk={vedLukk}
-      vedEndre={() => settEndrer(true)}
+      vedEndre={(forslagsfelt) => settEndrer({ forslagsfelt })}
       vedFullfør={() => vedFullfør(oppgave.id)}
       vedSlett={() => vedSlett(oppgave.id)}
     />
@@ -87,7 +98,7 @@ function Visning({
 }: {
   oppgave: Oppgave;
   vedLukk: () => void;
-  vedEndre: () => void;
+  vedEndre: (forslagsfelt?: Feltnavn) => void;
   vedFullfør: () => void;
   vedSlett: () => void;
 }) {
@@ -116,7 +127,7 @@ function Visning({
         <h1 ref={tittel} tabIndex={-1} className="min-w-0 flex-1 pt-1.5 text-title break-words outline-none">
           {oppgave.tekst}
         </h1>
-        <button type="button" onClick={vedEndre} className={`${SEKUNDÆR} shrink-0`}>
+        <button type="button" onClick={() => vedEndre()} className={`${SEKUNDÆR} shrink-0`}>
           Endre
         </button>
       </div>
@@ -146,6 +157,8 @@ function Visning({
         vedSlett={vedSlett}
         vedLukk={() => settBekrefter(false)}
       />
+
+      <KiBoks oppgave={oppgave} vedEndre={vedEndre} vedTom={() => tittel.current?.focus()} />
 
       <dl className="mt-5 flex flex-col gap-4">
         <Felt navn="Frist">{oppgave.frist && nå ? fristTekst(oppgave.frist, nå) : <Tomt />}</Felt>

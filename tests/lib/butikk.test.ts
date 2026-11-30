@@ -1593,3 +1593,115 @@ describe("når KI spørres (4.5)", () => {
     expect(oppgaveMed(butikk, "a")).toEqual({ ...før, ventendeKall: null });
   });
 });
+
+describe("godtaForslag, godtaAlleForslag og besvarForslag (4.6)", () => {
+  const SAMTYKKE = { svar: "ja" as const, tidspunkt: "2026-11-01T10:00:00.000Z", tekstversjon: GJELDENDE_SAMTYKKEVERSJON };
+  const FORSLAG: NonNullable<Oppgave["forslag"]> = {
+    felt: {
+      etikett: { verdi: "Skole", kilde: "ki" },
+      prioritet: { verdi: "Høy", kilde: "ki" },
+      sammendrag: { verdi: "Skriv rapporten", kilde: "ki" },
+    },
+    økter: [],
+  };
+  const A: Oppgave = {
+    id: "a",
+    tekst: "Lever rapport",
+    frist: null,
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: FORSLAG,
+    ventendeKall: null,
+  };
+
+  function klar() {
+    const start: Dokument = { ...nyttDokument(), samtykke: SAMTYKKE, oppgaver: [A] };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const spørKi = vi.fn(() => new Promise<KiSvar>(() => {}));
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(new Date(2026, 10, 3, 9, 5));
+    return { s, butikk, spørKi };
+  }
+
+  const a = (butikk: ReturnType<typeof lagButikk>) => butikk.getState().dokument!.oppgaver[0];
+  const lagretA = (s: ReturnType<typeof falskStorage>) => JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver[0];
+
+  it("godtaForslag setter verdien, fjerner raden og lagrer, uten KI-kall", () => {
+    const { s, butikk, spørKi } = klar();
+    expect(butikk.getState().godtaForslag("a", "etikett")).toBe(true);
+    expect(a(butikk)).toMatchObject({
+      etikett: "Skole",
+      forslag: { felt: { prioritet: FORSLAG.felt.prioritet, sammendrag: FORSLAG.felt.sammendrag }, økter: [] },
+    });
+    expect(lagretA(s)).toEqual(a(butikk));
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("godta siste gir forslag null", () => {
+    const { butikk } = klar();
+    butikk.getState().godtaForslag("a", "etikett");
+    butikk.getState().godtaForslag("a", "prioritet");
+    expect(butikk.getState().godtaForslag("a", "sammendrag")).toBe(true);
+    expect(a(butikk)).toMatchObject({ etikett: "Skole", prioritet: "Høy", sammendrag: "Skriv rapporten", forslag: null });
+  });
+
+  it("godtaAlleForslag setter alle tre og gir forslag null, uten KI-kall", () => {
+    const { s, butikk, spørKi } = klar();
+    expect(butikk.getState().godtaAlleForslag("a")).toBe(true);
+    expect(a(butikk)).toMatchObject({ etikett: "Skole", prioritet: "Høy", sammendrag: "Skriv rapporten", forslag: null });
+    expect(lagretA(s).forslag).toBeNull();
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("besvarForslag fjerner raden uten å sette verdien (Endre lagret)", () => {
+    const { butikk, spørKi } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), prioritet: "Lav" });
+    expect(butikk.getState().besvarForslag("a", "prioritet")).toBe(true);
+    expect(a(butikk)).toMatchObject({
+      prioritet: "Lav",
+      forslag: { felt: { etikett: FORSLAG.felt.etikett, sammendrag: FORSLAG.felt.sammendrag }, økter: [] },
+    });
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("ukjent id eller felt uten forslag: false og ingen skriving", () => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    const skrivinger = s.skrivinger.length;
+    expect(butikk.getState().godtaForslag("finnes-ikke", "etikett")).toBe(false);
+    expect(butikk.getState().godtaAlleForslag("finnes-ikke")).toBe(false);
+    expect(butikk.getState().besvarForslag("finnes-ikke", "etikett")).toBe(false);
+    butikk.getState().godtaAlleForslag("a");
+    const etter = butikk.getState().dokument;
+    expect(butikk.getState().godtaForslag("a", "etikett")).toBe(false);
+    expect(butikk.getState().godtaAlleForslag("a")).toBe(false);
+    expect(butikk.getState().besvarForslag("a", "etikett")).toBe(false);
+    expect(butikk.getState().dokument).toBe(etter);
+    expect(etter).not.toBe(før);
+    expect(s.skrivinger).toHaveLength(skrivinger + 1);
+  });
+
+  it("sperret skriving og før innlasting: false og ingenting endres", () => {
+    const { s, butikk } = klar();
+    s.kastVedLes = true;
+    butikk.getState().lastPåNytt();
+    expect(butikk.getState().skrivingSperret).toBe(true);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().godtaForslag("a", "etikett")).toBe(false);
+    expect(butikk.getState().godtaAlleForslag("a")).toBe(false);
+    expect(butikk.getState().besvarForslag("a", "etikett")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+
+    const ny = lagButikk({ lagring: lagLagring(() => falskStorage()) });
+    expect(ny.getState().godtaForslag("a", "etikett")).toBe(false);
+    expect(ny.getState().godtaAlleForslag("a")).toBe(false);
+    expect(ny.getState().besvarForslag("a", "etikett")).toBe(false);
+  });
+});

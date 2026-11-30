@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { fokuser, fokuserSkrivefeltEllerKnapp, ringer } from "@/components/fokus";
 import { HakeIkon, LåsIkon } from "@/components/ikoner";
+import { visPrikk } from "@/kjerne/ki-forslag";
 import type { Oppgave } from "@/kjerne/skjema";
 import type { Søkestatus } from "@/kjerne/sok";
+import { KI_BOKS } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 /** Ringen fylles og haken spretter (UX-DR8). */
@@ -43,9 +45,12 @@ function fullførOgFlyttFokus(id: string): boolean {
  * kollapser kortet, og først da kjører `fullfør`. Timerne startes i
  * `onClick`, så avhukingen fullføres også når kortet avmonteres (ny
  * sortering, navigering bort). `visning.avhukes` holder ringen fylt når
- * kortet monteres på nytt. Som søketreff (2.6) har kortet merkelappen
- * *Aktiv* eller *Fullført* foran fristen; et fullført kort har fylt,
- * dekorativ ring som arkivraden, tittelen gjennomstreket og ingen avhuking.
+ * kortet monteres på nytt. ✦-prikken (`unanswered-dot`, 4.6) står ved
+ * tittelen så lenge oppgaven har ubesvarte KI-forslag som kan vises
+ * (`visPrikk`), og lenken får «Ubesvarte KI-forslag» i navnet. Som
+ * søketreff (2.6) har kortet merkelappen *Aktiv* eller *Fullført* foran
+ * fristen; et fullført kort har fylt, dekorativ ring som arkivraden,
+ * tittelen gjennomstreket og ingen avhuking.
  */
 export function Oppgavekort({
   oppgave,
@@ -71,6 +76,8 @@ export function Oppgavekort({
 }) {
   const fullført = status === "Fullført";
   const fylt = useButikk((s) => s.visning.avhukes.includes(oppgave.id));
+  const samtykke = useButikk((s) => s.dokument?.samtykke ?? null);
+  const prikk = visPrikk(oppgave, { samtykke });
   const [kollapser, settKollapser] = useState(false);
 
   function hukAv() {
@@ -165,6 +172,17 @@ export function Oppgavekort({
                     {" "}
                     <LåsIkon className="inline size-3.5 align-[-1px] text-text-muted" />
                     <span className="sr-only">Skjult for KI</span>
+                  </>
+                )}
+                {prikk && (
+                  <>
+                    {" "}
+                    <span
+                      data-unanswered-dot
+                      aria-hidden="true"
+                      className="inline-block size-2 rounded-full bg-accent-ink align-middle"
+                    />
+                    <span className="sr-only">{KI_BOKS.ubesvarte}</span>
                   </>
                 )}
               </Link>

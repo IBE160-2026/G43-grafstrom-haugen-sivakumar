@@ -210,3 +210,38 @@ export const FEILSIDE = {
     slettAlleData: PERSONVERN_VALG.slettAlleData,
   },
 } as const;
+
+/**
+ * KI-boksen på oppgavedetaljen og ✦-prikken på kortet (EXPERIENCE.md,
+ * «KI-forslagsboks», 4.6). Står utenfor seksjonen med fastsatte
+ * personverntekster og sjekkes for seg i `tests/kjerne/tekster.test.ts`.
+ * Tekster med verdier ligger i funksjonene under.
+ */
+export const KI_BOKS = {
+  tittel: "✦ KI-forslag",
+  godtaAlle: "Godta alle",
+  godta: "Godta",
+  endre: "Endre",
+  ingenFrist: "Frist: ingen foreslått – legg til selv",
+  lagerForslag: "✦ Lager forslag …",
+  felt: { etikett: "Etikett", prioritet: "Prioritet", sammendrag: "Sammendrag" },
+  /** Tilgjengelig navn for ✦-prikken på kortet. */
+  ubesvarte: "Ubesvarte KI-forslag",
+} as const;
+
+type KiFelt = keyof typeof KI_BOKS.felt;
+
+/** Tilgjengelig navn på *Godta* i KI-boksen, for eksempel «Godta foreslått etikett: Skole». */
+export function godtaForslagNavn(felt: KiFelt, verdi: string): string {
+  return `Godta foreslått ${felt}: ${verdi}`;
+}
+
+/** Tilgjengelig navn på *Endre* i KI-boksen, for eksempel «Endre foreslått etikett». */
+export function endreForslagNavn(felt: KiFelt): string {
+  return `Endre foreslått ${felt}`;
+}
+
+/** Annonseres med `aria-live="polite"` når forslagene kommer, for eksempel «3 KI-forslag klare». */
+export function kiForslagKlare(antall: number): string {
+  return `${antall} KI-forslag klare`;
+}

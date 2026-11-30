@@ -22,6 +22,7 @@ import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemas
 import { TOMT_HENDELSESUTKAST, likeHendelsesutkast, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
 import { TIDLIGSTE_FRIST, TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { prosjektnavn } from "@/kjerne/prosjekter";
+import type { Feltnavn } from "@/kjerne/reserve";
 import { etikettSkjema, type Oppgave } from "@/kjerne/skjema";
 import { LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
@@ -34,6 +35,10 @@ const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
 export const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
 export const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
 export const FARE = `${KNAPP} bg-warn text-surface-raised`;
+/** Mindre primær- og sekundærknapp i KI-boksen (4.6). Trykkflaten er fortsatt minst 44 px. */
+const LITEN = "min-h-11 min-w-11 rounded-full px-4 text-meta font-medium";
+export const PRIMÆR_LITEN = `${LITEN} bg-accent text-text-on-pastel`;
+export const SEKUNDÆR_LITEN = `${LITEN} border border-border-input bg-surface-raised text-text-primary`;
 
 /** Valgt knapp: pastellfyll og 2 px kant i `accent-ink`, som `filter-chip`. */
 const VALG = "flex min-h-11 items-center justify-center gap-1.5 border text-meta";
@@ -152,16 +157,39 @@ function Modusvelger({ modus, vedValg }: { modus: Nymodus; vedValg: (modus: Nymo
  * Sammendrag, uten velger. Endringene står i lokal tilstand og rører aldri
  * `visning.utkast`, så et påbegynt Ny-utkast blir stående. «Endret» måles
  * mot oppgaven slik den var da skjemaet ble åpnet.
+ *
+ * Åpnet fra *Endre* på en rad i KI-boksen (4.6, beslutning 1) får
+ * `forslagsfelt` fokus, og forslaget til feltet fjernes (`besvarForslag`)
+ * først når skjemaet lagres, også når verdien er uendret. *Forkast* eller
+ * tilbake lar forslaget stå.
  */
-export function EndreOppgaveskjema({ oppgave, vedLukk }: { oppgave: Oppgave; vedLukk: () => void }) {
+export function EndreOppgaveskjema({
+  oppgave,
+  vedLukk,
+  forslagsfelt,
+}: {
+  oppgave: Oppgave;
+  vedLukk: () => void;
+  forslagsfelt?: Feltnavn;
+}) {
   const [start] = useState(() => utkastFra(oppgave));
   const [verdi, settVerdi] = useState(start);
   const felt = useRef<Feltsjekk>(null);
+
+  function lagre(): boolean {
+    if (!(felt.current?.valider() ?? false)) return false;
+    const s = butikk.getState();
+    if (!s.endreOppgave(oppgave.id, verdi)) return false;
+    // Forslaget kan alt være erstattet av et nytt svar; lagringen gjelder uansett.
+    if (forslagsfelt) s.besvarForslag(oppgave.id, forslagsfelt);
+    return true;
+  }
+
   return (
     <Skjemaramme
       overskrift="Endre oppgave"
       endret={() => !likeUtkast(verdi, start) || (felt.current?.ufullstendig() ?? false)}
-      vedLagre={() => (felt.current?.valider() ?? false) && butikk.getState().endreOppgave(oppgave.id, verdi)}
+      vedLagre={lagre}
       vedForkast={() => settVerdi(start)}
       vedLukk={vedLukk}
     >
@@ -171,6 +199,7 @@ export function EndreOppgaveskjema({ oppgave, vedLukk }: { oppgave: Oppgave; ved
         verdi={verdi}
         endre={(endring) => settVerdi({ ...verdi, ...endring })}
         fokusVedStart
+        fokusFelt={forslagsfelt}
       />
     </Skjemaramme>
   );
@@ -286,12 +315,15 @@ function Oppgavefelt({
   verdi: utkast,
   endre,
   fokusVedStart,
+  fokusFelt,
   medSammendrag = false,
   ref,
 }: {
   verdi: Utkast;
   endre: (felt: Partial<Utkast>) => void;
   fokusVedStart: boolean;
+  /** Feltet som får fokus ved start i stedet for teksten (*Endre* i KI-boksen, 4.6). */
+  fokusFelt?: Feltnavn;
   medSammendrag?: boolean;
   ref?: Ref<Feltsjekk>;
 }) {
@@ -302,6 +334,9 @@ function Oppgavefelt({
 
   const tekst = useRef<HTMLInputElement>(null);
   const frist = useRef<HTMLInputElement>(null);
+  const etiketter = useRef<HTMLDivElement>(null);
+  const prioriteter = useRef<HTMLDivElement>(null);
+  const sammendrag = useRef<HTMLInputElement>(null);
   /**
    * Halvt utfylt dato: feltet gir `value=""`, men `validity.badInput` er sann.
    * Leses fra feltet, fordi nettleseren ikke alltid sender `input` når verdien står på "".
@@ -324,10 +359,22 @@ function Oppgavefelt({
   const påminnelse = useKiPåminnelse(utkast.skjultForKi);
 
   // Fokus i teksten når skjemaet åpnes, men ikke når studenten bytter modus.
+  // Fra KI-boksen får feltet fokus: valgt knapp (eller første etikett) eller sammendraget.
   const [fokuser] = useState(fokusVedStart);
+  const [startfelt] = useState(fokusFelt);
   useEffect(() => {
-    if (fokuser) tekst.current?.focus();
-  }, [fokuser]);
+    if (!fokuser) return;
+    const mål =
+      startfelt === "etikett"
+        ? (etiketter.current?.querySelector<HTMLElement>('[aria-pressed="true"]') ??
+          etiketter.current?.querySelector<HTMLElement>("button"))
+        : startfelt === "prioritet"
+          ? prioriteter.current?.querySelector<HTMLElement>('[aria-pressed="true"]')
+          : startfelt === "sammendrag"
+            ? sammendrag.current
+            : tekst.current;
+    (mål ?? tekst.current)?.focus();
+  }, [fokuser, startfelt]);
 
   useImperativeHandle(ref, () => ({
     valider() {
@@ -446,7 +493,7 @@ function Oppgavefelt({
         <p id={etikettId} className={LEDETEKST}>
           Etikett
         </p>
-        <div className="mt-1 flex flex-wrap gap-2">
+        <div ref={etiketter} className="mt-1 flex flex-wrap gap-2">
           {ETIKETTER.map((etikett) => {
             const valgt = utkast.etikett === etikett;
             return (
@@ -470,6 +517,7 @@ function Oppgavefelt({
           Prioritet
         </p>
         <div
+          ref={prioriteter}
           role="group"
           aria-labelledby={prioritetId}
           onKeyDown={vedPrioritetTast}
@@ -499,6 +547,7 @@ function Oppgavefelt({
             Sammendrag
           </label>
           <input
+            ref={sammendrag}
             id={sammendragId}
             type="text"
             autoComplete="off"

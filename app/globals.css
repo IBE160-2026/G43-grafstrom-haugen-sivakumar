@@ -242,6 +242,11 @@
     var(--surface-base);
 }
 
+/* ai-suggestion-box: pastell blandet med kortfargen (4.6). */
+@utility ki-boks {
+  background: color-mix(in srgb, var(--accent) var(--ai-box-mix), var(--surface-raised));
+}
+
 /* section-label: gruppeoverskrifter, 12/600, sperret, STORE BOKSTAVER */
 @utility section-label {
   font-size: 12px;

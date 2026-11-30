@@ -27,6 +27,8 @@ import { nyHendelse, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
 import { mottaKiSvar, utenVentendeKall, ønskerVedLagring } from "@/kjerne/ki-trigger";
+import { besvarFelt, godtaAlle, godtaFelt } from "@/kjerne/ki-forslag";
+import type { Feltnavn } from "@/kjerne/reserve";
 import { spørKi as standardSpørKi } from "@/lib/ki/klient";
 import { tidsstempel } from "@/lib/klokke";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
@@ -126,6 +128,20 @@ export type Tilstand = {
    * `visning.utkast`.
    */
   endreOppgave(id: string, utkast: Utkast): boolean;
+  /**
+   * Godtar KI-forslaget til `felt` på oppgaven `id` (FR-9/FR-11, 4.6):
+   * verdien settes og forslaget fjernes. Gir `false` (og endrer ingenting)
+   * ved ukjent id, felt uten forslag, sperret skriving og før innlasting.
+   * Starter ingen KI-kall.
+   */
+  godtaForslag(id: string, felt: Feltnavn): boolean;
+  /** *Godta alle* (4.6): som `godtaForslag` for alle feltforslagene på oppgaven. */
+  godtaAlleForslag(id: string): boolean;
+  /**
+   * Fjerner KI-forslaget til `felt` uten å sette verdien (4.6, beslutning 1:
+   * *Endre* lagret). Gir `false` som `godtaForslag`. Starter ingen KI-kall.
+   */
+  besvarForslag(id: string, felt: Feltnavn): boolean;
   /**
    * Starter animasjonen før avhuking (2.2): legger `id` i `visning.avhukes`.
    * Gir `false` (og endrer ingenting) ved ukjent eller allerede fullført
@@ -263,6 +279,16 @@ export function lagButikk({
         const nytt = mottaKiSvar(dokument, oppgaveId, kallId, svar);
         if (nytt !== dokument) set({ dokument: nytt });
       });
+    }
+
+    /** Kjører et svar på KI-forslag fra `kjerne/ki-forslag.ts`. `false` når ingenting endres. */
+    function svarPåForslag(svar: (dokument: Dokument) => Dokument): boolean {
+      const dokument = redigerbart();
+      if (!dokument) return false;
+      const nytt = svar(dokument);
+      if (nytt === dokument) return false;
+      set({ dokument: nytt });
+      return true;
     }
 
     return {
@@ -446,6 +472,18 @@ export function lagButikk({
         set({ dokument: { ...dokument, oppgaver: dokument.oppgaver.map((o) => (o.id === id ? ny : o)) } });
         if (forespørsel && kallId) sendKall(id, kallId, forespørsel);
         return true;
+      },
+
+      godtaForslag(id, felt) {
+        return svarPåForslag((dokument) => godtaFelt(dokument, id, felt));
+      },
+
+      godtaAlleForslag(id) {
+        return svarPåForslag((dokument) => godtaAlle(dokument, id));
+      },
+
+      besvarForslag(id, felt) {
+        return svarPåForslag((dokument) => besvarFelt(dokument, id, felt));
       },
 
       startAvhuking(id) {

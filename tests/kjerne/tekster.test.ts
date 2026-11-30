@@ -5,9 +5,13 @@ import { describe, expect, it } from "vitest";
 import * as tekster from "@/kjerne/tekster";
 import {
   GJELDENDE_SAMTYKKEVERSJON,
+  KI_BOKS,
   SAMTYKKETEKST,
   SKJEMAFEIL,
+  endreForslagNavn,
+  godtaForslagNavn,
   hendelseLåsHjelpetekst,
+  kiForslagKlare,
   oppgavePåminnelse,
 } from "@/kjerne/tekster";
 
@@ -40,7 +44,7 @@ const SAMTYKKEHASHER: Record<number, string> = {
 type Avvik = { sti: string; tekst: string };
 
 /** Konstanter med tekster fra andre deler av EXPERIENCE.md. De sjekkes i egne tester. */
-const UTENFOR_SEKSJONEN = ["SKJEMAFEIL"];
+const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -364,6 +368,7 @@ describe("fastsatte tekster", () => {
         "GJELDENDE_SAMTYKKEVERSJON",
         "HVA_SENDES_TIL_KI",
         "IMPORT_DIALOG",
+        "KI_BOKS",
         "KI_PÅMINNELSER",
         "LAGRING",
         "LAGRINGSBANNER",
@@ -372,7 +377,10 @@ describe("fastsatte tekster", () => {
         "SAMTYKKETEKST",
         "SKJEMAFEIL",
         "SLETT_ALLE_DATA_DIALOG",
+        "endreForslagNavn",
+        "godtaForslagNavn",
         "hendelseLåsHjelpetekst",
+        "kiForslagKlare",
         "oppgavePåminnelse",
       ].sort(),
     );
@@ -562,6 +570,26 @@ describe("SKJEMAFEIL (5.3)", () => {
   it("«Skriv inn et klokkeslett» er en egen tekst (besluttet i spec 5.3), ikke fra EXPERIENCE.md", () => {
     expect(SKJEMAFEIL.klokkeslett).toBe("Skriv inn et klokkeslett");
     expect(EXPERIENCE).not.toContain(SKJEMAFEIL.klokkeslett);
+  });
+});
+
+describe("KI_BOKS (4.6)", () => {
+  it.each([KI_BOKS.ingenFrist, KI_BOKS.lagerForslag])("«%s» står ordrett i EXPERIENCE.md", (tekst) => {
+    expect(EXPERIENCE).toContain(`«${tekst}»`);
+  });
+
+  it("tittelen står i DESIGN.md, og knappene i EXPERIENCE.md", () => {
+    const design = lf(readFileSync(EXPERIENCE_STI.replace(/EXPERIENCE\.md$/, "DESIGN.md"), "utf8"));
+    expect(design).toContain(`«${KI_BOKS.tittel}» i \`accent-ink\``);
+    expect(EXPERIENCE).toContain(`*${KI_BOKS.godtaAlle}*`);
+    expect(EXPERIENCE).toContain(`*${KI_BOKS.godta}*`);
+    expect(EXPERIENCE).toContain(`*${KI_BOKS.endre}*`);
+  });
+
+  it("knappenavn og annonsering følger eksemplene i EXPERIENCE.md", () => {
+    expect(EXPERIENCE).toContain(`«${godtaForslagNavn("etikett", "Skole")}»`);
+    expect(EXPERIENCE).toContain(`«${kiForslagKlare(3)}»`);
+    expect(endreForslagNavn("prioritet")).toBe("Endre foreslått prioritet");
   });
 });
 
