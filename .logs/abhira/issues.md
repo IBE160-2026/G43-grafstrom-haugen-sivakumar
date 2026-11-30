@@ -113,8 +113,9 @@
 - [x] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — Lena går gjennom 4.8 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — Lena går gjennom 4.7 (løst 2026-11-30: godkjent av Lena)
 - [ ] 2026-11-30 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena godkjenner forslagene i testmanuset (én person per testbruker, PC) og avtaler commit før 10.12
-- [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom 6.1
+- [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom 6.1 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — si fra til Lena at Kalender i 5.6 skal vise øktene (hul ring på mobil, klokkeslett på PC) (løst 2026-11-30: spec 5.6 tar det ikke med; bygges etter 5.6, se punktet under)
 - [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg Kalender-visningen av økter (hul ring på mobil, klokkeslett på PC) etter 5.6 som egen liten story (ikke med i spec 6.2, fordi 5.6 ikke var ferdig)
-- [ ] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — implementer 6.2 når 6.1 er done
+- [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — implementer 6.2 når 6.1 er done (løst 2026-11-30: 2447fbb)
 - [ ] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done
+- [ ] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2
