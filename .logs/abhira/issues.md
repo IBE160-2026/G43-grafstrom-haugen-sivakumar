@@ -37,7 +37,7 @@
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — 4 middels valideringsfunn står igjen (brukertest for planlegging, regel for øktforslag samlet, øktmerker som tilstand, advarsel i FR-42). Kan tas i stories (løst 2026-11-26: brukertest for planlegging lagt inn, FR-62 som tabell; øktmerker er nå Bør)
 - [x] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — vurder å validere den oppdaterte PRD-en (demo-avgrensning, FR-65, NFR-11) med `bmad-prd` før arkitekturen (løst 2026-11-29: utdatert: arkitekturen er laget)
 - [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — gruppa bekrefter at v1 bare brukes med fiktive data, og sier eventuelt fra til faglærer at spørsmålene om behandlingsansvarlig og TIA er trukket
-- [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — svar på refleksjonsspørsmålene i `tilbakemelding-prd.md` (FR-58-avveiningen, hvem tok initiativet til utvidelsen)
+- [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — svar på refleksjonsspørsmålene i `tilbakemelding-prd.md` (FR-58-avveiningen, hvem tok initiativet til utvidelsen) — tas i gruppa (avtalt 2026-11-30)
 - [x] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — oppdater `package.json` etter arkitekturen (fjern Prisma, legg til zustand/zod/server-only/vitest/vite/playwright/axe, SDK 1.x, @types/node ^24, `-H 127.0.0.1`) (løst 2026-11-26, story 1.1)
 - [x] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — legg `KI_MOCK` til i `.env.example` (AD-14) (løst 2026-11-26, story 1.1)
 - [ ] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — del faglærer-oversikten (https://claude.ai/artifact/D9GSk4vhdT4AfE4gFJwGQz) når den skal vurderes
@@ -116,3 +116,4 @@
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — si fra til Lena at Kalender i 5.6 skal vise øktene (hul ring på mobil, klokkeslett på PC) (løst 2026-11-30: spec 5.6 tar det ikke med; bygges etter 5.6, se punktet under)
 - [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg Kalender-visningen av økter (hul ring på mobil, klokkeslett på PC) etter 5.6 som egen liten story (ikke med i spec 6.2, fordi 5.6 ikke var ferdig)
 - [ ] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — implementer 6.2 når 6.1 er done
+- [ ] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done
