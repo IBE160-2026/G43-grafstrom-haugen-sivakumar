@@ -25,7 +25,7 @@ Studenten planlegger når hun skal jobbe med en oppgave. Hun legger inn økter s
 - **Grenser for KI-forslag:** 1–5 økter (flere gir bare de 5 første), hver på 30 min–3 t, innenfor kl. 07:00–23:00, ikke i fortiden eller etter fristdagen, ingen overlapp med hendelser eller godtatte økter, og ingen økt de første 8 timene etter en hendelse som slutter neste dag. Nattevaktregelen bruker bare klokkeslett, så den virker uten titler. Manuelle økter har ingen av grensene.
 - KI setter aldri frist. Øktforslag gjelder bare oppgaver med frist.
 - **Lister:** En godtatt økt som ikke er passert, står i lista for sin dato som «Økt n/N – <oppgave>» med tid. Kjernen regner ut n/N. Øktene teller i gruppeantallet (hendelser gjør ikke det). Sortert etter dato, med øktene først på samme dato etter starttid. Ved sortering på Prioritet eller Nyeste og ved filter følger økta oppgaven sin. En økt som ikke er huket av når dagen er over, står i «Forfalt».
-- **Avhuking:** En økt kan hukes av for seg og står med strek over til dagen er over. Oppgaven fullføres bare når selve oppgaven hukes av. Fullføring med uferdige økter spør «Du har n økter igjen. Fullføre likevel?». Ved ja følger øktene til Arkiv uten å endres. Ved gjenoppretting kommer de tilbake, og passerte økter som ikke er huket av, havner i «Forfalt». Når oppgaven slettes (manuelt eller etter 7 dager i Arkiv), slettes øktene samtidig.
+- **Avhuking:** En økt kan hukes av for seg og står med strek over til dagen er over. Ringen er en bryter: trykk på en fylt ring angrer avhukingen (ingen snackbar). Oppgaven fullføres bare når selve oppgaven hukes av. Fullføring med uferdige økter spør «Du har n økter igjen. Fullføre likevel?». Ved ja følger øktene til Arkiv uten å endres. Ved gjenoppretting kommer de tilbake, og passerte økter som ikke er huket av, havner i «Forfalt». Når oppgaven slettes (manuelt eller etter 7 dager i Arkiv), slettes øktene samtidig.
 - **Når øktforslag hentes:** ved første lagring med frist; når en oppgave uten frist og uten godtatte økter får frist; ved ny tekst eller ny frist når oppgaven har frist og verken godtatte eller ubesvarte øktforslag. Endret eller fjernet frist forkaster ubesvarte øktforslag uten melding, og nye hentes ikke, også når teksten endres i samme lagring. Oppgaver med godtatte økter får aldri nye øktforslag.
 - **Kontroll og godtak:** Serveren forkaster økter som bryter grensene én og én og returnerer resten. Reserveløsningen gir aldri økter. Foreslåtte økter vises ikke i lister eller Kalender før de er godtatt. Ved godtak sjekkes kollisjon på nytt, men økta godtas likevel. Ubesvarte øktforslag med passert tid forkastes uten melding. Er alle forkastet, vises bare «+ Legg til økt».
 - **Når KI ikke brukes:** Når KI er av, studenten har sagt nei til KI eller oppgaven har 🔒, vises ingen øktforslag og ingen «Foreslå ny tid», bare «+ Legg til økt» og *Endre tid*. Godtatte økter på 🔒-oppgaver kan likevel sendes som «opptatt».
@@ -48,24 +48,24 @@ Studenten planlegger når hun skal jobbe med en oppgave. Hun legger inn økter s
 
 ## UX & Interaction Patterns
 
-- **Øktkort** (`session-card`): «Økt n/N – <oppgave>» med tid og avkrysningsring. Avhuket økt får strek over. Trykk åpner oppgavedetaljen. I detaljen har hver økt en «…»-meny med *Endre tid* og *Slett*. *Slett* gir dialogen «Slette økta? Det kan ikke angres.».
+- **Øktkort** (`session-card`): «Økt n/N – <oppgave>» med tid og avkrysningsring (bryter, fra 6.2). Avhuket økt får strek over. Trykk åpner oppgavedetaljen. I detaljen har hver økt en «…»-meny med *Endre tid* og *Slett*. *Slett* gir dialogen «Slette økta? Det kan ikke angres.».
 - **«+ Legg til økt»** (`add-session-button`) står alltid i oppgavedetaljen og åpner et lite skjema for dag og tid i selve detaljen (`components/oktskjema.tsx`, fra 6.1). *Endre tid* i 6.2 gjenbruker samme skjema.
 - **Foreslått økt-rad** (`suggested-session-row`) står i KI-boksen under «✦ Foreslåtte økter» med dag og tid, for eksempel «Man 08:00–10:00», og *Godta* / *Endre*. *Godta alle* godtar også øktene.
-- **Kalender:** bare godtatte økter, som hul ring på mobil og med klokkeslett på PC. Skjermlesertekst per dag teller økter («…, 1 økt, …»). Ikke bygd ennå: 6.1 flyttet visningen ut, og 5.6 tar ikke med økter. Den bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`.
+- **Kalender:** bare godtatte økter, som hul ring på mobil og med klokkeslett på PC. Skjermlesertekst per dag teller økter («…, 1 økt, …»). Ikke bygd ennå: verken 5.6 eller 6.2 tar den med. Den blir en egen liten story etter 5.6, med øktene fra `kjerne/okt-liste.ts`.
 - **Dialoger:** fokusfelle, Esc = *Avbryt*, *Avbryt* har standardfokus ved sletting, og fokus går tilbake. Sletting av oppgave med økter: «Oppgaven og n økter slettes. Det kan ikke angres.».
 - **Øktvarsel (Bør)** (`session-warning`): ⚠ og tekst i varselfarge, *Endre tid* og *Foreslå ny tid* bare når KI er på og oppgaven ikke har 🔒.
 - Det finnes ingen fremdriftsstrek for økter.
 
 ## Cross-Story Dependencies
 
-- 6.1 venter ikke lenger på 5.6. 6.2 → 6.1 (gjenbruker øktkort og øktskjema). 6.3 → 6.2, og bygger på avhuking, Arkiv og sletting fra Epic 2 (2.2–2.4).
+- 6.1 venter ikke lenger på 5.6. 6.2 → 6.1 (gjenbruker øktkort og øktskjema), og implementeres når 6.1 er done. 6.3 → 6.2, og bygger på avhuking, Arkiv og sletting fra Epic 2 (2.2–2.4).
 - 6.4 → 5.2 (hendelsesregler, «+1 dag») og bruker mock-svarene fra 5.1.
 - 6.5 → 6.4, 4.7 og 5.1 (alle done). Den utvider `ki-trigger`, kontrakt, serverkontroll og reserve fra Epic 4. Måleskriptet fra 4.8 finnes ikke (se suksesskriteriet).
 - 6.6 → 6.5 og 6.1, og utvider KI-boksen og *Godta alle* fra 4.6. 6.7 → 6.6 og utvider testmanuset fra 4.9. 6.8 (Bør) → 6.6. 6.9 (Bør) → 6.8.
-- Kalender-visningen av økter → 5.6 (Kalender, Lena, ready-for-dev, implementeres når 5.4 er done). Tas med i 6.2 hvis 5.6 er done da, ellers som egen liten story.
+- Kalender-visningen av økter → 5.6 (Kalender, Lena, ready-for-dev, implementeres når 5.4 er done). Den er ikke med i 6.2 og blir en egen liten story etter 5.6 (avtalt med Lena 2026-11-30).
 - 🔒 på oppgaver, `kiErPå` og bryteren «Send hendelsestitler til KI» kommer fra Epic 3 og 5.3.
 
 ## Status og ansvar
 
-- 6.4 er done. 6.1: Abhira, review (Lena går gjennom). 6.2 og 6.3: Abhira, backlog. 6.5, 6.6 og 6.9 (Bør): Sabrina, backlog, og kan bli kuttet eller skrevet om (se Goal). 6.7: Stine har ansvaret, alle deltar. 6.8 (Bør): Lena. Oppdatert status står i `sprint-status.yaml`.
+- 6.4 er done. 6.1: Abhira, review (Lena går gjennom). 6.2: Abhira, ready-for-dev (spec godkjent 2026-11-30). 6.3: Abhira, backlog. 6.5, 6.6 og 6.9 (Bør): Sabrina, backlog, og kan bli kuttet eller skrevet om (se Goal). 6.7: Stine har ansvaret, alle deltar. 6.8 (Bør): Lena. Oppdatert status står i `sprint-status.yaml`.
 - Før 6.6: les merknad a under Gjennomgang i specen for 6.4.
