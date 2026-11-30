@@ -78,9 +78,11 @@ export function ønskerVedLagring(
  * har tatt over. Er `kanSendes` usann (🔒 eller KI av etter start), brukes ikke
  * svaret, men `ventendeKall` settes til `null`, så oppgaven ikke ser ut til å
  * vente på et kall som er ferdig (beslutning 3, spec 4.5). Ellers er
- * `ventendeKall` `null` etterpå. Ved `ok` erstatter feltene med verdi de ubesvarte feltforslagene
- * (`kilde: "ki"`), og forslåtte økter beholdes. Ved `reserve` endres bare
- * `ventendeKall` (reserveforslag kommer i 4.7).
+ * `ventendeKall` `null` etterpå. Ved `ok` blir feltene i svaret som har en
+ * verdi, nye feltforslag med `kilde: "ki"`. De erstatter ubesvarte
+ * feltforslag, og forslåtte økter beholdes. `forkastet` og `svar.økter` brukes
+ * ikke i 4.5 (4.7 og Epic 6). Ved `reserve` endres bare `ventendeKall`
+ * (reserveforslag kommer i 4.7).
  */
 export function mottaKiSvar(
   dokument: Dokument,

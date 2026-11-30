@@ -1539,6 +1539,7 @@ describe("når KI spørres (4.5)", () => {
     // 🔒 slått på: ingen kall, og ventendeKall står til svaret forkastes.
     butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), skjultForKi: true });
     expect(spørKi).toHaveBeenCalledTimes(1);
+    expect(oppgaveMed(butikk, "a").ventendeKall).not.toBeNull();
   });
 
   it("uendret lagring gir ingen kall", () => {

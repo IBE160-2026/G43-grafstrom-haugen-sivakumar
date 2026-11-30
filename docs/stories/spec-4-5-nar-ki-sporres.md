@@ -2,7 +2,7 @@
 title: 'Story 4.5: Når KI spørres'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'fcea178958cc7167f56f45d1ec3f9c057d76ec3d'
 route: 'dispatch'
 story_key: '4-5-når-ki-spørres'
@@ -86,6 +86,32 @@ context:
 - Given `kjerne/ki-trigger.ts`, when en oppgave lagres, then avgjør én tabell `ønsker`, og tabellen har et eget felt for `ønsker.økter` som Epic 6 fyller.
 - Given appen startes, importerer eller viser oppgaver, when ingenting lagres, then sendes ingen kall (AD-13, NFR-12).
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npm run test:e2e`, when de kjøres, then går de uten feil.
+
+### Review Findings
+
+Gjennomgang 2 (Stine, 2026-11-30) med `bmad-code-review`, commit `2768700`. Lagene var Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V) og Acceptance Auditor (A). Funn som ble vurdert i gjennomgang 1 (se Review Triage Log), har fått samme vurdering som da.
+
+- [x] [Review][Patch] Butikktesten sier at `ventendeKall` står etter at 🔒 slås på, men ingenting sjekker det. Legg til `expect(oppgaveMed(butikk, "a").ventendeKall).not.toBeNull()` etter linje 1541 [tests/lib/butikk.test.ts:1539]
+- [x] [Review][Patch] Doc-kommentaren til `mottaKiSvar` har en linje som er for lang og uklar: «Ved `ok` erstatter feltene med verdi de ubesvarte feltforslagene». Bryt linja og skriv den om, og si rett ut at `forkastet` og `svar.økter` ikke brukes i 4.5 [kjerne/ki-trigger.ts:87]
+- [x] [Review][Defer] `kanSpørreOmØkter` blir aldri kalt fra `ønskerVedLagring`, fordi alle radene i tabellen har `økter: false`. Testen «frist passert» ville derfor bestått uten regelen [kjerne/ki-trigger.ts:73] — utsatt: kan ikke testes før en rad ønsker økter. 6.5/6.9 må legge til tester av `ønskerVedLagring` for passert frist, frist i dag og bare frist med passert frist (V, B)
+
+**Avvist:**
+- B, E: `sendKall` mangler `.catch`. false, som B2+E1: `spørKi` avviser aldri.
+- B, E, A: svaret kastes når `redigerbart()` er `null`. low, som B3+E2.
+- B, E: `endreOppgave` uten `nå` gir ikke kall, og et gammelt `ventendeKall` blir stående. false/low, som E6 og B4+E5.
+- E: tekstendring med KI av eller 🔒 beholder `ventendeKall`, så et gammelt svar kan havne på ny tekst hvis 🔒 slås av før svaret kommer. low, samme sak som B4+E5: krever to lagringer i løpet av de få sekundene kallet tar.
+- B, E: `mottaKiSvar` sjekker ikke `fullført`. low, som E4+V-b.
+- B, E, A: oppstarten nullstiller `ventendeKall` bare i minnet, så lageret og eksporten er ulike. low, som B5+E7. Det gamle kallet i lageret leses bare av `lastInn`, som nullstiller det, og eksporten uten kallet er det importen uansett ville gjort.
+- B: testoppsettene bruker `lastPåNytt` for å få `ventendeKall` tilbake. low, som B6.
+- B: `mottaKiSvar` erstatter alle feltforslag uten å vite hvilke felt som ble spurt om. false i 4.5, der `felt` alltid er alle tre eller ingen. Gjelder Epic 6 sammen med E8, som er utsatt.
+- B: e2e-testen viser ikke at oppgaven lagres før svaret kommer. false: butikktestene sjekker at lagringen og `ventendeKall` skjer i samme `set` før `spørKi` svarer.
+- B: ingen e2e-test for oppstart med et ventende kall. false: dekket av butikktestene for `lastInn`.
+- B: ingen test for at `lagUtdrag` gir `null`. false: grenen kan ikke nås, fordi `kanSendes` sjekkes først.
+- B: `kiErPå` er overflødig ved siden av `kanSendes`. false: ingen skade, og spec-en sier at begge skal brukes.
+- B: `dokument` har typen `Parameters<typeof lagUtdrag>[1]`. false, som B9.
+- B: forslag som er lik verdien oppgaven har, filtreres ikke bort. false, som B8: hører til visningen i 4.6.
+- A: kallet startes selv om skrivingen til lageret feiler (`lagringFeilet`). low: banneret viser feilen, og svaret skrives med neste lagring som lykkes. Å rette det krever en ny gren.
+- A: AC3 ble ikke bekreftet med én hel e2e-kjøring. false: den hele kjøringen 2026-11-30 (etter at 4.5 og 5.3 var slått sammen på `main`) ga 573 grønne og 35 hoppet over, og `npm test` ga 855/855.
 
 ## Implementation Notes
 

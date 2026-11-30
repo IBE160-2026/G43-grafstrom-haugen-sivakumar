@@ -128,3 +128,9 @@
 - source_spec: `docs/stories/spec-4-5-nar-ki-sporres.md`
   summary: `mottaKiSvar` ser bort fra `svar.økter` og beholder bare eksisterende `forslag.økter`. Når 6.5 slår på `ønsker.økter`, må øktforslagene fra svaret lagres (med ny `id`) og forkastes hvis fristen er endret siden kallet startet (AD-13).
   evidence: Gjennomgang av 4.5 (funn E8). I 4.5 er `ønsker.økter` alltid `false`, og da krever `passerForespørsel` tomme `økter`, så det gir ingen feil ennå.
+
+## Deferred from: code review of spec-4-5-nar-ki-sporres.md (2026-11-30)
+
+- source_spec: `docs/stories/spec-4-5-nar-ki-sporres.md`
+  summary: Regelen `kanSpørreOmØkter` (beslutning A) blir aldri kalt fra `ønskerVedLagring`, fordi alle radene i tabellen har `økter: false`. Testen «frist passert» ville derfor bestått også uten regelen.
+  evidence: Fjerner man `&& kanSpørreOmØkter(ny.frist, nå)` i `kjerne/ki-trigger.ts:73`, feiler ingen test. 6.5/6.9 må legge til tester av `ønskerVedLagring`: passert frist gir `økter: false`, frist i dag eller senere gir `true`, og bare frist med passert frist gir `null`.
