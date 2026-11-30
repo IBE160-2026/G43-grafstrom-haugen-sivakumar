@@ -5,6 +5,7 @@ import {
   SLETT_OPPGAVE,
   TIDLIGSTE_FRIST,
   TOMT_UTKAST,
+  antallUferdigeØkter,
   antallØkter,
   endretOppgave,
   erTomtUtkast,
@@ -254,6 +255,22 @@ describe("antallØkter og slettebekreftelse (2.4)", () => {
     expect(antallØkter(d, "a")).toBe(2);
     expect(antallØkter(d, "b")).toBe(1);
     expect(antallØkter(d, "c")).toBe(0);
+  });
+
+  it("antallUferdigeØkter teller bare øktene som ikke er huket av, uansett dato (6.3)", () => {
+    const d: Dokument = {
+      ...nyttDokument(),
+      økter: [
+        økt("ø1", "a"),
+        { ...økt("ø2", "a"), dato: "2026-10-01" },
+        { ...økt("ø3", "a"), avhuket: "2026-11-02T10:00:00.000Z" },
+        økt("ø4", "b"),
+      ],
+    };
+    expect(antallUferdigeØkter(d, "a")).toBe(2);
+    expect(antallUferdigeØkter(d, "b")).toBe(1);
+    expect(antallUferdigeØkter(d, "c")).toBe(0);
+    expect(antallUferdigeØkter({ ...d, økter: [d.økter[2]] }, "a")).toBe(0);
   });
 
   it("gir tittel og tekst for 0, 1 og n økter", () => {

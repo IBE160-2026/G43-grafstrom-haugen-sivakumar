@@ -11,11 +11,11 @@ import { EndreOppgaveskjema, FARE, PRIMÆR, SEKUNDÆR } from "@/components/oppga
 import { visTid } from "@/kjerne/hendelser";
 import { oppgavensØkter } from "@/kjerne/okt-liste";
 import { utkastFraØkt } from "@/kjerne/okt-utkast";
-import { antallØkter, slettebekreftelse } from "@/kjerne/oppgave";
+import { antallUferdigeØkter, antallØkter, slettebekreftelse } from "@/kjerne/oppgave";
 import type { Feltnavn } from "@/kjerne/reserve";
 import type { Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
-import { SLETT_ØKT, ØKTER, øktMenyNavn } from "@/kjerne/tekster";
+import { FULLFØR_MED_ØKTER, SLETT_ØKT, ØKTER, fullførMedØkter, øktMenyNavn } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 /**
@@ -37,7 +37,10 @@ export function Oppgavedetalj({
 }: {
   oppgave: Oppgave;
   vedLukk: () => void;
-  /** *Fullfør* (2.2): lukker detaljen og huker av oppgaven. */
+  /**
+   * *Fullfør* (2.2): lukker detaljen og huker av oppgaven. Med uferdige
+   * økter kalles den først når studenten har svart *Fullfør* i dialogen (6.3).
+   */
   vedFullfør: (id: string) => void;
   /** *Slett* bekreftet i dialogen (2.4): lukker detaljen og sletter oppgaven med øktene. */
   vedSlett: (id: string) => void;
@@ -114,6 +117,21 @@ function Visning({
   const økter = useButikk((s) => (s.dokument ? antallØkter(s.dokument, oppgave.id) : 0));
   const [bekrefter, settBekrefter] = useState(false);
   const bekreftelse = slettebekreftelse(økter);
+  /**
+   * Dialogen før *Fullfør* (6.3): antall uferdige økter og et løpenummer, eller
+   * `null` når den er lukket. Hver åpning er en ny dialog (`key`), så en sen
+   * `close` fra forrige åpning ikke lukker den nye.
+   */
+  const [spør, settSpør] = useState<{ antall: number; nr: number } | null>(null);
+  const åpninger = useRef(0);
+
+  /** *Fullfør*: spør først når oppgaven har uferdige økter (6.3), før detaljen lukkes. */
+  function fullfør() {
+    const { dokument, skrivingSperret } = butikk.getState();
+    const uferdige = dokument && !skrivingSperret ? antallUferdigeØkter(dokument, oppgave.id) : 0;
+    if (uferdige > 0) settSpør({ antall: uferdige, nr: ++åpninger.current });
+    else vedFullfør();
+  }
   const tittel = useRef<HTMLHeadingElement>(null);
 
   // Tittelen får fokus når detaljen åpnes, og når Endre lukkes.
@@ -149,7 +167,7 @@ function Visning({
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {oppgave.fullført === null && (
-          <button type="button" onClick={vedFullfør} className={`${PRIMÆR} flex items-center gap-2`}>
+          <button type="button" onClick={fullfør} className={`${PRIMÆR} flex items-center gap-2`}>
             <HakeIkon className="size-5" />
             Fullfør
           </button>
@@ -165,6 +183,17 @@ function Visning({
         vedSlett={vedSlett}
         vedLukk={() => settBekrefter(false)}
       />
+      {spør !== null && (
+        <Slettedialog
+          key={spør.nr}
+          åpen
+          {...fullførMedØkter(spør.antall)}
+          bekreft={FULLFØR_MED_ØKTER.bekreft}
+          bekreftStil={PRIMÆR}
+          vedSlett={vedFullfør}
+          vedLukk={() => settSpør((s) => (s?.nr === spør.nr ? null : s))}
+        />
+      )}
 
       <KiBoks oppgave={oppgave} vedEndre={vedEndre} vedTom={() => tittel.current?.focus()} />
 

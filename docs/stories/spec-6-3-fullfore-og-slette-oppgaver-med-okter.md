@@ -2,7 +2,8 @@
 title: 'Story 6.3: Fullføre og slette oppgaver med økter'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '44c6fbb97b355bfff9980cf9919a95ad95b81b62'
 route: 'dispatch'
 story_key: '6-3-fullføre-og-slette-oppgaver-med-økter'
 review_loop_iteration: 0
@@ -59,11 +60,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/oppgave.ts` (eller `kjerne/okt-liste.ts`) -- `antallUferdigeØkter(dokument, oppgaveId)` med test
-- [ ] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- teksten i entall og flertall og knappen *Fullfør*, sjekket mot EXPERIENCE.md
-- [ ] `components/oppgavekort.tsx` -- dialogen før avhuking når oppgaven har uferdige økter
-- [ ] `components/oppgavedetalj.tsx` -- dialogen før *Fullfør*
-- [ ] `tests/e2e/arkiv.spec.ts` og/eller `tests/e2e/avhuking.spec.ts` -- mobil og PC: hver rad i matrisen, Flyt 5 med økter, redusert bevegelse, axe med dialogen åpen i lys og mørk modus
+- [x] `kjerne/oppgave.ts` (eller `kjerne/okt-liste.ts`) -- `antallUferdigeØkter(dokument, oppgaveId)` med test
+- [x] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- teksten i entall og flertall og knappen *Fullfør*, sjekket mot EXPERIENCE.md
+- [x] `components/oppgavekort.tsx` -- dialogen før avhuking når oppgaven har uferdige økter
+- [x] `components/oppgavedetalj.tsx` -- dialogen før *Fullfør*
+- [x] `tests/e2e/arkiv.spec.ts` og/eller `tests/e2e/avhuking.spec.ts` -- mobil og PC: hver rad i matrisen, Flyt 5 med økter, redusert bevegelse, axe med dialogen åpen i lys og mørk modus
 
 **Acceptance Criteria:**
 - Given Playwright, when Flyt 5 kjøres med en oppgave som har økter, then spør appen, oppgaven havner i Arkiv, gjenoppretting gir øktene tilbake, og passerte uferdige står i «Forfalt».
@@ -71,9 +72,36 @@ context:
 
 ## Implementation Notes
 
+- `antallUferdigeØkter` ligger i `kjerne/oppgave.ts` ved `antallØkter`. Tekstene er `FULLFØR_MED_ØKTER` og `fullførMedØkter(n)` i `kjerne/tekster.ts`; tittelen er «Du har n økter igjen.» og teksten «Fullføre likevel?», slik at de til sammen gir setningen i EXPERIENCE.md (samme oppdeling som `SLETT_ØKT`).
+- Ringen spør i `vedRing` før `hukAv` (som begge grenene for bevegelse går gjennom). Sperret skriving eller en oppgave som alt er på vei ut gir ingen dialog, som før. Dialogen monteres bare når den er åpen, så det ikke står én `<dialog>` per kort.
+- `fullførOgFlyttFokus` hopper nå over ringene til oppgavens egne økter når neste fokus velges. Uten dette fikk økta under kortet fokus og forsvant straks (fokus endte på `body`). Gjelder all avhuking av oppgaver med synlige økter, ikke bare etter dialogen.
+- E2e i `tests/e2e/arkiv.spec.ts`: Flyt 5 med økter, Avbryt/Esc og ja med tastatur, ingen uferdige, redusert bevegelse, detaljen (entall, Esc lukker bare dialogen), axe i lys og mørk modus. Rydding etter 7 dager med økter var dekket fra før.
+
+- **Etter gjennomgangen:** nye e2e for sperret skriving med uferdige økter, fokus etter *Fullfør* fra detaljen og *Fullfør* uten uferdige økter fra detaljen; kommentarer oppdatert. Ingen endring i komponentlogikken.
+- **Verifisering:** `npm test` 995 grønne, lint og typecheck uten feil. Hel e2e før rettingene: 745 grønne, 38 hoppet over, ingen feil. Etter rettingene: `arkiv`, `avhuking` og `okter` 136 grønne og 1 feil på mobil i `arkiv.spec.ts:411` (`toBeVisible`); testen ga 10 av 10 grønne ved ny kjøring.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-11-30): Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | V | «Ingen dialog ved sperret skriving» er ikke testet med en oppgave som har økter | medium | Forhåndsverifisert: testene for sperret skriving i `avhuking.spec.ts` har ingen økter. | patch |
+| 2 | B | Fokus etter *Fullfør* fra detaljen er ikke testet | low | Stemmer; specen sier «fokus flyttes som i 2.2». Én påstand. | patch |
+| 3 | B | «Ingen uferdige» er bare testet fra ringen, ikke fra *Fullfør* i detaljen | low | Stemmer; én test. | patch |
+| 4 | B | Kommentaren i `Slettedialog` nevner ikke at 6.3 bruker den til fullføring; kommentaren ved `UTENFOR_SEKSJONEN` mangler `FULLFØR_MED_ØKTER` | low | Stemmer; direkte retting. | patch |
+| 5 | V | Vakten mot ny dialog under animasjonen (`visning.avhukes`) er ikke testet med økter | low | Dobbeltklikk er testet uten økter; sjeldent. | avvist |
+| 6 | B | `FULLFØR_MED_ØKTER.avbryt` vises ikke, fordi `Slettedialog` har «Avbryt» fast | low | Konstanten er den samme teksten (`AVBRYT`), så det som vises, er riktig. | avvist |
+| 7 | B | `Slettedialog`/`vedSlett` brukes til fullføring; logikken er kopiert i kort og detalj | low | Ingen feil i dag; navnebytte og felles hook er omstrukturering. | avvist |
+| 8 | B | Detaljen sjekker ikke `visning.avhukes` som kortet gjør | low | Detaljen har ingen animasjon; *Fullfør* lukker detaljen med en gang. | avvist |
+| 9 | B, E | Antallet i dialogen er et øyeblikksbilde; en annen fane kan endre øktene eller fullføre oppgaven mens dialogen er åpen | low | Krever to faner samtidig; ingen data går tapt. | avvist |
+| 10 | E | Fokus kan gå til en øktring på en annen oppgave som er midt i animasjonen | low | Krever to avhukinger innen et halvt sekund. | avvist |
+| 11 | B | Raden for 7 dager peker ikke på en bestemt test | low | Rettingen er å endre specen; dekket av `arkiv.spec.ts` (rydding ved oppstart og hver time). | avvist |
+| 12 | B | «Ringen er tom» sjekkes bare med hakeikonet | low | Ikonet vises bare når ringen er fylt; godt nok. | avvist |
+| 13 | B | `last_updated` i sprint-status gikk bakover | false | Diffen mot baseline endrer bare 6.3-linja; ingen endringer fra Lena er borte. | avvist |
+| 14 | B | Spec `in-review` mot sprint-status `in-progress` | false | Arbeidsflyten oppdaterer sprint-status når gjennomgangen er ferdig. | avvist |
 
 ## Design Notes
 

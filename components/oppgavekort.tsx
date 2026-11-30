@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { fokuser, fokuserSkrivefeltEllerKnapp, ringer } from "@/components/fokus";
 import { HakeIkon, LåsIkon } from "@/components/ikoner";
+import { PRIMÆR } from "@/components/oppgaveskjema";
 import { visPrikk } from "@/kjerne/ki-forslag";
+import { antallUferdigeØkter } from "@/kjerne/oppgave";
 import type { Oppgave } from "@/kjerne/skjema";
 import type { Søkestatus } from "@/kjerne/sok";
-import { KI_BOKS } from "@/kjerne/tekster";
+import { FULLFØR_MED_ØKTER, KI_BOKS, fullførMedØkter } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 /** Ringen fylles og haken spretter (UX-DR8). */
@@ -24,11 +27,14 @@ function fullførOgFlyttFokus(id: string): boolean {
   const alle = ringer();
   const egen = alle.find((r) => r.dataset.ringId === id);
   const hadde = egen !== undefined && document.activeElement === egen;
-  const { avhukes } = butikk.getState().visning;
+  const { visning, dokument } = butikk.getState();
+  const { avhukes } = visning;
+  // Øktene til oppgaven forsvinner fra listene sammen med den (6.3), så ringene deres er ikke naboer.
+  const egneØkter = new Set(dokument?.økter.filter((ø) => ø.oppgaveId === id).map((ø) => ø.id));
   const i = egen ? alle.indexOf(egen) : -1;
   // Nabokortene står også etter `fullfør`, så de kan velges ut før.
   const naboer = [...alle.slice(i + 1), ...alle.slice(0, Math.max(i, 0)).reverse()].filter(
-    (r) => !avhukes.includes(r.dataset.ringId ?? ""),
+    (r) => !avhukes.includes(r.dataset.ringId ?? "") && !egneØkter.has(r.dataset.oktRing ?? ""),
   );
   const ok = butikk.getState().fullfør(id);
   // Fokus flyttes bare når oppgaven faktisk ble huket av.
@@ -51,6 +57,11 @@ function fullførOgFlyttFokus(id: string): boolean {
  * søketreff (2.6) har kortet merkelappen *Aktiv* eller *Fullført* foran
  * fristen; et fullført kort har fylt, dekorativ ring som arkivraden,
  * tittelen gjennomstreket og ingen avhuking.
+ *
+ * 6.3: har oppgaven uferdige økter, spør ringen «Du har n økter igjen.
+ * Fullføre likevel?» før animasjonen starter (også ved redusert bevegelse).
+ * *Fullfør* i dialogen gir fokus tilbake til ringen og huker av som før;
+ * *Avbryt* og Esc endrer ingenting.
  */
 export function Oppgavekort({
   oppgave,
@@ -79,6 +90,23 @@ export function Oppgavekort({
   const samtykke = useButikk((s) => s.dokument?.samtykke ?? null);
   const prikk = visPrikk(oppgave, { samtykke });
   const [kollapser, settKollapser] = useState(false);
+  /**
+   * Dialogen før avhuking (6.3): antall uferdige økter og et løpenummer, eller
+   * `null` når den er lukket. Hver åpning er en ny dialog (`key`), så en
+   * sen `close` fra forrige åpning ikke lukker den nye.
+   */
+  const [spør, settSpør] = useState<{ antall: number; nr: number } | null>(null);
+  const åpninger = useRef(0);
+
+  /** Ringen: spør først når oppgaven har uferdige økter (6.3), ellers huk av. */
+  function vedRing() {
+    const { dokument, skrivingSperret, visning } = butikk.getState();
+    // Sperret skriving eller allerede på vei ut: ingen dialog, som før.
+    if (!dokument || skrivingSperret || visning.avhukes.includes(oppgave.id)) return hukAv();
+    const uferdige = antallUferdigeØkter(dokument, oppgave.id);
+    if (uferdige > 0) settSpør({ antall: uferdige, nr: ++åpninger.current });
+    else hukAv();
+  }
 
   function hukAv() {
     const id = oppgave.id;
@@ -138,7 +166,7 @@ export function Oppgavekort({
               type="button"
               data-ring-id={oppgave.id}
               aria-label={`Huk av: ${oppgave.tekst}`}
-              onClick={hukAv}
+              onClick={vedRing}
               className="relative z-10 -mx-3 -my-2.5 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent-ink"
             >
               <span
@@ -150,6 +178,17 @@ export function Oppgavekort({
                 {fylt && <HakeIkon strokeWidth={3} className="size-3.5 animate-sprett text-text-on-pastel" />}
               </span>
             </button>
+          )}
+          {spør !== null && (
+            <Slettedialog
+              key={spør.nr}
+              åpen
+              {...fullførMedØkter(spør.antall)}
+              bekreft={FULLFØR_MED_ØKTER.bekreft}
+              bekreftStil={PRIMÆR}
+              vedSlett={hukAv}
+              vedLukk={() => settSpør((s) => (s?.nr === spør.nr ? null : s))}
+            />
           )}
           <div className="min-w-0 flex-1">
             <p className={`text-task-title break-words ${fullført ? "line-through" : ""}`}>

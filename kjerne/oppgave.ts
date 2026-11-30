@@ -165,6 +165,15 @@ export function antallØkter(dokument: Dokument, id: string): number {
 }
 
 /**
+ * Antall uferdige økter på oppgaven `oppgaveId` (FR-57, 6.3): øktene som ikke
+ * er huket av (`avhuket === null`), uansett dato. En passert økt som ikke er
+ * huket av, er også uferdig. Brukes av dialogen før oppgaven fullføres.
+ */
+export function antallUferdigeØkter(dokument: Dokument, oppgaveId: string): number {
+  return dokument.økter.filter((ø) => ø.oppgaveId === oppgaveId && ø.avhuket === null).length;
+}
+
+/**
  * Tekstene i slettedialogen (FR-34, UX-DR17). Teksten uten økter og den med
  * n økter står ordrett i EXPERIENCE.md; entallsformen «1 økt» er besluttet i
  * spec 2.4.

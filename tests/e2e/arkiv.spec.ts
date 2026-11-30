@@ -33,7 +33,7 @@ function oppgave(felt: Partial<Oppgave> & { id: string; tekst: string }): Oppgav
   };
 }
 
-function økt(id: string, oppgaveId: string): Økt {
+function økt(id: string, oppgaveId: string, felt: Partial<Økt> = {}): Økt {
   return {
     id,
     oppgaveId,
@@ -43,6 +43,7 @@ function økt(id: string, oppgaveId: string): Økt {
     kilde: "manuell",
     avhuket: null,
     createdAt: "2026-10-20T10:00:00.000Z",
+    ...felt,
   };
 }
 
@@ -279,3 +280,226 @@ test("axe på tomt arkiv", async ({ page }) => {
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
 });
+
+// --- 6.3: fullføre og gjenopprette oppgaver med økter (FR-57, Flyt 5) ---
+
+/** Fredag, med to uferdige økter og én avhuket. */
+const INNLEVERING = oppgave({ id: "m", tekst: "Innlevering i markedsføring", frist: "2026-11-06" });
+/** I går, ikke huket av: uferdig og forfalt. */
+const PASSERT = økt("m1", "m", { dato: "2026-11-03", start: "10:00", slutt: "12:00" });
+/** I morgen, ikke huket av. */
+const I_MORGEN = økt("m2", "m", { dato: "2026-11-05", start: "10:00", slutt: "12:00" });
+/** I dag, huket av: ikke uferdig. */
+const AVHUKET = økt("m3", "m", { dato: "2026-11-04", start: "08:00", slutt: "09:00", avhuket: før(3 * TIME) });
+
+const ring = (page: Page, tekst: string) => page.getByRole("button", { name: `Huk av: ${tekst}`, exact: true });
+const kortlenke = (page: Page, tekst: string) => page.getByRole("link", { name: new RegExp(`^${tekst}`) });
+const dialog = (page: Page) => page.getByRole("dialog");
+const snackbarMelding = (page: Page) => page.getByRole("status").filter({ hasText: "Flyttet til Arkiv" });
+const detalj = (page: Page) => page.getByRole("region", { name: "Oppgave", exact: true });
+const øktlenker = (page: Page) => page.getByRole("link", { name: /^Økt \d/ });
+const gruppe = (page: Page, navn: RegExp) =>
+  page.getByRole("heading", { level: 2, name: navn }).locator("xpath=following-sibling::ul[1]");
+
+/** Dialogen før fullføring: teksten, knappene og *Avbryt* med fokus. */
+async function forventDialog(page: Page, n: string) {
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page)).toHaveAccessibleName(`Du har ${n} igjen.`);
+  // Tittel og tekst: «Du har n økter igjen. Fullføre likevel?»
+  await expect(dialog(page).getByRole("heading")).toHaveText(`Du har ${n} igjen.`);
+  await expect(dialog(page)).toHaveAccessibleDescription("Fullføre likevel?");
+  await expect(dialog(page).getByRole("button")).toHaveText(["Avbryt", "Fullfør"]);
+  await expect(dialog(page).getByRole("button", { name: "Avbryt" })).toBeFocused();
+}
+
+test("Flyt 5 med økter: spør, Arkiv, Gjenopprett gir øktene tilbake og passert uferdig i Forfalt", async ({ page }) => {
+  const økter = [PASSERT, I_MORGEN, AVHUKET];
+  await start(page, { oppgaver: [OBLIG, INNLEVERING], økter }, "/");
+  await expect(øktlenker(page)).toHaveCount(3);
+
+  await ring(page, "Innlevering i markedsføring").click();
+  await forventDialog(page, "2 økter");
+  // Ringen er ikke fylt, og ingenting er endret før svaret.
+  await expect(ring(page, "Innlevering i markedsføring").locator("svg")).toHaveCount(0);
+  expect((await lagret(page)).oppgaver.find((o) => o.id === "m")!.fullført).toBeNull();
+
+  await dialog(page).getByRole("button", { name: "Fullfør" }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toHaveCount(0);
+  await expect(snackbarMelding(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Angre", exact: true })).toBeVisible();
+  // Øktene er uendret (AD-4), men vises ikke i listene.
+  await expect(øktlenker(page)).toHaveCount(0);
+  const etter = await lagret(page);
+  expect(etter.oppgaver.find((o) => o.id === "m")!.fullført).not.toBeNull();
+  expect(etter.økter).toEqual(økter);
+
+  await page.getByRole("link", { name: "Arkiv" }).click();
+  await expect(overskrift(page)).toBeVisible();
+  await expect(rad(page, "Innlevering i markedsføring")).toContainText("Slettes om 7 dager");
+  await menyknapp(page, "Innlevering i markedsføring").click();
+  await gjenopprettValg(page).click();
+  await expect(rad(page, "Innlevering i markedsføring")).toHaveCount(0);
+  expect((await lagret(page)).økter).toEqual(økter);
+
+  await page.getByRole("link", { name: "Oppgaver" }).click();
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toBeVisible();
+  await expect(øktlenker(page)).toHaveCount(3);
+  await expect(gruppe(page, /^Forfalt/).getByRole("link")).toHaveText([
+    "Økt 1/3 – Innlevering i markedsføring (Forfalt)",
+  ]);
+});
+
+test("Avbryt og Esc endrer ingenting og gir fokus til ringen; ja med tastatur flytter fokus som før", async ({
+  page,
+}) => {
+  await start(page, { oppgaver: [OBLIG, INNLEVERING], økter: [PASSERT, I_MORGEN, AVHUKET] }, "/");
+  const knapp = ring(page, "Innlevering i markedsføring");
+  const uendret = JSON.stringify(await lagret(page));
+
+  await knapp.focus();
+  await page.keyboard.press("Enter");
+  await forventDialog(page, "2 økter");
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeHidden();
+  await expect(knapp).toBeFocused();
+  await expect(knapp.locator("svg")).toHaveCount(0);
+
+  await page.keyboard.press("Enter");
+  await forventDialog(page, "2 økter");
+  // Enter på *Avbryt*, som har fokus.
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toBeHidden();
+  await expect(knapp).toBeFocused();
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toBeVisible();
+  await expect(snackbarMelding(page)).toHaveCount(0);
+  expect(JSON.stringify(await lagret(page))).toBe(uendret);
+
+  // Ja: Tab til *Fullfør*. Fokus går videre til ringen på nabokortet (2.2).
+  await page.keyboard.press("Enter");
+  await forventDialog(page, "2 økter");
+  await page.keyboard.press("Tab");
+  await expect(dialog(page).getByRole("button", { name: "Fullfør" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toHaveCount(0);
+  await expect(snackbarMelding(page)).toBeVisible();
+  await expect(ring(page, "Levere oblig")).toBeFocused();
+});
+
+test("ingen uferdige økter: ringen huker av uten dialog", async ({ page }) => {
+  await start(page, { oppgaver: [INNLEVERING], økter: [AVHUKET] }, "/");
+  await ring(page, "Innlevering i markedsføring").click();
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toHaveCount(0);
+  await expect(snackbarMelding(page)).toBeVisible();
+  await expect(dialog(page)).toHaveCount(0);
+  expect((await lagret(page)).økter).toEqual([AVHUKET]);
+});
+
+test("redusert bevegelse: ringen spør før avhukingen", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await start(page, { oppgaver: [INNLEVERING], økter: [PASSERT] }, "/");
+  await ring(page, "Innlevering i markedsføring").click();
+  await forventDialog(page, "1 økt");
+  expect((await lagret(page)).oppgaver[0].fullført).toBeNull();
+  await dialog(page).getByRole("button", { name: "Fullfør" }).click();
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toHaveCount(0);
+  await expect(snackbarMelding(page)).toBeVisible();
+  expect((await lagret(page)).oppgaver[0].fullført).not.toBeNull();
+  expect((await lagret(page)).økter).toEqual([PASSERT]);
+});
+
+test("fra detaljen: Fullfør spør før detaljen lukkes, i entall for én økt", async ({ page }) => {
+  await start(page, { oppgaver: [INNLEVERING], økter: [I_MORGEN, AVHUKET] }, "/");
+  await kortlenke(page, "Innlevering i markedsføring").click();
+  await expect(detalj(page)).toBeVisible();
+  const fullfør = detalj(page).getByRole("button", { name: "Fullfør" });
+
+  await fullfør.click();
+  await forventDialog(page, "1 økt");
+  // Esc lukker bare dialogen, ikke detaljen.
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeHidden();
+  await expect(detalj(page)).toBeVisible();
+  await expect(fullfør).toBeFocused();
+
+  await fullfør.click();
+  await forventDialog(page, "1 økt");
+  await dialog(page).getByRole("button", { name: "Avbryt" }).click();
+  await expect(detalj(page)).toBeVisible();
+  await expect(fullfør).toBeFocused();
+  expect((await lagret(page)).oppgaver[0].fullført).toBeNull();
+
+  await fullfør.click();
+  await dialog(page).getByRole("button", { name: "Fullfør" }).click();
+  await expect(detalj(page)).toHaveCount(0);
+  await expect(page).not.toHaveURL(/\?oppgave=/);
+  await expect(snackbarMelding(page)).toBeVisible();
+  const etter = await lagret(page);
+  expect(etter.oppgaver[0].fullført).not.toBeNull();
+  expect(etter.økter).toEqual([I_MORGEN, AVHUKET]);
+  // Fokus som i 2.2: kortet finnes ikke lenger, så skrivefeltet (PC) eller FAB-en (mobil).
+  if ((page.viewportSize()?.width ?? 0) < 1024) await expect(page.getByRole("link", { name: "Ny oppgave" })).toBeFocused();
+  else await expect(page.getByRole("textbox", { name: "Ny oppgave" })).toBeFocused();
+});
+
+test("fra detaljen uten uferdige økter: Fullfør huker av uten dialog", async ({ page }) => {
+  await start(page, { oppgaver: [INNLEVERING], økter: [AVHUKET] }, "/");
+  await kortlenke(page, "Innlevering i markedsføring").click();
+  await expect(detalj(page)).toBeVisible();
+  await detalj(page).getByRole("button", { name: "Fullfør" }).click();
+  await expect(detalj(page)).toHaveCount(0);
+  await expect(snackbarMelding(page)).toBeVisible();
+  await expect(dialog(page)).toHaveCount(0);
+  const etter = await lagret(page);
+  expect(etter.oppgaver[0].fullført).not.toBeNull();
+  expect(etter.økter).toEqual([AVHUKET]);
+
+  await page.getByRole("link", { name: "Arkiv" }).click();
+  await expect(rad(page, "Innlevering i markedsføring")).toContainText("Slettes om 7 dager");
+});
+
+/** Lesingen feiler etter en skriving i en annen fane: skrivingen sperres (som i avhuking.spec.ts). */
+async function sperrSkriving(page: Page) {
+  await page.evaluate((nøkkel) => {
+    Storage.prototype.getItem = () => {
+      throw new Error("SecurityError");
+    };
+    window.dispatchEvent(new StorageEvent("storage", { key: nøkkel, storageArea: localStorage }));
+  }, NØKKEL);
+  await expect(page.getByRole("alert").filter({ hasText: "Nettleseren lar ikke appen lagre." })).toBeVisible();
+}
+
+/** Lageret som tekst. `getItem` kaster etter `sperrSkriving`, men lageret kan leses som egenskap. */
+const lagerTekst = (page: Page) =>
+  page.evaluate((n) => (localStorage as unknown as Record<string, string>)[n], NØKKEL);
+
+test("sperret skriving med uferdige økter: verken ringen eller Fullfør gir dialog, og ingenting endres", async ({
+  page,
+}) => {
+  await start(page, { oppgaver: [INNLEVERING], økter: [I_MORGEN] }, "/");
+  const før = await lagerTekst(page);
+  await sperrSkriving(page);
+
+  await ring(page, "Innlevering i markedsføring").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(kortlenke(page, "Innlevering i markedsføring")).toBeVisible();
+
+  await kortlenke(page, "Innlevering i markedsføring").click();
+  await expect(detalj(page)).toBeVisible();
+  await detalj(page).getByRole("button", { name: "Fullfør" }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(detalj(page)).toBeVisible();
+  await expect(snackbarMelding(page)).toHaveCount(0);
+  expect(await lagerTekst(page)).toBe(før);
+});
+
+for (const modus of ["light", "dark"] as const) {
+  test(`axe med fullføringsdialogen åpen i ${modus === "light" ? "lys" : "mørk"} modus`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: modus });
+    await start(page, { oppgaver: [INNLEVERING], økter: [PASSERT, I_MORGEN] }, "/");
+    await ring(page, "Innlevering i markedsføring").click();
+    await forventDialog(page, "2 økter");
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+}

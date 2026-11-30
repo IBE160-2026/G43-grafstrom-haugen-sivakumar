@@ -233,6 +233,24 @@ export const SLETT_ØKT = {
   tekst: "Det kan ikke angres.",
 } as const;
 
+/**
+ * Dialogen før en oppgave med uferdige økter fullføres (6.3, FR-57). Tittel og
+ * tekst gir til sammen «Du har n økter igjen. Fullføre likevel?»
+ * (EXPERIENCE.md, livsløp rad 4). Entallsformen «1 økt» og knappene
+ * *Fullfør* og *Avbryt* er besluttet i spec 6.3.
+ */
+export const FULLFØR_MED_ØKTER = {
+  spørsmål: "Fullføre likevel?",
+  bekreft: "Fullfør",
+  avbryt: AVBRYT,
+} as const;
+
+/** Tittel og tekst i dialogen før fullføring med `antall` uferdige økter (6.3). */
+export function fullførMedØkter(antall: number): { tittel: string; tekst: string } {
+  const økter = antall === 1 ? "1 økt" : `${antall} økter`;
+  return { tittel: `Du har ${økter} igjen.`, tekst: FULLFØR_MED_ØKTER.spørsmål };
+}
+
 /** Navnet på «…»-menyen på en økt i detaljen (6.2), for eksempel «Mer for Økt 1/3 – Innlevering». */
 export function øktMenyNavn(nummer: number, av: number, oppgave: string): string {
   return `Mer for ${øktTittel(nummer, av, oppgave)}`;

@@ -5,7 +5,8 @@ import { fokuser } from "@/components/fokus";
 import { FARE, SEKUNDÆR } from "@/components/oppgaveskjema";
 
 /**
- * Bekreftelse før sletting (UX-DR17, 2.4; gjenbrukes av 5.5 og 6.2). Native
+ * Bekreftelse før sletting (UX-DR17, 2.4; gjenbrukes av 5.5 og 6.2), og i 6.3
+ * før en oppgave med uferdige økter fullføres (`bekreft` «Fullfør», `PRIMÆR`). Native
  * `<dialog>` med `showModal()`, som gjør resten av siden inert. Tab og
  * Shift+Tab går rundt mellom knappene, så fokus heller ikke går ut til
  * nettleserens adresselinje (det gjør Chrome ellers). *Avbryt*

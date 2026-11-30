@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import * as tekster from "@/kjerne/tekster";
 import {
+  FULLFØR_MED_ØKTER,
   GJELDENDE_SAMTYKKEVERSJON,
   KI_BOKS,
   SAMTYKKETEKST,
@@ -12,6 +13,7 @@ import {
   SLETT_ØKT,
   ØKTER,
   endreForslagNavn,
+  fullførMedØkter,
   godtaForslagNavn,
   hendelseLåsHjelpetekst,
   kiForslagKlare,
@@ -52,9 +54,11 @@ type Avvik = { sti: string; tekst: string };
 /**
  * Konstanter med tekster fra andre deler av EXPERIENCE.md, eller tekster som er
  * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5).
+ * FULLFØR_MED_ØKTER (spec 6.3) er setningen fra livsløp rad 4, delt i tittel og
+ * tekst, med knappene og entallsformen besluttet i specen.
  * De sjekkes i egne tester.
  */
-const UTENFOR_SEKSJONEN = ["SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
+const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -375,6 +379,7 @@ describe("fastsatte tekster", () => {
         "DEMO_ADVARSEL",
         "EKSPORT_ADVARSEL",
         "FEILSIDE",
+        "FULLFØR_MED_ØKTER",
         "GJELDENDE_SAMTYKKEVERSJON",
         "HVA_SENDES_TIL_KI",
         "IMPORT_DIALOG",
@@ -391,6 +396,7 @@ describe("fastsatte tekster", () => {
         "SLETT_ØKT",
         "ØKTER",
         "endreForslagNavn",
+        "fullførMedØkter",
         "godtaForslagNavn",
         "hendelseLåsHjelpetekst",
         "kiForslagKlare",
@@ -673,6 +679,26 @@ describe("SLETT_ØKT, øktMenyNavn og øktRingNavn (6.2)", () => {
     expect(EXPERIENCE).toContain("«Huk av: Lese kapittel 4–5»");
     expect(øktRingNavn(1, 3, "Innlevering", false)).toBe("Huk av: Økt 1/3 – Innlevering");
     expect(øktRingNavn(1, 3, "Innlevering", true)).toBe("Angre avhuking: Økt 1/3 – Innlevering");
+  });
+});
+
+describe("FULLFØR_MED_ØKTER og fullførMedØkter (6.3)", () => {
+  it("dialogen med n økter står ordrett i EXPERIENCE.md (livsløp rad 4 og Flyt 5)", () => {
+    expect(EXPERIENCE).toContain("«Du har n økter igjen. Fullføre likevel?»");
+    const { tittel, tekst } = fullførMedØkter(2);
+    expect(EXPERIENCE).toContain(`«${tittel} ${tekst}»`);
+  });
+
+  it("bruker entall for én økt (besluttet i spec 6.3)", () => {
+    expect(fullførMedØkter(1)).toEqual({ tittel: "Du har 1 økt igjen.", tekst: "Fullføre likevel?" });
+    expect(fullførMedØkter(3)).toEqual({ tittel: "Du har 3 økter igjen.", tekst: "Fullføre likevel?" });
+  });
+
+  it("knappene er *Fullfør* og *Avbryt*, som i detaljen og dialogene", () => {
+    expect(FULLFØR_MED_ØKTER.bekreft).toBe("Fullfør");
+    expect(FULLFØR_MED_ØKTER.avbryt).toBe("Avbryt");
+    expect(EXPERIENCE).toContain(`*${FULLFØR_MED_ØKTER.avbryt}*`);
+    expect(EXPERIENCE).toContain(`*${FULLFØR_MED_ØKTER.bekreft}*`);
   });
 });
 
