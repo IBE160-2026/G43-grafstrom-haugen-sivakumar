@@ -99,8 +99,9 @@
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — implementer 2.6 i en ny `bmad-build`-økt (spec `ready-for-dev`) (løst 2026-11-29: `96ab20c`)
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — Lena går gjennom story 2.6 før den settes til `done` (løst 2026-11-29: godkjent av Lena (3edf0d9))
 - [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — fristen på treffkortet er «4. nov» uten punktum, matrisen i spec 2.6 skriver «4. nov.»; ta det opp i gjennomgangen (løst 2026-11-29: Lena godkjente 2.6 uten å kreve endring)
-- [ ] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — `avhuking.spec.ts:474` og `eksport-import.spec.ts:206` er ustabile ved full e2e-kjøring
+- [x] 2026-11-29 [spec-story-2-6-sok](963-2026-11-29-21-20-51-spec-story-2-6-sok.md) — `avhuking.spec.ts:474` og `eksport-import.spec.ts:206` er ustabile ved full e2e-kjøring (løst 2026-11-30: rettet i 2077c95: oppvarming og klokke i axe-testen, se [ustabile-e2e-tester](957-2026-11-30-12-30-30-ustabile-e2e-tester.md))
 - [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — få kreditt på Anthropic-kontoen (spurt faglærer; ellers minstebeløp, automatisk påfylling av)
 - [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — kjør det ekte kallet for 4.3 på nytt og før resultatet i spec 4.3
-- [ ] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12
+- [x] 2026-11-29 [ekte-kall-4-3](959-2026-11-29-23-31-59-ekte-kall-4-3.md) — si fra til gruppa: 4.3, 4.8 og brukertest 4.9 venter på kreditt, må være på plass før 9.12 (løst 2026-11-30: sagt fra til gruppa, venter på svar fra faglærer)
 - [ ] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — venter på svar fra Sabrina om KI-boksen i spec 4.6 (komponent og rad, tekstene, Godta/Endre for regelbasert) og om å sende forespørselen med til `mottaKiSvar`
+- [ ] 2026-11-30 [ustabile-e2e-tester](957-2026-11-30-12-30-30-ustabile-e2e-tester.md) — følg med på om e2e er stabil; eksport-import.spec.ts:206 ble ikke gjenskapt
