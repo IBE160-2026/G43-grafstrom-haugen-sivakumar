@@ -73,10 +73,13 @@ export function Nyskjema({ modus }: { modus: Nymodus }) {
   const settHendelse = (h: Hendelsesskjemautkast) =>
     butikk.getState().settHendelsesutkast(likeHendelsesutkast(h, TOMT_HENDELSESUTKAST) ? null : h);
 
+  // Teksten følger med bare når den ikke er tom, så et tomt felt aldri
+  // overskriver det som står i den andre modusen.
   function bytt(ny: Nymodus) {
     if (ny === modus) return;
-    if (ny === "hendelse") settHendelse({ ...hendelse, tittel: utkast.tekst });
-    else settOppgave({ ...utkast, tekst: hendelse.tittel });
+    if (ny === "hendelse") {
+      if (utkast.tekst.trim() !== "") settHendelse({ ...hendelse, tittel: utkast.tekst });
+    } else if (hendelse.tittel.trim() !== "") settOppgave({ ...utkast, tekst: hendelse.tittel });
     settByttet(true);
     router.replace(`/?ny=${ny}`, { scroll: false });
   }

@@ -218,7 +218,12 @@ test("lik start og slutt: «Slutt må være etter start» ved Slutt, og ingentin
   await expect(tittel(page)).toHaveValue("Møte");
   expect((await lagret(page)).hendelser).toEqual([]);
 
+  // En endret start fjerner også feilen ved Slutt.
+  await startfelt(page).fill("13:00");
+  await expect(sluttfelt(page)).not.toHaveAttribute("aria-invalid", "true");
+
   // Rettet: feilen forsvinner, og hendelsen lagres.
+  await startfelt(page).fill("14:00");
   await sluttfelt(page).fill("15:00");
   await expect(sluttfelt(page)).not.toHaveAttribute("aria-invalid", "true");
   await lagreKnapp(page).click();
@@ -272,6 +277,28 @@ test("bytte modus: teksten følger med som tittel og tilbake, og hver modus beho
   await expect(page.getByLabel("Notater")).toHaveCount(0);
 });
 
+test("bytte modus med tomt felt: tittelen og teksten i den andre modusen beholdes", async ({ page }) => {
+  await start(page);
+  await åpneIApp(page);
+  await tittel(page).fill("Vakt");
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+
+  // «+ Ny» starter i Oppgave med tomt tekstfelt. Hendelse beholder «Vakt».
+  await åpneIApp(page);
+  await expect(tittel(page)).toHaveValue("Vakt");
+
+  // Motsatt vei: et tomt hendelsesfelt overskriver ikke oppgaveteksten.
+  await tittel(page).fill("");
+  await modusknapp(page, "Oppgave").click();
+  await tekstfelt(page).fill("Lese");
+  await modusknapp(page, "Hendelse").click();
+  await expect(tittel(page)).toHaveValue("Lese");
+  await tittel(page).fill("");
+  await modusknapp(page, "Oppgave").click();
+  await expect(tekstfelt(page)).toHaveValue("Lese");
+});
+
 test("🔒 på: hjelpeteksten viser klokkeslettene når begge er gyldige, og skjulTittelForKi lagres", async ({ page }) => {
   await start(page);
   await nyHendelse(page);
@@ -281,6 +308,9 @@ test("🔒 på: hjelpeteksten viser klokkeslettene når begge er gyldige, og skj
   // Ingen hjelpetekst før start og slutt er gyldige.
   await expect(page.getByText(/KI får bare vite/)).toHaveCount(0);
   await fyllUt(page, { tittel: "Legetime", dato: "2026-11-04", start: "16:00" });
+  await expect(page.getByText(/KI får bare vite/)).toHaveCount(0);
+  // Like tider er ikke et gyldig tidsrom: ingen hjelpetekst.
+  await sluttfelt(page).fill("16:00");
   await expect(page.getByText(/KI får bare vite/)).toHaveCount(0);
   await sluttfelt(page).fill("22:00");
   await expect(lås(page)).toHaveAccessibleDescription(

@@ -2,7 +2,7 @@
 title: 'Story 5.3: Legge inn en hendelse'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: 'cab1807d3d6174ba81ec2ef186e7471edeee370c'
 route: 'dispatch'
 story_key: '5-3-legge-inn-en-hendelse'
@@ -91,7 +91,7 @@ context:
 
 Kodegjennomgang 2026-11-30 av Sabrina (`bmad-code-review` med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor) mot commit `cb6c501`. Alle tre akseptkriteriene er oppfylt, og det er ingen kritiske feil. Ved gjennomgangen ga `npm test` 893/893, lint og typesjekk var uten feil, og e2e for `ny-hendelse`, `ny-oppgave`, `personvern` og `oppgavedetalj` ga 153 grønne og 10 hoppet over. Funn 1–3 sendes tilbake til Stine og må rettes før 5.3 kan godkjennes.
 
-- [ ] [Review][Patch] **Bytte av modus kan slette hendelsestittelen** [components/oppgaveskjema.tsx:73-74]
+- [x] [Review][Patch] **Bytte av modus kan slette hendelsestittelen** [components/oppgaveskjema.tsx:73-74]
   - `bytt()` kopierer teksten mellom modusene også når kilden er tom.
   - Slik skjer det:
     1. Hun skriver «Vakt» i «Ny hendelse» og lukker med nettleserens tilbakeknapp. Utkastet blir liggende.
@@ -100,16 +100,19 @@ Kodegjennomgang 2026-11-30 av Sabrina (`bmad-code-review` med Blind Hunter, Edge
   - Forslag: kopier bare når kilden ikke er tom.
   - Stine avgjør selv hvordan synkroniseringen skal virke når hun tømmer teksten med vilje.
   - Legg til en e2e-test for tilfellet.
-- [ ] [Review][Patch] **Test: en endring av Start skal fjerne «Slutt må være etter start» ved Slutt** [tests/e2e/ny-hendelse.spec.ts:208-226]
+  - Rettet 2026-11-30 (Stine): `bytt()` kopierer bare når kilden ikke er tom (etter `trim`), i begge retninger. Tømmer hun teksten med vilje og bytter, beholder den andre modusen sin tekst. Ny e2e «bytte modus med tomt felt» i `ny-hendelse.spec.ts`, som feiler uten rettingen.
+- [x] [Review][Patch] **Test: en endring av Start skal fjerne «Slutt må være etter start» ved Slutt** [tests/e2e/ny-hendelse.spec.ts:208-226]
   - Logikken er i `components/hendelsesfelt.tsx:92-95`. Testen «lik start og slutt» retter bare Slutt, så hvis grenen for Start brytes, blir en gammel feil stående ved Slutt uten at noen test oppdager det.
   - Legg til steget: etter feilen fyller Start inn `13:00`, og Slutt har ikke `aria-invalid="true"`.
-- [ ] [Review][Patch] **Test: hjelpeteksten for 🔒 skal skjules når start og slutt er like** [tests/e2e/ny-hendelse.spec.ts:275-292]
+  - Rettet 2026-11-30 (Stine): steget er lagt til i «lik start og slutt».
+- [x] [Review][Patch] **Test: hjelpeteksten for 🔒 skal skjules når start og slutt er like** [tests/e2e/ny-hendelse.spec.ts:275-292]
   - Hjelpeteksten styres av `gyldigTidsrom` (`components/hendelsesfelt.tsx:135`). Ingen test setter like tider, så teksten kunne vist «kl. 16:00–16:00» om et tidsrom som ikke kan lagres.
   - Legg til steget: med 🔒 på og Slutt lik Start finnes ingen tekst «KI får bare vite». Fyll deretter inn 22:00 som i dag.
+  - Rettet 2026-11-30 (Stine): steget er lagt til i «🔒 på».
 - [ ] [Review][Spørsmål til gruppa] **Skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?** [kjerne/tekster.ts:119-121]
   - Ved 21:00–07:30 står det «KI får bare vite at du er opptatt kl. 21:00–07:30, ikke hva du skal.» uten at det kommer fram at vakta slutter neste dag. Resten av epicen viser «21:00 – 07:30 (+1 dag)».
   - Teksten følger specen og EXPERIENCE.md, så en endring er en tekstbeslutning for gruppa og ikke en feil i 5.3. Den stopper ikke godkjenningen.
-- [ ] [Review][Dokumentasjon] **Kommentaren for 5.3 i `sprint-status.yaml` er utdatert** [docs/stories/sprint-status.yaml:86]
+- [x] [Review][Dokumentasjon] **Kommentaren for 5.3 i `sprint-status.yaml` er utdatert** [docs/stories/sprint-status.yaml:86]
   - Den sa fortsatt «kan starte nå». Kommentaren er oppdatert i denne gjennomgangen.
   - Stine skriver i kommentaren hva som er rettet, når hun leverer 5.3 til ny review.
 - [x] [Review][Defer] **`epic-5-context.md` mangler detaljer som Epic 6 trenger** [docs/stories/epic-5-context.md] — utsatt
