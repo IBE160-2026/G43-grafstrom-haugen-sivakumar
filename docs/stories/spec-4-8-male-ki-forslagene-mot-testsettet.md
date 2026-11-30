@@ -2,7 +2,8 @@
 title: 'Story 4.8: Måle KI-forslagene mot testsettet'
 type: 'chore'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '141b7f96b46d6ed5562c00041a9dfcc908be75e3'
 route: 'dispatch'
 story_key: '4-8-måle-ki-forslagene-mot-testsettet'
 review_loop_iteration: 0
@@ -55,9 +56,9 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] Gjennomgang av fasiten -- forventet etikett og prioritet for hver av de 20 vurderes etter reglene i README; forslagene til endring legges fram for Abhira og gruppa, og `testsett.json` endres bare der gruppa er enig -- fasiten er grunnlaget for all måling
-- [ ] `tests/ki-testsett/README.md` -- del om 4.8: begrensningen, referanse til reservemålingen og resultatet av fasitgjennomgangen
-- [ ] `tests/kjerne/reserve.test.ts` -- bare hvis fasiten endres: nye låste tall, samme som i README
+- [x] Gjennomgang av fasiten -- forventet etikett og prioritet for hver av de 20 vurderes etter reglene i README; forslagene til endring legges fram for Abhira og gruppa, og `testsett.json` endres bare der gruppa er enig -- fasiten er grunnlaget for all måling
+- [x] `tests/ki-testsett/README.md` -- del om 4.8: begrensningen, referanse til reservemålingen og resultatet av fasitgjennomgangen
+- [ ] `tests/kjerne/reserve.test.ts` -- bare hvis fasiten endres: nye låste tall, samme som i README -- ikke aktuelt: fasiten er ikke endret
 
 **Acceptance Criteria:**
 - Given README for testsettet, when den leses, then står det at KI-forslagene ikke er målt, hvorfor, og hvilke tall den regelbaserte løsningen har.
@@ -65,9 +66,35 @@ context:
 
 ## Implementation Notes
 
+- **README (2026-11-30):** ny del «Story 4.8: KI-forslagene er ikke målt» i `tests/ki-testsett/README.md` med begrensningen (ingen kreditt, faglærer 2026-11-30, `req_011ChY17U8FtykCdGvy8iBxQ`, lenke til spec 4.3), reservemålingen som referanse og fasitgjennomgangen. «Slik vurderes svarene» viser til delen, og «kjør på nytt» gjelder først med kreditt.
+- **Fasitgjennomgang:** etikettene følger regelen for alle 20 (19, studielån, er vurdert og står som Privat). Prioritet har ingen skriftlig regel i README eller PRD (bare FR-4: standard Middels). Agentens første forslag (oppgave 11 Lav → Middels og oppgave 12 Lav → Middels) ble tatt ut etter Abhiras kritiske gjennomgang: begge oppgavene er små uten konsekvens, og forslaget for oppgave 11 ville økt reservetreffet. README foreslår nå en regel etter konsekvens hvis fristen glipper (Høy: varig konsekvens for karakter eller eksamen, lønn eller penger, eller en søknad eller påmelding som går tapt; Lav: liten oppgave uten konsekvens; Middels: resten). Den forklarer 18 av 20. Oppgave 7 og 6 (Middels, Høy etter regelen) legges fram for gruppa, med virkningen på reservemålingen (7: −1, 6: +1) vist for åpenhet. Forslagene for 6 og 7 er lagt fram for gruppa og venter på gruppas beslutning; begge står som «ikke avgjort». Godtas begge, blir prioriteringene fortsatt 15 av 20.
+- **`testsett.json` og `reserve.test.ts` er ikke endret**, siden gruppa ikke har tatt stilling ennå. Reservemålingen er kjørt på nytt 2026-11-30: fortsatt 19/20 og 15/20, med samme bommer som i README. Godtas forslagene, må reservemålingen kjøres på nytt, og tallene og linja «Bommene …» oppdateres.
+- **Verifisering (2026-11-30):** `npm test` (906/906), `npm run lint` og `npm run typecheck` gikk uten feil.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-11-30): Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | B, E | Høy-regelen («frist som ikke kan flyttes») gjør også 9, 18 og 15 til Høy, så «18 av 20» stemmer ikke | medium | Stemmer etter ordlyden. Gruppa ville vurdert 6 og 7 og trodd resten var konsekvent. | patch |
+| 2 | B | Begrunnelsen for 7 bruker tid («samme uke»), mens regelen sier konsekvens; samlet virkning av begge forslag mangler | low | Stemmer. Direkte retting. | patch |
+| 3 | E | Oppdateringsnotatet sier ikke at linja «Bommene …» også må skrives om | low | Stemmer. Én setning. | patch |
+| 4 | E | Ny kjøring 2026-11-30 står ikke i tabellen for reserveløsningen | low | Stemmer. Én rad. | patch |
+| 5 | B | Begrensningen nevner ikke at sammendragene heller ikke er vurdert | low | Stemmer. «Slik vurderes svarene» har et kriterium for sammendrag. | patch |
+| 6 | B | «Planleggingscaser» i README sier at 4.8 måler øktforslag | low | Stemmer etter beslutning 1A. Direkte retting. | patch |
+| 7 | B, V | Kommentaren for 4.8 i sprint-status sier fortsatt «venter på at 4.3 er godkjent, krever ANTHROPIC_API_KEY» | low | Stemmer og strider mot samme linje. | patch |
+| 8 | B | Oppgave 3 er krysset av selv om den ikke var aktuell; AC 2 er ikke ført; etikettene B og C i notatene er udefinerte | low | Stemmer. Direkte retting av notatene. | patch |
+| 9 | B, E | Gruppas beslutning om 6 og 7 har ingen eier eller oppfølging | low | Stemmer. Føres som åpent punkt hos Abhira. | patch |
+| 10 | B | Kjente svakheter i nøkkelordlista ble overført til 4.8 (`.logs/stine-olsen/issues.md:8`) | low | Stemmer, men den låste delen forbyr endring av `kjerne/reserve.ts`. Nevnes i README og utsettes. | defer |
+| 11 | B | `docs/epics.md:1430` (Epic 6) sier at skriptet fra 4.8 kjøres med planleggingscasene | medium | Stemmer etter 1A. Rettingen endrer akseptkriterier i en annen epic. | defer |
+| 12 | B, V, E | Spec `in-review` mot sprint-status `in-progress` | false | Arbeidsflyten synker sprint-status til `review` når gjennomgangen er ferdig. | avvist |
+| 13 | B | `baseline_commit` satt uten at gjennomgang har startet | false | Settes av arbeidsflyten før implementering. | avvist |
+| 14 | B | `docs/epics.md:595` og storyteksten for 4.8 beskriver en KI-måling | low | Planleggingsteksten beskriver opprinnelig plan; avviket står i specen og README. | avvist |
+| 15 | B | README-lenkene er ikke ført som sjekket | low | Lenkene er korte og sjekkes i gjennomgangen av Lena. | avvist |
+| 16 | V | Ingen hull i testdekningen | – | `reserve.test.ts` låser 19 og 15. | – |
 
 ## Verification
 

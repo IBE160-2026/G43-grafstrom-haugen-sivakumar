@@ -155,3 +155,9 @@
 - source_spec: `docs/stories/spec-5-5-endre-og-slette-en-hendelse.md`
   summary: Dobbel Esc eller dobbeltklikk på Tilbake før detaljen er borte kan kalle `router.back()` to ganger i `lukkDetalj` (`components/oppgaver.tsx`). Det gjelder både oppgave- og hendelsesdetaljen.
   evidence: Gjennomgang av 5.5 (funn E1). Ubekreftet: det må prøves i nettleseren om to raske kall faktisk går to steg tilbake. En sperre i `lukkDetalj` ville rette begge detaljene.
+- source_spec: `docs/stories/spec-4-8-male-ki-forslagene-mot-testsettet.md`
+  summary: Kjente svakheter i nøkkelordlista i `kjerne/reserve.ts` (bøyninger, sammensatte ord, «arbeidskrav») er ikke rettet.
+  evidence: Overført til 4.8 i `.logs/stine-olsen/issues.md:8`, men spec 4.8 forbyr endring av `kjerne/reserve.ts` (faglærers råd: ingen KI-måling, bare dokumentasjon og fasit).
+- source_spec: `docs/stories/spec-4-8-male-ki-forslagene-mot-testsettet.md`
+  summary: Akseptkriteriet for øktforslag i Epic 6 (`docs/epics.md:1430`) forutsetter «skriptet fra story 4.8» og en ekte nøkkel, men 4.8 lager ikke noe skript.
+  evidence: Beslutning 1A i spec 4.8 (ingen måleskript, ingen betalte kall etter faglærers råd 2026-11-30). Kriteriet må skrives om eller dokumenteres som begrensning når 6.5 spesifiseres.

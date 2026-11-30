@@ -19,7 +19,7 @@ Fast testsett for å måle KI-forslagene i dueNext mot suksesskriteriene i [prod
 
 ## Slik vurderes svarene
 
-- **Etikett og prioritet** kommer fra Claude og sammenlignes med forventet verdi. Målet er minst 16 av 20 riktige etiketter og minst 14 av 20 riktige prioriteringer.
+- **Etikett og prioritet** kommer fra Claude og sammenlignes med forventet verdi. Målet er minst 16 av 20 riktige etiketter og minst 14 av 20 riktige prioriteringer. Målingen mot Claude er ikke kjørt (se [Story 4.8](#story-48-ki-forslagene-er-ikke-målt)).
 - **Sammendrag** er fritekst og kan ikke sammenlignes ord for ord. Vurder om Claudes sammendrag er kort, på norsk og sier det samme som eksempelet.
 - **Tidsrom** beregnes av regler, ikke av KI. Beregningen bruker `referansedato` som «i dag», slik at resultatet blir det samme uansett når testen kjøres. Referansedatoen 2026-11-02 er en mandag. Det gir disse tidsrommene:
 
@@ -33,7 +33,7 @@ Fast testsett for å måle KI-forslagene i dueNext mot suksesskriteriene i [prod
 
   Tidsrom skal stemme 20 av 20.
 
-Kjør testsettet på nytt hver gang prompten endres, og noter resultatet, slik at endringer kan sammenlignes.
+Kjør testsettet på nytt hver gang prompten endres, og noter resultatet, slik at endringer kan sammenlignes. Det gjelder først når gruppa har en nøkkel med kreditt.
 
 ## Reserveløsningen
 
@@ -42,12 +42,42 @@ Reserveløsningen i `kjerne/reserve.ts` foreslår etikett og prioritet ut fra n�
 | Dato | Riktige etiketter | Riktige prioriteringer |
 |---|---|---|
 | 2026-11-27 | 19 av 20 | 15 av 20 |
+| 2026-11-30 | 19 av 20 | 15 av 20 |
 
 Bommene 2026-11-27: etiketten på oppgave 6 («kontinuasjonseksamen» starter ikke med «eksamen»), og prioriteten på oppgave 5, 8 og 11 (Middels i stedet for Lav), 6 (Høy for «fristen» i stedet for Middels) og 15 (Høy for «i kveld» i stedet for Middels).
 
+## Story 4.8: KI-forslagene er ikke målt
+
+**Begrensning.** KI-forslagene (etikett og prioritet fra Claude) er ikke målt mot testsettet. Anthropic-kontoen har ikke kreditt, og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. Det eneste ekte kallet (2026-11-29, `req_011ChY17U8FtykCdGvy8iBxQ`) ga `api-feil` fordi kreditten var for lav, se Implementation Notes i [spec 4.3](../../docs/stories/spec-4-3-claude-kallet.md#implementation-notes). Suksesskriteriene for KI (minst 16 av 20 etiketter og 14 av 20 prioriteringer) er derfor ikke vurdert, og Claudes sammendrag er heller ikke vurdert. Det finnes heller ikke noe måleskript: et skript som bare kan prøves med mock, gir ingen tall. Får gruppa kreditt senere, lages skriptet da, og resultatet noteres her med dato og promptversjon.
+
+**Det appen viser.** Uten svar fra Claude gir appen de regelbaserte forslagene fra `kjerne/reserve.ts`. Den målingen finnes, se [Reserveløsningen](#reserveløsningen): 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer (2026-11-27, kontrollert på nytt 2026-11-30 med samme tall). PRD-en har ingen treffgrense for reserveløsningen, bare kravet om at appen virker uten nøkkel. Kjente svakheter i nøkkelordlista (bøyninger, sammensatte ord, «arbeidskrav») rettes ikke i 4.8, siden 4.8 ikke endrer `kjerne/reserve.ts`. De står i `docs/stories/deferred-work.md`.
+
+### Forslag fra gjennomgangen av fasiten (2026-11-30)
+
+Fasiten er det all måling sammenlignes med, både reservemålingen og en senere KI-måling. Hver forventet etikett og prioritet er vurdert ut fra reglene i denne README-en og PRD-en, ikke ut fra hva reserveløsningen gir. Ingen verdi i `testsett.json` er endret. En verdi endres først når gruppa er enig, og da måles reserveløsningen på nytt, og tallene her og i `tests/kjerne/reserve.test.ts` oppdateres sammen med dato. Linja «Bommene …» under Reserveløsningen skrives da også om.
+
+**Etikett: ingen endring foreslått.** Alle 20 følger regelen: studieoppgaver (1–8) er Skole, også gruppearbeid (7) og kollokvie (8), jobboppgaver (9–13) er Jobb, og hverdagsoppgaver (14–20) er Privat. Oppgave 19 («Søke om studielån …») er den eneste som kan diskuteres, men studielån er privatøkonomi og ikke en del av studiet, så Privat står.
+
+**Prioritet: regelen som fasiten følger.** Verken README eller PRD-en har en skriftlig regel for prioritet (PRD-en sier bare at standard er Middels, FR-4). Fasiten følger i praksis konsekvensen hvis fristen glipper, ikke hvor mange dager det er igjen. Forslag til regel:
+
+- **Høy:** glipper fristen, får det en varig konsekvens: det går ut over karakter eller eksamen, koster lønn eller penger, eller en søknad eller påmelding går tapt (oppgave 1, 2, 4, 10, 14, 19, 20; for 20 koster det penger å reise uten gyldig billett).
+- **Lav:** en liten oppgave uten konsekvens om den venter (5, 8, 11, 12, 13, 17).
+- **Middels:** resten (3, 9, 15, 16, 18).
+
+To oppgaver passer ikke regelen slik de står nå. De legges fram for gruppa:
+
+| Oppgave | Nå | Etter regelen | Begrunnelse | Virkning på reservemålingen | Gruppas beslutning |
+|---|---|---|---|---|---|
+| 7 «Bli ferdig med min del av gruppeprosjektet … innen søndag» | Middels | Høy | En sen levering går ut over karakteren og rammer resten av gruppa | treff blir bom (15 → 14) | ikke avgjort |
+| 6 «Melde meg opp til kontinuasjonseksamen før fristen 1. desember» | Middels | Høy | Glipper fristen, kan studenten ikke ta eksamen, som studielånet (19, Høy) | bom blir treff (15 → 16) | ikke avgjort |
+
+Godtas begge, står prioriteringene fortsatt på 15 av 20: oppgave 6 blir treff og oppgave 7 bom.
+
+Virkningen på reservemålingen er tatt med for åpenhet og er ikke et argument: oppgavene avgjøres etter regelen, ikke etter tallene. Oppgave 11 (svare sjefen om julebordet) og 12 (sjekke vaktplanen) ble vurdert og står som Lav: de er små og har ingen konsekvens som ikke kan rettes opp.
+
 ## Planleggingscaser
 
-`planleggingscaser.json` er et fast grunnlag for å måle øktforslagene (story 6.4, 6.5 og 4.8). Casene ligger i en egen fil fordi de har en annen form enn oppgavene: hendelser, godtatte økter og «nå» med klokkeslett. Alle datoer ligger i uka 2026-11-02–08 (mandag–søndag), og ukestarten er den samme som `referansedato` i `testsett.json`. `planleggingscaser.test.ts` sjekker form og dekning, men ikke FR-49. Den sjekken hører til `kjerne/` (story 6.4).
+`planleggingscaser.json` er et fast grunnlag for å måle øktforslagene (story 6.4 og 6.5). Casene ligger i en egen fil fordi de har en annen form enn oppgavene: hendelser, godtatte økter og «nå» med klokkeslett. Alle datoer ligger i uka 2026-11-02–08 (mandag–søndag), og ukestarten er den samme som `referansedato` i `testsett.json`. `planleggingscaser.test.ts` sjekker form og dekning, men ikke FR-49. Den sjekken hører til `kjerne/` (story 6.4).
 
 ### Format
 
