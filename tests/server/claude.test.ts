@@ -197,7 +197,12 @@ describe("hentClaudeSvar: utfall", () => {
       await hentClaudeSvar(forespørsel, new AbortController().signal),
     ).toEqual({ type: "reserve", årsak: "api-feil" });
     expect(klientopsjoner).toHaveLength(1);
-    expect(klientopsjoner[0]).toMatchObject({ apiKey: "sk-test" });
+    expect(klientopsjoner[0]).toMatchObject({
+      apiKey: "sk-test",
+      baseURL: "https://api.anthropic.com",
+      maxRetries: 0,
+      logLevel: "off",
+    });
     expect(klientopsjoner[0]).not.toHaveProperty("authToken");
     const [url, init] = fetch.mock.calls[0];
     const headers = new Headers(

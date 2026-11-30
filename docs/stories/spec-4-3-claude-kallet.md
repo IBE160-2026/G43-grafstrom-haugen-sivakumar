@@ -2,7 +2,7 @@
 title: 'Story 4.3: Claude-kallet'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-review'
+status: 'done'
 baseline_commit: '8389b7ad107d1d5f069222526930ab0668b61575'
 route: 'dispatch'
 story_key: '4-3-claude-kallet'
@@ -73,7 +73,7 @@ context:
 
 Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `2448524`): Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor. Verifisert på nytt: `tests/server` 51/51, `npm test` 734/734, lint og typesjekk uten feil, og ingen treff på `console.` eller `NEXT_PUBLIC_` i `server/` eller `app/api/`.
 
-- [ ] [Review][Decision] Akseptkriteriet med ekte nøkkel er ikke kjørt — Kriteriet sjekker at `effort` sammen med `output_config.format` ikke gir 400 på `claude-sonnet-5-5`, og det er den største risikoen ved integrasjonen. Testene bruker falsk klient og kan ikke vise det. Det finnes ingen `.env.local` med nøkkel, verken hos Sabrina eller Stine. **Beslutning (Stine 2026-11-29):** koden godkjennes, men 4.3 står på `review` til noen med nøkkel har kjørt kallet og ført resultatet under Implementation Notes. Lena kan gjøre det sammen med 4.8, som også trenger nøkkel.
+- [x] [Review][Decision] Akseptkriteriet med ekte nøkkel er ikke kjørt — Kriteriet sjekker at `effort` sammen med `output_config.format` ikke gir 400 på `claude-sonnet-5-5`, og det er den største risikoen ved integrasjonen. Testene bruker falsk klient og kan ikke vise det. Det finnes ingen `.env.local` med nøkkel, verken hos Sabrina eller Stine. **Beslutning (Stine 2026-11-29):** koden godkjennes, men 4.3 står på `review` til noen med nøkkel har kjørt kallet og ført resultatet under Implementation Notes. Lena kan gjøre det sammen med 4.8, som også trenger nøkkel. **Oppfølging:** Abhira kjørte kallet 2026-11-29 (kontoen mangler kreditt). Avgjort i gjennomgang 2 under.
 - [x] [Review][Patch] Testen av den ekte klienten fanger ikke at `apiKey: nøkkel` fjernes, eller at nøkkelen sendes utrimmet [tests/server/claude.test.ts] — rettet av Sabrina 2026-11-29: SDK-en leser og trimmer `ANTHROPIC_API_KEY` selv, så headeren er lik uansett. Testen «ekte klient: nøkkelen gis eksplisitt og trimmet til klienten» registrerer derfor opsjonene til klienten (`vi.mock` av `@anthropic-ai/sdk` med den ekte klassen) og krever `apiKey: "sk-test"` når miljøet har `"  sk-test\n"`. Kontrollert med to mutasjoner: uten `apiKey: nøkkel` og uten `.trim()` feiler testen.
 - [x] [Review][Defer] `nyTid` sender ikke hvor lang økta er eller når den ligger nå, siden økta som flyttes holdes utenfor `opptatt` (4.1). Modellen må derfor gjette varigheten [server/systemprompt.ts] — deferred: hører til 6.9 (Bør). Prompten kan bare ha én linje om økter i 4.3.
 - [x] [Review][Defer] Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden [server/systemprompt.ts] — deferred: uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
@@ -92,25 +92,42 @@ Gjennomgang av Stine 2026-11-29 (`bmad-code-review` av commit `2448524`): Blind 
 - Testen «uten nøkkel lages ingen klient» sjekker bare at `fetch` ikke kalles (B) — low: nøkkelsjekken står før klienten lages i koden, og det som betyr noe er at ingenting sendes.
 - Tidsavbrudd gjennom den ekte SDK-en er ikke testet (B) — false: SDK-en kaster `APIUserAbortError` når signalet er avbrutt (`node_modules/@anthropic-ai/sdk/client.js:638`). Den samme vakten gjelder også for fristen fra `AbortSignal.timeout`.
 
+Gjennomgang 2 av Stine 2026-11-30 (`bmad-code-review` av `9707bf7..dae43d9`, det vil si testen fra Sabrina i `b2cce09` og resultatet av kallet med ekte nøkkel fra Abhira i `dae43d9`): Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor. Verifisert på nytt: `tests/server` 52/52, `npm test` 991/991, lint og typesjekk uten feil, og ingen treff på `console.` eller `NEXT_PUBLIC_`. Verification Gap prøvde to mutasjoner: uten `.trim()` og uten `apiKey: nøkkel` feiler testen.
+
+- [x] [Review][Decision] Akseptkriteriet med ekte nøkkel er fortsatt ikke oppfylt — Kallet nådde Anthropic, men ble avvist på kreditt. Det er derfor ikke vist at `effort: "low"` sammen med `output_config.format` virker uten 400 på `claude-sonnet-5-5`. Faglæreren godtar at dette dokumenteres som en begrensning. Skal 4.3 settes til `done` med begrensningen, og føres det inn i specen som en endring av akseptkriteriet? **Beslutning (Stine 2026-11-30):** ja. 4.3 er `done` med begrensningen, og akseptkriteriet er skrevet om (se Spec Change Log). Kallet kjøres når noen har kreditt (oppfølging i `deferred-work.md`).
+- [x] [Review][Patch] Testen sjekker ikke `logLevel: "off"`, `maxRetries: 0` og den faste `baseURL` direkte [tests/server/claude.test.ts:200] — fjernes `logLevel: "off"`, feiler ingen test, selv om testen over setter `ANTHROPIC_LOG=debug`. Opsjonene registreres nå, så `toMatchObject` kan utvides med de tre feltene. Rettet av Stine 2026-11-30: uten `logLevel: "off"` feiler nå 2 tester.
+
+**Avvist (gjennomgang 2):**
+- `fetch.mock.calls[0]` gir `TypeError` om `fetch` ikke kalles (E) — false: testen feiler uansett, bare med en mindre tydelig melding.
+- Utdaterte merknader i specen: «ikke kjørt» i Implementation Notes, «se siste punkt», «Lena kan gjøre det sammen med 4.8», triage #3 og status `in-review` mot `review` (A, B, E) — retting betyr å endre specen som gjennomgås. Ryddes når beslutningen føres inn.
+- Begrensningen sier at appen bruker «mock-svar», men ved `npm start` brukes aldri mock (beslutning B) (A) — retting betyr å endre specen. Rettes når beslutningen føres inn.
+- Reproduksjonsdetaljer for kallet mangler i notatet (B) — retting betyr å endre specen.
+- «Vist» sier mer enn bevisene (B) — false: notatet sier bare at nøkkelen brukes, at kallet når Anthropic og at en API-feil gir `reserve`. Alt dette er vist. Årsaken til feilen hevdes ikke.
+- `not.toHaveProperty("authToken")` beviser lite (A) — low: SDK-en kaster `TypeError` om begge legitimasjonene gis, og miljøet leses ikke når `apiKey` er gitt (`client.js:122-134`).
+- Den nye testen gjentar headersjekken (B) — low: kosmetisk.
+- `vi.mock` gjelder hele fila, og `klientopsjoner` nullstilles bare i én test (B) — low: rammer bare tester som kommer senere.
+
 **Acceptance Criteria:**
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npm run test:e2e`, when de kjøres, then går de uten feil.
 - Given `grep -rnE 'console\.|NEXT_PUBLIC_' server app/api`, when den kjøres, then finnes ingen treff.
-- Given en ekte nøkkel i `.env.local` og `npm run dev`, when utvikleren sender én forespørsel med alle tre felt til `/api/ki`, then er svaret `ok` uten 400 for `effort`, og resultatet står under Implementation Notes.
+- Given en ekte nøkkel i `.env.local` og `npm run dev`, when utvikleren sender én forespørsel med alle tre felt til `/api/ki`, then er svaret `ok` uten 400 for `effort`, og resultatet står under Implementation Notes. **Begrensning (endret 2026-11-30):** kjørt uten kreditt. Kallet nådde Anthropic og ga `reserve` med `api-feil`. At `effort` virker sammen med `output_config.format`, er ikke vist. Kjøres når noen har kreditt.
 
 ## Implementation Notes
 
 - **Ekte nøkkel-kall (kjørt av Abhira 2026-11-29, dokumentert 2026-11-30):** `npm run dev` uten `KI_MOCK`, én forespørsel til `/api/ki` med alle tre felt og en fiktiv oppgave («Lever statistikkinnlevering i IBE160», frist 2026-12-04). Svaret var HTTP 200 med `{"type":"reserve","årsak":"api-feil"}` etter 1,7 s. Et direkte kall til Anthropic med samme nøkkel ga `invalid_request_error`: «Your credit balance is too low to access the Anthropic API» (`req_011ChY17U8FtykCdGvy8iBxQ`).
   - **Vist:** nøkkelen leses og brukes, kallet når Anthropic, og en API-feil gir `reserve` med `api-feil` uten at appen feiler (reserveløsningen virker).
   - **Ikke vist:** at `effort: "low"` sammen med `output_config.format` ikke gir 400 på `claude-sonnet-5-5`. Kontoen avviste kallet på kreditt før forespørselen ble behandlet.
-  - **Begrensning (faglærer 2026-11-30):** gruppa trenger ikke betale for API-kall. Akseptkriteriet med ekte nøkkel dokumenteres som en begrensning i prosjektet, og appen bruker den regelbaserte løsningen og mock-svar. Om 4.3 settes til `done` med denne begrensningen, avgjør Sabrina og Stine (beslutningen i Review Findings).
-- **Status 2026-11-29 (etter Stines gjennomgang):** står i `review`. Testen fra Review Findings er rettet: `tests/server` 52/52, `npm test` 753/753, `lint` og `typecheck` uten feil. Bare kallet med ekte nøkkel gjenstår.
-- **Status 2026-11-29 (før gjennomgang):** står i `review`. Alt er implementert og gjennomgått: `npm test` 734 grønne, `lint` og `typecheck` uten feil, full `npm run test:e2e` med 499 grønne og 31 hoppet over. **Gjenstår:** akseptkriteriet med ekte API-kall (se siste punkt). Storyen kan settes til `done` først når resultatet står her.
+  - **Begrensning (faglærer 2026-11-30):** gruppa trenger ikke betale for API-kall. Akseptkriteriet med ekte nøkkel dokumenteres som en begrensning i prosjektet, og uten kreditt gir appen reserveforslaget fra den regelbaserte løsningen (`api-feil`). Mock-svar brukes bare i `npm run dev` og Playwright, aldri ved `npm start` (beslutning B). Stine satte 4.3 til `done` med begrensningen 2026-11-30 (gjennomgang 2 i Review Findings).
+- **Status 2026-11-29 (etter Stines gjennomgang):** står i `review`. Testen fra Review Findings er rettet: `tests/server` 52/52, `npm test` 753/753, `lint` og `typecheck` uten feil. Bare kallet med ekte nøkkel gjenstår (kjørt etterpå, se første punkt).
+- **Status 2026-11-29 (før gjennomgang):** står i `review`. Alt er implementert og gjennomgått: `npm test` 734 grønne, `lint` og `typecheck` uten feil, full `npm run test:e2e` med 499 grønne og 31 hoppet over. **Gjenstår:** akseptkriteriet med ekte API-kall (se første punkt, «Ekte nøkkel-kall»). Storyen kan settes til `done` først når resultatet står her.
 - `server/claude.ts` sjekker nøkkelen før klienten brukes, også når en klient er injisert, så «Ingen nøkkel» kan testes med falsk klient. Klienten får nøkkelen eksplisitt (SDK-en leser da verken `ANTHROPIC_AUTH_TOKEN` eller profiler) og `logLevel: "off"`, så SDK-ens egen logger (standard `console`) heller ikke logger (NFR-3, også om `ANTHROPIC_LOG` er satt).
 - `max_tokens` er 4096 (specen sier ikke noe). Adaptiv tenkning på `effort: "low"` regnes med i grensen.
 - Feil som verken er `AnthropicError` eller underklasser, kastes videre, og ruta gir `api-feil` via sin `try/catch`.
-- Akseptkriteriet med ekte nøkkel er **ikke kjørt**: det fantes ingen `.env.local` med `ANTHROPIC_API_KEY` på maskinen. Må kjøres av utvikleren (send én forespørsel med alle tre felt til `/api/ki` under `npm run dev` uten `KI_MOCK`), og resultatet føres her.
+- *(Utdatert, se første punkt)* Akseptkriteriet med ekte nøkkel var **ikke kjørt** ved implementeringen: det fantes ingen `.env.local` med `ANTHROPIC_API_KEY` på maskinen. Må kjøres av utvikleren (send én forespørsel med alle tre felt til `/api/ki` under `npm run dev` uten `KI_MOCK`), og resultatet føres her.
 
 ## Spec Change Log
+
+- **2026-11-30 (gjennomgang 2, Stine):** Akseptkriteriet med ekte nøkkel er endret til en dokumentert begrensning. Årsaken er at kontoen mangler kreditt, og faglæreren sa 2026-11-30 at gruppa ikke skal betale for kall. Uten endringen ville 4.3 stått åpen til fristen uten at noe kunne endre seg. Kallet kjøres når noen har kreditt. Gir det 400 på `effort`, rettes det i `server/claude.ts` i en egen bugfix-spec. **KEEP:** koden, testene og beslutning B er uendret.
 
 ## Review Triage Log
 

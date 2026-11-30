@@ -167,3 +167,9 @@
 - source_spec: `docs/stories/spec-6-1-legge-til-en-okt-selv.md`
   summary: Kalender viser ikke økter (hul ring på mobil, klokkeslett på PC); verken 6.1 eller 5.6 tar det med.
   evidence: Beslutning 1B i spec 6.1 flyttet visningen ut av 6.1, og spec 5.6 (Never, linje 45) utelater økter. Avtalt 2026-11-30: bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`.
+
+## Deferred from: code review of spec-4-3-claude-kallet.md (2026-11-30)
+
+- source_spec: `docs/stories/spec-4-3-claude-kallet.md`
+  summary: Kjør kallet med ekte nøkkel og kreditt når det finnes (`npm run dev` uten `KI_MOCK`, én forespørsel med alle tre felt til `/api/ki`), og strek begrensningen i spec-4-3. Gir det 400 på `effort` sammen med `output_config.format`, rettes `server/claude.ts` i en egen bugfix-spec.
+  evidence: Gjennomgang 2 av 4.3 (Stine 2026-11-30). Kallet fra Abhira 2026-11-29 ble avvist fordi kontoen mangler kreditt (`req_011ChY17U8FtykCdGvy8iBxQ`). Faglæreren sa 2026-11-30 at det skal dokumenteres som en begrensning, og 4.3 er satt til `done` med den.
