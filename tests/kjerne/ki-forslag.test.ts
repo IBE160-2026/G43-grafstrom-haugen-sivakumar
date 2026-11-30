@@ -8,6 +8,7 @@ import {
   kiBoks,
   radtekst,
   visPrikk,
+  visReservelinje,
 } from "@/kjerne/ki-forslag";
 import type { Dokument, Oppgave } from "@/kjerne/skjema";
 import { fulltDokument } from "./fikstur";
@@ -68,9 +69,9 @@ describe("kiBoks og visPrikk", () => {
     const { skeleton, rader } = kiBoks(o, dokument([o]));
     expect(skeleton).toBe(false);
     expect(rader).toEqual([
-      { felt: "etikett", verdi: "Skole", nå: null },
-      { felt: "prioritet", verdi: "Høy", nå: null },
-      { felt: "sammendrag", verdi: "Les kapittel 3", nå: null },
+      { felt: "etikett", verdi: "Skole", nå: null, kilde: "ki" },
+      { felt: "prioritet", verdi: "Høy", nå: null, kilde: "ki" },
+      { felt: "sammendrag", verdi: "Les kapittel 3", nå: null, kilde: "ki" },
     ]);
     expect(visPrikk(o, dokument([o]))).toBe(true);
     expect(annonsering(rader.length)).toBe("3 KI-forslag klare");
@@ -107,7 +108,7 @@ describe("kiBoks og visPrikk", () => {
 describe("«(nå: …)» (beslutning 2)", () => {
   it("prioritet Lav, forslag Høy: «Prioritet: Høy (nå: Lav)»", () => {
     const [, rad] = forslagsrader(oppgave({ prioritet: "Lav" }));
-    expect(rad).toEqual({ felt: "prioritet", verdi: "Høy", nå: "Lav" });
+    expect(rad).toEqual({ felt: "prioritet", verdi: "Høy", nå: "Lav", kilde: "ki" });
     expect(radtekst(rad)).toBe("Prioritet: Høy (nå: Lav)");
   });
 
@@ -202,5 +203,65 @@ describe("godtaFelt, godtaAlle og besvarFelt", () => {
     godtaAlle(d, "o1");
     besvarFelt(d, "o1", "etikett");
     expect(d).toEqual(kopi);
+  });
+});
+
+describe("regelbaserte rader (4.7)", () => {
+  const RESERVE: NonNullable<Oppgave["forslag"]> = {
+    felt: {
+      etikett: { verdi: "Skole", kilde: "regelbasert" },
+      prioritet: { verdi: "Middels", kilde: "regelbasert" },
+    },
+    økter: [],
+  };
+
+  it("bare reserve: hver rad er regelbasert, reservelinjen vises, prikk og annonsering som for KI", () => {
+    const o = oppgave({ forslag: RESERVE });
+    const { rader } = kiBoks(o, dokument([o]));
+    expect(rader).toEqual([
+      { felt: "etikett", verdi: "Skole", nå: null, kilde: "regelbasert" },
+      { felt: "prioritet", verdi: "Middels", nå: null, kilde: "regelbasert" },
+    ]);
+    expect(visReservelinje(rader)).toBe(true);
+    expect(visPrikk(o, dokument([o]))).toBe(true);
+    expect(annonsering(rader.length)).toBe("2 KI-forslag klare");
+    expect(rader.map(radtekst)).toEqual(["Etikett: Skole", "Prioritet: Middels"]);
+  });
+
+  it("blandet: merket bare på etikettraden, ingen reservelinje (beslutning B)", () => {
+    const o = oppgave({
+      forslag: { felt: { etikett: RESERVE.felt.etikett, prioritet: { verdi: "Høy", kilde: "ki" } }, økter: [] },
+    });
+    const { rader } = kiBoks(o, dokument([o]));
+    expect(rader.map((r) => [r.felt, r.kilde])).toEqual([
+      ["etikett", "regelbasert"],
+      ["prioritet", "ki"],
+    ]);
+    expect(visReservelinje(rader)).toBe(false);
+  });
+
+  it("bare KI eller ingen rader: ingen reservelinje", () => {
+    expect(visReservelinje(forslagsrader(oppgave()))).toBe(false);
+    expect(visReservelinje([])).toBe(false);
+  });
+
+  it("«(nå: …)» virker også for regelbaserte rader", () => {
+    const [rad] = forslagsrader(oppgave({ etikett: "Jobb", forslag: RESERVE }));
+    expect(radtekst(rad)).toBe("Etikett: Skole (nå: Jobb)");
+  });
+
+  it("Godta på en regelbasert rad: verdien settes og raden forsvinner, som for KI", () => {
+    const d = godtaFelt(dokument([oppgave({ forslag: RESERVE })]), "o1", "etikett");
+    expect(første(d).etikett).toBe("Skole");
+    expect(forslagsrader(første(d))).toEqual([{ felt: "prioritet", verdi: "Middels", nå: null, kilde: "regelbasert" }]);
+    const alle = godtaAlle(dokument([oppgave({ forslag: RESERVE })]), "o1");
+    expect(første(alle)).toMatchObject({ etikett: "Skole", prioritet: "Middels", forslag: null });
+  });
+
+  it("KI av eller 🔒: ingen rader selv om reserveforslag er lagret", () => {
+    const o = oppgave({ forslag: RESERVE });
+    expect(kiBoks(o, dokument([o], KI_AV)).rader).toEqual([]);
+    const låst = oppgave({ forslag: RESERVE, skjultForKi: true });
+    expect(kiBoks(låst, dokument([låst])).rader).toEqual([]);
   });
 });

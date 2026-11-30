@@ -235,6 +235,10 @@ export const KI_BOKS = {
   ingenFrist: "Frist: ingen foreslått – legg til selv",
   lagerForslag: "✦ Lager forslag …",
   felt: { etikett: "Etikett", prioritet: "Prioritet", sammendrag: "Sammendrag" },
+  /** Merket på rader fra reserveløsningen (`fallback-badge`, 4.7). */
+  regelbasert: "regelbasert",
+  /** Linjen under overskriften når alle radene er regelbaserte (FR-18, 4.7). */
+  reservelinje: "Forslag basert på nøkkelord – KI var ikke tilgjengelig",
   /** Tilgjengelig navn for ✦-prikken på kortet. */
   ubesvarte: "Ubesvarte KI-forslag",
 } as const;

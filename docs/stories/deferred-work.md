@@ -161,3 +161,6 @@
 - source_spec: `docs/stories/spec-4-8-male-ki-forslagene-mot-testsettet.md`
   summary: Akseptkriteriet for øktforslag i Epic 6 (`docs/epics.md:1430`) forutsetter «skriptet fra story 4.8» og en ekte nøkkel, men 4.8 lager ikke noe skript.
   evidence: Beslutning 1A i spec 4.8 (ingen måleskript, ingen betalte kall etter faglærers råd 2026-11-30). Kriteriet må skrives om eller dokumenteres som begrensning når 6.5 spesifiseres.
+- source_spec: `docs/stories/spec-4-7-regelbaserte-forslag-nar-ki-ikke-svarer.md`
+  summary: Beslutning B i 4.7 (reservelinjen vises bare når alle radene er regelbaserte) står ikke som avvik i `EXPERIENCE.md` (:101, :154) eller `prd-avvik.md`.
+  evidence: EXPERIENCE.md sier at boksen har reservelinjen «i tillegg» til merket. Beslutningen ble tatt av Abhira 2026-11-30 i spec 4.7; UX-dokumentet bør få samme regel.

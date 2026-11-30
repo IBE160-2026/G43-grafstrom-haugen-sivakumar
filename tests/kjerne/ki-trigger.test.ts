@@ -6,6 +6,7 @@ import {
   utenVentendeKall,
   ønskerVedLagring,
 } from "@/kjerne/ki-trigger";
+import { type Kall, nøkkelordforslag, ÅRSAKER } from "@/kjerne/reserve";
 import type { Dokument, Oppgave } from "@/kjerne/skjema";
 import { fulltDokument } from "./fikstur";
 
@@ -122,10 +123,11 @@ describe("mottaKiSvar", () => {
   };
   const RESERVE: KiSvar = { type: "reserve", årsak: "tidsavbrudd" };
   const VENTER = { id: "k1", type: "forslag" as const };
+  const KALL: Kall = { type: "forslag", ønsker: { felt: ["etikett", "prioritet", "sammendrag"], økter: false } };
 
   it("svar som stemmer: forslag.felt med kilde ki og ventendeKall null", () => {
     const d = dokument([oppgave({ ventendeKall: VENTER })]);
-    const ny = mottaKiSvar(d, "o1", "k1", OK);
+    const ny = mottaKiSvar(d, "o1", "k1", KALL, OK);
     expect(ny.oppgaver[0]).toMatchObject({
       ventendeKall: null,
       forslag: {
@@ -139,7 +141,7 @@ describe("mottaKiSvar", () => {
     });
   });
 
-  it("lagrer bare felt med verdi, erstatter gamle feltforslag og beholder øktene", () => {
+  it("lagrer felt med verdi og reserveforslag for forkastede, erstatter gamle feltforslag og beholder øktene", () => {
     const økter = [{ id: "f1", dato: "2026-11-04", start: "09:00", slutt: "10:00" }];
     const d = dokument([
       oppgave({
@@ -148,56 +150,147 @@ describe("mottaKiSvar", () => {
       }),
     ]);
     const svar: KiSvar = { ...OK, felt: { etikett: "Jobb" }, forkastet: ["prioritet", "sammendrag"] };
-    const ny = mottaKiSvar(d, "o1", "k1", svar);
-    expect(ny.oppgaver[0].forslag).toEqual({ felt: { etikett: { verdi: "Jobb", kilde: "ki" } }, økter });
+    const ny = mottaKiSvar(d, "o1", "k1", KALL, svar);
+    // Aldri sammendrag fra reserveløsningen (FR-17).
+    expect(ny.oppgaver[0].forslag).toEqual({
+      felt: { etikett: { verdi: "Jobb", kilde: "ki" }, prioritet: { verdi: "Middels", kilde: "regelbasert" } },
+      økter,
+    });
   });
 
-  it("ok uten verdier og uten økter gir forslag null", () => {
+  it("ok uten verdier, bare sammendrag forkastet og uten økter gir forslag null", () => {
     const d = dokument([oppgave({ ventendeKall: VENTER })]);
-    const svar: KiSvar = { ...OK, felt: {}, forkastet: ["etikett", "prioritet", "sammendrag"] };
-    expect(mottaKiSvar(d, "o1", "k1", svar).oppgaver[0]).toMatchObject({ forslag: null, ventendeKall: null });
+    const svar: KiSvar = { ...OK, felt: {}, forkastet: ["sammendrag"] };
+    expect(mottaKiSvar(d, "o1", "k1", KALL, svar).oppgaver[0]).toMatchObject({ forslag: null, ventendeKall: null });
   });
 
-  it("reserve: bare ventendeKall endres", () => {
-    const forslag = { felt: { etikett: { verdi: "Privat" as const, kilde: "ki" as const } }, økter: [] };
-    const d = dokument([oppgave({ ventendeKall: VENTER, forslag })]);
-    const ny = mottaKiSvar(d, "o1", "k1", RESERVE);
-    expect(ny.oppgaver[0]).toEqual({ ...d.oppgaver[0], ventendeKall: null });
-    expect(ny.oppgaver[0].forslag).toBe(forslag);
+  it("forkastet etikett: prioritet Høy (ki) og etikett fra nøkkelordene (regelbasert)", () => {
+    const d = dokument([oppgave({ tekst: "Lever oblig i statistikk i morgen", ventendeKall: VENTER })]);
+    const svar: KiSvar = { ...OK, felt: { prioritet: "Høy", sammendrag: "Lever obligen" }, forkastet: ["etikett"] };
+    expect(mottaKiSvar(d, "o1", "k1", KALL, svar).oppgaver[0].forslag?.felt).toEqual({
+      etikett: { verdi: "Skole", kilde: "regelbasert" },
+      prioritet: { verdi: "Høy", kilde: "ki" },
+      sammendrag: { verdi: "Lever obligen", kilde: "ki" },
+    });
+  });
+
+  it("felt med både verdi og i forkastet (bryter kontrakten): KI-verdien vinner", () => {
+    const d = dokument([oppgave({ tekst: "Lever oblig i statistikk i morgen", ventendeKall: VENTER })]);
+    const svar: KiSvar = { ...OK, felt: { etikett: "Jobb" }, forkastet: ["etikett"] };
+    expect(mottaKiSvar(d, "o1", "k1", KALL, svar).oppgaver[0].forslag?.felt.etikett).toEqual({
+      verdi: "Jobb",
+      kilde: "ki",
+    });
+  });
+
+  it("forkastet etikett uten treff på nøkkelord: ingen etikett", () => {
+    const d = dokument([oppgave({ tekst: "Hei", ventendeKall: VENTER })]);
+    const svar: KiSvar = { ...OK, felt: { prioritet: "Høy" }, forkastet: ["etikett"] };
+    expect(mottaKiSvar(d, "o1", "k1", KALL, svar).oppgaver[0].forslag?.felt).toEqual({
+      prioritet: { verdi: "Høy", kilde: "ki" },
+    });
+  });
+
+  it("reserve med treff: etikett og prioritet fra nøkkelordene, begge regelbasert, ingen sammendrag", () => {
+    const tekst = "Lever oblig i statistikk i morgen";
+    const d = dokument([oppgave({ tekst, ventendeKall: VENTER })]);
+    const ny = mottaKiSvar(d, "o1", "k1", KALL, RESERVE).oppgaver[0];
+    expect(ny.ventendeKall).toBeNull();
+    expect(ny.forslag).toEqual({ felt: nøkkelordforslag(tekst), økter: [] });
+    expect(ny.forslag?.felt.etikett).toEqual({ verdi: "Skole", kilde: "regelbasert" });
+    expect(ny.forslag?.felt.prioritet?.kilde).toBe("regelbasert");
+    expect(ny.forslag?.felt.sammendrag).toBeUndefined();
+  });
+
+  it("reserve uten nøkkelord: bare prioritet Middels", () => {
+    const d = dokument([oppgave({ tekst: "Hei", ventendeKall: VENTER })]);
+    const svar: KiSvar = { type: "reserve", årsak: "tomt" };
+    expect(mottaKiSvar(d, "o1", "k1", KALL, svar).oppgaver[0].forslag).toEqual({
+      felt: { prioritet: { verdi: "Middels", kilde: "regelbasert" } },
+      økter: [],
+    });
+  });
+
+  it.each(ÅRSAKER)("reserve med årsak %s gir samme reserveforslag", (årsak) => {
+    const d = dokument([oppgave({ tekst: "Betale husleie", ventendeKall: VENTER })]);
+    expect(mottaKiSvar(d, "o1", "k1", KALL, { type: "reserve", årsak }).oppgaver[0].forslag).toEqual({
+      felt: { etikett: { verdi: "Privat", kilde: "regelbasert" }, prioritet: { verdi: "Høy", kilde: "regelbasert" } },
+      økter: [],
+    });
+  });
+
+  it("reserve erstatter gamle ubesvarte forslag og beholder øktene", () => {
+    const økter = [{ id: "f1", dato: "2026-11-04", start: "09:00", slutt: "10:00" }];
+    const gamle = {
+      felt: {
+        etikett: { verdi: "Jobb" as const, kilde: "ki" as const },
+        sammendrag: { verdi: "Gammelt", kilde: "ki" as const },
+      },
+      økter,
+    };
+    const d = dokument([oppgave({ tekst: "Hei", ventendeKall: VENTER, forslag: gamle })]);
+    expect(mottaKiSvar(d, "o1", "k1", KALL, RESERVE).oppgaver[0].forslag).toEqual({
+      felt: { prioritet: { verdi: "Middels", kilde: "regelbasert" } },
+      økter,
+    });
+  });
+
+  it("reserve gir bare forslag for feltene kallet ba om", () => {
+    const d = dokument([oppgave({ tekst: "Betale husleie", ventendeKall: VENTER })]);
+    const bareSammendrag: Kall = { type: "forslag", ønsker: { felt: ["sammendrag"], økter: false } };
+    expect(mottaKiSvar(d, "o1", "k1", bareSammendrag, RESERVE).oppgaver[0].forslag).toBeNull();
+    const barePrioritet: Kall = { type: "forslag", ønsker: { felt: ["prioritet"], økter: false } };
+    expect(mottaKiSvar(d, "o1", "k1", barePrioritet, RESERVE).oppgaver[0].forslag?.felt).toEqual({
+      prioritet: { verdi: "Høy", kilde: "regelbasert" },
+    });
+  });
+
+  it("nyTid gir aldri reserveforslag (FR-19, AD-8)", () => {
+    const d = dokument([oppgave({ tekst: "Betale husleie", ventendeKall: { id: "k1", type: "nyTid" } })]);
+    const forkastet: KiSvar = { ...OK, felt: {}, forkastet: ["etikett", "prioritet"] };
+    for (const svar of [RESERVE, forkastet]) {
+      expect(mottaKiSvar(d, "o1", "k1", { type: "nyTid" }, svar).oppgaver[0]).toMatchObject({
+        forslag: null,
+        ventendeKall: null,
+      });
+    }
   });
 
   it("rører ikke andre oppgaver", () => {
     const annen = oppgave({ id: "o2", ventendeKall: { id: "k2", type: "forslag" } });
     const d = dokument([oppgave({ ventendeKall: VENTER }), annen]);
-    expect(mottaKiSvar(d, "o1", "k1", OK).oppgaver[1]).toBe(annen);
+    expect(mottaKiSvar(d, "o1", "k1", KALL, OK).oppgaver[1]).toBe(annen);
+    expect(mottaKiSvar(d, "o1", "k1", KALL, RESERVE).oppgaver[1]).toBe(annen);
   });
 
   it("oppgaven slettet: samme dokument", () => {
     const d = dokument([]);
-    expect(mottaKiSvar(d, "o1", "k1", OK)).toBe(d);
+    expect(mottaKiSvar(d, "o1", "k1", KALL, OK)).toBe(d);
+    expect(mottaKiSvar(d, "o1", "k1", KALL, RESERVE)).toBe(d);
   });
 
   it("nyere kall eller ingen ventende kall: samme dokument", () => {
     const nyere = dokument([oppgave({ ventendeKall: { id: "k2", type: "forslag" } })]);
-    expect(mottaKiSvar(nyere, "o1", "k1", OK)).toBe(nyere);
+    expect(mottaKiSvar(nyere, "o1", "k1", KALL, OK)).toBe(nyere);
+    expect(mottaKiSvar(nyere, "o1", "k1", KALL, RESERVE)).toBe(nyere);
     const ingen = dokument([oppgave()]);
-    expect(mottaKiSvar(ingen, "o1", "k1", OK)).toBe(ingen);
-    expect(mottaKiSvar(ingen, "o1", "k1", RESERVE)).toBe(ingen);
+    expect(mottaKiSvar(ingen, "o1", "k1", KALL, OK)).toBe(ingen);
+    expect(mottaKiSvar(ingen, "o1", "k1", KALL, RESERVE)).toBe(ingen);
   });
 
-  it("🔒 eller KI av etter start: svaret brukes ikke, men ventendeKall blir null (beslutning 3)", () => {
+  it("🔒 eller KI av etter start: ingen forslag, heller ikke reserve, men ventendeKall blir null (beslutning 3)", () => {
     const gamle = { felt: { sammendrag: { verdi: "Gammelt", kilde: "ki" as const } }, økter: [] };
-    const låst = dokument([oppgave({ ventendeKall: VENTER, skjultForKi: true, forslag: gamle })]);
-    expect(mottaKiSvar(låst, "o1", "k1", OK).oppgaver[0]).toEqual({
-      ...låst.oppgaver[0],
-      ventendeKall: null,
-    });
-    const av = dokument([oppgave({ ventendeKall: VENTER })], KI_AV);
-    for (const svar of [OK, RESERVE]) {
-      expect(mottaKiSvar(av, "o1", "k1", svar).oppgaver[0]).toEqual({ ...av.oppgaver[0], ventendeKall: null });
+    const låst = dokument([
+      oppgave({ tekst: "Betale husleie", ventendeKall: VENTER, skjultForKi: true, forslag: gamle }),
+    ]);
+    const av = dokument([oppgave({ tekst: "Betale husleie", ventendeKall: VENTER })], KI_AV);
+    const forkastet: KiSvar = { ...OK, felt: {}, forkastet: ["etikett", "prioritet"] };
+    for (const svar of [OK, RESERVE, forkastet]) {
+      expect(mottaKiSvar(låst, "o1", "k1", KALL, svar).oppgaver[0]).toEqual({ ...låst.oppgaver[0], ventendeKall: null });
+      expect(mottaKiSvar(av, "o1", "k1", KALL, svar).oppgaver[0]).toEqual({ ...av.oppgaver[0], ventendeKall: null });
     }
     // Feil id gir fortsatt samme dokument.
-    expect(mottaKiSvar(av, "o1", "annen", OK)).toBe(av);
+    expect(mottaKiSvar(av, "o1", "annen", KALL, OK)).toBe(av);
   });
 });
 

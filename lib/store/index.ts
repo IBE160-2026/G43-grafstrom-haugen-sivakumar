@@ -295,7 +295,7 @@ export function lagButikk({
       void spørKi(forespørsel).then((svar) => {
         const dokument = redigerbart();
         if (!dokument) return;
-        const nytt = mottaKiSvar(dokument, oppgaveId, kallId, svar);
+        const nytt = mottaKiSvar(dokument, oppgaveId, kallId, forespørsel, svar);
         if (nytt !== dokument) set({ dokument: nytt });
       });
     }

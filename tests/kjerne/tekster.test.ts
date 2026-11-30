@@ -597,6 +597,11 @@ describe("KI_BOKS (4.6)", () => {
     expect(EXPERIENCE).toContain(`«${kiForslagKlare(3)}»`);
     expect(endreForslagNavn("prioritet")).toBe("Endre foreslått prioritet");
   });
+
+  it("merket «regelbasert» og reservelinjen står ordrett i EXPERIENCE.md (4.7)", () => {
+    expect(EXPERIENCE).toContain(`Merket «${KI_BOKS.regelbasert}»`);
+    expect(EXPERIENCE).toContain(`«${KI_BOKS.reservelinje}»`);
+  });
 });
 
 describe("SLETT_HENDELSE (5.5)", () => {

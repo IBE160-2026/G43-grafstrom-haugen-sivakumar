@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { PRIMÆR_LITEN, SEKUNDÆR_LITEN } from "@/components/oppgaveskjema";
-import { annonsering, kiBoks, radtekst } from "@/kjerne/ki-forslag";
+import { annonsering, kiBoks, radtekst, visReservelinje } from "@/kjerne/ki-forslag";
 import type { Feltnavn } from "@/kjerne/reserve";
 import type { Oppgave } from "@/kjerne/skjema";
 import { KI_BOKS, endreForslagNavn, godtaForslagNavn } from "@/kjerne/tekster";
@@ -13,7 +13,9 @@ import { butikk, useButikk } from "@/lib/store";
  * 4.6): skeletonen «✦ Lager forslag …» mens forslagskallet venter, og
  * deretter én rad per feltforslag med *Godta* og *Endre*, *Godta alle*
  * øverst og fristlinjen nederst. Hva som vises, avgjøres av `kiBoks` i
- * kjernen, så med KI av eller 🔒 vises ingenting.
+ * kjernen, så med KI av eller 🔒 vises ingenting. Rader fra reserveløsningen
+ * har merket «regelbasert» (`fallback-badge`), og når alle radene er
+ * regelbaserte, står reservelinjen under overskriften (4.7, beslutning B).
  *
  * Live-regionen står alltid i DOM-en, så «N KI-forslag klare» leses opp når
  * skeletonen blir til en boks mens detaljen er åpen, og tømmes etter et svar.
@@ -92,6 +94,11 @@ export function KiBoks({
                 {KI_BOKS.godtaAlle}
               </button>
             </div>
+            {visReservelinje(rader) && (
+              <p data-ki-reservelinje className="mt-1 text-meta text-text-primary">
+                {KI_BOKS.reservelinje}
+              </p>
+            )}
             <ul className="mt-2 flex flex-col">
               {rader.map((rad, indeks) => (
                 <li
@@ -99,7 +106,20 @@ export function KiBoks({
                   data-ki-rad={rad.felt}
                   className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border-hairline py-2 first:border-t-0"
                 >
-                  <p className="min-w-0 flex-1 basis-40 text-meta break-words text-text-primary">{radtekst(rad)}</p>
+                  <p className="min-w-0 flex-1 basis-40 text-meta break-words text-text-primary">
+                    {radtekst(rad)}
+                    {rad.kilde === "regelbasert" && (
+                      <>
+                        {" "}
+                        <span
+                          data-ki-regelbasert
+                          className="ml-1 inline-block rounded-sm bg-surface-raised px-1.5 py-px align-[1px] text-tag text-text-muted"
+                        >
+                          {KI_BOKS.regelbasert}
+                        </span>
+                      </>
+                    )}
+                  </p>
                   <div className="flex shrink-0 gap-2">
                     <button
                       type="button"

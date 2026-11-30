@@ -1,5 +1,5 @@
 import { FELTNAVN, type Forespørsel, type KiSvar } from "./ki-kontrakt";
-import type { Feltforslag, Feltnavn } from "./reserve";
+import { type Feltforslag, type Feltnavn, type Kall, reserve } from "./reserve";
 import { kanSendes, kiErPå } from "./samtykke";
 import type { Dokument, Oppgave } from "./skjema";
 import { lokalDato } from "./tid";
@@ -78,27 +78,30 @@ export function ønskerVedLagring(
  * har tatt over. Er `kanSendes` usann (🔒 eller KI av etter start), brukes ikke
  * svaret, men `ventendeKall` settes til `null`, så oppgaven ikke ser ut til å
  * vente på et kall som er ferdig (beslutning 3, spec 4.5). Ellers er
- * `ventendeKall` `null` etterpå. Ved `ok` blir feltene i svaret som har en
- * verdi, nye feltforslag med `kilde: "ki"`. De erstatter ubesvarte
- * feltforslag, og forslåtte økter beholdes. `forkastet` og `svar.økter` brukes
- * ikke i 4.5 (4.7 og Epic 6). Ved `reserve` endres bare `ventendeKall`
- * (reserveforslag kommer i 4.7).
+ * `ventendeKall` `null` etterpå.
+ *
+ * `kall` er kallet som ble sendt, så reserveløsningen vet hvilke felt som ble
+ * bedt om (spec 4.7). Ved `ok` blir feltene i svaret som har en verdi, nye
+ * feltforslag med `kilde: "ki"`, og feltene i `forkastet` får reserveforslag
+ * (`kilde: "regelbasert"`). Ved `reserve` blir reserveforslagene de nye
+ * feltforslagene. `RESERVETABELL` i `kjerne/reserve.ts` avgjør hvilke felt som
+ * får reserveforslag (AD-8). De nye feltforslagene erstatter ubesvarte
+ * feltforslag, og foreslåtte økter beholdes. `svar.økter` brukes ikke ennå
+ * (Epic 6).
  */
 export function mottaKiSvar(
   dokument: Dokument,
   oppgaveId: string,
   id: string,
+  kall: Kall,
   svar: KiSvar,
 ): Dokument {
   const oppgave = dokument.oppgaver.find((o) => o.id === oppgaveId);
   if (!oppgave || oppgave.ventendeKall?.id !== id) return dokument;
 
   let forslag = oppgave.forslag;
-  if (svar.type === "ok" && kanSendes(oppgave, dokument)) {
-    const felt: Feltforslag = {};
-    if (svar.felt.etikett !== undefined) felt.etikett = { verdi: svar.felt.etikett, kilde: "ki" };
-    if (svar.felt.prioritet !== undefined) felt.prioritet = { verdi: svar.felt.prioritet, kilde: "ki" };
-    if (svar.felt.sammendrag !== undefined) felt.sammendrag = { verdi: svar.felt.sammendrag, kilde: "ki" };
+  if (kanSendes(oppgave, dokument)) {
+    const felt = nyeFeltforslag(kall, svar, oppgave.tekst);
     const økter = oppgave.forslag?.økter ?? [];
     // Når alt er besvart, er `forslag` `null` (AD-13).
     forslag = Object.keys(felt).length === 0 && økter.length === 0 ? null : { felt, økter };
@@ -106,6 +109,17 @@ export function mottaKiSvar(
 
   const ny: Oppgave = { ...oppgave, forslag, ventendeKall: null };
   return { ...dokument, oppgaver: dokument.oppgaver.map((o) => (o.id === oppgaveId ? ny : o)) };
+}
+
+/** Feltforslagene et svar gir: KI-feltene ved `ok`, og reserveforslag etter `RESERVETABELL`. */
+function nyeFeltforslag(kall: Kall, svar: KiSvar, tekst: string): Feltforslag {
+  if (svar.type === "reserve") return reserve(kall, { type: "reserve", årsak: svar.årsak }, tekst);
+
+  const felt: Feltforslag = reserve(kall, { type: "ok", forkastet: svar.forkastet }, tekst);
+  if (svar.felt.etikett !== undefined) felt.etikett = { verdi: svar.felt.etikett, kilde: "ki" };
+  if (svar.felt.prioritet !== undefined) felt.prioritet = { verdi: svar.felt.prioritet, kilde: "ki" };
+  if (svar.felt.sammendrag !== undefined) felt.sammendrag = { verdi: svar.felt.sammendrag, kilde: "ki" };
+  return felt;
 }
 
 /**

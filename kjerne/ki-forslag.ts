@@ -1,7 +1,8 @@
+import type { z } from "zod";
 import { FELTNAVN } from "./ki-kontrakt";
 import type { Feltnavn } from "./reserve";
 import { kanSendes } from "./samtykke";
-import type { Dokument, Oppgave } from "./skjema";
+import type { Dokument, forslagskildeSkjema, Oppgave } from "./skjema";
 import { KI_BOKS, kiForslagKlare } from "./tekster";
 
 /**
@@ -14,8 +15,14 @@ import { KI_BOKS, kiForslagKlare } from "./tekster";
  * med KI av eller 🔒 vises ingenting, men `forslag` blir liggende.
  */
 
-/** Én rad i KI-boksen. `nå` er nåværende verdi når «(nå: …)» skal vises, ellers `null`. */
-export type Forslagsrad = { felt: Feltnavn; verdi: string; nå: string | null };
+/**
+ * Én rad i KI-boksen. `nå` er nåværende verdi når «(nå: …)» skal vises, ellers
+ * `null`. `kilde` er `"regelbasert"` for reserveforslag (merket «regelbasert», 4.7).
+ */
+export type Forslagsrad = { felt: Feltnavn; verdi: string; nå: string | null; kilde: Kilde };
+
+/** Hvor et feltforslag kommer fra: KI eller reserveløsningen. */
+export type Kilde = z.infer<typeof forslagskildeSkjema>;
 
 /** Det boksen viser: skeleton mens forslag hentes, og radene i fast rekkefølge. */
 export type KiBoksVisning = { skeleton: boolean; rader: Forslagsrad[] };
@@ -42,7 +49,9 @@ export function forslagsrader(oppgave: Visbar): Forslagsrad[] {
   if (!felt) return [];
   return FELTNAVN.flatMap((navn) => {
     const forslag = felt[navn];
-    return forslag ? [{ felt: navn, verdi: forslag.verdi, nå: nåverdi(oppgave, navn, forslag.verdi) }] : [];
+    return forslag
+      ? [{ felt: navn, verdi: forslag.verdi, nå: nåverdi(oppgave, navn, forslag.verdi), kilde: forslag.kilde }]
+      : [];
   });
 }
 
@@ -58,6 +67,15 @@ export function kiBoks(oppgave: Visbar, dokument: Pick<Dokument, "samtykke">): K
 /** Om kortet skal ha ✦-prikken: ubesvarte feltforslag, og `kanSendes` er sann. */
 export function visPrikk(oppgave: Visbar, dokument: Pick<Dokument, "samtykke">): boolean {
   return kanSendes(oppgave, dokument) && forslagsrader(oppgave).length > 0;
+}
+
+/**
+ * Om reservelinjen «Forslag basert på nøkkelord – KI var ikke tilgjengelig»
+ * skal vises: bare når det finnes rader og alle er regelbaserte (beslutning B,
+ * spec 4.7), så teksten alltid er sann. Blandede rader har bare merket.
+ */
+export function visReservelinje(rader: readonly Pick<Forslagsrad, "kilde">[]): boolean {
+  return rader.length > 0 && rader.every((rad) => rad.kilde === "regelbasert");
 }
 
 /** Teksten i raden, for eksempel «Prioritet: Høy (nå: Lav)». */

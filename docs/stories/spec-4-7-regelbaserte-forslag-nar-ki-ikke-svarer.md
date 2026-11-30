@@ -2,7 +2,8 @@
 title: 'Story 4.7: Regelbaserte forslag når KI ikke svarer'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '76e5957fd90db4275e9d9fe0c39d1ddef240d1e6'
 route: 'dispatch'
 story_key: '4-7-regelbaserte-forslag-når-ki-ikke-svarer'
 review_loop_iteration: 0
@@ -66,13 +67,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/ki-trigger.ts` -- `mottaKiSvar` med `kall` og reserveforslag ved `reserve` og `forkastet` -- én ren regel for hva et svar gir
-- [ ] `lib/store/index.ts` -- `sendKall` sender forespørselen med -- kallet kjenner `ønsker`
-- [ ] `kjerne/ki-forslag.ts` -- `kilde` på raden og hjelperen for reservelinjen
-- [ ] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- «regelbasert» og reservelinjen i `KI_BOKS`, sjekket mot EXPERIENCE.md
-- [ ] `components/ki-boks.tsx` -- merket på regelbaserte rader og reservelinjen
-- [ ] `tests/kjerne/ki-trigger.test.ts`, `tests/kjerne/ki-forslag.test.ts` -- hver rad i matrisen, alle sju årsakene og `nyTid`
-- [ ] `tests/e2e/ki-forslag.spec.ts` (eller ny `tests/e2e/reserve.spec.ts`) -- mobil og PC: `ugyldig`, `tomt` og `tidsavbrudd` gir reserveforslag i boksen; `ingen-nokkel` via `page.route`; KI av gir ingen boks; *Godta* på en regelbasert rad; axe i lys og mørk modus med reserverader
+- [x] `kjerne/ki-trigger.ts` -- `mottaKiSvar` med `kall` og reserveforslag ved `reserve` og `forkastet` -- én ren regel for hva et svar gir
+- [x] `lib/store/index.ts` -- `sendKall` sender forespørselen med -- kallet kjenner `ønsker`
+- [x] `kjerne/ki-forslag.ts` -- `kilde` på raden og hjelperen for reservelinjen
+- [x] `kjerne/tekster.ts`, `tests/kjerne/tekster.test.ts` -- «regelbasert» og reservelinjen i `KI_BOKS`, sjekket mot EXPERIENCE.md
+- [x] `components/ki-boks.tsx` -- merket på regelbaserte rader og reservelinjen
+- [x] `tests/kjerne/ki-trigger.test.ts`, `tests/kjerne/ki-forslag.test.ts` -- hver rad i matrisen, alle sju årsakene og `nyTid`
+- [x] `tests/e2e/ki-forslag.spec.ts` (eller ny `tests/e2e/reserve.spec.ts`) -- mobil og PC: `ugyldig`, `tomt` og `tidsavbrudd` gir reserveforslag i boksen; `ingen-nokkel` via `page.route`; KI av gir ingen boks; *Godta* på en regelbasert rad; axe i lys og mørk modus med reserverader
 
 **Acceptance Criteria:**
 - Given Playwright med `x-ki-mock` `ugyldig`, `tomt` og `tidsavbrudd`, when en oppgave lagres med KI på, then viser KI-boksen reserveforslag med merket «regelbasert» (NFR-6).
@@ -81,9 +82,33 @@ context:
 
 ## Implementation Notes
 
+- `mottaKiSvar(dokument, oppgaveId, id, kall, svar)`: én ren hjelper `nyeFeltforslag` lager feltforslagene. Ved `ok` legges KI-feltene over reserveforslagene for `forkastet`, så et felt som både har verdi og står i `forkastet` (bryter kontrakten), får KI-verdien.
+- `Forslagsrad` har `kilde`, og `visReservelinje(rader)` i `kjerne/ki-forslag.ts` avgjør reservelinjen (beslutning B).
+- Merket står inne i radteksten etter et mellomrom, så skjermlesere leser «Etikett: Skole regelbasert». Det har `data-ki-regelbasert`; reservelinjen har `data-ki-reservelinje` og står i `text-primary`.
+- `tests/lib/butikk.test.ts` («svar etter ny lagring forkastes …») forventet `forslag: null` etter `reserve`; den forventer nå reserveforslaget prioritet Middels.
+- E2e ligger i ny `tests/e2e/reserve.spec.ts`. Fargesjekken der tillater `text-muted` bare på merket (`fallback-badge`), og sjekker at merket har `surface-raised` som bakgrunn.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-11-30): Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).
+
+| # | Kilde | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|---|
+| 1 | B | Regelen «et felt med både verdi og i `forkastet` får KI-verdien» (Implementation Notes) har ingen test | low | Stemmer. Rekkefølgen i `nyeFeltforslag` er ikke låst. Én enhetstest. | patch |
+| 2 | B | E2e «KI av» sjekker `kall` = 0 rett etter lagring, så et feilaktig kall kan komme etter sjekken | low | Stemmer: `sendKall` kjører etter lagringen. Testen kan bli grønn av feil grunn. | patch |
+| 3 | B | Beslutning B (reservelinjen bare når alle radene er regelbaserte) står ikke som avvik i EXPERIENCE.md eller `prd-avvik.md` | low | Stemmer. EXPERIENCE.md:101 og :154 sier linjen står «i tillegg». Rettingen endrer UX-dokumentet. | defer |
+| 4 | E | Endres teksten uten nytt kall, bruker reserveforslaget fra et gammelt svar den nye teksten | low | Uten nytt kall er `kanSendes` usann (KI av, 🔒) og svaret gir ingen forslag, eller oppgaven er fullført, som 4.5 avviste som sjeldent (B4+E5). Rettingen krever ny tilstand. | avvist |
+| 5 | E | «Prioritet: Middels regelbasert» vises selv om prioriteten allerede er Middels | false | Bevisst valg i Design Notes: regelen fra 2.1, og *Godta* besvarer forslaget. | avvist |
+| 6 | B | Spec `in-review` mot sprint-status `in-progress`; kommentaren i sprint-status er ikke oppdatert | false | Arbeidsflyten oppdaterer sprint-status til `review` med kommentar når gjennomgangen er ferdig. | avvist |
+| 7 | B | Verification i specen viser ikke `tests/e2e/reserve.spec.ts` | low | Rettingen er å endre specen for denne builden. Testfila kjøres av `npm run test:e2e`. | avvist |
+| 8 | B | Butikken testes ikke med et kall som ber om bare noen felt | low | `ønskerVedLagring` ber alltid om alle tre felt i Epic 4 (V), så det gir ingen synlig forskjell. Delmengden er dekket i `ki-trigger.test.ts`. | avvist |
+| 9 | B | Skjermlesere hører «N KI-forslag klare» også for regelbaserte rader | low | Bevisst valg i Design Notes. Merket står i radteksten og leses opp. | avvist |
+| 10 | B | E2e mangler *Godta alle*, *Endre* og 🔒 med regelbaserte rader | low | Kommandoene er uavhengige av `kilde` og dekket i 4.6; 🔒 er dekket i enhetstestene. | avvist |
+| 11 | B | `Kilde` er definert på nytt i `kjerne/ki-forslag.ts` | low | Begge kommer fra `forslagskildeSkjema`, så de kan ikke skille lag. Ingen skade. | avvist |
+| 12 | B | Navnet `reserve` brukes både i `kjerne/reserve.ts` og `lib/ki/klient.ts` | low | Fantes før 4.7 og står i Code Map. | avvist |
+| 13 | V | Ingen hull i testdekningen | – | Alle tre stedene og visningen er dekket med eksakte påstander. | – |
 
 ## Design Notes
 

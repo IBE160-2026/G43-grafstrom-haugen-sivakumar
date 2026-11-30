@@ -1686,7 +1686,11 @@ describe("når KI spørres (4.5)", () => {
     await kall[0].svar(OK);
     expect(butikk.getState().dokument).toBe(før);
     await kall[1].svar({ type: "reserve", årsak: "tidsavbrudd" });
-    expect(oppgaveMed(butikk, "a")).toMatchObject({ ventendeKall: null, forslag: null });
+    // Reserveforslag fra nøkkelordene i «Andre» (ingen treff): bare prioritet Middels (4.7).
+    expect(oppgaveMed(butikk, "a")).toMatchObject({
+      ventendeKall: null,
+      forslag: { felt: { prioritet: { verdi: "Middels", kilde: "regelbasert" } }, økter: [] },
+    });
   });
 
   it("svar etter sletting forkastes uten skriving", async () => {
