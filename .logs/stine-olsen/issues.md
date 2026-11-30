@@ -44,3 +44,5 @@
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — story 5.5 står på `review`: Sabrina må gå gjennom den
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — 5.7: bestem hva Endre og Slett gjør med hendelser i en serie (utsatt i deferred-work.md)
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — dobbel Esc eller dobbeltklikk på Tilbake kan kalle `router.back()` to ganger i `lukkDetalj`. Prøv i nettleseren (utsatt i deferred-work.md)
+- [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — 5.3 er rettet etter gjennomgangen og står på `review`: Sabrina må gå gjennom rettingene
+- [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
