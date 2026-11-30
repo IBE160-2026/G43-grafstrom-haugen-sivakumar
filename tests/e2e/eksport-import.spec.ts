@@ -111,8 +111,11 @@ test("eksport: advarselen vises først; Avbryt lagrer ingenting, Eksporter lagre
   expect(lastetNed).toBe(false);
 
   const { innhold } = await eksporterFil(page);
-  expect(JSON.parse(innhold)).toEqual(JSON.parse((await lagret(page))!));
-  expect(JSON.parse(innhold)).toEqual(SARA);
+  // Oppstarten setter `ventendeKall` til `null` (AD-13, 4.5) uten å skrive, så
+  // fila har dokumentet i minnet: alt fra lageret, men uten ventende kall.
+  const iMinnet = { ...SARA, oppgaver: SARA.oppgaver.map((o) => ({ ...o, ventendeKall: null })) };
+  expect(JSON.parse(innhold)).toEqual(iMinnet);
+  expect(JSON.parse((await lagret(page))!)).toEqual(SARA);
 });
 
 test("import av gyldig fil: alt erstattes uten samtykke og ventende kall, og oppsettet sier «Importen er fullført.»", async ({

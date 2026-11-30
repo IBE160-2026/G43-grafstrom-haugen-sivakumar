@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TOMT_FILTER } from "@/kjerne/filter";
 import { TOMT_HENDELSESUTKAST, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
+import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
 import { TOMT_UTKAST, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import { nyttDokument, type Dokument, type Oppgave } from "@/kjerne/skjema";
@@ -56,12 +57,13 @@ describe("lastInn", () => {
     expect(s.skrivinger).toEqual([[LAGRINGSNØKKEL, JSON.stringify(nyttDokument())]]);
   });
 
-  it("gyldige data: ingen skriving ved oppstart", () => {
+  it("gyldige data: ingen skriving ved oppstart, og ventendeKall er null (AD-13)", () => {
     const { s, butikk } = oppsett({ [LAGRINGSNØKKEL]: JSON.stringify(fulltDokument()) });
     butikk.getState().lastInn();
+    const lagret = fulltDokument();
     expect(butikk.getState()).toMatchObject({
       status: "klar",
-      dokument: fulltDokument(),
+      dokument: { ...lagret, oppgaver: lagret.oppgaver.map((o) => ({ ...o, ventendeKall: null })) },
       lagringFeilet: false,
     });
     expect(s.skrivinger).toEqual([]);
@@ -947,6 +949,9 @@ describe("endreOppgave og visning.åpnetFraListe (1.7)", () => {
     const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify({ ...nyttDokument(), oppgaver: [OPPGAVE, ANNEN] }) });
     const butikk = lagButikk({ lagring: lagLagring(() => s) });
     butikk.getState().lastInn();
+    // `lastInn` setter `ventendeKall` til `null` (AD-13). `lastPåNytt` lar det
+    // stå, så testene ser at kommandoene beholder det.
+    butikk.getState().lastPåNytt();
     butikk.getState().settNå(NÅ);
     return { s, butikk };
   }
@@ -1047,6 +1052,8 @@ describe("fullfør, gjenopprett og snackbaren (2.2)", () => {
     const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
     const butikk = lagButikk({ lagring: lagLagring(() => s) });
     butikk.getState().lastInn();
+    // Som i 1.7: `lastPåNytt` henter `ventendeKall` tilbake, som `lastInn` nullstiller.
+    butikk.getState().lastPåNytt();
     butikk.getState().settNå(NÅ);
     return { s, butikk, start };
   }
@@ -1413,5 +1420,175 @@ describe("importer", () => {
     butikk.getState().importer(JSON.stringify(fulltDokument()));
     butikk.getState().lukkImportmelding();
     expect(butikk.getState().visning.importert).toBe(false);
+  });
+});
+
+describe("når KI spørres (4.5)", () => {
+  const NÅ = new Date(2026, 10, 3, 9, 5);
+  const SAMTYKKE = { svar: "ja" as const, tidspunkt: "2026-11-01T10:00:00.000Z", tekstversjon: GJELDENDE_SAMTYKKEVERSJON };
+  const OK: KiSvar = {
+    type: "ok",
+    felt: { etikett: "Skole", prioritet: "Høy", sammendrag: "Skriv rapporten" },
+    økter: [],
+    forkastet: [],
+  };
+  const LAGRET: Oppgave = {
+    id: "a",
+    tekst: "Lever rapport",
+    frist: "2026-11-08",
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: null,
+    ventendeKall: { id: "gammel", type: "forslag" },
+  };
+
+  /** En falsk `spørKi` der hvert kall venter til testen svarer. */
+  function falskKi() {
+    const kall: { forespørsel: Forespørsel; svar: (s: KiSvar) => Promise<void> }[] = [];
+    const spørKi = vi.fn((forespørsel: Forespørsel) => {
+      let løs!: (s: KiSvar) => void;
+      const løfte = new Promise<KiSvar>((r) => (løs = r));
+      kall.push({
+        forespørsel,
+        svar: async (s) => {
+          løs(s);
+          await løfte;
+          await Promise.resolve();
+        },
+      });
+      return løfte;
+    });
+    return { spørKi, kall };
+  }
+
+  function klar(endring: Partial<Dokument> = {}) {
+    const start: Dokument = { ...nyttDokument(), samtykke: SAMTYKKE, oppgaver: [LAGRET], ...endring };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const ki = falskKi();
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi: ki.spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, ...ki };
+  }
+
+  const oppgaveMed = (butikk: ReturnType<typeof lagButikk>, id: string) =>
+    butikk.getState().dokument!.oppgaver.find((o) => o.id === id)!;
+
+  it("ingen kall ved oppstart, og lagret ventendeKall er null etter lastInn", () => {
+    const { butikk, spørKi } = klar();
+    expect(oppgaveMed(butikk, "a").ventendeKall).toBeNull();
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("ingen kall ved lastPåNytt, import, settNå eller visning, og lastPåNytt beholder ventendeKall", () => {
+    const { s, butikk, spørKi } = klar();
+    butikk.getState().settFilter({ etikett: "Skole" });
+    butikk.getState().settSøk("rapport");
+    butikk.getState().settNå(new Date(2026, 10, 4));
+    butikk.getState().lastPåNytt();
+    expect(oppgaveMed(butikk, "a").ventendeKall).toEqual({ id: "gammel", type: "forslag" });
+    s.data.set(LAGRINGSNØKKEL, JSON.stringify({ ...fulltDokument(), samtykke: SAMTYKKE }));
+    butikk.getState().lastPåNytt();
+    butikk.getState().importer(JSON.stringify({ ...fulltDokument(), samtykke: SAMTYKKE }));
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("ny oppgave: lagres straks med ventendeKall, ett kall, og svaret lagres", async () => {
+    const { s, butikk, spørKi, kall } = klar();
+    const id = butikk.getState().opprettOppgave({ ...TOMT_UTKAST, tekst: "Les kapittel 4" })!;
+    expect(spørKi).toHaveBeenCalledTimes(1);
+    expect(kall[0].forespørsel).toMatchObject({
+      type: "forslag",
+      ønsker: { felt: ["etikett", "prioritet", "sammendrag"], økter: false },
+      utdrag: { oppgave: { tekst: "Les kapittel 4" } },
+    });
+    // Lagringen venter ikke på svaret, og ventendeKall er skrevet i samme lagring.
+    const ventende = oppgaveMed(butikk, id).ventendeKall;
+    expect(ventende).toEqual({ id: expect.any(String), type: "forslag" });
+    const lagret = JSON.parse(s.data.get(LAGRINGSNØKKEL)!);
+    expect(lagret.oppgaver.find((o: Oppgave) => o.id === id).ventendeKall).toEqual(ventende);
+    expect(s.skrivinger).toHaveLength(1);
+
+    await kall[0].svar(OK);
+    expect(oppgaveMed(butikk, id)).toMatchObject({
+      ventendeKall: null,
+      forslag: { felt: { etikett: { verdi: "Skole", kilde: "ki" } } },
+    });
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver.find((o: Oppgave) => o.id === id).ventendeKall).toBeNull();
+  });
+
+  it("endret tekst gir ett kall; bare frist, prioritet, notater eller 🔒 gir ingen", () => {
+    const { butikk, spørKi } = klar();
+    const utkast = utkastFra(oppgaveMed(butikk, "a"));
+    butikk.getState().endreOppgave("a", { ...utkast, frist: "2026-11-20" });
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), prioritet: "Høy" });
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), notater: "Husk kilder" });
+    expect(spørKi).not.toHaveBeenCalled();
+    expect(oppgaveMed(butikk, "a").ventendeKall).toBeNull();
+
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), tekst: "Lever rapport i dag" });
+    expect(spørKi).toHaveBeenCalledTimes(1);
+    expect(oppgaveMed(butikk, "a").ventendeKall).not.toBeNull();
+
+    // 🔒 slått på: ingen kall, og ventendeKall står til svaret forkastes.
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), skjultForKi: true });
+    expect(spørKi).toHaveBeenCalledTimes(1);
+  });
+
+  it("uendret lagring gir ingen kall", () => {
+    const { butikk, spørKi } = klar();
+    butikk.getState().endreOppgave("a", utkastFra(oppgaveMed(butikk, "a")));
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), tekst: " Lever rapport " });
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("KI av eller 🔒 ved ny oppgave: ingen kall og ventendeKall null", () => {
+    const av = klar({ samtykke: { ...SAMTYKKE, svar: "nei" } });
+    const id = av.butikk.getState().opprettOppgave({ ...TOMT_UTKAST, tekst: "x" })!;
+    expect(oppgaveMed(av.butikk, id).ventendeKall).toBeNull();
+    const låst = klar();
+    const id2 = låst.butikk.getState().opprettOppgave({ ...TOMT_UTKAST, tekst: "x", skjultForKi: true })!;
+    expect(oppgaveMed(låst.butikk, id2).ventendeKall).toBeNull();
+    expect(av.spørKi).not.toHaveBeenCalled();
+    expect(låst.spørKi).not.toHaveBeenCalled();
+  });
+
+  it("svar etter ny lagring forkastes; svaret på det nyeste brukes", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), tekst: "Første" });
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), tekst: "Andre" });
+    expect(kall).toHaveLength(2);
+    const før = butikk.getState().dokument;
+    await kall[0].svar(OK);
+    expect(butikk.getState().dokument).toBe(før);
+    await kall[1].svar({ type: "reserve", årsak: "tidsavbrudd" });
+    expect(oppgaveMed(butikk, "a")).toMatchObject({ ventendeKall: null, forslag: null });
+  });
+
+  it("svar etter sletting forkastes uten skriving", async () => {
+    const { s, butikk, kall } = klar();
+    const id = butikk.getState().opprettOppgave({ ...TOMT_UTKAST, tekst: "Slettes" })!;
+    butikk.getState().slettOppgave(id);
+    const før = butikk.getState().dokument;
+    const skrivinger = s.skrivinger.length;
+    await kall[0].svar(OK);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toHaveLength(skrivinger);
+  });
+
+  it("svar etter at 🔒 er slått på brukes ikke, men ventendeKall blir null (beslutning 3)", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), tekst: "Ny tekst" });
+    butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), skjultForKi: true });
+    const før = oppgaveMed(butikk, "a");
+    expect(før.ventendeKall).not.toBeNull();
+    await kall[0].svar(OK);
+    expect(oppgaveMed(butikk, "a")).toEqual({ ...før, ventendeKall: null });
   });
 });

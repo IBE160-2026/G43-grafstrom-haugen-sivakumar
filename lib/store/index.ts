@@ -25,6 +25,9 @@ import {
 import { validerHendelse } from "@/kjerne/hendelser";
 import { nyHendelse, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
 import { erFastEtikett } from "@/kjerne/prosjekter";
+import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
+import { mottaKiSvar, utenVentendeKall, ønskerVedLagring } from "@/kjerne/ki-trigger";
+import { spørKi as standardSpørKi } from "@/lib/ki/klient";
 import { tidsstempel } from "@/lib/klokke";
 import { lagring as standardLagring, type Lagring, type LesResultat } from "@/lib/storage";
 
@@ -187,25 +190,38 @@ function startvisning(): Tilstand["visning"] {
 
 /**
  * Lager butikken. Lagring skjer bare i abonnementet nederst (AD-2), og først
- * når innlastingen er ferdig (AD-10).
+ * når innlastingen er ferdig (AD-10). `spørKi` kan byttes ut i testene.
  */
-export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
+export function lagButikk({
+  lagring,
+  spørKi = standardSpørKi,
+}: {
+  lagring: Lagring;
+  spørKi?: (forespørsel: Forespørsel) => Promise<KiSvar>;
+}): Butikk {
   /** Dokumentet som nettopp er lest. Det skrives ikke tilbake. */
   let sistLest: Dokument | null = null;
 
   const butikk = createStore<Tilstand>()((set, get) => {
-    function anvend(resultat: LesResultat) {
+    /**
+     * `oppstart` er sann bare fra `lastInn`: da settes `ventendeKall` til `null`
+     * (AD-13). `lastPåNytt` lar det stå, siden kallet kan tilhøre en annen fane.
+     * Nullstillingen skrives ikke før neste endring.
+     */
+    function anvend(resultat: LesResultat, oppstart = false) {
       switch (resultat.type) {
-        case "ok":
-          sistLest = resultat.dokument;
+        case "ok": {
+          const dokument = oppstart ? utenVentendeKall(resultat.dokument) : resultat.dokument;
+          sistLest = dokument;
           set({
             status: "klar",
-            dokument: resultat.dokument,
+            dokument,
             rå: null,
             lagringFeilet:
               get().skrivingSperret || get().lagringFeilet || resultat.lagringFeilet,
           });
           return;
+        }
         case "lesefeil": {
           const { status, dokument } = get();
           const nytt = status === "klar" && dokument ? dokument : nyttDokument();
@@ -236,6 +252,19 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       return dokument;
     }
 
+    /**
+     * Sender forespørselen etter at lagringen er gjort, og leverer svaret til
+     * `mottaKiSvar` (AD-13). Lagringen venter aldri på svaret (FR-2).
+     */
+    function sendKall(oppgaveId: string, kallId: string, forespørsel: Forespørsel) {
+      void spørKi(forespørsel).then((svar) => {
+        const dokument = redigerbart();
+        if (!dokument) return;
+        const nytt = mottaKiSvar(dokument, oppgaveId, kallId, svar);
+        if (nytt !== dokument) set({ dokument: nytt });
+      });
+    }
+
     return {
       status: "laster",
       dokument: null,
@@ -248,7 +277,7 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
       lastInn() {
         // Kjører bare én gang, også når StrictMode kjører effekten to ganger.
         if (get().status !== "laster") return;
-        anvend(lagring.les());
+        anvend(lagring.les(), true);
       },
 
       settNå(nå) {
@@ -364,13 +393,17 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         const dokument = redigerbart();
         const { nå } = get();
         if (!dokument || !nå || !sjekkUtkast(utkast).ok) return null;
-        const oppgave = nyOppgave(utkast, crypto.randomUUID(), nå);
+        const lagret = nyOppgave(utkast, crypto.randomUUID(), nå);
         // F.eks. en frist med femsifret år er gyldig i datofeltet, men ikke i skjemaet.
-        if (!oppgaveSkjema.safeParse(oppgave).success) return null;
+        if (!oppgaveSkjema.safeParse(lagret).success) return null;
+        const forespørsel = ønskerVedLagring(null, lagret, dokument, nå);
+        const kallId = forespørsel ? crypto.randomUUID() : null;
+        const oppgave = kallId ? { ...lagret, ventendeKall: { id: kallId, type: "forslag" as const } } : lagret;
         set({
           dokument: { ...dokument, oppgaver: [...dokument.oppgaver, oppgave] },
           visning: { ...get().visning, utkast: null, hendelsesutkast: null },
         });
+        if (forespørsel && kallId) sendKall(oppgave.id, kallId, forespørsel);
         return oppgave.id;
       },
 
@@ -401,11 +434,17 @@ export function lagButikk({ lagring }: { lagring: Lagring }): Butikk {
         if (!dokument || !sjekkUtkast(utkast).ok) return false;
         const gammel = dokument.oppgaver.find((o) => o.id === id);
         if (!gammel) return false;
-        const ny = endretOppgave(gammel, utkast);
-        if (!oppgaveSkjema.safeParse(ny).success) return false;
-        // Ingenting endret: ingen skriving. 4.5 sammenligner gammel og ny her (FR-13/FR-62).
-        if (likeUtkast(utkastFra(gammel), utkastFra(ny))) return true;
+        const endret = endretOppgave(gammel, utkast);
+        if (!oppgaveSkjema.safeParse(endret).success) return false;
+        // Ingenting endret: ingen skriving og ingen kall.
+        if (likeUtkast(utkastFra(gammel), utkastFra(endret))) return true;
+        // Tabellen i `kjerne/ki-trigger.ts` avgjør om lagringen gir kall (FR-13/FR-62).
+        const { nå } = get();
+        const forespørsel = nå ? ønskerVedLagring(gammel, endret, dokument, nå) : null;
+        const kallId = forespørsel ? crypto.randomUUID() : null;
+        const ny = kallId ? { ...endret, ventendeKall: { id: kallId, type: "forslag" as const } } : endret;
         set({ dokument: { ...dokument, oppgaver: dokument.oppgaver.map((o) => (o.id === id ? ny : o)) } });
+        if (forespørsel && kallId) sendKall(id, kallId, forespørsel);
         return true;
       },
 

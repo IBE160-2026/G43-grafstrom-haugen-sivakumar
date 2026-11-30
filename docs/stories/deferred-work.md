@@ -122,3 +122,9 @@
 - source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
   summary: Ingen e2e-test sjekker at en halvt skrevet dato eller et halvt skrevet klokkeslett får Esc og tilbakepilen til å spørre «Forkaste endringene?», verken i hendelsesskjemaet eller for Frist i oppgaveskjemaet.
   evidence: Fjerner man `ufullstendig()` fra `endret` i `components/oppgaveskjema.tsx`, feiler ingen test. Alle testene fyller ut med hele verdier (`fill()`), og den eneste med halv dato (`ny-oppgave.spec.ts`) sjekker valideringen, ikke lukkingen.
+
+## Deferred from: code review of spec-4-5-nar-ki-sporres (2026-11-29)
+
+- source_spec: `docs/stories/spec-4-5-nar-ki-sporres.md`
+  summary: `mottaKiSvar` ser bort fra `svar.økter` og beholder bare eksisterende `forslag.økter`. Når 6.5 slår på `ønsker.økter`, må øktforslagene fra svaret lagres (med ny `id`) og forkastes hvis fristen er endret siden kallet startet (AD-13).
+  evidence: Gjennomgang av 4.5 (funn E8). I 4.5 er `ønsker.økter` alltid `false`, og da krever `passerForespørsel` tomme `økter`, så det gir ingen feil ennå.
