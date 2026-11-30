@@ -140,3 +140,9 @@
 - source_spec: `docs/stories/spec-4-6-godta-og-endre-ki-forslag.md`
   summary: Et sammendrag studenten har skrevet selv i Endre, vises med «✦» i detaljen og på kortet, som om det kom fra KI.
   evidence: Gjennomgang av 4.6 (funn B3). Fantes før 4.6, fordi Endre-skjemaet har hatt Sammendrag siden 1.7 og visningen alltid viser ✦. Rettingen krever at dokumentet lagrer hvor verdien kom fra (ny skjemaversjon) eller en annen regel for ✦.
+
+## Deferred from: code review of spec-5-3-legge-inn-en-hendelse (2026-11-30)
+
+- source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
+  summary: Ved omskrivingen av `docs/stories/epic-5-context.md` i 5.3 falt to ting ut: FR-49-grensene (1–5 økter, 30 min–3 t, 07–23, ingen økt de 8 timene etter en nattevakt) og at mock-svarene fra 5.1 (ett gyldig, og ett med en økt som bryter FR-49) brukes i Epic 6.
+  evidence: Gjennomgang av 5.3 (Blind Hunter). Begge står fortsatt i `docs/epics.md` (FR-49, FR-14). Ta dem med i `epic-6-context.md` når specene for 6.5 og 6.6 skrives, eller lag epic-5-konteksten på nytt.
