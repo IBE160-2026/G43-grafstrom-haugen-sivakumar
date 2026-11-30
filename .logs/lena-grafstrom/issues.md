@@ -53,7 +53,7 @@
 - [ ] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — ta 5.6 når Stines 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — si fra til Abhira at 4.8 er godkjent
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — si fra til Sabrina at akseptkriteriet i 6.5 (`docs/epics.md:1430`) forutsetter et måleskript fra 4.8 som ikke finnes
-- [x] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — rett testmanuset for 4.9 (`docs/brukertest/testmanus-4-9.md:18`): uten kreditt blir det bare reserveforslag, ikke en API-nøkkel som virker (løst 2026-11-30: commit d20ba0e)
+- [x] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — rett testmanuset for 4.9 (`docs/brukertest/testmanus-4-9.md:18`): uten kreditt blir det bare reserveforslag, ikke en API-nøkkel som virker (løst 2026-11-30: rettet av Abhira, commit 4511bf6)
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — ta stilling i gruppa til fasitforslaget for oppgave 6 og 7 (`tests/ki-testsett/README.md`)
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — rapporten må nevne at KI-forslagene ikke er målt (16/20 og 14/20 er ikke vurdert)
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — testmanus 4.9 linje 88 nevner sammendrag, som reserveløsningen aldri gir; vurder å stryke det
