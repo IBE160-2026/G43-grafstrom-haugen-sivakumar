@@ -39,3 +39,5 @@
 - [x] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: Stine retter funn 1–3 (Review Findings), deretter gjennomgang 2 av Sabrina (løst 2026-12-01: rettet i `52557e0`, gjennomgang 2 uten nye funn)
 - [ ] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
 - [x] 2026-12-01 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: godkjenn resultatet av gjennomgang 2, sett 5.3 til `done` i spec og sprint-status, og push (løst 2026-12-01: godkjent, 5.3 er `done`)
+- [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — spec 5.7: vurder funnene og send dem til Stine (ikke godkjent)
+- [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — gå gjennom 5.4 og 5.5 (Stine, i review); 5.7 venter på 5.5
