@@ -22,7 +22,7 @@
   summary: Når første migrering legges til: hindre at en fane med gammel versjon skriver over et dokument fra nyere versjon.
   evidence: `skriv()` sjekker ikke `schemaVersion` på det som allerede er lagret.
 - source_spec: `docs/stories/spec-1-2-lagringsformat-som-taler-nye-versjoner.md`
-  summary: Vurder ESLint-regler som hindrer `localStorage` utenfor `lib/storage/` og klokke/nettleser i `kjerne/`.
+  summary: Vurder ESLint-regler som hindrer `localStorage` utenfor `lib/storage/` og klokke/nettleser i `kjerne/`. **Løst 2026-12-01** (retrospektiv Epic 1): `eslint.config.mjs` har `no-restricted-imports`, `no-restricted-globals`, `no-restricted-properties` og `no-restricted-syntax` for AD-1, AD-3 og AD-5.
   evidence: AD-1 og AD-3 sjekkes i dag bare med manuell `git grep`.
 - source_spec: `docs/stories/spec-1-3-appen-husker-og-folger-klokka.md`
   summary: Story 1.4 (Lena) gir feilsiden, dialogen og lagringsbanneret farger, fokusring og varselfarge på *Slett alt*, og kjører axe på banner- og dialogtilstanden.
@@ -85,7 +85,7 @@
   evidence: `.filter(...)` på `avhukes` i `fullførOgFlyttFokus` er ikke testet; uten den kan fokus havne på `body`.
 - source_spec: `docs/stories/spec-2-3-arkiv-med-nedtelling.md`
   summary: Test `Meny` med to eller flere valg (piltaster rundt, Home/End, Shift+Tab) når *Slett nå* legges til i 2.4.
-  evidence: Med bare *Gjenopprett* består tastaturtestene trivielt; `Meny` gjenbrukes i 2.4 og 6.2.
+  evidence: Med bare *Gjenopprett* består tastaturtestene trivielt; `Meny` gjenbrukes i 2.4 og 6.2. **Løst 2026-12-01** (retrospektiv Epic 2): testen «Arkiv: menyen har Gjenopprett og Slett nå, ↑/↓ rundt og Home/End» i `tests/e2e/sletting.spec.ts:303`.
 
 ## Deferred from: code review of spec-4-1-ki-kontrakt-og-utdrag (2026-11-29)
 

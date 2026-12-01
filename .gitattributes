@@ -1,0 +1,9 @@
+# Linjeskift: LF i repoet og i arbeidskopien, også på Windows, så tekst- og
+# hash-testene (tests/kjerne/tekster.test.ts) ikke feiler på CRLF.
+* text=auto eol=lf
+
+# Binærfiler
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
