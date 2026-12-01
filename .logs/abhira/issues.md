@@ -69,7 +69,7 @@
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — avklar med Stine hvem som tar 1.7, så spor A og D ikke bygger samme story (løst 2026-11-28: avklart: Abhira tar 1.7)
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — i 1.7: vurder `min` på fristfeltet (år som 0001 godtas) — fortsatt utsatt i 1.7 (specen), se [story-1-7](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) (løst 2026-11-29: `TIDLIGSTE_FRIST` 2000-01-01, se [frist-nedre-grense](964-2026-11-29-17-42-49-frist-nedre-grense.md))
 - [x] 2026-11-28 [gjennomgang-story-1-6](978-2026-11-28-22-36-11-gjennomgang-story-1-6.md) — sjekk manuelt om Esc i `datalist`/datovelger åpner forkaste-dialogen (løst 2026-11-29 i Chrome, også i Endre; Firefox ikke sjekket)
-- [ ] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — 4.6: `forslag` blir stående når etikett, prioritet eller sammendrag endres i Endre
+- [x] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — 4.6: `forslag` blir stående når etikett, prioritet eller sammendrag endres i Endre (sjekket 2026-12-01: rettet for Endre i KI-boksen, ikke for vanlig Endre; ført i deferred-work.md)
 - [x] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — sjekk valgt kort og fokusring på kortet manuelt i lys og mørk modus (løst 2026-11-29, se [manuell-sjekk-valgt-kort-fokusring](962-2026-11-29-22-43-00-manuell-sjekk-valgt-kort-fokusring.md))
 - [x] 2026-11-28 [story-1-7-se-og-redigere](977-2026-11-28-23-13-06-story-1-7-se-og-redigere.md) — Lena (eller Stine) går gjennom story 1.7 før den settes til `done` (løst 2026-11-29, godkjent av Lena)
 - [x] 2026-11-29 [story-2-2-avhuking](976-2026-11-29-00-22-26-story-2-2-avhuking.md) — Lena (eller Stine) går gjennom story 2.2 før den settes til `done` (løst 2026-11-29: 2.2 er done)
@@ -121,3 +121,4 @@
 - [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — Lena går gjennom 6.3 (løst 2026-11-30: godkjent av Lena)
 - [ ] 2026-12-01 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avtaler hvilken commit som testes i 4.9, før 10.12; kommenter ut `ANTHROPIC_API_KEY` i egen `.env.local` før testene
+- [ ] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — gruppa avgjør om KI-forslaget skal fjernes når feltet endres med vanlig Endre, før brukertest 4.9 (se deferred-work.md)
