@@ -2,7 +2,7 @@
 title: 'Story 5.4: Dagens hendelser øverst i «I dag»'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'in-progress'
 baseline_commit: '7fa99748883de6a16226dceae490729c82db8f62'
 route: 'dispatch'
 story_key: '5-4-dagens-hendelser-øverst-i-i-dag'
@@ -81,6 +81,38 @@ context:
 - Given hendelser i dag, when Oppgaver vises, then står de øverst i «I dag» i rekkefølge etter start, som rader uten ring med tid først.
 - Given en hendelse i dag, when studenten søker, then vises den ikke i søketreffene.
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npx playwright test`, when de kjøres, then går de uten feil.
+
+### Review Findings
+
+Kodegjennomgang 2026-12-01 av Sabrina (`bmad-code-review` med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor) mot commit `7e80e78`.
+- **Akseptkriteriene:** alle tre er oppfylt, og det er ingen brudd på Always- eller Never-reglene. Matrisen og de tre beslutningene stemmer med koden.
+- **Tester på `main`:**
+  - `npm test` 995/995, og lint og typesjekk uten feil.
+  - E2e for `dagens-hendelser`, `oppgaveliste`, `hendelsesdetalj`, `filter`, `sok` og `okter` ga 178 grønne og 7 hoppet over.
+  - Full e2e samme dag ga 745 grønne. Fire tidsavbrudd på mobil under belastning ble grønne kjørt hver for seg.
+- **Avhengigheter:** 5.5 (`df199a9`) og 6.1 (`0508172`) bygger videre på 5.4 uten å bryte den.
+
+Funn 1–2 sendes tilbake til Stine og må rettes før 5.4 kan godkjennes. 5.5 og 5.6 venter på at 5.4 blir `done`.
+
+- [ ] [Review][Patch] **Den flate lista og grenen uten aktive oppgaver er ikke testet mot feil utvalg og rekkefølge** [tests/e2e/dagens-hendelser.spec.ts; components/oppgaveliste.tsx:81]
+  - Med sortering Prioritet/Nyeste og når det ikke finnes aktive oppgaver, henter `Oppgaveliste` hendelsene selv (`dagens = dagensHendelser(hendelser, nå)`) og ikke via `smarteLister`.
+  - Testene for begge grenene («sortering Prioritet …», «… med filter uten treff» og «uten aktive oppgaver står hendelsen over velkomstteksten») legger bare inn én hendelse i dag som ikke er over.
+  - Bytter en av grenene til alle hendelser eller en usortert kopi, feiler ingen test. Da ville hendelser fra andre dager eller hendelser som er over, vises i strid med Never-regelen «Ikke vis hendelser fra andre dager i Oppgaver» og beslutning A («i samme rekkefølge som i «I dag»»).
+  - Rett slik: legg inn en hendelse i morgen, en hendelse som er over (f.eks. 08:00–10:00 når klokka er 12:00) og to av dagens hendelser i omvendt rekkefølge i testen for Prioritet og testen uten aktive oppgaver. Sjekk at radene er nøyaktig dagens hendelser som ikke er over, sortert etter start.
+- [ ] [Review][Dokumentasjon] **Kommentaren for 5.4 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
+  - Den sa «1 funn rettet, 13 avvist», men Review Triage Log har 12 avviste (E1–E3, B1–B4, B6–B10).
+  - Den sa også «venter på 5.3», men 5.3 er `done`.
+  - Kommentaren er oppdatert i denne gjennomgangen. Stine skriver hva som er rettet når hun leverer 5.4 til ny review.
+
+**Avvist (kort):**
+- **Status i specen:** på disken står det `in-review`, som er riktig.
+- **`dagensHendelser` kalles to steder:** samme kjernefunksjon, og B4 avviste det.
+- **Ulik markup og listeetikett i de tre grenene:** følger beslutning A. B2 og B3 avviste det.
+- **Ingen skilletegn mellom tid og tittel:** de er separate elementer, så skjermlesere leser dem hver for seg.
+- **Nyeste er ikke testet separat:** samme gren som Prioritet. Funn 1 dekker grenen.
+- **Pågående og kommende hendelse ser like ut:** står ikke i specen.
+- **Søketesten:** `isVisible` uten nye forsøk avgjør bare om søkefeltet må åpnes på mobil. Treffliste og hendelser rendres i separate grener.
+- **Code Map peker på gamle linjenumre:** kan bare rettes i specen.
 
 ## Implementation Notes
 
