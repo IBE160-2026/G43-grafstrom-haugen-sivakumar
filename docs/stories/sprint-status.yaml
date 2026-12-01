@@ -29,13 +29,13 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-01-2026 17:31
+last_updated: 12-01-2026 17:48
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
 story_location: docs/stories
 development_status:
-  epic-1: in-progress
+  epic-1: done
   1-1-gjør-prosjektet-klart-etter-arkitekturen: done
   1-2-lagringsformat-som-tåler-nye-versjoner: done
   1-3-appen-husker-og-følger-klokka: done
@@ -44,9 +44,9 @@ development_status:
   1-6-opprette-en-oppgave: done  # spec godkjent av Stine 2026-11-28 (spec-1-6-…): utkast i minnet ved tilbakeknapp, tilbake til lista etter Lagre
   1-7-se-og-redigere-en-oppgave: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk, også mørk modus); oppfølging ferdig 2026-11-29 (Abhira): nedre grense 2000-01-01 for frist, spec-frist-nedre-grense
   1-8-fornavn-og-lys-eller-mørk-modus: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 2 funn rettet), se Review Findings i specen
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
-  epic-2: in-progress
+  epic-2: done
   2-1-regelbaserte-forslag-fra-nøkkelord: done  # godkjent av Sabrina 2026-11-28; oppfølging til Stine i specen (Gjennomgang)
   2-2-huke-av-en-oppgave-og-angre: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk i nettleseren)
   2-3-arkiv-med-nedtelling: done  # godkjent av Lena 2026-11-29 (walkthrough + punkt 2 kjørt i testnettleser med skjermbilder)
@@ -55,9 +55,9 @@ development_status:
   2-6-søke-i-aktive-og-fullførte-oppgaver: done  # godkjent av Lena 2026-11-29 (walkthrough + manuell sjekk i nettleseren på mobil- og PC-bredde, alle seks punkter OK); Abhira tar 2.6 (avklart med gruppa 2026-11-29); spec godkjent av Abhira 2026-11-29 (spec-2-6-…): søk ser bort fra filteret, aktive treff først, lupe bare på Oppgaver; implementert 2026-11-29 (kjerne/sok.ts, components/sokefelt.tsx), gjennomgått i bmad-build (9 funn rettet, 7 avvist); full e2e grønn (522 grønne, 34 hoppet over; 2 ustabile i avhuking/eksport-import grønne ved ny kjøring)
   2-7-bør-prosjekter-i-innstillinger: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 3 funn rettet), se Review Findings i specen
   2-8-bør-seks-fargetemaer: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 1 funn rettet), se Review Findings i specen
-  epic-2-retrospective: optional
+  epic-2-retrospective: done
 
-  epic-3: in-progress
+  epic-3: done
   3-1-samtykke-og-fastsatte-tekster-i-kjernen: done  # del 1 (kjerne/tekster.ts) godkjent av Stine 2026-11-27. Del 2 (kjerne/samtykke.ts, kiErPå/kanSendes) godkjent etter gjennomgang 2026-11-28
   3-2-personvernerklæring-ett-klikk-unna: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 2 funn rettet, «Du bestemmer» som i samtykket besluttet), se Review Findings i specen
   3-3-førstegangsoppsett-med-fornavn-og-ki-valg: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 5 funn rettet, personvernlenke på steg 1 besluttet), se Review Findings i specen
@@ -65,7 +65,7 @@ development_status:
   3-5-på-oppgaver-og-ki-påminnelser: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn
   3-6-slett-alle-data: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn; merknad: nye lagringsnøkler (4.4, 3.7) må også slettes av slettAlt
   3-7-bør-eksportere-og-importere-data: done  # godkjent av Abhira 2026-11-29 (walkthrough), ingen funn; idé: oppfordre til eksport før import
-  epic-3-retrospective: optional
+  epic-3-retrospective: done
 
   epic-4: in-progress
   4-1-ki-kontrakt-og-utdrag: done  # spec av Sabrina 2026-11-28 (spec-4-1-…); implementert av Stine 2026-11-28 (ed4f753); godkjent av Sabrina 2026-11-29 (bmad-code-review, beslutning 1A strammet inn, 4 funn rettet), se Review Findings i specen. Låser formen på mock-filene i tests/ki-testsett/mock/ (oppfølging fra 5.1)
@@ -101,3 +101,101 @@ development_status:
   6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: done  # godkjent av Abhira 2026-12-01 (bmad-walkthrough: flyten for Endre tid med engangsbestilling og rydding av endreOkt lest grundig uten funn; Tilbake etter Endre tid er ikke dekket av e2e og ble anbefalt sjekket manuelt; merkene vises på øktkortene i lister og dagslista i Kalender, ikke i rutenettet); implementert 2026-12-01 (kjerne/okt-merker.ts, components/oktmerke.tsx, oktkort.tsx, oppgavedetalj.tsx, detaljpanel.tsx, nymodus.ts) etter beslutning 1A og 2A i specen; gjennomgått i bmad-build: runde 1 ga bad_spec (endreOkt ble stående i adressen og i key), specen rettet og koden laget på nytt; runde 2: 5 testhull rettet, 10 funn avvist, ingenting utsatt; Vitest 1134/1134, full e2e 818 grønne; Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   6-9-bør-foreslå-ny-tid: backlog  # Sabrina tar 6.9 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.8
   epic-6-retrospective: optional
+action_items:
+  - id: "epic-1-retro-item-1-legg-inn-eslint-regler-for-ad-1-og-ad-3"
+    epic: 1
+    action: "Legg inn ESLint-regler for AD-1 og AD-3 (no-restricted-imports i kjerne/,
+      no-restricted-globals for localStorage utenfor lib/storage)"
+    owner: "Abhira"
+    status: open
+    ref: "docs/stories/epic-1-retro-2026-12-01.md"
+  - id: "epic-1-retro-item-2-flytt-felles-knappestiler-primær-sekundæ"
+    epic: 1
+    action: "Flytt felles knappestiler (PRIMÆR/SEKUNDÆR/FARE) til én modul og bruk
+      den i feilside.tsx og innstillinger.tsx"
+    owner: "Lena"
+    status: open
+    ref: "docs/stories/epic-1-retro-2026-12-01.md"
+  - id: "epic-1-retro-item-3-lukk-eller-begrunn-åpne-1-x-punkter-i-de"
+    epic: 1
+    action: "Lukk eller begrunn åpne 1.x-punkter i deferred-work.md (axe i mørk modus,
+      IME-test, schemaVersion i tema-skriptet, 127.0.0.1-sjekk)"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-1-retro-2026-12-01.md"
+  - id: "epic-1-retro-item-4-prosess-hver-gjennomgang-kjører-vitest-o"
+    epic: 1
+    action: "Prosess: hver gjennomgang kjører Vitest og berørt e2e lokalt, eller skriver
+      i loggen at det ikke gikk"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-1-retro-2026-12-01.md"
+  - id: "epic-1-retro-item-5-prosess-v2-del-opp-lib-store-index-ts-og"
+    epic: 1
+    action: "Prosess (v2): del opp lib/store/index.ts og components/oppgaveskjema.tsx
+      når en ny epic gjør dem større"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-1-retro-2026-12-01.md"
+  - id: "epic-2-retro-item-6-merk-2-3-punktet-om-meny-test-som-løst-i"
+    epic: 2
+    action: "Merk 2.3-punktet om Meny-test som løst i deferred-work.md (tests/e2e/sletting.spec.ts:303–318)"
+    owner: "Abhira"
+    status: open
+    ref: "docs/stories/epic-2-retro-2026-12-01.md"
+  - id: "epic-2-retro-item-7-bruk-bekreftelsesdialog-i-stedet-for-dia"
+    epic: 2
+    action: "Bruk Bekreftelsesdialog i stedet for dialog-kopiene i innstillinger.tsx,
+      filterlinje.tsx og oppgaveskjema.tsx der det passer, eller lukk 2.7-punktet
+      med begrunnelse"
+    owner: "Lena"
+    status: open
+    ref: "docs/stories/epic-2-retro-2026-12-01.md"
+  - id: "epic-2-retro-item-8-lukk-eller-begrunn-de-åpne-testpunktene"
+    epic: 2
+    action: "Lukk eller begrunn de åpne testpunktene fra 2.2 (fokus forbi animerte
+      ringer) og 2.5 (lukking utenfor arket, Fjern filter)"
+    owner: "Abhira og Stine"
+    status: open
+    ref: "docs/stories/epic-2-retro-2026-12-01.md"
+  - id: "epic-2-retro-item-9-prosess-lag-felles-ui-hjelpere-fokus-dia"
+    epic: 2
+    action: "Prosess: lag felles UI-hjelpere (fokus, dialog, knappestiler) før parallelle
+      stories trenger dem"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-2-retro-2026-12-01.md"
+  - id: "epic-2-retro-item-10-prosess-rett-commit-hasher-i-logger-og-i"
+    epic: 2
+    action: "Prosess: rett commit-hasher i logger og issues.md etter rebase"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-2-retro-2026-12-01.md"
+  - id: "epic-3-retro-item-11-avgjør-fr-43-etter-6-5-importerte-oppgav"
+    epic: 3
+    action: "Avgjør FR-43 etter 6.5: importerte oppgaver sender øktkall når fristen
+      endres; rett i kode eller før som godtatt avvik i prd-avvik.md"
+    owner: "Sabrina og gruppa"
+    status: open
+    ref: "docs/stories/epic-3-retro-2026-12-01.md"
+  - id: "epic-3-retro-item-12-merk-som-løst-i-deferred-work-md-med-kil"
+    epic: 3
+    action: "Merk som løst i deferred-work.md med kilde: 3.7 KI-kall i gang ved import,
+      3.2 omdirigering, 3.2 hint om å slå av KI"
+    owner: "Lena"
+    status: open
+    ref: "docs/stories/epic-3-retro-2026-12-01.md"
+  - id: "epic-3-retro-item-13-lukk-eller-begrunn-resten-av-åpne-3-x-pu"
+    epic: 3
+    action: "Lukk eller begrunn resten av åpne 3.x-punkter (kontrast på mobil, lenke
+      fra feilsiden, steg 1 fra erklæringen, tekstsjekk for nye «…»-tekster)"
+    owner: "Lena"
+    status: open
+    ref: "docs/stories/epic-3-retro-2026-12-01.md"
+  - id: "epic-3-retro-item-14-legg-til-gitattributes-text-auto-eol-lf"
+    epic: 3
+    action: "Legg til .gitattributes (* text=auto eol=lf) så tekst- og hash-tester
+      ikke feiler på CRLF"
+    owner: "Abhira"
+    status: open
+    ref: "docs/stories/epic-3-retro-2026-12-01.md"
