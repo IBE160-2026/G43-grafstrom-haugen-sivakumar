@@ -59,9 +59,12 @@
 - [x] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — testmanus 4.9 linje 88 nevner sammendrag, som reserveløsningen aldri gir; vurder å stryke det (løst 2026-12-01: strøket, commit 58af549)
 - [ ] 2026-11-30 [gjennomgang-story-4-7](971-2026-11-30-15-45-07-gjennomgang-story-4-7.md) — si fra til Abhira at 4.7 er godkjent
 - [x] 2026-11-30 [gjennomgang-story-4-7](971-2026-11-30-15-45-07-gjennomgang-story-4-7.md) — brukertest 4.9: avklar roller, PC eller mobil, rekruttering og tider i gruppa (se forslagene fra Abhira i testmanuset) (løst 2026-12-01: én person per testbruker, PC for alle, én rekrutterer hver, 10.–12.12; commit flyttet til eget punkt)
-- [ ] 2026-11-30 [spec-story-5-6-kalender](970-2026-11-30-15-50-42-spec-story-5-6-kalender.md) — implementer 5.6 når 5.4 er `done`: `/bmad-build docs/stories/spec-5-6-kalender-med-manedsvisning.md`
+- [x] 2026-11-30 [spec-story-5-6-kalender](970-2026-11-30-15-50-42-spec-story-5-6-kalender.md) — implementer 5.6 når 5.4 er `done`: `/bmad-build docs/stories/spec-5-6-kalender-med-manedsvisning.md` (løst 2026-12-01: bygget før 5.4 er done, commit b29d688)
 - [ ] 2026-11-30 [gjennomgang-story-6-1](969-2026-11-30-19-46-34-gjennomgang-story-6-1.md) — si fra til Abhira at 6.1 er godkjent, og bekreft at Abhira (helst i 6.2) tar visningen av økter i Kalender etter 5.6
 - [ ] 2026-11-30 [gjennomgang-story-6-2](968-2026-11-30-21-03-01-gjennomgang-story-6-2.md) — si fra til Abhira at 6.2 er godkjent
 - [ ] 2026-11-30 [gjennomgang-story-6-3](967-2026-11-30-22-34-31-gjennomgang-story-6-3.md) — si fra til Abhira at 6.3 er godkjent
 - [ ] 2026-12-01 [testmanus-4-9-beslutninger](966-2026-12-01-12-03-35-testmanus-4-9-beslutninger.md) — avtal i gruppa hvilken commit som testes i 4.9, før 10.12
 - [ ] 2026-12-01 [testmanus-4-9-beslutninger](966-2026-12-01-12-03-35-testmanus-4-9-beslutninger.md) — si fra til gruppa: `ANTHROPIC_API_KEY` kommenteres ut og `KI_MOCK=1` må ikke være satt før testen
+- [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — Abhira går gjennom 5.6 før den settes til `done`
+- [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — ingen e2e for fokus etter siste avhuking i dagslista fra `lg`
+- [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — prioritet og prosjekt fra Oppgaver gjelder i Kalender uten å vises (2B); sjekk om det forvirrer
