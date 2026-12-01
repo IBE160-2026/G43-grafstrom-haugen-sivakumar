@@ -72,3 +72,5 @@
 - [ ] 2026-12-01 [spec-story-6-8](964-2026-12-01-14-39-52-spec-story-6-8.md) — si fra til gruppa at 6.8 ikke lenger venter på 6.6, og til Sabrina at 6.8 og 6.6 begge endrer oppgavedetaljen
 - [ ] 2026-12-01 [story-6-8-merker](963-2026-12-01-15-48-27-story-6-8-merker.md) — Abhira går gjennom 6.8 (og tester på mobil og PC) før den settes til `done`
 - [ ] 2026-12-01 [story-6-8-merker](963-2026-12-01-15-48-27-story-6-8-merker.md) — tastaturtesten for «…»-menyen i `tests/e2e/okter.spec.ts` feiler av og til under full last; ikke sjekket på koden fra før 6.8
+- [ ] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — si fra til Abhira at økter i Kalender del 1 er godkjent, og pek på de to punktene i `deferred-work.md` (frist bak «+n til», avkuttede økttitler på PC)
+- [ ] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — gå gjennom økter i Kalender del 2 (dagslista, commit 56a5f14)
