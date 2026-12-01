@@ -211,3 +211,9 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Mockvalgene `okter-gyldig` og `okter-bryter-fr49` har faste datoer i november 2026. En e2e-test i 6.6 som bruker dem, må låse klokka til «nå» fra casen og bruke fristen og kalenderen fra casen. Ellers forkaster kontrollen alle øktene.
   evidence: Triage #15 (Verification Gap). Kontrollen bruker `utdrag.nå` og `oppgave.frist`.
+
+## Sjekket 2026-12-01: forslag etter Endre utenfor KI-boksen (Abhira)
+
+- source_spec: `docs/stories/spec-4-6-godta-og-endre-ki-forslag.md`
+  summary: Endrer studenten etikett, prioritet eller sammendrag med den vanlige *Endre*-knappen i detaljen (ikke *Endre* på en rad i KI-boksen), blir KI-forslaget for feltet stående. Boksen viser fortsatt det gamle forslaget, og *Godta* overskriver verdien hun valgte selv. Forslag til retting: `endreOppgave` fjerner forslaget for felt der verdien er endret (i kjernen, med Vitest og en e2e-test). Gruppa avgjør om det rettes før brukertest 4.9.
+  evidence: `endretOppgave` (`kjerne/oppgave.ts:133`) kopierer `forslag` uendret, og `besvarForslag` kalles bare når skjemaet er åpnet fra en rad i KI-boksen (`components/oppgaveskjema.tsx:192`, beslutning 1A i 4.6). Punktet ble notert i 1.7 og var ment for 4.6, men 4.6 dekket bare *Endre* i boksen. Testmanuset for 4.9 godtar «endre feltet selv» som løsning, så testbrukerne kan møte dette.
