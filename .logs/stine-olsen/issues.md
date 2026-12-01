@@ -57,3 +57,4 @@
 - [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — si fra til Lena: detaljen eier valgdialogen for serier, og den storyen som blir ferdig sist av 5.6/5.7 kobler `vedSlett(id, omfang)` i Kalender og lager e2e-testen
 - [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — si fra til gruppa at «Denne og alle senere» ikke kan flytte datoer (beslutning 4 og 5 i spec 5.7)
 - [ ] 2026-12-01 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — Sabrina går gjennom rettingen i 5.5 på nytt (navigasjonslogg i 3 tester, fokus i «uendret»)
+- [ ] 2026-12-01 [gjennomgang-story-6-5](979-2026-12-01-17-05-43-gjennomgang-story-6-5.md) — si fra til Sabrina at 6.5 er godkjent med to små rettinger (filter for `periode.til` i `ki-kontroll.ts`, testtilfelle i butikken), og at hun kan starte på 6.6
