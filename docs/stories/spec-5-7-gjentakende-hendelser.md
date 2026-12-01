@@ -9,84 +9,118 @@ context:
   - '{project-root}/docs/stories/epic-5-context.md'
 ---
 
+> **Start først når 5.5 er `done`.** 5.7 bygger på hendelsesdetaljen og `endreHendelse`/`slettHendelse` fra 5.5. Les Code Map på nytt mot koden når 5.5 er godkjent. 5.7 lukker det utsatte funnet B4/E4 fra 5.5 i `deferred-work.md` (serier i Endre og Slett).
+
 <frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
 
 ## Intent
 
-**Problem:** Faste vakter og treninger må i dag legges inn én og én hver uke. Det er heller ingen måte å endre eller slette resten av en serie på (FR-46, FR-47).
+**Problem:** Faste vakter og treninger må i dag legges inn én og én hver uke. Det finnes heller ingen måte å endre eller slette resten av en serie på (FR-46, FR-47).
 
-**Approach:** «Ny hendelse» får «Gjenta: Ingen / Hver uke / Annenhver uke» og en påkrevd sluttdato. `kjerne/hendelser.ts: foldUt` lagrer serien som én hendelse per gang med felles `seriesId` og samme `gjentakelse` (AD-4). Endrer eller sletter studenten en hendelse i en serie, spør appen «Bare denne / Denne og alle senere». «Denne og alle senere» deler serien ved den valgte forekomstens dato.
+**Approach:** «Ny hendelse» får «Gjenta: Ingen / Hver uke / Annenhver uke» og en påkrevd sluttdato. `kjerne/hendelser.ts: foldUt` lagrer serien som én hendelse per gang, med felles `seriesId` og samme `gjentakelse` (AD-4). Endrer eller sletter studenten en hendelse i en serie, spør appen «Bare denne / Denne og alle senere». «Denne og alle senere» deler serien ved datoen til den valgte forekomsten, men flytter aldri datoer.
 
 ## Boundaries & Constraints
 
 **Always:**
-- Serien foldes ut ved lagring. Alle forekomster er vanlige rader i `hendelser`, så «I dag», Kalender (5.6), eksport og utdraget til KI ser dem uten egen kode. Ingen ny skjemaversjon.
-- Regler som rene funksjoner i `kjerne/hendelser.ts`. ID-ene lages av butikken (`crypto.randomUUID()`) og sendes inn, f.eks. som `nyId: () => string`. Datoer regnes med `leggTilDager` (lokal midnatt, så sommertid ikke slår feil).
-- Sluttdatoen er inkludert. Første forekomst er alltid datoen i skjemaet. Hver uke = +7 dager, annenhver uke = +14.
-- «Denne og alle senere» (endre eller slette) på en forekomst med opprinnelig dato D: forekomstene i serien med dato ≥ D fjernes. Forekomstene med dato < D får `gjentakelse.sluttdato` = D − 1. Ved endring foldes de nye verdiene ut fra den nye datoen med samme `hver` og sluttdato (= den nye datoen om den er senere enn sluttdatoen) og ny `seriesId`.
-- «Bare denne» ved endring: bare raden endres, og den løsnes fra serien (`seriesId` og `gjentakelse` blir `null`). «Bare denne» ved sletting: bare raden slettes.
-- En hendelse uten `seriesId` endres og slettes som før (5.5), uten valget.
-- Dialogene følger `Slettedialog` (fokusfelle, Esc = Avbryt, Avbryt har standardfokus, fokus tilbake). Aldri mer enn ett dialognivå. Alle tekster ligger i `kjerne/tekster.ts`.
+- Serien foldes ut én gang, når den lagres i Ny. Alle forekomstene er vanlige rader i `hendelser`, så «I dag», Kalender (5.6), eksporten og utdraget til KI ser dem uten egen kode. Ingen ny skjemaversjon.
+- Reglene er rene funksjoner i `kjerne/hendelser.ts`. Butikken lager id-ene (`crypto.randomUUID()`) og sender dem inn som `nyId: () => string`. Datoer regnes med `leggTilDager` (lokal midnatt, så sommertid ikke slår feil).
+- Sluttdatoen er med i serien. Første forekomst er alltid datoen i skjemaet. Hver uke er +7 dager, annenhver uke +14.
+- En rad hører til en serie bare når både `seriesId` og `gjentakelse` er satt. Ellers er den en enkelthendelse og endres og slettes som før (5.5), uten valget.
+- D er datoen til den valgte forekomsten slik den er lagret.
+- **«Bare denne» ved endring:** bare denne raden får verdiene fra skjemaet, også en ny dato. Raden løsnes fra serien (`seriesId` og `gjentakelse` blir `null`) og beholder id-en sin.
+- **«Denne og alle senere» ved endring:** radene i serien med dato ≥ D får tittel, start, slutt og 🔒 fra skjemaet, og en ny felles `seriesId`. Dato, id, `createdAt` og `gjentakelse` (hver og sluttdato) beholdes. Ingen rader legges til eller slettes. Radene med dato < D får `gjentakelse.sluttdato` = D − 1.
+- **Ny dato i Endre** for en forekomst i en serie: valgdialogen viser bare Avbryt og Bare denne, med teksten «En ny dato gjelder bare denne hendelsen.»
+- **«Bare denne» ved sletting:** bare raden slettes.
+- **«Denne og alle senere» ved sletting:** radene i serien med dato ≥ D slettes, og radene med dato < D får sluttdato D − 1. Er D den første forekomsten, slettes hele serien.
+- Dialogene følger `Slettedialog`: fokusfelle, Esc = Avbryt, Avbryt har standardfokus og fokus går tilbake. Aldri mer enn ett dialognivå. Alle tekster står i `kjerne/tekster.ts`.
 
 **Never:**
-- Ingen gjentakelse på oppgaver eller økter, ingen andre intervaller, ingen lagret «mal» som foldes ut ved lesing.
-- Gjenta-feltene vises ikke i «Endre hendelse». Regelen for en serie endres ikke etter at den er laget (se Design Notes).
-- Ingen endring i `kjerne/utdrag.ts` (radene er alt utfoldet). En test skal bevise det.
+- Ingen gjentakelse på oppgaver eller økter. Ingen andre intervaller. Ingen lagret «mal» som foldes ut ved lesing.
+- Ingen utfolding ved endring: ingen nye rader, og ingen datoer flyttes for flere rader samtidig.
+- Gjenta-feltene vises ikke i «Endre hendelse». Regelen for en serie endres ikke etter at serien er laget.
+- Ingen endring i `kjerne/utdrag.ts`, fordi radene allerede er foldet ut. En test skal vise det.
 
 ## I/O & Edge-Case Matrix
 
+Serie S: hver uke 3., 10., 17. og 24. des 2026, 18:00–20:00, sluttdato 24. des.
+
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| Hver uke | dato 2026-12-03, sluttdato 2026-12-17 | 3 rader (3., 10., 17. des), felles `seriesId` | N/A |
+| Hver uke | dato 2026-12-03, sluttdato 2026-12-17 | 3 rader (3., 10. og 17. des), felles `seriesId` | N/A |
 | Annenhver uke | dato 2026-12-03, sluttdato 2026-12-30 | 2 rader (3. og 17. des) | N/A |
 | Sluttdato = dato | 2026-12-03 → 2026-12-03 | 1 rad med `seriesId` | N/A |
-| Over sommertid | hver uke 2027-03-25 → 2027-04-08 | 25.3, 1.4, 8.4 | N/A |
-| Sluttdato mangler / før dato | Gjenta ≠ Ingen | Lagres ikke | Feil ved Sluttdato, innholdet beholdes |
-| Sluttdato over grensen | Mer enn ett år etter dato | Lagres ikke | Feil ved Sluttdato |
-| Slett senere | Serie 3., 10., 17. des, slett 10. | Igjen: 3. des med sluttdato 9. des | N/A |
-| Endre senere | Samme serie, 10. endres til 19:00 | 3. des uendret med sluttdato 9. des. 10. og 17. des 19:00 med ny `seriesId` | N/A |
-| Endre senere på første | Endre 3. des | Hele serien får nye verdier og ny `seriesId` | N/A |
+| Over sommertid | hver uke 2027-03-25 → 2027-04-08 | 25.3, 1.4 og 8.4 | N/A |
+| Nattevakt i serie | hver uke 21:00–07:30 | Hver rad vises med «(+1 dag)» | N/A |
+| Sluttdato mangler eller er før datoen | Gjenta ≠ Ingen | Lagres ikke | Feil ved Til og med, innholdet beholdes |
+| Ettårsgrensen | dato 2026-12-03: 2027-12-03 lov, 2027-12-04 ikke. Dato 2028-02-29: grensen er 2029-02-28 | Over grensen lagres ikke | Feil ved Til og med |
+| Gjenta tilbake til Ingen | Ugyldig Til og med, Gjenta = Ingen | Lagres som enkelthendelse | Sluttdatoen valideres ikke |
+| Bare denne, endring | S, 10. des til 19:00 | Bare 10. des endres og løsnes. Resten av S uendret | N/A |
+| Bare denne, ny dato | S, 10. des flyttes til 11. des | Valget viser bare Avbryt / Bare denne. 11. des løsnet, resten uendret | N/A |
+| Senere, endring | S, 17. des til 19:00 | 3. og 10. des uendret med sluttdato 16. des. 17. og 24. des 19:00, samme id-er, ny felles `seriesId` | N/A |
+| Senere etter Bare denne-sletting | S, 17. slettet med Bare denne, så 10. endres med Senere | 10. og 24. endres. 17. kommer ikke tilbake | N/A |
+| Senere på første | S, endre 3. des | Alle fire endres, ny `seriesId` | N/A |
+| Slett senere | S, slett 17. des | Igjen: 3. og 10. des med sluttdato 16. des. Detaljen lukkes | N/A |
+| Slett senere på første | S, slett 3. des | Hele S er slettet. Detaljen lukkes | N/A |
 | Uendret Lagre | Ingen endring i Endre | Lukker uten dialog | N/A |
+| Avbryt / Esc i valget | Endre eller Slett | Ingenting endres. Endre står åpent med endringene | N/A |
+| Sperret skriving | Valget trykkes | Ingenting lagres. Dialogen lukkes, Endre står åpent | Som i 5.5 |
 
 **Beslutninger (Stine 2026-11-30):**
 1. Sluttdatoen kan være høyst ett år etter datoen (samme dato året etter er lov). Senere gir feilen «Velg en sluttdato innen ett år».
 2. Nye tekster: feltet heter «Til og med». Sluttdato før datoen gir «Sluttdatoen må være samme dag eller senere», og tom eller halvt utfylt sluttdato gir den eksisterende «Skriv inn en gyldig dato». Endredialogen har tittelen «Endre gjentakende hendelse», teksten «Gjelder endringen bare denne hendelsen, eller også alle senere?» og knappene Avbryt / Bare denne / Denne og alle senere. Slettedialogen beholder «Er du sikker?» og «Hendelsen kan ikke gjenopprettes.», med knappene Avbryt / Bare denne / Denne og alle senere.
 3. Specen beholdes samlet selv om den er over 1600 tokens.
 
+**Beslutninger (Stine 2026-12-01, etter spec-gjennomgangen til Sabrina):**
+4. Forslaget fra Sabrina er godtatt: «Denne og alle senere» endrer bare tittel, tid og 🔒, flytter aldri datoer, og radene beholder id-ene sine. Den åpne detaljen blir derfor stående etter lagring.
+5. Er datoen endret i Endre, viser valget bare Avbryt / Bare denne, med teksten «En ny dato gjelder bare denne hendelsen.»
+6. Detaljen viser feltet «Gjentas» med «Hver uke til og med torsdag 17. desember» eller «Annenhver uke til og med …». Datoen er formatert som `fristTekst`, men med liten forbokstav, og året står bare når det er et annet år.
+
 </frozen-after-approval>
 
 ## Code Map
 
-- `kjerne/hendelser.ts` -- `validerHendelse`, `leggTilDager` (privat, kan brukes internt). Legg til `foldUt`, gjentakelsesvalidering og funksjonene som deler serien.
-- `kjerne/skjema.ts:83-99` -- `hendelseSkjema` har `seriesId` og `gjentakelse { hver: "uke" | "annenhver-uke", sluttdato }`. Skal ikke endres.
-- `kjerne/hendelsesutkast.ts` -- `Hendelsesskjemautkast`, `TOMT_HENDELSESUTKAST`, `likeHendelsesutkast`, `nyHendelse`, `utkastFraHendelse`, `endretHendelse`. Utkastet får `gjenta` og `sluttdato`. `endretHendelse` beholder `seriesId`/`gjentakelse`.
-- `lib/store/index.ts:459-490` -- `opprettHendelse`, `endreHendelse`, `slettHendelse`. Valider hver rad med `hendelseSkjema` før `set`, som i dag.
-- `components/hendelsesfelt.tsx` -- feltene og `valider()`/`ufullstendig()` via `ref`. Gjenta som segmentvelger (stil som velgeren i `oppgaveskjema.tsx:133-160`, `aria-pressed`, ≥ 44 px) og datofeltet «Til og med» når Gjenta ≠ Ingen. Bare med en ny prop i Ny.
-- `components/oppgaveskjema.tsx:222-243` -- `EndreHendelsesskjema`. `vedLagre` er synkron og lukker ved `true`. For serier må Lagre åpne valget først (`Skjemaramme` trenger en måte å la være å lukke og lukke senere).
-- `components/bekreftelsesdialog.tsx` -- `Slettedialog` med to knapper. Lag en variant med tre valg, eller utvid den, uten å endre dagens bruk.
-- `components/hendelsesdetalj.tsx` -- detaljen. Legg til feltet «Gjentas» (f.eks. «Hver uke til og med torsdag 17. des» med `fristTekst`) og valget ved Slett.
-- `components/oppgaver.tsx:117-126` -- `slettHendelseFraDetalj(id)` får omfanget.
-- `kjerne/tekster.ts:108-113, 196-199` -- `SKJEMAFEIL`, `SLETT_HENDELSE`. De nye tekstene legges her.
+Bruk funksjonsnavnene. Linjenumrene endrer seg etter 5.5.
+
+- `kjerne/hendelser.ts` -- `validerHendelse`, `slutterNesteDag`, `leggTilDager` (privat). Legg til utfolding, validering av gjentakelsen og funksjonene som deler serien.
+- `kjerne/skjema.ts` (`hendelseSkjema`) -- `seriesId` og `gjentakelse { hver: "uke" | "annenhver-uke", sluttdato }`. Skjemaet godtar at bare ett av feltene er satt. Se regelen for hva som hører til en serie. Skal ikke endres.
+- `kjerne/hendelsesutkast.ts` -- `Hendelsesskjemautkast`, `TOMT_HENDELSESUTKAST`, `likeHendelsesutkast`, `nyHendelse`, `utkastFraHendelse`, `endretHendelse`. Utkastet får `gjenta` og `sluttdato`. `utkastFraHendelse` setter `gjenta: "ingen"` og `sluttdato: ""`, fordi Endre aldri viser dem. Da gir et uendret Lagre verken «Forkaste endringene?» eller valget.
+- `kjerne/smarte-lister.ts` (`fristTekst`) -- datoformatet til «Gjentas».
+- `lib/store/index.ts` (`opprettHendelse`, `endreHendelse`, `slettHendelse`) -- én skrivevei. Hver rad valideres med `hendelseSkjema` før `set`, og alt lagres, eller ingenting.
+- `components/hendelsesfelt.tsx` -- feltene og `valider()`/`ufullstendig()` via `ref`. Gjenta er en segmentvelger, med samme stil som `Nymodusvelger` i `oppgaveskjema.tsx` (`aria-pressed`, ≥ 44 px). «Til og med» vises når Gjenta ≠ Ingen. Begge vises bare med en ny prop i Ny.
+- `components/oppgaveskjema.tsx` (`EndreHendelsesskjema`, `Skjemaramme`) -- `vedLagre` er synkron og lukker ved `true`. For serier må Lagre åpne valget først, så `Skjemaramme` må kunne la være å lukke og lukke senere.
+- `components/bekreftelsesdialog.tsx` (`Slettedialog`) -- har to knapper. Lag en valgdialog med tre knapper, eller utvid `Slettedialog`, uten å endre bruken i dag.
+- `components/hendelsesdetalj.tsx` -- feltet «Gjentas» og valget ved Slett. Detaljen eier valgdialogen og kaller `vedSlett(id, omfang)`, så valget virker overalt der detaljen brukes.
+- `components/oppgaver.tsx` (`slettHendelseFraDetalj`) -- sender omfanget videre. Kalender (5.6) kobles likt av den storyen som blir ferdig sist.
+- `kjerne/tekster.ts` (`SKJEMAFEIL`, `SLETT_HENDELSE`) -- de nye tekstene og funksjonen for «Gjentas».
 - `tests/kjerne/hendelser.test.ts`, `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts`, `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts` -- utvides.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/tekster.ts` -- nye tekster (beslutning 2) -- én kilde.
-- [ ] `kjerne/hendelser.ts` -- `foldUt(mal, regel, seriesId, nyId)`, `validerGjentakelse(dato, gjenta, sluttdato)` med feilkodene påkrevd/ugyldig/før-dato/for-langt, `slettFraOgMed(hendelser, id)`, `endreFraOgMed(hendelser, id, felter, nyId)` og `løsneFraSerie` -- reglene i kjernen.
-- [ ] `kjerne/hendelsesutkast.ts` -- `gjenta` og `sluttdato` i utkastet, likhet og konvertering -- skjemaet trenger dem.
-- [ ] `lib/store/index.ts` -- `opprettHendelse` folder ut ved gjentakelse. `endreHendelse(id, utkast, omfang?)` og `slettHendelse(id, omfang?)` med `"denne" | "senere"` -- én skrivevei.
-- [ ] `components/hendelsesfelt.tsx`, `components/oppgaveskjema.tsx` -- Gjenta og Til og med i Ny. Valget ved Lagre i Endre for serier -- UI.
-- [ ] `components/bekreftelsesdialog.tsx`, `components/hendelsesdetalj.tsx`, `components/oppgaver.tsx` -- valgdialogen, «Gjentas» i detaljen, valget ved Slett -- UI.
-- [ ] `tests/kjerne/hendelser.test.ts` -- hele I/O-matrisen, med fast dato og Europe/Oslo -- AC fra epics.
-- [ ] `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts` -- utdraget har alle forekomstene i perioden som opptatt. Butikkommandoene med omfang.
-- [ ] `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts` -- opprett en serie og se forekomsten neste uke i «I dag» (`page.clock`). Endre og slett med begge valgene. Esc i valget endrer ingenting. axe uten brudd.
+- [ ] `kjerne/tekster.ts` -- de nye tekstene (beslutning 2, 5 og 6) og `gjentakelseTekst(gjentakelse, nå)` -- én kilde.
+- [ ] `kjerne/hendelser.ts` -- legg til:
+  - `foldUt(mal, regel, seriesId, nyId)` og `iSerie(h)`.
+  - `validerGjentakelse(dato, gjenta, sluttdato)` med feilkodene `påkrevd`, `ugyldig`, `før-dato` og `for-langt`. `før-dato` og `for-langt` sjekkes bare når datoen er gyldig. Ettårsgrensen er samme måned og dag året etter, og 29.2 gir 28.2.
+  - `endreSerie(hendelser, id, felter, omfang, nyId)` og `slettSerie(hendelser, id, omfang)`.
+  - Reglene hører til i kjernen.
+- [ ] `kjerne/hendelsesutkast.ts` -- `gjenta` og `sluttdato` i utkastet, i likhetssjekken og i konverteringen -- skjemaet trenger dem.
+- [ ] `lib/store/index.ts` -- `opprettHendelse` folder ut ved gjentakelse, gir alle radene `createdAt` = `nå` og returnerer id-en til første forekomst. `endreHendelse(id, utkast, omfang = "denne")` og `slettHendelse(id, omfang = "denne")` -- én skrivevei.
+- [ ] `components/hendelsesfelt.tsx`, `components/oppgaveskjema.tsx` -- Gjenta og «Til og med» i Ny. Er Gjenta Ingen, valideres ikke sluttdatoen, den lagres ikke og teller ikke i `ufullstendig()`. Lagre i Endre går i denne rekkefølgen: valider, sjekk om noe er endret, vis valget for serier (bare Bare denne ved ny dato), lagre. Gir butikken `false`, lukkes dialogen og Endre blir stående -- UI.
+- [ ] `components/bekreftelsesdialog.tsx`, `components/hendelsesdetalj.tsx`, `components/oppgaver.tsx` -- valgdialogen, «Gjentas» i detaljen (bare når raden hører til en serie) og valget ved Slett -- UI.
+- [ ] `tests/kjerne/hendelser.test.ts` -- hele I/O-matrisen, med fast dato og Europe/Oslo -- akseptkriteriet fra epics.
+- [ ] `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts` -- utdraget har alle forekomstene i perioden som opptatt. Butikkommandoene med omfang, og alt-eller-ingenting ved en ugyldig rad.
+- [ ] `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts` -- opprett en serie og se forekomsten neste uke i «I dag» (`page.clock`). Endre og slett med begge valgene. Ny dato gir bare Bare denne. Esc i valget endrer ingenting. axe uten brudd.
 
 **Acceptance Criteria:**
+- Given skjemaet Ny hendelse med Gjenta: Hver uke og «Til og med» tre uker fram, when studenten lagrer, then finnes det 4 rader, én per uke, med felles `seriesId` og samme `gjentakelse`.
+- Given Gjenta ≠ Ingen og «Til og med» tom, før datoen eller mer enn ett år fram, when studenten lagrer, then lagres ingenting, og feilen står ved «Til og med» (beslutning 1 og 2).
 - Given skjemaet Ny hendelse, when Gjenta står på Ingen, then vises ikke «Til og med», og hendelsen lagres som før med `seriesId: null`.
-- Given en hendelse i en serie, when studenten trykker Slett, then viser dialogen Avbryt, Bare denne og Denne og alle senere, med Avbryt fokusert.
-- Given en endret hendelse i en serie, when studenten trykker Lagre og så Avbryt eller Esc, then lagres ingenting, og Endre-skjemaet står åpent med endringene.
-- Given en hendelse i en serie, when detaljen åpnes, then viser den hvordan den gjentas og til og med hvilken dato.
+- Given en endret forekomst i en serie, when studenten velger Bare denne, then endres bare den raden, og den har `seriesId` og `gjentakelse` lik `null`.
+- Given en endret forekomst med dato D i en serie, when studenten velger Denne og alle senere, then får radene fra og med D de nye verdiene og en ny felles `seriesId`, radene før D får sluttdato D − 1, ingen datoer eller id-er endres, og detaljen står åpen.
+- Given en forekomst i en serie, when studenten trykker Slett, then viser dialogen Avbryt, Bare denne og Denne og alle senere, med Avbryt fokusert, og Denne og alle senere sletter radene fra og med D.
+- Given en endret forekomst i en serie, when studenten trykker Lagre og så Avbryt eller Esc, then lagres ingenting, og Endre-skjemaet står åpent med endringene.
+- Given en forekomst i en serie, when detaljen åpnes, then viser «Gjentas» intervallet og sluttdatoen (beslutning 6).
+- Given `npm test`, when den kjøres, then dekker Vitest utfoldingen og delingen av serien.
 
 ### Review Findings
 
@@ -94,82 +128,107 @@ Spec-gjennomgang 2026-12-01 av Sabrina (`bmad-review` med linsene `adversarial` 
 
 **Blokkerende (må avklares før implementering):**
 
-- [ ] [Review][Blokkerende] **«Denne og alle senere» ved endring henter tilbake forekomster som er slettet med «Bare denne»** [Boundaries & Constraints, Design Notes]
+- [x] [Review][Blokkerende] **«Denne og alle senere» ved endring henter tilbake forekomster som er slettet med «Bare denne»** [Boundaries & Constraints, Design Notes]
   - Regelen folder ut på nytt fra den nye datoen til sluttdatoen.
   - Eksempel: serien 3., 10., 17. og 24. des. Hun sletter 17. med «Bare denne» og endrer så 10. med «Denne og alle senere». Da kommer 17. tilbake.
-- [ ] [Review][Blokkerende] **En dato flyttet tidligere med «Denne og alle senere» gir overlapp og omgår ettårsgrensen** [Boundaries & Constraints, beslutning 1]
+  - **Svar (Stine 2026-12-01):** løst med beslutning 4: ingen utfolding ved endring. Raden står i matrisen.
+- [x] [Review][Blokkerende] **En dato flyttet tidligere med «Denne og alle senere» gir overlapp og omgår ettårsgrensen** [Boundaries & Constraints, beslutning 1]
   - Eksempel: 10. des flyttes til 2. des. Den gamle delen (3. des, sluttdato 9. des) havner inni den nye serien (2. og 9. des), så 9. des blir dobbel.
   - Når den gamle sluttdatoen beholdes, kan serien også bli lengre enn ett år fra den nye datoen.
-- [ ] [Review][Blokkerende] **En ny dato etter sluttdatoen fjerner resten av serien uten beskjed** [Boundaries & Constraints: «sluttdato (= den nye datoen om den er senere enn sluttdatoen)»]
+  - **Svar (Stine 2026-12-01):** løst med beslutning 4 og 5: «Denne og alle senere» flytter ingen datoer, og en ny dato gir bare Bare denne.
+- [x] [Review][Blokkerende] **En ny dato etter sluttdatoen fjerner resten av serien uten beskjed** [Boundaries & Constraints: «sluttdato (= den nye datoen om den er senere enn sluttdatoen)»]
   - Resultatet er én rad, og de senere forekomstene forsvinner. Hverken matrisen eller akseptkriteriene sier noe om dette.
-- [ ] [Review][Blokkerende] **Den åpne detaljen mister id-en sin etter «Denne og alle senere»** [Boundaries & Constraints; `components/oppgaver.tsx`, regelen om ukjent id fra 5.5]
+  - **Svar (Stine 2026-12-01):** løst med beslutning 5: en ny dato endrer bare den ene raden.
+- [x] [Review][Blokkerende] **Den åpne detaljen mister id-en sin etter «Denne og alle senere»** [Boundaries & Constraints; `components/oppgaver.tsx`, regelen om ukjent id fra 5.5]
   - Den redigerte raden slettes, og nye rader får nye id-er. `?hendelse=<id>` peker da på en hendelse som ikke finnes, og 5.5 lukker detaljen rett etter lagring. Fokus går tapt.
   - Specen må si om id-en beholdes, eller hvor detaljen og fokus går.
-- [ ] [Review][Blokkerende] **Akseptkriteriene dekker ikke kjernen** [Tasks & Acceptance]
+  - **Svar (Stine 2026-12-01):** løst med beslutning 4: id-ene beholdes, og detaljen står åpen (akseptkriteriet). Ved sletting lukkes detaljen som i 5.5.
+- [x] [Review][Blokkerende] **Akseptkriteriene dekker ikke kjernen** [Tasks & Acceptance]
   - Disse finnes bare i matrisen og oppgavene, ikke som Gitt/Når/Så:
     - utfolding (antall rader og datoer)
     - feil i sluttdatoen (beslutning 1 og 2)
     - «Bare denne» ved endring (raden løsnes fra serien)
     - deling av serien (tidligere rader får sluttdato dagen før, senere rader ny `seriesId`)
   - Akseptkriteriet i epics «Vitest dekker utfolding og deling av serien» er bare en oppgave.
+  - **Svar (Stine 2026-12-01):** akseptkriteriene er utvidet med Gitt/Når/Så for utfolding, feil i sluttdatoen, Bare denne, deling og Vitest.
 
 Forslag som løser de fire første funnene samlet: «Denne og alle senere» endrer ikke datoen, bare tittel, tid og 🔒 på radene i serien med dato ≥ D. Radene beholder id-ene sine, og de tidligere radene får sluttdato D − 1 som i dag. Vil hun flytte dagen, bruker hun «Bare denne» eller lager en ny serie. Dette er en endring av intensjonen og må avgjøres av Stine, eventuelt med gruppa.
 
 **Mindre forbedringer (presiseringer i specen, bør tas i samme runde):**
 
-- [ ] [Review][Forbedring] **Start først når 5.5 er `done`** [frontmatter/Code Map]
+- [x] [Review][Forbedring] **Start først når 5.5 er `done`** [frontmatter/Code Map]
   - Sprint-status sier det, men specen gjør det ikke.
   - Vis til det utsatte funnet B4/E4 fra 5.5 (`deferred-work.md`), som 5.7 lukker.
   - Les Code Map på nytt etter gjennomgangen av 5.5. `lib/store/index.ts:459-490` er allerede feil (nå ca. 500–530). Bruk gjerne funksjonsnavn i stedet for linjenumre.
-- [ ] [Review][Forbedring] **Gjenta satt tilbake til Ingen** [Code Map `hendelsesfelt.tsx`]
+  - **Svar (Stine 2026-12-01):** notis øverst i specen. Den viser til B4/E4, og Code Map bruker funksjonsnavn.
+- [x] [Review][Forbedring] **Gjenta satt tilbake til Ingen** [Code Map `hendelsesfelt.tsx`]
   - Si om «Til og med» tømmes eller beholdes.
   - Si at sluttdatoen da hverken valideres, lagres eller teller i `ufullstendig()`.
   - Si at «før dato» og «for langt» ikke sjekkes når datoen selv er ugyldig.
-- [ ] [Review][Forbedring] **Endre på en rad i en serie** [Code Map `hendelsesutkast.ts`, `oppgaveskjema.tsx`]
+  - **Svar (Stine 2026-12-01):** «Til og med» beholdes i utkastet, men valideres ikke, lagres ikke og teller ikke i `ufullstendig()`. `før-dato` og `for-langt` sjekkes bare når datoen er gyldig (oppgavene og matrisen).
+- [x] [Review][Forbedring] **Endre på en rad i en serie** [Code Map `hendelsesutkast.ts`, `oppgaveskjema.tsx`]
   - Si hva `utkastFraHendelse` setter for `gjenta` og `sluttdato`, slik at et uendret Lagre ikke gir «Forkaste endringene?» eller valgdialogen.
   - Si rekkefølgen: valider feltene først, så uendret-sjekk, så valgdialog.
-- [ ] [Review][Forbedring] **Butikken: lagring av serier** [Code Map `lib/store/index.ts`]
+  - **Svar (Stine 2026-12-01):** `utkastFraHendelse` setter `gjenta: "ingen"` og `sluttdato: ""`. Rekkefølgen er valider, endret-sjekk, valg, lagre (Code Map og oppgavene).
+- [x] [Review][Forbedring] **Butikken: lagring av serier** [Code Map `lib/store/index.ts`]
   - Alle rader valideres før `set`, og lagringen er alt-eller-ingenting.
   - `opprettHendelse` returnerer id-en til første forekomst.
   - Nye rader fra `endreFraOgMed` får `createdAt`. Si om den skal være `nå` eller originalens.
   - Svarer butikken `false` etter valget, for eksempel ved sperret skriving, lukkes dialogen og Endre står åpent.
-- [ ] [Review][Forbedring] **Ettårsgrensen fra 29. februar** [beslutning 1, `validerGjentakelse`]
+  - **Svar (Stine 2026-12-01):** alt-eller-ingenting, id-en til første forekomst, `createdAt` = `nå`. Endring lager ingen nye rader (beslutning 4). Ved `false` lukkes dialogen, og Endre står åpent (matrisen).
+- [x] [Review][Forbedring] **Ettårsgrensen fra 29. februar** [beslutning 1, `validerGjentakelse`]
   - Definer grensen, for eksempel at 29.2 gir 28.2 eller 1.3 året etter, og test den. `leggTilDager` kan ikke regne med år.
-- [ ] [Review][Forbedring] **Sluttdatoen etter «Bare denne» på siste forekomst** [Boundaries «Bare denne» ved sletting]
+  - **Svar (Stine 2026-12-01):** 29.2 gir 28.2 året etter (matrisen og Design Notes).
+- [x] [Review][Forbedring] **Sluttdatoen etter «Bare denne» på siste forekomst** [Boundaries «Bare denne» ved sletting]
   - Detaljen viser «til og med 17. des» selv om 17. des er slettet.
   - Godta det og skriv det i Design Notes, eller juster sluttdatoen på resten.
-- [ ] [Review][Forbedring] **Teksten «Gjentas» er ikke fastsatt** [Code Map `hendelsesdetalj.tsx`]
+  - **Svar (Stine 2026-12-01):** godtatt og beskrevet i Design Notes.
+- [x] [Review][Forbedring] **Teksten «Gjentas» er ikke fastsatt** [Code Map `hendelsesdetalj.tsx`]
   - Ledeteksten og datoformatet mangler i beslutning 2 og `tekster.ts`.
   - Eksempelet bruker `fristTekst`, som gir stor forbokstav og «desember», ikke «des».
-- [ ] [Review][Forbedring] **Rader som mangler i I/O-matrisen** [I/O & Edge-Case Matrix]
+  - **Svar (Stine 2026-12-01):** beslutning 6: «Hver uke til og med torsdag 17. desember», med liten forbokstav. Funksjonen `gjentakelseTekst` legges i `tekster.ts`.
+- [x] [Review][Forbedring] **Rader som mangler i I/O-matrisen** [I/O & Edge-Case Matrix]
   - «Slett senere» på første forekomst (hele serien slettes, og detaljen lukkes).
   - «Bare denne» ved endring.
   - Nattevakt (slutt før start) i en serie.
   - Valget med sperret skriving.
   - Esc i slettevalget endrer ingenting.
-- [ ] [Review][Forbedring] **`seriesId` uten `gjentakelse`, eller omvendt** [Code Map `kjerne/skjema.ts`]
+  - **Svar (Stine 2026-12-01):** alle fem radene er lagt til.
+- [x] [Review][Forbedring] **`seriesId` uten `gjentakelse`, eller omvendt** [Code Map `kjerne/skjema.ts`]
   - Skjemaet godtar begge deler.
   - Si at en rad bare regnes som del av en serie når begge er satt, og at «Gjentas» bare vises når `gjentakelse` ikke er `null`.
+  - **Svar (Stine 2026-12-01):** en rad hører til en serie bare når begge er satt (Always), og «Gjentas» vises bare da.
 
 **Spørsmål til gruppa:**
 
-- [ ] [Review][Spørsmål til gruppa] **Skal «Denne og alle senere» kunne flytte datoen?** Forslaget over forenkler storyen, men avviker fra Design Notes («samme rytme forskjøvet»). Gruppa bør si om det er greit for en Bør-story.
-- [ ] [Review][Spørsmål til gruppa] **Utdraget til KI i `epic-5-context.md:57`**
+- [x] [Review][Spørsmål til gruppa] **Skal «Denne og alle senere» kunne flytte datoen?** Forslaget over forenkler storyen, men avviker fra Design Notes («samme rytme forskjøvet»). Gruppa bør si om det er greit for en Bør-story.
+  - **Svar (Stine 2026-12-01):** Stine har avgjort det: nei (beslutning 4 og 5). Gruppa får beskjed.
+- [x] [Review][Spørsmål til gruppa] **Utdraget til KI i `epic-5-context.md:57`**
   - Konteksten sier at 5.7 må utvide `kjerne/utdrag.ts`, mens specen forbyr det.
   - Specen har rett, fordi radene er foldet ut ved lagring, men konteksten må rettes eller lages på nytt så den ikke villeder.
-- [ ] [Review][Spørsmål til gruppa] **Kalender (5.6, Lena)**
+  - **Svar (Stine 2026-12-01):** konteksten er rettet. 5.7 trenger ingen endring i `utdrag.ts`, bare en test.
+- [x] [Review][Spørsmål til gruppa] **Kalender (5.6, Lena)**
   - Hendelsesdetaljen åpnes også i Kalender (beslutning 1B i 5.6), mens specen kobler valget ved Slett bare gjennom `oppgaver.tsx`.
   - Avtal med Lena hvor valget kobles inn, avhengig av hvilken story som blir ferdig først, og om Kalender skal ha en e2e-test for serier.
+  - **Svar (Stine 2026-12-01):** detaljen eier valgdialogen, så Kalender må bare koble `vedSlett(id, omfang)`. Den storyen som blir ferdig sist, kobler den og lager e2e-testen. Stine gir Lena beskjed.
 
 ## Spec Change Log
+
+- **2026-12-01 (Stine, etter spec-gjennomgangen til Sabrina):**
+  - *Funnet:* fire blokkerende funn om «Denne og alle senere» ved endring: slettede forekomster kom tilbake, en flyttet dato ga overlapp og omgikk ettårsgrensen, en ny dato etter sluttdatoen fjernet resten av serien, og detaljen mistet id-en sin. I tillegg dekket ikke akseptkriteriene kjernen.
+  - *Endret:* den frosne delen har fått beslutning 4–6. «Denne og alle senere» endrer bare tittel, tid og 🔒, flytter ingen datoer og beholder id-ene. En ny dato gir bare Bare denne. Matrisen, akseptkriteriene, Code Map og Design Notes er skrevet om etter dette.
+  - *Unngår:* at utfoldingen ved endring henter tilbake slettede forekomster, lager dobbelte rader eller lukker detaljen.
+  - *KEEP:* at serien foldes ut ved lagring (AD-4), beslutning 1–3 og at Gjenta bare vises i Ny.
 
 ## Review Triage Log
 
 ## Design Notes
 
-Gjenta vises bare i Ny, fordi en regelendring i Endre gjør «Bare denne» meningsløst og krever egne regler for hvilke datoer som skal legges til eller fjernes. Vil studenten forlenge en serie, lager hun en ny fra neste dato. Slik holdes en Bør-story liten.
-
-`endreFraOgMed` folder ut fra den *nye* datoen. Flyttes 10. des til 11. des med «Denne og alle senere», blir serien 11., 18. … til sluttdatoen, altså samme rytme forskjøvet.
+- **Gjenta vises bare i Ny.** En regelendring i Endre ville gjort «Bare denne» meningsløst, og den ville krevd regler for hvilke datoer som skal legges til eller fjernes. Vil studenten forlenge en serie, lager hun en ny fra neste dato. Slik holdes en Bør-story liten.
+- **Ingen utfolding ved endring (beslutning 4).** «Denne og alle senere» endrer feltene på de radene som allerede finnes. Rader som er slettet med «Bare denne», forblir slettet, og det blir ingen overlapp. Vil studenten flytte én vakt, bruker hun Bare denne. Vil hun flytte hele rytmen, sletter hun resten og lager en ny serie.
+- **Sluttdatoen etter «Bare denne»-sletting av siste forekomst** blir ikke justert. «Gjentas» kan da vise «til og med 24. desember» selv om 24. er slettet. Det er godtatt, fordi regelen fortsatt er sann og en justering ville krevd en egen regel.
+- **Ettårsgrensen** legges til som år + 1 med samme måned og dag. Finnes ikke dagen (29.2), brukes siste dag i måneden. `leggTilDager` regner ikke med år, så grensen lages med `new Date(år + 1, måned − 1, 1)` og siste gyldige dag.
+- **Kalender (5.6):** detaljen eier valgdialogen, så det er bare `vedSlett(id, omfang)` som må kobles i Kalender. Den storyen som blir ferdig sist av 5.6 og 5.7, kobler den og legger til en e2e-test for en serie i Kalender.
 
 ## Verification
 

@@ -54,6 +54,6 @@ Studenten legger inn jobbvakter, kamper og andre faste avtaler som hendelser, se
 - 5.3 → 5.2 og 3.5 (🔒-bryter og påminnelser). 5.4 → 5.3. 5.5 → 5.4. 5.6 → 5.4 og 2.5 (filter, ferdig). 5.7 (Bør) → 5.5. Stine eier 5.3, 5.4, 5.5 og 5.7; Lena eier 5.6.
 - 5.3 trimmer tittelen før lagring, legger «Slutt må være etter start» i `kjerne/tekster.ts` og slår på bryteren «Send hendelsestitler til KI» i Personvern og data (tekstene til bryteren og påminnelsene finnes allerede).
 - 5.6 slår på Kalender-fanen i rammen fra 1.4. Øktkort og hule ringer i Kalender fylles inn av Epic 6 (6.1 venter på 5.6).
-- 5.7 må også utvide gjentakende hendelser i utdraget til KI (`kjerne/utdrag.ts`), ellers regnes bare den lagrede raden som opptatt og KI kan foreslå økter oppå senere forekomster.
+- 5.7 folder ut serier ved lagring (AD-4), så utdraget til KI (`kjerne/utdrag.ts`) ser alle forekomstene uten endring. 5.7 skal bare ha en test som viser at alle forekomstene i perioden regnes som opptatt.
 - 5.1: mock-svarene for økter er foreløpige og må justeres om KI-kontrakten krever det. Gruppa har ennå ikke gått gjennom de forventede svarene i planleggingscasene sammen.
 - Epic 6 bruker hendelsene til øktforslag, kollisjonssjekk og merket «⚠ Kolliderer med <tittel>». Hendelsene står fortsatt øverst i «I dag», over økter og oppgaver.
