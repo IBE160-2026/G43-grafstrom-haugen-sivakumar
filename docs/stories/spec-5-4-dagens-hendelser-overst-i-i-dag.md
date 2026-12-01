@@ -2,7 +2,7 @@
 title: 'Story 5.4: Dagens hendelser øverst i «I dag»'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'done'
 baseline_commit: '7fa99748883de6a16226dceae490729c82db8f62'
 route: 'dispatch'
 story_key: '5-4-dagens-hendelser-øverst-i-i-dag'
@@ -104,6 +104,12 @@ Funn 1–2 sendes tilbake til Stine og må rettes før 5.4 kan godkjennes. 5.5 o
   - Den sa «1 funn rettet, 13 avvist», men Review Triage Log har 12 avviste (E1–E3, B1–B4, B6–B10).
   - Den sa også «venter på 5.3», men 5.3 er `done`.
   - Kommentaren er oppdatert i denne gjennomgangen. Stine skriver hva som er rettet når hun leverer 5.4 til ny review. **Gjort 2026-12-01.**
+
+**Gjennomgang 2 (2026-12-01, Sabrina): godkjent.**
+- Funn 1 er rettet i `1313acf`. Tre mutasjoner i `components/oppgaveliste.tsx` ga alle rød test: alle hendelser i grenen uten aktive oppgaver, omvendt rekkefølge i den flate lista, og alle hendelser i den flate lista.
+- Funn 2 er rettet. Kommentaren i sprint-status er oppdatert.
+- `npm test` 1058/1058, og lint og typesjekk uten feil. E2e for `dagens-hendelser`, `oppgaveliste`, `hendelsesdetalj`, `filter`, `sok` og `okter` ga 178 grønne og 7 hoppet over (mobil og PC).
+- Ingen nye funn. 5.5 og 5.6 kan nå godkjennes når gjennomgangen deres er ferdig.
 
 **Avvist (kort):**
 - **Status i specen:** på disken står det `in-review`, som er riktig.
