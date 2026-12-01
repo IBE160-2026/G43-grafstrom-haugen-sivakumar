@@ -130,3 +130,5 @@
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — fra Lena (del 1): økttitlene på PC kuttes før oppgavenavnet («09:00 Økt 1/…») (deferred-work.md) (løst 2026-12-01: f611272)
 - [x] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — si fra til Lena at 6.8 er godkjent (løst 2026-12-01)
 - [ ] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — idé: vise kollisjonsmerket også i Kalender-rutenettet (ikke en del av 6.8)
+- [ ] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — gruppa går gjennom de 14 tiltakene og eierne fra retrospektivene (sprint-status.yaml action_items), blant annet FR-43 etter 6.5
+- [ ] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — Abhiras tiltak: ESLint for AD-1/AD-3, merke 2.3-punktet løst, testpunktet fra 2.2, .gitattributes
