@@ -1,0 +1,138 @@
+---
+title: 'Story 6.5: KI foreslår økter'
+type: 'feature'
+created: '2026-12-01'
+status: 'ready-for-dev'
+route: 'dispatch'
+story_key: '6-5-ki-foreslår-økter'
+review_loop_iteration: 0
+context:
+  - '{project-root}/docs/stories/epic-6-context.md'
+---
+
+<frozen-after-approval reason="human-owned intent — do not modify unless human renegotiates">
+
+## Intent
+
+**Problem:** KI-veien fra Epic 4 kan bare foreslå etikett, prioritet og sammendrag. `ønsker.økter` er alltid `false`, serveren sjekker øktene bare for form, og `mottaKiSvar` kaster `svar.økter` (FR-8, FR-13, FR-14, FR-62).
+
+**Approach:** Utløsertabellen i `kjerne/ki-trigger.ts` setter `ønsker.økter` etter reglene i epics.md, i det samme `forslag`-kallet (AD-13). Serveren forkaster økter som bryter FR-49 én og én med `kontrollerØktforslag` fra 6.4. `mottaKiSvar` lagrer de godkjente i `oppgave.forslag.økter`, men forkaster dem hvis fristen er endret siden kallet startet. Ingen UI: forslagene vises og godtas i 6.6.
+
+## Boundaries & Constraints
+
+**Always:**
+- **Når økter ønskes** (bare når `kanSendes` og `kanSpørreOmØkter(frist, nå)` er sanne):
+  - første lagring med frist
+  - frist lagt til på en oppgave uten frist og uten godtatte økter
+  - ny tekst eller ny frist når oppgaven har frist og verken godtatte økter eller ubesvarte øktforslag
+
+  Ellers er `økter: false`. Felt følger tabellen fra 4.5 som før.
+- **Endret eller fjernet frist** forkaster ubesvarte øktforslag ved lagring, uten melding, og nye hentes ikke. Det gjelder også når teksten endres i samme lagring.
+- **Godtatte økter:** en oppgave som har dem, får aldri øktforslag.
+- **Ett kall:** én lagring gir høyst ett `forslag`-kall. Ingen nye kall, ruter, samlinger eller skjemaversjon.
+- **Kontroll på serveren:** etter `kontrollerModellsvar` kjøres `kontrollerØktforslag` med konteksten fra utdraget:
+  - `hendelser`, også nattevakter fra i går med `dato` før `periode.fra`
+  - `opptatt` som godtatte økter
+  - `oppgave.frist`
+
+  Bare de 5 første gyldige beholdes. Blir svaret tomt, gjelder regelen fra 4.2 (`reserve: tomt`).
+- **Mottak:** `mottaKiSvar` gir hver økt fra `svar.økter` en ny id fra butikken (`nyId`) og lagrer dem i `forslag.økter`. Har fristen på oppgaven endret seg siden `kall.utdrag.oppgave.frist`, forkastes øktene, men feltene brukes som før.
+- **Reserveløsningen** gir aldri økter (FR-17, `RESERVETABELL`).
+- Reglene ligger i `kjerne/` som rene funksjoner. «Nå» og id-er sendes inn.
+
+**Never:**
+- Ingen visning eller godtak av øktforslag. KI-boksen, ✦-prikken og *Godta alle* hører til 6.6. `kiBoks` og `visPrikk` teller fortsatt bare feltforslag.
+- Ingen `nyTid` (6.9) og ingen merker (6.8).
+- Ingen endring i `kjerne/reserve.ts` eller i formen på `utdrag`. Ingen betalte kall.
+
+## I/O & Edge-Case Matrix
+
+| Scenario | Input / State | Expected Output / Behavior | Error Handling |
+|----------|--------------|---------------------------|----------------|
+| Ny med frist | ny oppgave, frist om 3 dager | `ønsker: { felt: alle, økter: true }` | N/A |
+| Ny uten frist | ny oppgave, frist `null` | `økter: false` | N/A |
+| Frist lagt til | frist `null` → dato, ingen godtatte økter | `{ felt: [], økter: true }` | N/A |
+| Frist lagt til, godtatte økter | som over, men 1 godtatt økt | ingen kall | N/A |
+| Ny tekst, har frist | ingen økter eller forslag | felt og `økter: true` | N/A |
+| Ny tekst, ubesvarte øktforslag | 2 øktforslag | felt, `økter: false`, forslagene står | N/A |
+| Ny frist, ubesvarte øktforslag | 2 øktforslag, frist endret (også med ny tekst) | øktforslagene fjernes; `økter: false` | N/A |
+| Frist fjernet | øktforslag finnes | øktforslagene fjernes, ingen økter ønskes | N/A |
+| Frist passert | frist i går, ny tekst | `økter: false` (4.5) | N/A |
+| Svar med økter | `okter-gyldig` mot planleggingscase 1 | alle 3 økter i `forslag.økter` med nye id-er | N/A |
+| FR-49-brudd | `okter-bryter-fr49` mot case 2 | bare onsdagsøkta forkastet (`etter-nattevakt`) | forkastes stille |
+| Frist endret under kallet | svar kommer etter ny frist | øktene forkastes, feltene brukes | N/A |
+| Reserve | `tidsavbrudd` på kall med økter | ingen økter, felt etter `RESERVETABELL` | N/A |
+| Overlappende forslag | to forslag 14:00–16:00 og 15:00–17:00 samme dag | det andre forkastes (`overlapp-økt`) | forkastes stille |
+| Passert forslag | øktforslag i går, `vedlikehold(nå)` | forslaget fjernes, `forslag` blir `null` hvis tomt | N/A |
+
+**Akseptkriteriet med testsettet (epics.md, 3. kriterium):** Kriteriet krever «skriptet fra 4.8 og en ekte nøkkel». Det kan ikke kjøres, fordi 4.8 ikke lager noe skript (beslutning 1A) og faglærer har sagt nei til betalte kall (2026-11-30). Det erstattes av Vitest:
+- begge mock-svarene kjøres mot sin planleggingscase gjennom serverkontrollen
+- alle fem casene kjøres gjennom kontrollen med eksempeløktene fra README
+
+At KI-forslagene ikke er målt, dokumenteres som begrensning. Dette følger beslutningen som allerede er tatt.
+
+**Beslutninger (Sabrina 2026-12-01):**
+1. **Fristendring under kallet → A:** `mottaKiSvar` sammenligner `oppgave.frist` med `kall.utdrag.oppgave.frist`. Er de ulike, forkastes øktene, men feltene brukes. Ingen ny skjemaversjon.
+2. **«Nå» i serverkontrollen → A:** `utdrag.nå`, ikke serverklokka. Samme «nå» som i kjernen, og `page.clock` virker i e2e.
+3. **Overlapp mellom forslagene → A:** forslag som beholdes, regnes som opptatt for de neste i samme svar, så overlapp gir `overlapp-økt`. Lukker punktet fra 4.2.
+4. **Passerte øktforslag → A:** en ren kjernefunksjon fjerner øktforslag som har startet, og `vedlikehold(nå)` kaller den ved oppstart og hver time.
+5. **Lengde:** specen beholdes samlet (ca. 3 400 tokens), fordi utløsere, kontroll og mottak hører til samme kall.
+
+</frozen-after-approval>
+
+## Code Map
+
+- `kjerne/ki-trigger.ts` -- `TABELL` (alle `økter: false`, :29), `endringer`, `ønskerVedLagring` (:60–72), `kanSpørreOmØkter` (:40), `mottaKiSvar(dokument, oppgaveId, id, kall, svar)` og `nyeFeltforslag` (4.7). Regelen for økter avhenger av tilstand, ikke bare av endringstype. Tabellen for felt beholdes.
+- `kjerne/okter.ts` -- `kontrollerØktforslag(forslag, { hendelser, godtatteØkter, frist, nå })` (:130) og `sjekkØktforslag` (:79). `MAKS_ØKTER`. Sjekker ikke overlapp mellom forslagene. Det legges til etter beslutning 3: beholdte forslag regnes som opptatt.
+- `kjerne/ki-kontroll.ts` -- `kontrollerModellsvar` (:48). Sjekker øktene bare for form, gir `reserve: tomt` når ingenting gjenstår, og `passerForespørsel`. Her kobles FR-49-kontrollen inn.
+- `kjerne/ki-kontrakt.ts` -- `utdragSkjema` med `oppgave.frist`, `nå` (`YYYY-MM-DDTHH:mm`), `periode`, `hendelser` og `opptatt`. `kiSvarSkjema.økter` er uten id. Ikke endre.
+- `kjerne/utdrag.ts` -- `lagUtdrag` tar med hendelser (også nattevakt fra i går) og godtatte økter når `kall.økter` er sann. Ikke endre.
+- `kjerne/skjema.ts` -- `forslag.økter: ØktForslag[]` (`{ id, dato, start, slutt }`), `ventendeKall { id, type }`. Ikke endre.
+- `lib/store/index.ts` -- `sendKall` (:335) kaller `mottaKiSvar(..., forespørsel, svar)`. `opprettOppgave` (:482) og `endreOppgave` (:592) bruker `ønskerVedLagring` og `crypto.randomUUID()`. `vedlikehold` (:685) kaller bare `ryddArkiv`. Øktforslagene fjernes ved fristendring i `endreOppgave`.
+- `app/api/ki/route.ts` -- `kontrollerModellsvar(forespørsel.data, resultat.svar)` (:76). Ingen endring hvis kontrollen ligger i `ki-kontroll.ts`.
+- `server/mock.ts` -- `MOCKVALG` mangler `okter-gyldig` og `okter-bryter-fr49`. Legg dem til for rutetesten.
+- `tests/ki-testsett/planleggingscaser.json`, `mock/okter-*.json`, `README.md` -- testdata. Mock-svarene hører til case 1 og 2.
+- `tests/kjerne/ki-trigger.test.ts`, `ki-kontroll.test.ts`, `okter.test.ts`, `tests/lib/butikk.test.ts`, `tests/server/ki-rute.test.ts` -- utvides.
+
+## Tasks & Acceptance
+
+**Execution:**
+- [ ] `kjerne/ki-trigger.ts` -- regelen for økter etter tilstand. Funksjon som fjerner ubesvarte øktforslag ved fristendring, og en som fjerner passerte øktforslag. `mottaKiSvar` med `nyId` og fristsjekk (beslutning 1).
+- [ ] `kjerne/ki-kontroll.ts` + `kjerne/okter.ts` -- FR-49-kontrollen mot utdraget, med `utdrag.nå` (beslutning 2). Overlapp mellom forslagene gir `overlapp-økt` (beslutning 3).
+- [ ] `lib/store/index.ts` -- send `crypto.randomUUID` som `nyId`. Fjern øktforslag ved fristendring i `endreOppgave`. `vedlikehold` kaller funksjonen for passerte øktforslag (beslutning 4).
+- [ ] `server/mock.ts` -- `okter-gyldig` og `okter-bryter-fr49` i `MOCKVALG`.
+- [ ] `tests/kjerne/ki-trigger.test.ts` -- hver rad i matrisen som gjelder utløsere, også tekst og frist endret i samme lagring, og passert frist (utsatt fra 4.5).
+- [ ] `tests/kjerne/ki-kontroll.test.ts` -- planleggingscasene og mock-svarene gjennom kontrollen, overlapp mellom forslagene og nattevakt fra i går.
+- [ ] `tests/lib/butikk.test.ts`, `tests/server/ki-rute.test.ts` -- mottak med id-er, frist endret under kallet, reserve uten økter, `vedlikehold` fjerner passerte øktforslag, og ruta med de to nye mockvalgene.
+- [ ] `docs/stories/deferred-work.md` -- marker punktene fra 4.1, 4.2, 4.3, 4.5 (to), 4.8 og 5.3 som løst eller avklart.
+
+**Acceptance Criteria:**
+- Given en oppgave lagres, when utløserreglene gjelder, then har forespørselen `ønsker.økter` etter matrisen, og én lagring gir høyst ett kall.
+- Given et modellsvar med økter, when serveren kontrollerer det, then er hver økt som bryter FR-49, forkastet for seg, og høyst 5 er igjen.
+- Given et svar med økter, when fristen er endret siden kallet startet, then lagres ingen øktforslag, men feltforslagene brukes.
+- Given et svar av typen `reserve`, when det tas imot, then får oppgaven ingen øktforslag.
+- Given `npm test`, `npm run lint`, `npm run typecheck` og `npx playwright test`, when de kjøres, then går de uten feil.
+
+## Implementation Notes
+
+## Spec Change Log
+
+## Review Triage Log
+
+## Design Notes
+
+**Hvorfor ingen UI:** Før 6.6 ligger øktforslagene bare i dokumentet. Eksport viser dem, men ingen liste gjør det. Dermed er 6.5 ren datalogikk med Vitest, og 6.6 kan bygge raden «✦ Foreslåtte økter» på data som allerede er kontrollert.
+
+**Utsatte punkter som avklares:**
+- 4.1: nattevakt fra i går. Hendelsen er med i kontrollens kontekst.
+- 4.3: periode mangler. `kanSpørreOmØkter` hindrer kallet, og FR-49 avviser datoer etter fristen.
+- 4.2: overlapp mellom forslagene (beslutning 3).
+- 4.5: `mottaKiSvar` og `kanSpørreOmØkter`.
+- 4.8: akseptkriteriet (se Intent).
+- 5.3: FR-49 i konteksten, som står i `epic-6-context.md`.
+
+## Verification
+
+**Commands:**
+- `npm run typecheck && npm run lint && npm test` -- alt grønt
+- `npx playwright test tests/e2e/ki-trigger.spec.ts tests/e2e/ki-forslag.spec.ts tests/e2e/reserve.spec.ts` -- grønt (ingen ny UI, men samme kall)
