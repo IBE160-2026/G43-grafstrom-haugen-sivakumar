@@ -112,11 +112,12 @@
 - [ ] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — gruppa avgjør regelen for prioritet og oppgave 6 og 7 i README for KI-testsettet; ved endring: testsett.json, ny reservemåling, README og reserve.test.ts
 - [x] 2026-11-30 [story-4-8-maling](956-2026-11-30-14-04-03-story-4-8-maling.md) — Lena går gjennom 4.8 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [forberedelse-4-7](958-2026-11-30-11-28-01-forberedelse-4-7.md) — Lena går gjennom 4.7 (løst 2026-11-30: godkjent av Lena)
-- [ ] 2026-11-30 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena godkjenner forslagene i testmanuset (én person per testbruker, PC, ingen API-nøkkel under testen, fast frist, spørsmål 3) og avtaler commit før 10.12
+- [x] 2026-11-30 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena godkjenner forslagene i testmanuset (én person per testbruker, PC, ingen API-nøkkel under testen, fast frist, spørsmål 3) og avtaler commit før 10.12 (løst 2026-12-01: Lena godtok forslagene i 58af549; bare commit gjenstår)
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom 6.1 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — si fra til Lena at Kalender i 5.6 skal vise øktene (hul ring på mobil, klokkeslett på PC) (løst 2026-11-30: spec 5.6 tar det ikke med; bygges etter 5.6, se punktet under)
 - [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg Kalender-visningen av økter (hul ring på mobil, klokkeslett på PC) etter 5.6 som egen liten story (ikke med i spec 6.2, fordi 5.6 ikke var ferdig)
 - [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — implementer 6.2 når 6.1 er done (løst 2026-11-30: 2447fbb)
 - [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done (løst 2026-11-30: 44c41ed)
-- [ ] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2
-- [ ] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — Lena går gjennom 6.3
+- [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2 (løst 2026-11-30: godkjent av Lena)
+- [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — Lena går gjennom 6.3 (løst 2026-11-30: godkjent av Lena)
+- [ ] 2026-12-01 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avtaler hvilken commit som testes i 4.9, før 10.12; kommenter ut `ANTHROPIC_API_KEY` i egen `.env.local` før testene
