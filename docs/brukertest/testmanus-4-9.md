@@ -41,7 +41,7 @@ Oppgaven i del 2 kan altså alltid løses, fordi det alltid finnes et prioritets
 - Ta tiden med stoppeklokke på telefonen. Start den når oppgaven er ferdig lest opp.
 - Skriv korte stikkord under testen, og fyll ut skjemaet **rett etterpå**. Det viktigste er hvor testbrukeren ble stående fast.
 - Vil noen ha en notatskriver, kan en annen fra gruppa være med over Teams.
-- Skjemaet legges i `docs/brukertest/resultater/` som én fil per testbruker (`T1.md`–`T5.md`), og Lena teller opp.
+- Skjemaet legges i `docs/brukertest/resultater/` som én fil per testbruker (`T1.md`–`T5.md`), og Lena teller opp. Filene finnes ferdig utfylt med feltene fra skjemaet under, pluss *Testleder* og *Commit som ble testet* (Abhira 2026-12-01).
 - Forbehold i rapporten: testbrukerne kjenner testlederen, og det kan påvirke hvor lett de ber om hjelp.
 
 **Personvern i testen**
