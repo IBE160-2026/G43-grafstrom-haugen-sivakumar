@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-01-2026 17:05
+last_updated: 12-01-2026 17:31
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -98,6 +98,6 @@ development_status:
   6-5-ki-foreslår-økter: done  # godkjent av Stine 2026-12-01 (bmad-code-review, 2 små rettinger gjort: økter etter periode.til forkastes i serverkontrollen, testtilfelle med ny frist og ny tekst i butikken; 2 utsatt til 6.9/6.6, 12 avvist; 1146/1146, e2e grønn), se Review Findings i specen; implementert 2026-12-01 (kjerne/ki-trigger.ts, ki-kontroll.ts, okter.ts, tid.ts, lib/store/index.ts, server/mock.ts) etter beslutning 1A–4A i specen; gjennomgått i bmad-build (2 funn rettet, 5 utsatt til 6.6/6.9, 8 avvist); Vitest 1058/1058, full e2e 747 grønne + 2 mobil-tidsavbrudd under last, grønne ved omkjøring; venter på gjennomgang fra Stine
   6-6-godta-øktforslag: backlog  # Sabrina tar 6.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.5 og 6.1
   6-7-brukertest-av-planlegging: backlog  # Stine har ansvaret for 6.7, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
-  6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: review  # implementert 2026-12-01 (kjerne/okt-merker.ts, components/oktmerke.tsx, oktkort.tsx, oppgavedetalj.tsx, detaljpanel.tsx, nymodus.ts) etter beslutning 1A og 2A i specen; gjennomgått i bmad-build: runde 1 ga bad_spec (endreOkt ble stående i adressen og i key), specen rettet og koden laget på nytt; runde 2: 5 testhull rettet, 10 funn avvist, ingenting utsatt; Vitest 1134/1134, full e2e 818 grønne; Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
+  6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: done  # godkjent av Abhira 2026-12-01 (bmad-walkthrough: flyten for Endre tid med engangsbestilling og rydding av endreOkt lest grundig uten funn; Tilbake etter Endre tid er ikke dekket av e2e og ble anbefalt sjekket manuelt; merkene vises på øktkortene i lister og dagslista i Kalender, ikke i rutenettet); implementert 2026-12-01 (kjerne/okt-merker.ts, components/oktmerke.tsx, oktkort.tsx, oppgavedetalj.tsx, detaljpanel.tsx, nymodus.ts) etter beslutning 1A og 2A i specen; gjennomgått i bmad-build: runde 1 ga bad_spec (endreOkt ble stående i adressen og i key), specen rettet og koden laget på nytt; runde 2: 5 testhull rettet, 10 funn avvist, ingenting utsatt; Vitest 1134/1134, full e2e 818 grønne; Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   6-9-bør-foreslå-ny-tid: backlog  # Sabrina tar 6.9 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.8
   epic-6-retrospective: optional
