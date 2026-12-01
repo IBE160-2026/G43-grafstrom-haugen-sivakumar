@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 import { nyttDokument, type Dokument } from "@/kjerne/skjema";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 
@@ -48,3 +48,40 @@ export const test = base.extend<{ medSamtykke: boolean }>({
     await bruk(context);
   },
 });
+
+type Logg = { __navigasjoner: string[] };
+
+/**
+ * Logger navigasjonene appen gjør: `history.back()`, `pushState` og
+ * `replaceState` som endrer adressen. Next lagrer også egen tilstand med
+ * `replaceState` på samme adresse; de kallene telles ikke.
+ */
+export async function loggNavigasjoner(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as Logg;
+    w.__navigasjoner = [];
+    const h = window.history;
+    const [replace, push, back] = [h.replaceState.bind(h), h.pushState.bind(h), h.back.bind(h)];
+    const her = () => location.pathname + location.search;
+    const til = (url: string | URL | null | undefined) => {
+      if (url == null) return her();
+      const u = new URL(String(url), location.href);
+      return u.pathname + u.search;
+    };
+    h.replaceState = (data, tittel, url) => {
+      if (til(url) !== her()) w.__navigasjoner.push(`replace ${her()} -> ${til(url)}`);
+      return replace(data, tittel, url);
+    };
+    h.pushState = (data, tittel, url) => {
+      w.__navigasjoner.push(`push ${her()} -> ${til(url)}`);
+      return push(data, tittel, url);
+    };
+    h.back = () => {
+      w.__navigasjoner.push("back");
+      return back();
+    };
+  });
+}
+
+export const navigasjoner = (page: Page) => page.evaluate(() => (window as unknown as Logg).__navigasjoner);
+export const tømNavigasjoner = (page: Page) => page.evaluate(() => ((window as unknown as Logg).__navigasjoner = []));

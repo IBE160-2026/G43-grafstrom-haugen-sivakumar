@@ -2,7 +2,7 @@
 title: 'Story 5.5: Endre og slette en hendelse'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '5ae62fd8980859ac97aebd82472a4b408c4971b4'
 route: 'dispatch'
 story_key: '5-5-endre-og-slette-en-hendelse'
@@ -96,19 +96,23 @@ Kodegjennomgang 2026-12-01 av Sabrina (`bmad-code-review` med Blind Hunter, Edge
 
 Funn 1–3 sendes tilbake til Stine og må rettes før 5.5 kan godkjennes. Funn 1 er det viktigste.
 
-- [ ] [Review][Patch] **Testene sjekker ikke at detaljen lukkes med `back` og ikke med `replace`** [tests/e2e/hendelsesdetalj.spec.ts; components/oppgaver.tsx:83]
+- [x] [Review][Patch] **Testene sjekker ikke at detaljen lukkes med `back` og ikke med `replace`** [tests/e2e/hendelsesdetalj.spec.ts; components/oppgaver.tsx:83]
   - `lukkDetalj` skal bruke `router.back()` når detaljen er åpnet fra lista. En `router.replace("/")` legger en ekstra `/` i historikken, så nettleserens tilbakeknapp stopper på lista igjen.
   - Tre tester sjekker bare at adressen blir `/` (og at `goBack` eller `goForward` ikke åpner detaljen igjen). Det klarer de ikke å skille fra `replace`:
     - **Tilbake/Esc etter åpning fra en rad** (den første testen): tas `settÅpnetFraListe(true)` bort fra `onClick` i `Hendelsesrad`, består alle testene.
     - **«PC: fra oppgavedetaljen til en hendelse og Esc gir lista, ikke oppgaven»:** settes nullstillingen tilbake til `if (detaljId === null) settÅpnetFraListe(false)` (`components/oppgaver.tsx:150`), gir Esc `replace` uten at testen feiler. Det er nettopp tilfellet 5.5 rettet.
     - **«Slett → Slett»:** tas `slettet.current = id` bort fra `slettHendelseFraDetalj`, gir sletting både `back` og `replace`, og testen består.
   - Rett slik: bruk `loggNavigasjoner`/`tømNavigasjoner` og `history.length` som i `tests/e2e/sletting.spec.ts:179-187`, og krev `navigasjoner` lik `["back"]` og uendret `history.length` i alle tre testene. Sjekk gjerne med de tre mutasjonene over at testene blir røde. Bare testene endres.
-- [ ] [Review][Patch] **Testen «uendret» sjekker ikke fokus etter Lagre** [tests/e2e/hendelsesdetalj.spec.ts]
+  - **Rettet av Stine 2026-12-01:** `loggNavigasjoner`, `navigasjoner` og `tømNavigasjoner` er flyttet fra `sletting.spec.ts` til `tests/e2e/fikstur.ts`, og begge filene bruker dem. De tre testene krever `["back"]` og uendret `history.length`, og sjekker loggen på nytt når siden har satt seg.
+    - Mutasjonen uten `settÅpnetFraListe(true)` i `Hendelsesrad` gir 4 røde tester (testen med tilbakepil og «Slett → Slett», på PC og mobil).
+    - Mutasjonen med nullstilling bare ved `detaljId === null` (`components/detaljpanel.tsx`) gir rød PC-test.
+    - Mutasjonen uten `slettet.current = id` gir ingen rød test. Loggen viser bare `["back"]`, lengden er uendret og adressen er `/`, så `replace` fra `ukjent` skjer ikke med Next-ruteren i dag. Vakten er derfor forebyggende, og sluttsjekken fanger en sen `replace` om den noen gang kommer.
+- [x] [Review][Patch] **Testen «uendret» sjekker ikke fokus etter Lagre** [tests/e2e/hendelsesdetalj.spec.ts]
   - Matrisen sier «Endre, så Lagre uten endring → ingen skriving, tilbake til detaljen». Testen sjekker tittelen og at lageret er uendret, men ikke at fokus står på `h1` i detaljen. Fokus etter Lagre sjekkes bare i testen der noe er endret.
-  - Rett slik: legg til at overskriften i detaljen har fokus etter Lagre.
-- [ ] [Review][Dokumentasjon] **Kommentaren for 5.5 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
+  - Rett slik: legg til at overskriften i detaljen har fokus etter Lagre. **Rettet av Stine 2026-12-01.**
+- [x] [Review][Dokumentasjon] **Kommentaren for 5.5 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
   - Den sier «11 avvist», men Review Triage Log har 10 avviste (V2/B6, B1, B3, B5, B7/E3, B8, B9, B10, B11/E2, B12).
-  - «venter på 5.4» oppdateres når 5.4 er godkjent. Stine skriver hva som er rettet når hun leverer 5.5 til ny gjennomgang.
+  - «venter på 5.4» oppdateres når 5.4 er godkjent. Stine skriver hva som er rettet når hun leverer 5.5 til ny gjennomgang. **Gjort 2026-12-01.**
 
 **Avvist (kort):**
 - **Ulagrede endringer forsvinner ved klikk på en annen rad eller Enter i skrivefeltet (PC):** samme oppførsel med vilje som for oppgaver, testet i `oppgavedetalj.spec.ts:459` («forkaster uten spørsmål»).

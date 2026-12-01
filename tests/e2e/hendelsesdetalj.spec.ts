@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { besvart, expect, test, type Page } from "./fikstur";
+import { besvart, expect, loggNavigasjoner, navigasjoner, test, tømNavigasjoner, type Page } from "./fikstur";
 import { nyttDokument, type Dokument, type Hendelse, type Oppgave } from "@/kjerne/skjema";
 
 test.use({ timezoneId: "Europe/Oslo" });
@@ -91,6 +91,7 @@ async function åpne(page: Page, tittel: string) {
 test("trykk på raden åpner detaljen med tittel, dato, tid, Endre og Slett; tilbakepil gir lista med fokus på raden", async ({
   page,
 }) => {
+  await loggNavigasjoner(page);
   await start(page);
   await åpne(page, "Forelesning");
   await expect(page).toHaveURL(/\/\?hendelse=h1$/);
@@ -112,11 +113,19 @@ test("trykk på raden åpner detaljen med tittel, dato, tid, Endre og Slett; til
     expect(panel!.x).toBeGreaterThan(liste!.x + liste!.width);
   }
 
+  const lengde = await page.evaluate(() => history.length);
+  await tømNavigasjoner(page);
   await tilbake(page).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(detalj(page)).toHaveCount(0);
   await expect(radlenke(page, "Forelesning")).toBeFocused();
   await expect(page).toHaveTitle("Oppgaver – dueNext");
+  // Raden åpnet detaljen: lukkingen er én `back()`, uten `replace` i tillegg.
+  await expect.poll(() => navigasjoner(page)).toEqual(["back"]);
+  expect(await page.evaluate(() => history.length)).toBe(lengde);
+
+  // Sjekket på nytt når siden har satt seg, så en sen `replace` også blir fanget.
+  expect(await navigasjoner(page)).toEqual(["back"]);
 
   // Lukking gikk tilbake i historikken: tilbake åpner ikke detaljen igjen.
   await page.goBack();
@@ -186,6 +195,7 @@ test("uendret: Lagre gir detaljen uten skriving, og Esc lukker Endre uten spørs
   await endreKnapp(page).click();
   await lagreKnapp(page).click();
   await expect(detaljtittel(page)).toHaveText("Forelesning");
+  await expect(detaljtittel(page)).toBeFocused();
   expect(await page.evaluate((n) => localStorage.getItem(n), NØKKEL)).toBe(før);
 
   await endreKnapp(page).click();
@@ -217,22 +227,31 @@ test("endret: Esc og tilbakepil spør «Forkaste endringene?», Forkast gir deta
 });
 
 test("Slett → Slett: hendelsen er borte, detaljen lukket og tilbake på lista", async ({ page }) => {
+  await loggNavigasjoner(page);
   await start(page);
   await åpne(page, "Forelesning");
   await slettKnapp(page).click();
   await expect(slettDialog(page)).toBeVisible();
   await expect(slettDialog(page)).toContainText("Hendelsen kan ikke gjenopprettes.");
   await expect(slettDialog(page).getByRole("button", { name: "Avbryt" })).toBeFocused();
+  const lengde = await page.evaluate(() => history.length);
+  await tømNavigasjoner(page);
   await slettDialog(page).getByRole("button", { name: "Slett" }).click();
 
   await expect(slettDialog(page)).toBeHidden();
   await expect(detalj(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
+  // Raden åpnet detaljen: lukkingen er én `back()`, uten `replace` i tillegg.
+  await expect.poll(() => navigasjoner(page)).toEqual(["back"]);
+  expect(await page.evaluate(() => history.length)).toBe(lengde);
   await expect(rad(page, "Forelesning")).toHaveCount(0);
   await expect(rad(page, "Håndballkamp")).toBeVisible();
   expect((await lagret(page)).hendelser).toEqual([KAMP]);
   if (erMobil(page)) await expect(page.getByRole("link", { name: "Ny oppgave" })).toBeFocused();
   else await expect(page.getByRole("textbox", { name: "Ny oppgave" })).toBeFocused();
+
+  // Sjekket på nytt når siden har satt seg, så en sen `replace` også blir fanget.
+  expect(await navigasjoner(page)).toEqual(["back"]);
 
   // Fram i historikken gir ikke detaljen tilbake.
   await page.goForward();
@@ -330,16 +349,25 @@ test("sperret skriving: Endre lagrer ikke, og Slett sletter ikke", async ({ page
 
 test("PC: fra oppgavedetaljen til en hendelse og Esc gir lista, ikke oppgaven", async ({ page }) => {
   test.skip(test.info().project.name !== "pc", "Gjelder fra lg");
+  await loggNavigasjoner(page);
   await start(page);
   await page.getByRole("link", { name: /^Handle mat/ }).click();
   await expect(page).toHaveURL(/\?oppgave=o1$/);
   await radlenke(page, "Forelesning").click();
   await expect(page).toHaveURL(/\?hendelse=h1$/);
   await expect(detaljtittel(page)).toBeFocused();
+  const lengde = await page.evaluate(() => history.length);
+  await tømNavigasjoner(page);
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/\/$/);
   await expect(detalj(page)).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Oppgave", exact: true })).toHaveCount(0);
+  // Hendelsen erstattet oppgaven i panelet, men er fortsatt åpnet fra lista: Esc er én `back()`.
+  await expect.poll(() => navigasjoner(page)).toEqual(["back"]);
+  expect(await page.evaluate(() => history.length)).toBe(lengde);
+  await expect(radlenke(page, "Forelesning")).toBeFocused();
+  // Sjekket på nytt når siden har satt seg, så en sen `replace` også blir fanget.
+  expect(await navigasjoner(page)).toEqual(["back"]);
 });
 
 test("PC: Enter i skrivefeltet fra hendelsesdetaljen, Lagre, så tilbake åpner ikke detaljen", async ({ page }) => {

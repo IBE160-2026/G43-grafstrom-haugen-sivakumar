@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { besvart, expect, test, type Page } from "./fikstur";
+import { besvart, expect, loggNavigasjoner, navigasjoner, test, tømNavigasjoner, type Page } from "./fikstur";
 import { nyttDokument, type Dokument, type Oppgave, type Økt } from "../../kjerne/skjema";
 
 test.use({ timezoneId: "Europe/Oslo" });
@@ -93,43 +93,6 @@ async function slettIAnnenFane(page: Page, id: string) {
     [NØKKEL, id] as const,
   );
 }
-
-type Logg = { __navigasjoner: string[] };
-
-/**
- * Logger navigasjonene appen gjør: `history.back()`, `pushState` og
- * `replaceState` som endrer adressen. Next lagrer også egen tilstand med
- * `replaceState` på samme adresse; de kallene telles ikke.
- */
-async function loggNavigasjoner(page: Page) {
-  await page.addInitScript(() => {
-    const w = window as unknown as Logg;
-    w.__navigasjoner = [];
-    const h = window.history;
-    const [replace, push, back] = [h.replaceState.bind(h), h.pushState.bind(h), h.back.bind(h)];
-    const her = () => location.pathname + location.search;
-    const til = (url: string | URL | null | undefined) => {
-      if (url == null) return her();
-      const u = new URL(String(url), location.href);
-      return u.pathname + u.search;
-    };
-    h.replaceState = (data, tittel, url) => {
-      if (til(url) !== her()) w.__navigasjoner.push(`replace ${her()} -> ${til(url)}`);
-      return replace(data, tittel, url);
-    };
-    h.pushState = (data, tittel, url) => {
-      w.__navigasjoner.push(`push ${her()} -> ${til(url)}`);
-      return push(data, tittel, url);
-    };
-    h.back = () => {
-      w.__navigasjoner.push("back");
-      return back();
-    };
-  });
-}
-
-const navigasjoner = (page: Page) => page.evaluate(() => (window as unknown as Logg).__navigasjoner);
-const tømNavigasjoner = (page: Page) => page.evaluate(() => ((window as unknown as Logg).__navigasjoner = []));
 
 const erMobil = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 
