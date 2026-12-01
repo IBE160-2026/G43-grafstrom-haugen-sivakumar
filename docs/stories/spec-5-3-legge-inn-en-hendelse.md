@@ -2,7 +2,7 @@
 title: 'Story 5.3: Legge inn en hendelse'
 type: 'feature'
 created: '2026-11-29'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'cab1807d3d6174ba81ec2ef186e7471edeee370c'
 route: 'dispatch'
 story_key: '5-3-legge-inn-en-hendelse'
@@ -118,6 +118,12 @@ Kodegjennomgang 2026-11-30 av Sabrina (`bmad-code-review` med Blind Hunter, Edge
 - [x] [Review][Defer] **`epic-5-context.md` mangler detaljer som Epic 6 trenger** [docs/stories/epic-5-context.md] — utsatt
   - 5.3 skrev om konteksten, og FR-49-grensene og at mock-svarene fra 5.1 brukes i Epic 6, falt ut.
   - Begge står fortsatt i `docs/epics.md`. Ført i `deferred-work.md`.
+
+Gjennomgang 2 (2026-12-01, Sabrina) mot rettecommiten `52557e0`:
+- Funn 1–3 er rettet som foreslått, og den nye e2e-testen for bytte av modus dekker scenarioet fra funnet. Ingen nye funn.
+- `npm test` ga 995/995, og lint og typesjekk gikk uten feil. E2e for 5.3 og hendelsene ga 221 grønne og 12 hoppet over.
+- Hele e2e-suiten ga 745 grønne og 38 hoppet over. Fire tester feilet med tidsavbrudd på mobil under belastning, og alle fire ble grønne kjørt hver for seg.
+- **Godkjent av Sabrina 2026-12-01.** Spørsmålet om «(+1 dag)» står åpent hos gruppa og er ikke en del av 5.3.
 
 **Avvist (20), kort:**
 - **Kan bare rettes ved å endre specen:**
