@@ -39,7 +39,7 @@
 - [x] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: Stine retter funn 1–3 (Review Findings), deretter gjennomgang 2 av Sabrina (løst 2026-12-01: rettet i `52557e0`, gjennomgang 2 uten nye funn)
 - [ ] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
 - [x] 2026-12-01 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: godkjenn resultatet av gjennomgang 2, sett 5.3 til `done` i spec og sprint-status, og push (løst 2026-12-01: godkjent, 5.3 er `done`)
-- [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — spec 5.7: vurder funnene og send dem til Stine (ikke godkjent)
+- [x] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — spec 5.7: vurder funnene og send dem til Stine (ikke godkjent) (løst 2026-12-01: svarene sett over i runde 2)
 - [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — gå gjennom 5.4 og 5.5 (Stine, i review); 5.7 venter på 5.5
 - [x] 2026-12-01 [gjennomgang-story-5-4](987-2026-12-01-07-35-14-gjennomgang-story-5-4.md) — 5.4: vurder resultatet av gjennomgangen (1 testfunn, 1 dokumentasjonsretting), ikke godkjent ennå (løst 2026-12-01: ført i Review Findings, 5.4 er `in-progress`)
 - [x] 2026-12-01 [gjennomgang-story-5-4](987-2026-12-01-07-35-14-gjennomgang-story-5-4.md) — 5.4: Stine retter funn 1 (testen for utvalg og rekkefølge), deretter gjennomgang 2 av Sabrina (løst 2026-12-01: gjennomgang 2 bestått)
@@ -48,4 +48,5 @@
 - [ ] 2026-12-01 [spec-story-6-5](986-2026-12-01-08-30-57-spec-story-6-5.md) — 6.6: fjerne ubesvarte øktforslag ved ny økt, og sjekke kollisjon og passerte forslag på nytt ved godtak (deferred-work)
 - [x] 2026-12-01 [gjennomgang-story-5-4-og-5-5](985-2026-12-01-13-23-33-gjennomgang-story-5-4-og-5-5.md) — godkjenn 5.4 (gjennomgang 2 bestått, står på review) (løst 2026-12-01)
 - [x] 2026-12-01 [gjennomgang-story-5-4-og-5-5](985-2026-12-01-13-23-33-gjennomgang-story-5-4-og-5-5.md) — 5.5: Stine retter funn 1–3, deretter gjennomgang 2 av Sabrina (løst 2026-12-01, godkjent)
-- [ ] 2026-12-01 [gjennomgang-story-5-4-og-5-5](985-2026-12-01-13-23-33-gjennomgang-story-5-4-og-5-5.md) — spec 5.7: se over Stines svar (beslutning 4–6) før implementering
+- [x] 2026-12-01 [gjennomgang-story-5-4-og-5-5](985-2026-12-01-13-23-33-gjennomgang-story-5-4-og-5-5.md) — spec 5.7: se over Stines svar (beslutning 4–6) før implementering (løst 2026-12-01: runde 2, to nye punkter)
+- [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — spec 5.7: Stine retter datoformatet i beslutning 6 og Code Map etter 5.6, deretter godkjenner Sabrina
