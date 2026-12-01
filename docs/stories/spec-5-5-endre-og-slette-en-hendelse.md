@@ -2,7 +2,7 @@
 title: 'Story 5.5: Endre og slette en hendelse'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'in-progress'
 baseline_commit: '5ae62fd8980859ac97aebd82472a4b408c4971b4'
 route: 'dispatch'
 story_key: '5-5-endre-og-slette-en-hendelse'
@@ -84,6 +84,43 @@ context:
 - Given en hendelsesrad, when studenten trykker, then åpnes detaljen på `?hendelse=<id>` med tittel, dato, start–slutt, låsikon ved 🔒, *Endre* og *Slett*.
 - Given detaljen, when studenten trykker *Endre*, then åpnes skjemaet med feltene utfylt og uten velger.
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npx playwright test`, when de kjøres, then går de uten feil.
+
+### Review Findings
+
+Kodegjennomgang 2026-12-01 av Sabrina (`bmad-code-review` med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor) mot commit `df199a9`.
+- **Akseptkriteriene:** alle er oppfylt, og det er ingen brudd på Always- eller Never-reglene (Acceptance Auditor). Adresserekkefølgen, raden som lenke, detaljen, Endre, Slett og butikkommandoene stemmer med specen.
+- **Tester på `main`** (med 5.4, 6.1, 6.2 og 6.5 oppå):
+  - `npm test` 1058/1058, og lint og typesjekk uten feil.
+  - E2e for `hendelsesdetalj`, `dagens-hendelser`, `ny-hendelse`, `oppgaveliste`, `sletting` og `okter` ga 207 grønne og 4 hoppet over (mobil og PC).
+- **Avhengighet:** 5.4 har bestått gjennomgang 2, men er ikke godkjent ennå. 5.5 kan ikke bli `done` før 5.4 er det.
+
+Funn 1–3 sendes tilbake til Stine og må rettes før 5.5 kan godkjennes. Funn 1 er det viktigste.
+
+- [ ] [Review][Patch] **Testene sjekker ikke at detaljen lukkes med `back` og ikke med `replace`** [tests/e2e/hendelsesdetalj.spec.ts; components/oppgaver.tsx:83]
+  - `lukkDetalj` skal bruke `router.back()` når detaljen er åpnet fra lista. En `router.replace("/")` legger en ekstra `/` i historikken, så nettleserens tilbakeknapp stopper på lista igjen.
+  - Tre tester sjekker bare at adressen blir `/` (og at `goBack` eller `goForward` ikke åpner detaljen igjen). Det klarer de ikke å skille fra `replace`:
+    - **Tilbake/Esc etter åpning fra en rad** (den første testen): tas `settÅpnetFraListe(true)` bort fra `onClick` i `Hendelsesrad`, består alle testene.
+    - **«PC: fra oppgavedetaljen til en hendelse og Esc gir lista, ikke oppgaven»:** settes nullstillingen tilbake til `if (detaljId === null) settÅpnetFraListe(false)` (`components/oppgaver.tsx:150`), gir Esc `replace` uten at testen feiler. Det er nettopp tilfellet 5.5 rettet.
+    - **«Slett → Slett»:** tas `slettet.current = id` bort fra `slettHendelseFraDetalj`, gir sletting både `back` og `replace`, og testen består.
+  - Rett slik: bruk `loggNavigasjoner`/`tømNavigasjoner` og `history.length` som i `tests/e2e/sletting.spec.ts:179-187`, og krev `navigasjoner` lik `["back"]` og uendret `history.length` i alle tre testene. Sjekk gjerne med de tre mutasjonene over at testene blir røde. Bare testene endres.
+- [ ] [Review][Patch] **Testen «uendret» sjekker ikke fokus etter Lagre** [tests/e2e/hendelsesdetalj.spec.ts]
+  - Matrisen sier «Endre, så Lagre uten endring → ingen skriving, tilbake til detaljen». Testen sjekker tittelen og at lageret er uendret, men ikke at fokus står på `h1` i detaljen. Fokus etter Lagre sjekkes bare i testen der noe er endret.
+  - Rett slik: legg til at overskriften i detaljen har fokus etter Lagre.
+- [ ] [Review][Dokumentasjon] **Kommentaren for 5.5 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
+  - Den sier «11 avvist», men Review Triage Log har 10 avviste (V2/B6, B1, B3, B5, B7/E3, B8, B9, B10, B11/E2, B12).
+  - «venter på 5.4» oppdateres når 5.4 er godkjent. Stine skriver hva som er rettet når hun leverer 5.5 til ny gjennomgang.
+
+**Avvist (kort):**
+- **Ulagrede endringer forsvinner ved klikk på en annen rad eller Enter i skrivefeltet (PC):** samme oppførsel med vilje som for oppgaver, testet i `oppgavedetalj.spec.ts:459` («forkaster uten spørsmål»).
+- **`fristTekst` gir fristtekst for hendelser:** funksjonen formaterer bare ukedag, dato og eventuelt år (`kjerne/smarte-lister.ts:164`).
+- **ISO-dato før `nå` er satt:** detaljen vises bare etter innlasting, når `nå` finnes.
+- **`slettHendelseFraDetalj` ignorerer svaret fra butikken:** sperret skriving håndteres før, og en hendelse som er borte, lukker detaljen via `ukjent`.
+- **Nye tekster står ikke i `kjerne/tekster.ts`:** Code Map nevner bare teksten i slettedialogen. «Endre oppgave» og «Skjult for KI» står også i komponentene.
+- **Samspill med øktforslag (6.5):** dekket av punktet fra 6.5 i `deferred-work.md` om at kollisjon sjekkes på nytt ved godtak i 6.6.
+- **Ingen melding i detaljen ved sperret skriving:** samme som for oppgaver. Lagringsbanneret viser det.
+- **Allerede avvist i runde 1:** dato som flytter hendelsen ut av «I dag» (B5), `Felt`/`FARE`/`SEKUNDÆR` fra oppgavekomponentene (B8).
+- **Lav nytte:** ingen test av ctrl-klikk eller Enter på raden (samme vakt som `Oppgavekort`), ingen test av `?ny=hendelse` foran `?hendelse=` (samme kode som `?ny=oppgave`), skjør tekstsammenligning `"14:00 – 16:00Forelesning"`, og `review_loop_iteration` i specen.
+- **Akseptkriteriet om testene:** kjørt i denne gjennomgangen (se over).
 
 ## Implementation Notes
 
