@@ -212,6 +212,17 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
   - Avtal med Lena hvor valget kobles inn, avhengig av hvilken story som blir ferdig først, og om Kalender skal ha en e2e-test for serier.
   - **Svar (Stine 2026-12-01):** detaljen eier valgdialogen, så Kalender må bare koble `vedSlett(id, omfang)`. Den storyen som blir ferdig sist, kobler den og lager e2e-testen. Stine gir Lena beskjed.
 
+**Runde 2 (2026-12-01, Sabrina): svarene på funnene over.** Alle 17 funnene er tilstrekkelig besvart. Beslutning 4–6 løser de fire blokkerende funnene, akseptkriteriene dekker nå kjernen, og endringen i den frosne delen er ført i Spec Change Log. Specen er fortsatt **ikke godkjent**. To nye punkter må rettes først:
+
+- [ ] [Review][Blokkerende] **Beslutning 6 sier to ting om datoformatet i «Gjentas»** [beslutning 6, `kjerne/smarte-lister.ts:136`]
+  - Eksempelet sier «Hver uke til og med torsdag 17. **desember**», men samme beslutning sier at datoen formateres «som `fristTekst`, men med liten forbokstav». `fristTekst` bruker forkortede månedsnavn (`MÅNEDER`: `"des"`), så det gir «torsdag 17. des».
+  - Feilen kom fra funnet «Teksten «Gjentas» er ikke fastsatt» over, som feilaktig sa at `fristTekst` gir «desember».
+  - Testene skal sjekke teksten nøyaktig, så velg én: «17. des» (som ellers i appen, og eksempelet rettes) eller fullt månedsnavn (egen formatering, og henvisningen til `fristTekst` fjernes). Det er en endring i den frosne delen, så den føres i Spec Change Log.
+- [ ] [Review][Forbedring] **Code Map stemmer ikke etter 5.6** [Code Map `components/oppgaver.tsx`, Design Notes «Kalender (5.6)»]
+  - 5.6 flyttet `slettHendelseFraDetalj` til `useDetaljpanel` i `components/detaljpanel.tsx`, som både `oppgaver.tsx` og `kalender.tsx` bruker. Omfanget kobles derfor på ett sted, og valget virker også i Kalender.
+  - 5.6 er `done`, så det er 5.7 som blir ferdig sist. Design Notes bør si at 5.7 kobler `vedSlett(id, omfang)` og eier e2e-testen for en serie i Kalender.
+  - Når dette rettes: marker punktet fra 4.1 i `deferred-work.md` («Story 5.7 må utvide gjentatte hendelser i `lagUtdrag`») som avklart. Radene foldes ut ved lagring, og utdraget trenger ingen endring.
+
 ## Spec Change Log
 
 - **2026-12-01 (Stine, etter spec-gjennomgangen til Sabrina):**
