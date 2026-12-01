@@ -65,6 +65,6 @@
 - [ ] 2026-11-30 [gjennomgang-story-6-3](967-2026-11-30-22-34-31-gjennomgang-story-6-3.md) — si fra til Abhira at 6.3 er godkjent
 - [ ] 2026-12-01 [testmanus-4-9-beslutninger](966-2026-12-01-12-03-35-testmanus-4-9-beslutninger.md) — avtal i gruppa hvilken commit som testes i 4.9, før 10.12
 - [ ] 2026-12-01 [testmanus-4-9-beslutninger](966-2026-12-01-12-03-35-testmanus-4-9-beslutninger.md) — si fra til gruppa: `ANTHROPIC_API_KEY` kommenteres ut og `KI_MOCK=1` må ikke være satt før testen
-- [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — Abhira går gjennom 5.6 før den settes til `done`
+- [x] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — Abhira går gjennom 5.6 før den settes til `done` (løst 2026-12-01: godkjent av Abhira, commit a8e87d9)
 - [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — ingen e2e for fokus etter siste avhuking i dagslista fra `lg`
 - [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — prioritet og prosjekt fra Oppgaver gjelder i Kalender uten å vises (2B); sjekk om det forvirrer
