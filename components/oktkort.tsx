@@ -10,13 +10,13 @@ import { ØKTER, øktRingNavn, øktTittel } from "@/kjerne/tekster";
 import { butikk } from "@/lib/store";
 
 /**
- * Øktkortet (`session-card`, 6.1) i de smarte listene: «Økt n/N – <oppgave>»
+ * Øktkortet (`session-card`, 6.1) i de smarte listene og i dagslista i Kalender: «Økt n/N – <oppgave>»
  * i `task-title`, med dagen (når den vises) og tiden som merkelapp. Forfalt: 4 px stripe i
  * varselfarge til venstre, som oppgavekortet, og «Forfalt» for skjermlesere
  * (den flate lista har ingen overskrift som sier det). Kortet til oppgaven
  * som står i detaljen, får kant i `accent-ink` og `aria-current="true"`.
  *
- * Tittelen er en lenke til oppgavens detalj på `?oppgave=<oppgaveId>` som
+ * Tittelen er en lenke til oppgavens detalj (`href`, standard `/?oppgave=<oppgaveId>`) som
  * dekker hele kortet (`after:inset-0`), med samme regler for `erstatt` og
  * `settÅpnetFraListe` som `Oppgavekort`.
  *
@@ -33,6 +33,7 @@ export function Oktkort({
   forfalt,
   valgt = false,
   erstatt = false,
+  href = `/?oppgave=${encodeURIComponent(element.oppgave.id)}`,
 }: {
   element: Øktelement;
   /** Dagsmerkelappen fra `fristMerkelapp`/`flatMerkelapp`, eller `null`. */
@@ -42,6 +43,8 @@ export function Oktkort({
   valgt?: boolean;
   /** Et panel står allerede åpent: lenken erstatter adressen i stedet for å legge til. */
   erstatt?: boolean;
+  /** Adressen til oppgavens detalj. Kalender åpner den over Kalender-ruten (`?dag=…&oppgave=…`). */
+  href?: string;
 }) {
   const { økt, oppgave, nummer, av } = element;
   const ring = useRef<HTMLButtonElement>(null);
@@ -89,7 +92,7 @@ export function Oktkort({
       <div className="min-w-0 flex-1">
         <p className={`text-task-title break-words ${avhuket ? "line-through" : ""}`}>
           <Link
-            href={`/?oppgave=${encodeURIComponent(oppgave.id)}`}
+            href={href}
             scroll={false}
             replace={erstatt}
             aria-current={valgt ? "true" : undefined}

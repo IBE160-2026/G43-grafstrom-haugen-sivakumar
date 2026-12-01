@@ -264,16 +264,48 @@ test("økter: hul ring på mobil, «HH:MM Økt n/N – oppgave» fra md, og teks
   }
 });
 
-test("økter: dagslista viser dem ikke ennå", async ({ page }) => {
+test("økter i dagslista: flettet etter start, og forfalt økt med stripe (del 2)", async ({ page }) => {
   await start(page, "/kalender?dag=2026-11-12", MED_ØKTER);
-  await expect(elementer(page)).toHaveCount(1);
-  await expect(dagsliste(page)).toContainText("Forelesning");
-  await expect(dagsliste(page)).not.toContainText("Økt");
-  // En dag med bare økter er ikke «Fri dag» (øktkortene kommer i del 2).
+  await expect(elementer(page)).toHaveCount(2);
+  await expect(elementer(page).nth(0)).toContainText("Økt 2/3 – Levere rapport");
+  await expect(elementer(page).nth(0)).toContainText("09:00 – 10:00");
+  await expect(elementer(page).nth(1)).toContainText("Forelesning");
+
+  await dag(page, "2026-11-13").click();
+  await expect(elementer(page)).toHaveCount(2);
+  await expect(elementer(page).nth(0)).toContainText("Økt 3/3");
+  await expect(elementer(page).nth(1)).toContainText("Levere rapport");
+
+  // En dag med bare en forfalt økt: øktkortet med stripe, og ingen «Fri dag».
   await dag(page, "2026-11-09").click();
   await expect(page).toHaveURL(/dag=2026-11-09$/);
   await expect(dagsliste(page).getByText("Fri dag 🙌")).toHaveCount(0);
-  await expect(elementer(page)).toHaveCount(0);
+  const kort = dagsliste(page).locator("[data-okt-id='ø-1']");
+  await expect(kort).toHaveCSS("border-left-color", await farge(page, "--warn"));
+  await expect(kort.getByRole("link")).toHaveAccessibleName(/Økt 1\/3 – Levere rapport.*\(Forfalt\)/);
+});
+
+test("økter i dagslista: ringen huker av uten å fullføre oppgaven (del 2)", async ({ page }) => {
+  await start(page, "/kalender?dag=2026-11-12", MED_ØKTER);
+  const kort = dagsliste(page).locator("[data-okt-id='ø-2']");
+  await kort.locator("[data-okt-ring]").click();
+  await expect(kort.locator("p")).toHaveCSS("text-decoration-line", "line-through");
+  const d = await lagret(page);
+  expect(d.økter.find((ø) => ø.id === "ø-2")?.avhuket).not.toBeNull();
+  expect(d.oppgaver.find((o) => o.id === RAPPORT.id)?.fullført).toBeNull();
+});
+
+test("øktkortet åpner oppgavens detalj over Kalender og lukkes tilbake til samme dag (del 2)", async ({ page }) => {
+  await start(page, "/kalender?dag=2026-11-12", MED_ØKTER);
+  const lenke = dagsliste(page).locator("[data-okt-id='ø-2']").getByRole("link");
+  await lenke.click();
+  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-12&oppgave=o-rapport$/);
+  const detalj = page.getByRole("region", { name: "Oppgave", exact: true });
+  await expect(detalj.getByRole("heading", { level: 1 })).toHaveText("Levere rapport");
+  // Fra lg står detaljen i panelet i stedet for dagslista; under lg som egen side.
+  await page.getByRole("button", { name: "Tilbake" }).click();
+  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-12$/);
+  await expect(dagsliste(page).locator("[data-okt-id='ø-2']").getByRole("link")).toBeFocused();
 });
 
 test("økter: avhuket økt i dag står med strek over fra md (FR-56)", async ({ page }) => {
@@ -355,8 +387,8 @@ test("+n til fra md teller økter med", async ({ page }) => {
   await expect(flere).toBeVisible();
   await flere.click();
   await expect(page).toHaveURL(/dag=2026-11-20$/);
-  // Dagslista viser bare oppgavene (øktkortene kommer i del 2).
-  await expect(elementer(page)).toHaveCount(2);
+  // Dagslista viser alle fire: øktene etter start, så oppgavene.
+  await expect(elementer(page)).toHaveCount(4);
 });
 
 test("filteret: etiketten gjelder oppgavene og deles med Oppgaver; hendelser vises alltid", async ({ page }) => {

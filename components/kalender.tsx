@@ -8,6 +8,7 @@ import { Etikettknapper } from "@/components/filterlinje";
 import { Hendelsesrad } from "@/components/hendelsesrad";
 import { ForrigeIkon, NesteIkon, PilNedIkon } from "@/components/ikoner";
 import type { Nymodus } from "@/components/nymodus";
+import { Oktkort } from "@/components/oktkort";
 import { Oppgavekort } from "@/components/oppgavekort";
 import {
   UKEDAGER_KORT,
@@ -125,6 +126,8 @@ export function Kalender({
   // Når skjemaet eller detaljen lukkes, går fokus til kortet eller raden som
   // var åpen, ellers til valgt dag i rutenettet.
   const forrige = useRef({ ny, detaljId, hendelseDetaljId });
+  // Øktkortet i dagslista hvis lenke sist ble trykket, så fokus kan gå tilbake dit når detaljen lukkes.
+  const fraØkt = useRef<{ øktId: string; oppgaveId: string } | null>(null);
   useEffect(() => {
     const før = forrige.current;
     forrige.current = { ny, detaljId, hendelseDetaljId };
@@ -133,10 +136,14 @@ export function Kalender({
     if (document.activeElement instanceof HTMLElement && document.activeElement.matches("[data-ring-id]")) return;
     const mål =
       (før.detaljId !== null &&
+        fraØkt.current?.oppgaveId === før.detaljId &&
+        document.querySelector<HTMLElement>(`[data-okt-id="${CSS.escape(fraØkt.current.øktId)}"] a`)) ||
+      (før.detaljId !== null &&
         document.querySelector<HTMLElement>(`a[data-oppgave-id="${CSS.escape(før.detaljId)}"]`)) ||
       (før.hendelseDetaljId !== null &&
         document.querySelector<HTMLElement>(`[data-hendelse-id="${CSS.escape(før.hendelseDetaljId)}"] a`)) ||
       null;
+    fraØkt.current = null;
     mål?.focus();
     if (mål && document.activeElement === mål) return;
     document.querySelector<HTMLElement>("[data-dag][tabindex='0']")?.focus();
@@ -180,10 +187,7 @@ export function Kalender({
   const nyHref = medParameter(rute, "ny", "oppgave");
   const iMåneden = uker.flat().filter((d) => sammeMåned(d, valgtDag));
   const tomMåned = iMåneden.every((d) => (kart.get(d)?.length ?? 0) === 0);
-  // Øktene står i rutenettet, men ikke i dagslista ennå (øktkortene kommer i del 2).
-  const dagens = (kart.get(valgtDag) ?? []).filter(
-    (e): e is Exclude<Kalenderelement, { type: "økt" }> => e.type !== "økt",
-  );
+  const dagens = kart.get(valgtDag) ?? [];
   const skjulUnderLg = panelÅpent ? "hidden lg:block" : "";
 
   return (
@@ -280,16 +284,31 @@ export function Kalender({
             </Link>
           </div>
           {dagens.length === 0 ? (
-            // En dag med bare økter er ikke fri; øktkortene kommer i del 2.
-            (kart.get(valgtDag)?.length ?? 0) === 0 && (
-              <p className="mt-3 text-body text-text-primary">{KALENDER_TEKSTER.friDag}</p>
-            )
+            <p className="mt-3 text-body text-text-primary">{KALENDER_TEKSTER.friDag}</p>
           ) : (
-            <ul className="mt-3 flex flex-col gap-1.5">
+            <ul
+              className="mt-3 flex flex-col gap-1.5"
+              onClickCapture={(e) => {
+                // Bare lenken åpner detaljen; ringen huker av.
+                const lenke = (e.target as HTMLElement).closest("a");
+                const øktId = lenke?.closest("[data-okt-id]")?.getAttribute("data-okt-id");
+                const element = dagens.find((d) => d.type === "økt" && d.økt.id === øktId);
+                fraØkt.current = element?.type === "økt" ? { øktId: element.økt.id, oppgaveId: element.oppgave.id } : null;
+              }}
+            >
               {dagens.map((e) =>
                 e.type === "hendelse" ? (
                   <li key={`hendelse-${e.hendelse.id}`}>
                     <Hendelsesrad hendelse={e.hendelse} href={medParameter(rute, "hendelse", e.hendelse.id)} />
+                  </li>
+                ) : e.type === "økt" ? (
+                  <li key={`økt-${e.økt.id}`}>
+                    <Oktkort
+                      element={e}
+                      dag={null}
+                      forfalt={e.forfalt}
+                      href={medParameter(rute, "oppgave", e.oppgave.id)}
+                    />
                   </li>
                 ) : (
                   <li key={e.oppgave.id}>
