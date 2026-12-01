@@ -2,7 +2,7 @@
 title: 'Story 5.4: Dagens hendelser øverst i «I dag»'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-progress'
+status: 'in-review'
 baseline_commit: '7fa99748883de6a16226dceae490729c82db8f62'
 route: 'dispatch'
 story_key: '5-4-dagens-hendelser-øverst-i-i-dag'
@@ -94,15 +94,16 @@ Kodegjennomgang 2026-12-01 av Sabrina (`bmad-code-review` med Blind Hunter, Edge
 
 Funn 1–2 sendes tilbake til Stine og må rettes før 5.4 kan godkjennes. 5.5 og 5.6 venter på at 5.4 blir `done`.
 
-- [ ] [Review][Patch] **Den flate lista og grenen uten aktive oppgaver er ikke testet mot feil utvalg og rekkefølge** [tests/e2e/dagens-hendelser.spec.ts; components/oppgaveliste.tsx:81]
+- [x] [Review][Patch] **Den flate lista og grenen uten aktive oppgaver er ikke testet mot feil utvalg og rekkefølge** [tests/e2e/dagens-hendelser.spec.ts; components/oppgaveliste.tsx:81]
   - Med sortering Prioritet/Nyeste og når det ikke finnes aktive oppgaver, henter `Oppgaveliste` hendelsene selv (`dagens = dagensHendelser(hendelser, nå)`) og ikke via `smarteLister`.
   - Testene for begge grenene («sortering Prioritet …», «… med filter uten treff» og «uten aktive oppgaver står hendelsen over velkomstteksten») legger bare inn én hendelse i dag som ikke er over.
   - Bytter en av grenene til alle hendelser eller en usortert kopi, feiler ingen test. Da ville hendelser fra andre dager eller hendelser som er over, vises i strid med Never-regelen «Ikke vis hendelser fra andre dager i Oppgaver» og beslutning A («i samme rekkefølge som i «I dag»»).
   - Rett slik: legg inn en hendelse i morgen, en hendelse som er over (f.eks. 08:00–10:00 når klokka er 12:00) og to av dagens hendelser i omvendt rekkefølge i testen for Prioritet og testen uten aktive oppgaver. Sjekk at radene er nøyaktig dagens hendelser som ikke er over, sortert etter start.
-- [ ] [Review][Dokumentasjon] **Kommentaren for 5.4 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
+  - **Rettet av Stine 2026-12-01:** testene for Prioritet og uten aktive oppgaver bruker nå `BLANDET`: to av dagens hendelser i omvendt rekkefølge, én som er over kl. 12:00 og én i morgen. Testene krever nøyaktig `13:00 Forelesning, 18:00 Fotballkamp`. Kontrollert med to mutasjoner i `components/oppgaveliste.tsx`: alle hendelser i stedet for `dagensHendelser`, og `dagensHendelser(...).reverse()`. Begge ga 4 røde tester (2 tester på PC og mobil). `dagens-hendelser.spec.ts` har 31 grønne.
+- [x] [Review][Dokumentasjon] **Kommentaren for 5.4 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
   - Den sa «1 funn rettet, 13 avvist», men Review Triage Log har 12 avviste (E1–E3, B1–B4, B6–B10).
   - Den sa også «venter på 5.3», men 5.3 er `done`.
-  - Kommentaren er oppdatert i denne gjennomgangen. Stine skriver hva som er rettet når hun leverer 5.4 til ny review.
+  - Kommentaren er oppdatert i denne gjennomgangen. Stine skriver hva som er rettet når hun leverer 5.4 til ny review. **Gjort 2026-12-01.**
 
 **Avvist (kort):**
 - **Status i specen:** på disken står det `in-review`, som er riktig.

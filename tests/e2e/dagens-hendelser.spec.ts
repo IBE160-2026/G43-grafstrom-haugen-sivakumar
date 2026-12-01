@@ -168,15 +168,30 @@ test("bare hendelser i dag gir I DAG · 0 uten heiing", async ({ page }) => {
   await expect(heiing(page)).toHaveCount(0);
 });
 
-test("sortering Prioritet: hendelsen står øverst i den flate lista", async ({ page }) => {
-  await start(page, IDAG_TO, [hendelse({ id: "h", tittel: "Forelesning", start: "13:00", slutt: "15:00" })]);
+/**
+ * Hendelser for grenene som henter dagens hendelser selv (flat liste og uten
+ * aktive oppgaver): to i dag i omvendt rekkefølge, én som er over kl. 12:00
+ * og én i morgen. Bare de to første skal vises, sortert etter start.
+ */
+const BLANDET = [
+  hendelse({ id: "h-kveld", tittel: "Fotballkamp", start: "18:00", slutt: "20:00" }),
+  hendelse({ id: "h-over", tittel: "Forelesning før lunsj", start: "08:00", slutt: "10:00" }),
+  hendelse({ id: "h-imorgen", tittel: "Vakt i morgen", dato: "2026-11-05", start: "09:00", slutt: "17:00" }),
+  hendelse({ id: "h-ettermiddag", tittel: "Forelesning", start: "13:00", slutt: "15:00" }),
+];
+const BLANDET_VISES = ["13:00 – 15:00Forelesning", "18:00 – 20:00Fotballkamp"];
+
+test("sortering Prioritet: dagens hendelser står øverst i den flate lista, sortert etter start", async ({ page }) => {
+  await start(page, IDAG_TO, BLANDET);
   await page.getByRole("button", { name: /^Sortering:/ }).click();
   await page.getByRole("menuitemradio", { name: "Prioritet" }).click();
   await expect(overskrifter(page)).toHaveCount(0);
   const li = page.getByRole("list", { name: "Oppgaver sortert etter prioritet" }).locator(":scope > li");
-  await expect(li).toHaveCount(3);
-  await expect(li.first()).toHaveText("13:00 – 15:00Forelesning");
-  await expect(li.nth(1)).toContainText("Svare veileder");
+  await expect(li).toHaveCount(4);
+  await expect(rader(page)).toHaveText(BLANDET_VISES);
+  await expect(li.nth(0)).toHaveText(BLANDET_VISES[0]);
+  await expect(li.nth(1)).toHaveText(BLANDET_VISES[1]);
+  await expect(li.nth(2)).toContainText("Svare veileder");
 });
 
 for (const medHendelse of [true, false]) {
@@ -195,12 +210,12 @@ for (const medHendelse of [true, false]) {
   });
 }
 
-test("uten aktive oppgaver står hendelsen over velkomstteksten", async ({ page }) => {
-  await start(page, [], [hendelse({ id: "h", tittel: "Forelesning", start: "13:00", slutt: "15:00" })]);
+test("uten aktive oppgaver står dagens hendelser over velkomstteksten, sortert etter start", async ({ page }) => {
+  await start(page, [], BLANDET);
   const velkomst = page.getByText("Skriv inn det første du må huske.");
   await expect(velkomst).toBeVisible();
-  await expect(rader(page)).toHaveText(["13:00 – 15:00Forelesning"]);
-  const rad = (await rader(page).boundingBox())!;
+  await expect(rader(page)).toHaveText(BLANDET_VISES);
+  const rad = (await rader(page).last().boundingBox())!;
   const tekst = (await velkomst.boundingBox())!;
   expect(rad.y + rad.height).toBeLessThanOrEqual(tekst.y);
 });
