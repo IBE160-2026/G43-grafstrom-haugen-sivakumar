@@ -1,5 +1,6 @@
 import { passerFilter, type Filter } from "./filter";
-import type { Hendelse, Oppgave } from "./skjema";
+import { sammenlignØkter, øktelementer } from "./okt-liste";
+import type { Hendelse, Oppgave, Økt } from "./skjema";
 import { listeFor, sammenlignOppgaver } from "./smarte-lister";
 import { dagnummer, lokalDato, ukedag } from "./tid";
 
@@ -13,6 +14,11 @@ import { dagnummer, lokalDato, ukedag } from "./tid";
  * forfalt-merke. Hendelser vises på sin `dato` (også nattevakter, bare
  * startdagen) og alltid uansett filter. Fullførte oppgaver vises ikke.
  * Fristfilteret fra Oppgaver gjelder ikke Kalender.
+ *
+ * Økter vises på sin `dato` for aktive oppgaver som passer filteret (uten
+ * fristfilteret), med «n/N» fra `oppgavensØkter`. `øktVises` avgjør om en
+ * avhuket økt står, og en økt på en passert dag som ikke er huket av, er
+ * forfalt (beslutning 2A).
  */
 
 /** Fulle månedsnavn, skrevet ut her uten språk-API-er (som `fristTekst`). */
@@ -30,6 +36,17 @@ export const UKEDAGER_KORT = ["man", "tir", "ons", "tor", "fre", "lør", "søn"]
 /** Et element på en dag i Kalender. */
 export type Kalenderelement =
   | { type: "hendelse"; hendelse: Hendelse }
+  | {
+      type: "økt";
+      økt: Økt;
+      oppgave: Oppgave;
+      /** n: plassen blant oppgavens økter sortert etter dato og start (fra 1). */
+      nummer: number;
+      /** N: antall økter på oppgaven. */
+      av: number;
+      /** Dagen er passert, og økta er ikke huket av. */
+      forfalt: boolean;
+    }
   | { type: "oppgave"; oppgave: Oppgave; forfalt: boolean };
 
 function tosifret(tall: number): string {
@@ -133,14 +150,28 @@ function etterStart(a: Hendelse, b: Hendelse): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-type Data = { oppgaver: readonly Oppgave[]; hendelser: readonly Hendelse[] };
+type Data = { oppgaver: readonly Oppgave[]; hendelser: readonly Hendelse[]; økter: readonly Økt[] };
+
+type Kalenderøkt = Extract<Kalenderelement, { type: "økt" }>;
+type Hendelseselement = Extract<Kalenderelement, { type: "hendelse" }>;
+
+/** Hendelser og økter etter start; ved lik start kommer hendelsen først. */
+function etterStartFlettet(a: Hendelseselement | Kalenderøkt, b: Hendelseselement | Kalenderøkt): number {
+  const sa = a.type === "hendelse" ? a.hendelse.start : a.økt.start;
+  const sb = b.type === "hendelse" ? b.hendelse.start : b.økt.start;
+  if (sa !== sb) return sa < sb ? -1 : 1;
+  if (a.type !== b.type) return a.type === "hendelse" ? -1 : 1;
+  if (a.type === "hendelse" && b.type === "hendelse") return etterStart(a.hendelse, b.hendelse);
+  if (a.type === "økt" && b.type === "økt") return sammenlignØkter(a.økt, b.økt);
+  return 0;
+}
 
 /**
  * Elementene for hver dag i `dager`, i samme rekkefølge som `elementerPåDag`.
  * Brukes av rutenettet, så dokumentet bare gås gjennom én gang per måned.
  */
 export function elementerEtterDag(
-  { oppgaver, hendelser }: Data,
+  { oppgaver, hendelser, økter }: Data,
   dager: readonly string[],
   filter: Filter,
   nå: Date,
@@ -157,11 +188,25 @@ export function elementerEtterDag(
     if (o.fullført !== null || o.frist === null || !ønsket.has(o.frist) || !passerFilter(o, f, nå)) continue;
     oppgaverPå.set(o.frist, [...(oppgaverPå.get(o.frist) ?? []), o]);
   }
+  // Samme utvalg og «n/N» som listene (`øktelementer`), med oppgavene som passer filteret.
+  // En avhuket økt på en passert dag er alt borte (`øktVises`), så forfalt er bare datoen.
+  const iDag = lokalDato(nå);
+  const økterPå = new Map<string, Kalenderøkt[]>();
+  const aktuelle = oppgaver.filter((o) => passerFilter(o, f, nå));
+  for (const e of øktelementer({ oppgaver: aktuelle, økter }, nå)) {
+    if (!ønsket.has(e.økt.dato)) continue;
+    const element: Kalenderøkt = { ...e, forfalt: e.økt.dato < iDag };
+    økterPå.set(e.økt.dato, [...(økterPå.get(e.økt.dato) ?? []), element]);
+  }
   const ut = new Map<string, Kalenderelement[]>();
   for (const dag of ønsket) {
     const forfalt = listeFor(dag, nå) === "Forfalt";
+    const medStart: (Hendelseselement | Kalenderøkt)[] = [
+      ...(hendelserPå.get(dag) ?? []).map((hendelse): Hendelseselement => ({ type: "hendelse", hendelse })),
+      ...(økterPå.get(dag) ?? []),
+    ];
     ut.set(dag, [
-      ...(hendelserPå.get(dag) ?? []).sort(etterStart).map((hendelse): Kalenderelement => ({ type: "hendelse", hendelse })),
+      ...medStart.sort(etterStartFlettet),
       ...(oppgaverPå.get(dag) ?? [])
         .sort(sammenlignOppgaver)
         .map((oppgave): Kalenderelement => ({ type: "oppgave", oppgave, forfalt })),
@@ -171,8 +216,9 @@ export function elementerEtterDag(
 }
 
 /**
- * Det som vises på `dag`: hendelsene med `dato` lik dagen sortert etter
- * start (aldri filtrert), så de aktive oppgavene med frist lik dagen som
+ * Det som vises på `dag`: hendelsene med `dato` lik dagen (aldri filtrert) og
+ * øktene på dagen, flettet etter start (ved lik start hendelsen først), så de
+ * aktive oppgavene med frist lik dagen som
  * passer filteret (uten fristfilteret), i standardrekkefølgen. Oppgavene er
  * merket forfalt når dagen er passert sett fra `nå`.
  */
@@ -194,21 +240,29 @@ function antall(n: number, entall: string, flertall: string): string {
 
 /**
  * Teksten for skjermleser på en dag, for eksempel «Onsdag 11. november,
- * 2 oppgaver, 1 hendelse». Typer med 0 utelates. Forfalte oppgaver heter
- * «forfalt oppgave» / «forfalte oppgaver». Uten noe er det bare datoen.
+ * 2 oppgaver, 1 økt, 1 hendelse». Rekkefølgen er oppgaver, forfalte oppgaver,
+ * økter, forfalte økter, hendelser, og typer med 0 utelates. Uten noe er det
+ * bare datoen.
  */
 export function dagTekst(dag: string, elementer: readonly Kalenderelement[]): string {
   let oppgaver = 0;
   let forfalte = 0;
+  let økter = 0;
+  let forfalteØkter = 0;
   let hendelser = 0;
   for (const e of elementer) {
     if (e.type === "hendelse") hendelser++;
-    else if (e.forfalt) forfalte++;
+    else if (e.type === "økt") {
+      if (e.forfalt) forfalteØkter++;
+      else økter++;
+    } else if (e.forfalt) forfalte++;
     else oppgaver++;
   }
   const deler = [dagOverskrift(dag)];
   if (oppgaver > 0) deler.push(antall(oppgaver, "oppgave", "oppgaver"));
   if (forfalte > 0) deler.push(antall(forfalte, "forfalt oppgave", "forfalte oppgaver"));
+  if (økter > 0) deler.push(antall(økter, "økt", "økter"));
+  if (forfalteØkter > 0) deler.push(antall(forfalteØkter, "forfalt økt", "forfalte økter"));
   if (hendelser > 0) deler.push(antall(hendelser, "hendelse", "hendelser"));
   return deler.join(", ");
 }

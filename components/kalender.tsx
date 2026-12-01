@@ -28,7 +28,7 @@ import {
 import { TOMT_HENDELSESUTKAST } from "@/kjerne/hendelsesutkast";
 import { TOMT_UTKAST } from "@/kjerne/oppgave";
 import type { Oppgave } from "@/kjerne/skjema";
-import { KALENDER_TEKSTER, flereTil, ingenFristOverskrift } from "@/kjerne/tekster";
+import { KALENDER_TEKSTER, flereTil, ingenFristOverskrift, øktTittel } from "@/kjerne/tekster";
 import { lokalDato } from "@/kjerne/tid";
 import { KALENDER, medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
@@ -84,6 +84,7 @@ export function Kalender({
   const nå = useButikk((s) => s.nå);
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const hendelser = useButikk((s) => s.dokument?.hendelser ?? null);
+  const økter = useButikk((s) => s.dokument?.økter ?? null);
   const filter = useButikk((s) => s.visning.filter);
 
   // Dagen som er valgt, men ennå ikke står i adressen (`router.replace` er
@@ -103,10 +104,10 @@ export function Kalender({
   const uker = useMemo(() => (valgtDag ? månedsrutenett(valgtDag) : []), [valgtDag]);
   const kart = useMemo(
     () =>
-      oppgaver && hendelser && nå
-        ? elementerEtterDag({ oppgaver, hendelser }, uker.flat(), filter, nå)
+      oppgaver && hendelser && økter && nå
+        ? elementerEtterDag({ oppgaver, hendelser, økter }, uker.flat(), filter, nå)
         : new Map<string, Kalenderelement[]>(),
-    [oppgaver, hendelser, uker, filter, nå],
+    [oppgaver, hendelser, økter, uker, filter, nå],
   );
   const utenFrist = useMemo(
     () => (oppgaver && nå ? ingenFrist(oppgaver, filter, nå) : []),
@@ -179,7 +180,10 @@ export function Kalender({
   const nyHref = medParameter(rute, "ny", "oppgave");
   const iMåneden = uker.flat().filter((d) => sammeMåned(d, valgtDag));
   const tomMåned = iMåneden.every((d) => (kart.get(d)?.length ?? 0) === 0);
-  const dagens = kart.get(valgtDag) ?? [];
+  // Øktene står i rutenettet, men ikke i dagslista ennå (øktkortene kommer i del 2).
+  const dagens = (kart.get(valgtDag) ?? []).filter(
+    (e): e is Exclude<Kalenderelement, { type: "økt" }> => e.type !== "økt",
+  );
   const skjulUnderLg = panelÅpent ? "hidden lg:block" : "";
 
   return (
@@ -276,7 +280,10 @@ export function Kalender({
             </Link>
           </div>
           {dagens.length === 0 ? (
-            <p className="mt-3 text-body text-text-primary">{KALENDER_TEKSTER.friDag}</p>
+            // En dag med bare økter er ikke fri; øktkortene kommer i del 2.
+            (kart.get(valgtDag)?.length ?? 0) === 0 && (
+              <p className="mt-3 text-body text-text-primary">{KALENDER_TEKSTER.friDag}</p>
+            )
           ) : (
             <ul className="mt-3 flex flex-col gap-1.5">
               {dagens.map((e) =>
@@ -322,7 +329,8 @@ export function Kalender({
 /**
  * Én dag i rutenettet: en knapp med teksten for skjermleser som navn
  * (`dagTekst`, skjult tekst i knappen; tall, prikker og titler er `aria-hidden`). Dagens dato har tallet i en ring, valgt dag pastellfyll og
- * 2 px kant. Under `md` prikker, én per type; fra `md` titler.
+ * 2 px kant. Under `md` prikker, én per type (økter som hul ring); fra `md`
+ * titler, økter som «HH:MM Økt n/N – <oppgave>».
  */
 function Dag({
   dag,
@@ -342,6 +350,8 @@ function Dag({
   const harOppgave = elementer.some((e) => e.type === "oppgave" && !e.forfalt);
   const harHendelse = elementer.some((e) => e.type === "hendelse");
   const harForfalt = elementer.some((e) => e.type === "oppgave" && e.forfalt);
+  const harØkt = elementer.some((e) => e.type === "økt" && !e.forfalt);
+  const harForfaltØkt = elementer.some((e) => e.type === "økt" && e.forfalt);
   const synlige = elementer.slice(0, MAKS_I_DAG);
   const resten = elementer.length - synlige.length;
 
@@ -371,15 +381,17 @@ function Dag({
         </span>
         <span aria-hidden="true" className="flex gap-0.5 md:hidden">
           {harOppgave && <span data-prikk="oppgave" className="size-1.5 rounded-full bg-accent-ink" />}
-          {harHendelse && <span data-prikk="hendelse" className="size-1.5 rounded-full bg-text-muted" />}
           {harForfalt && <span data-prikk="forfalt" className="size-1.5 rounded-full bg-warn" />}
+          {harØkt && <span data-prikk="økt" className="size-1.5 rounded-full border-[1.5px] border-accent-ink" />}
+          {harForfaltØkt && <span data-prikk="økt-forfalt" className="size-1.5 rounded-full border-[1.5px] border-warn" />}
+          {harHendelse && <span data-prikk="hendelse" className="size-1.5 rounded-full bg-text-muted" />}
         </span>
         <span aria-hidden="true" className="hidden min-w-0 flex-col md:flex">
           {synlige.map((e) => (
             <span
-              key={e.type === "hendelse" ? `h-${e.hendelse.id}` : e.oppgave.id}
+              key={e.type === "hendelse" ? `h-${e.hendelse.id}` : e.type === "økt" ? `ø-${e.økt.id}` : `o-${e.oppgave.id}`}
               data-tittel
-              className={`truncate text-tag ${
+              className={`truncate text-tag ${e.type === "økt" && e.økt.avhuket !== null ? "line-through" : ""} ${
                 valgt
                   ? "text-text-on-pastel"
                   : e.type === "hendelse"
@@ -391,7 +403,11 @@ function Dag({
                         : "text-text-muted"
               }`}
             >
-              {e.type === "hendelse" ? `${e.hendelse.start} ${e.hendelse.tittel}` : e.oppgave.tekst}
+              {e.type === "hendelse"
+                ? `${e.hendelse.start} ${e.hendelse.tittel}`
+                : e.type === "økt"
+                  ? `${e.økt.start} ${øktTittel(e.nummer, e.av, e.oppgave.tekst)}`
+                  : e.oppgave.tekst}
             </span>
           ))}
           {resten > 0 && (

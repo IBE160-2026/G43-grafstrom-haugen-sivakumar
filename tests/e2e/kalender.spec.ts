@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { besvart, expect, test, type Page } from "./fikstur";
-import { nyttDokument, type Dokument, type Hendelse, type Oppgave } from "@/kjerne/skjema";
+import { nyttDokument, type Dokument, type Hendelse, type Oppgave, type Økt } from "@/kjerne/skjema";
 
 test.use({ timezoneId: "Europe/Oslo" });
 
@@ -46,11 +46,38 @@ const FULLFØRT = oppgave({
   frist: "2026-11-13",
   fullført: "2026-11-10T10:00:00.000Z",
 });
+function økt(felt: Partial<Økt> & { id: string; oppgaveId: string; dato: string }): Økt {
+  return {
+    start: "09:00",
+    slutt: "10:00",
+    kilde: "manuell",
+    avhuket: null,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    ...felt,
+  };
+}
+
 const NATTEVAKT = hendelse({ id: "h-natt", tittel: "Nattevakt", dato: "2026-11-12", start: "21:00", slutt: "07:30" });
 
 const STANDARD = {
   oppgaver: [RAPPORT, FORFALT, VAKT_OPPGAVE, UTEN_FRIST, FULLFØRT],
   hendelser: [NATTEVAKT],
+};
+
+/**
+ * Tre økter på «Levere rapport»: 9.11 (forfalt), 12.11 kl. 09 før en
+ * forelesning kl. 10, og 13.11 kl. 14 på fristdagen.
+ */
+const MED_ØKTER = {
+  oppgaver: [RAPPORT],
+  hendelser: [
+    hendelse({ id: "h-forelesning", tittel: "Forelesning", dato: "2026-11-12", start: "10:00", slutt: "12:00" }),
+  ],
+  økter: [
+    økt({ id: "ø-1", oppgaveId: RAPPORT.id, dato: "2026-11-09" }),
+    økt({ id: "ø-2", oppgaveId: RAPPORT.id, dato: "2026-11-12" }),
+    økt({ id: "ø-3", oppgaveId: RAPPORT.id, dato: "2026-11-13", start: "14:00", slutt: "15:00" }),
+  ],
 };
 
 /**
@@ -60,9 +87,9 @@ const STANDARD = {
 async function start(
   page: Page,
   sti = "/kalender",
-  { oppgaver, hendelser }: { oppgaver: Oppgave[]; hendelser: Hendelse[] } = STANDARD,
+  { oppgaver, hendelser, økter = [] }: { oppgaver: Oppgave[]; hendelser: Hendelse[]; økter?: Økt[] } = STANDARD,
 ) {
-  const dokument = besvart({ ...nyttDokument(), oppgaver, hendelser });
+  const dokument = besvart({ ...nyttDokument(), oppgaver, hendelser, økter });
   await page.clock.install({ time: new Date("2026-11-11T12:00:00+01:00") });
   await page.addInitScript(
     ([nøkkel, verdi]) => {
@@ -194,6 +221,92 @@ test("prikker på mobil, titler fra md", async ({ page }) => {
   }
 });
 
+/** Fargen til CSS-variabelen `navn` som `rgb(…)`. */
+async function farge(page: Page, navn: string): Promise<string> {
+  return page.evaluate((v) => {
+    const prøve = document.createElement("span");
+    prøve.style.color = `var(${v})`;
+    document.body.append(prøve);
+    const ut = getComputedStyle(prøve).color;
+    prøve.remove();
+    return ut;
+  }, navn);
+}
+
+test("økter: hul ring på mobil, «HH:MM Økt n/N – oppgave» fra md, og tekst for skjermleser", async ({ page }) => {
+  await start(page, "/kalender", MED_ØKTER);
+  await expect(dag(page, "2026-11-12")).toHaveAccessibleName("Torsdag 12. november, 1 økt, 1 hendelse");
+  await expect(dag(page, "2026-11-13")).toHaveAccessibleName("Fredag 13. november, 1 oppgave, 1 økt");
+  await expect(dag(page, "2026-11-09")).toHaveAccessibleName("Mandag 9. november, 1 forfalt økt");
+
+  const prikker = (dato: string) => dag(page, dato).locator("[data-prikk]");
+  const titler = (dato: string) => dag(page, dato).locator("[data-tittel]");
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await expect(prikker("2026-11-12")).toHaveCount(2);
+    const ring = dag(page, "2026-11-12").locator('[data-prikk="økt"]');
+    await expect(ring).toHaveCount(1);
+    // Hul: kant i accent-ink, uten fyll.
+    await expect(ring).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(ring).toHaveCSS("border-top-color", await farge(page, "--accent-ink"));
+    const forfalt = prikker("2026-11-09");
+    await expect(forfalt).toHaveCount(1);
+    await expect(forfalt).toHaveAttribute("data-prikk", "økt-forfalt");
+    await expect(forfalt).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(forfalt).toHaveCSS("border-top-color", await farge(page, "--warn"));
+    await expect(titler("2026-11-12").first()).toBeHidden();
+  } else {
+    // Økter og hendelser flettet etter start, så oppgavene.
+    await expect(titler("2026-11-12")).toHaveText(["09:00 Økt 2/3 – Levere rapport", "10:00 Forelesning"]);
+    await expect(titler("2026-11-13")).toHaveText(["14:00 Økt 3/3 – Levere rapport", "Levere rapport"]);
+    await expect(titler("2026-11-09")).toHaveText(["09:00 Økt 1/3 – Levere rapport"]);
+    await expect(titler("2026-11-09").first()).toHaveCSS("color", await farge(page, "--warn"));
+    await expect(prikker("2026-11-12").first()).toBeHidden();
+  }
+});
+
+test("økter: dagslista viser dem ikke ennå", async ({ page }) => {
+  await start(page, "/kalender?dag=2026-11-12", MED_ØKTER);
+  await expect(elementer(page)).toHaveCount(1);
+  await expect(dagsliste(page)).toContainText("Forelesning");
+  await expect(dagsliste(page)).not.toContainText("Økt");
+  // En dag med bare økter er ikke «Fri dag» (øktkortene kommer i del 2).
+  await dag(page, "2026-11-09").click();
+  await expect(page).toHaveURL(/dag=2026-11-09$/);
+  await expect(dagsliste(page).getByText("Fri dag 🙌")).toHaveCount(0);
+  await expect(elementer(page)).toHaveCount(0);
+});
+
+test("økter: avhuket økt i dag står med strek over fra md (FR-56)", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, "titlene vises fra md");
+  await start(page, "/kalender", {
+    oppgaver: [RAPPORT],
+    hendelser: [],
+    økter: [økt({ id: "ø-i-dag", oppgaveId: RAPPORT.id, dato: "2026-11-11", avhuket: "2026-11-11T10:00:00.000Z" })],
+  });
+  const tittel = dag(page, "2026-11-11").locator("[data-tittel]").first();
+  await expect(tittel).toHaveText("09:00 Økt 1/1 – Levere rapport");
+  await expect(tittel).toHaveCSS("text-decoration-line", "line-through");
+});
+
+test("økter: en måned med bare økter er ikke tom", async ({ page }) => {
+  await start(page, "/kalender?dag=2026-11-16", {
+    oppgaver: [oppgave({ id: "o-x", tekst: "Lese", frist: null })],
+    hendelser: [],
+    økter: [økt({ id: "ø-x", oppgaveId: "o-x", dato: "2026-11-16" })],
+  });
+  await expect(dag(page, "2026-11-16")).toHaveAccessibleName(/1 økt/);
+  await expect(page.getByText("Ingen planer denne måneden ennå")).toHaveCount(0);
+});
+
+test("økter: etikettfilteret gjelder øktene", async ({ page }) => {
+  await start(page, "/kalender", MED_ØKTER);
+  await page.getByRole("button", { name: "Jobb" }).click();
+  await expect(dag(page, "2026-11-12")).toHaveAccessibleName("Torsdag 12. november, 1 hendelse");
+  await expect(dag(page, "2026-11-09")).toHaveAccessibleName("Mandag 9. november");
+  await page.getByRole("button", { name: "Skole" }).click();
+  await expect(dag(page, "2026-11-12")).toHaveAccessibleName("Torsdag 12. november, 1 økt, 1 hendelse");
+});
+
 test("dagslista: hendelser først, så oppgaver; fullførte vises ikke", async ({ page }) => {
   await start(page, "/kalender?dag=2026-11-12");
   const li = elementer(page);
@@ -219,6 +332,31 @@ test("+n til fra md velger dagen", async ({ page }) => {
   await flere.click();
   await expect(page).toHaveURL(/dag=2026-11-20$/);
   await expect(elementer(page)).toHaveCount(5);
+});
+
+test("+n til fra md teller økter med", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, "Titler og «+n til» vises fra md");
+  const a = oppgave({ id: "o-a", tekst: "Oppgave A", frist: "2026-11-20" });
+  const b = oppgave({ id: "o-b", tekst: "Oppgave B", frist: "2026-11-20" });
+  await start(page, "/kalender", {
+    oppgaver: [a, b],
+    hendelser: [],
+    økter: [
+      økt({ id: "ø-a", oppgaveId: "o-a", dato: "2026-11-20", start: "08:00" }),
+      økt({ id: "ø-b", oppgaveId: "o-b", dato: "2026-11-20", start: "13:00" }),
+    ],
+  });
+  await expect(dag(page, "2026-11-20").locator("[data-tittel]")).toHaveText([
+    "08:00 Økt 1/1 – Oppgave A",
+    "13:00 Økt 1/1 – Oppgave B",
+    "Oppgave A",
+  ]);
+  const flere = dag(page, "2026-11-20").getByText("+1 til");
+  await expect(flere).toBeVisible();
+  await flere.click();
+  await expect(page).toHaveURL(/dag=2026-11-20$/);
+  // Dagslista viser bare oppgavene (øktkortene kommer i del 2).
+  await expect(elementer(page)).toHaveCount(2);
 });
 
 test("filteret: etiketten gjelder oppgavene og deles med Oppgaver; hendelser vises alltid", async ({ page }) => {
@@ -474,6 +612,19 @@ for (const modus of ["light", "dark"] as const) {
     await expect(page).toHaveURL(/dag=2026-12-01$/);
     await expect(page.getByText("Ingen planer denne måneden ennå")).toBeVisible();
     await expect(page).toHaveTitle("Kalender – dueNext");
+    axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
+  });
+
+  test(`axe på /kalender med økter i ${modus === "light" ? "lys" : "mørk"} modus`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: modus });
+    await start(page, "/kalender?dag=2026-11-12", MED_ØKTER);
+    await expect(dag(page, "2026-11-12")).toHaveAccessibleName("Torsdag 12. november, 1 økt, 1 hendelse");
+    let axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations).toEqual([]);
+    // Valgt dag med forfalt økt.
+    await dag(page, "2026-11-09").click();
+    await expect(page).toHaveURL(/dag=2026-11-09$/);
     axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
   });

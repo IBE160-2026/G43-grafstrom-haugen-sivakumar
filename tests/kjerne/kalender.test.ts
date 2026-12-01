@@ -14,7 +14,7 @@ import {
   type Kalenderelement,
 } from "@/kjerne/kalender";
 import { visTid } from "@/kjerne/hendelser";
-import type { Hendelse, Oppgave } from "@/kjerne/skjema";
+import type { Hendelse, Oppgave, Økt } from "@/kjerne/skjema";
 
 function oppgave(felt: Partial<Oppgave> & { id: string }): Oppgave {
   return {
@@ -48,39 +48,51 @@ function hendelse(felt: Partial<Hendelse> & { id: string }): Hendelse {
   };
 }
 
+function økt(felt: Partial<Økt> & { id: string; oppgaveId: string; dato: string }): Økt {
+  return {
+    start: "09:00",
+    slutt: "10:00",
+    kilde: "manuell",
+    avhuket: null,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    ...felt,
+  };
+}
+
 /** Onsdag 11. november 2026 kl. 12 i Oslo. */
 const NÅ = new Date("2026-11-11T12:00:00+01:00");
 
-const id = (e: Kalenderelement) => (e.type === "hendelse" ? e.hendelse.id : e.oppgave.id);
+const id = (e: Kalenderelement) =>
+  e.type === "hendelse" ? e.hendelse.id : e.type === "økt" ? e.økt.id : e.oppgave.id;
 
 describe("elementerPåDag", () => {
   it("frist i måneden: vises på fristdagen, ikke forfalt", () => {
     const o = oppgave({ id: "o", frist: "2026-11-13" });
-    expect(elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual([
+    expect(elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual([
       { type: "oppgave", oppgave: o, forfalt: false },
     ]);
-    expect(elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-12", TOMT_FILTER, NÅ)).toEqual([]);
+    expect(elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-12", TOMT_FILTER, NÅ)).toEqual([]);
   });
 
   it("forfalt: vises på opprinnelig dato med forfalt-merke", () => {
     const o = oppgave({ id: "o", frist: "2026-11-09" });
-    expect(elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-09", TOMT_FILTER, NÅ)).toEqual([
+    expect(elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-09", TOMT_FILTER, NÅ)).toEqual([
       { type: "oppgave", oppgave: o, forfalt: true },
     ]);
     // Ikke flyttet til i dag.
-    expect(elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-11", TOMT_FILTER, NÅ)).toEqual([]);
+    expect(elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-11", TOMT_FILTER, NÅ)).toEqual([]);
   });
 
   it("frist i dag er ikke forfalt", () => {
     const o = oppgave({ id: "o", frist: "2026-11-11" });
-    expect(elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-11", TOMT_FILTER, NÅ)[0]).toMatchObject({
+    expect(elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-11", TOMT_FILTER, NÅ)[0]).toMatchObject({
       forfalt: false,
     });
   });
 
   it("nattevakt: vises bare på startdagen, med (+1 dag)", () => {
     const natt = hendelse({ id: "natt", dato: "2026-11-12", start: "21:00", slutt: "07:30" });
-    const data = { oppgaver: [], hendelser: [natt] };
+    const data = { økter: [], oppgaver: [], hendelser: [natt] };
     const på12 = elementerPåDag(data, "2026-11-12", TOMT_FILTER, NÅ);
     expect(på12.map(id)).toEqual(["natt"]);
     expect(visTid(natt)).toBe("21:00 – 07:30 (+1 dag)");
@@ -89,11 +101,12 @@ describe("elementerPåDag", () => {
 
   it("fullført oppgave vises ikke", () => {
     const o = oppgave({ id: "o", frist: "2026-11-13", fullført: "2026-11-10T10:00:00.000Z" });
-    expect(elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual([]);
+    expect(elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual([]);
   });
 
   it("filter Skole: Jobb-oppgaven skjules, hendelsen vises", () => {
     const data = {
+      økter: [],
       oppgaver: [oppgave({ id: "jobb", frist: "2026-11-12", etikett: "Jobb" })],
       hendelser: [hendelse({ id: "h" })],
     };
@@ -103,6 +116,7 @@ describe("elementerPåDag", () => {
 
   it("prioritet og prosjekt gjelder, men ikke fristfilteret", () => {
     const data = {
+      økter: [],
       oppgaver: [
         oppgave({ id: "høy", frist: "2026-11-20", prioritet: "Høy", prosjekt: "IBE160" }),
         oppgave({ id: "lav", frist: "2026-11-20", prioritet: "Lav", prosjekt: "IBE160" }),
@@ -120,6 +134,7 @@ describe("elementerPåDag", () => {
 
   it("hendelser først etter start, så oppgavene i standardrekkefølgen", () => {
     const data = {
+      økter: [],
       oppgaver: [
         oppgave({ id: "lav", frist: "2026-11-12", prioritet: "Lav" }),
         oppgave({ id: "høy", frist: "2026-11-12", prioritet: "Høy" }),
@@ -140,14 +155,107 @@ describe("elementerPåDag", () => {
   });
 
   it("tom dag gir ingen elementer", () => {
-    expect(elementerPåDag({ oppgaver: [], hendelser: [] }, "2026-11-12", TOMT_FILTER, NÅ)).toEqual([]);
+    expect(elementerPåDag({ økter: [], oppgaver: [], hendelser: [] }, "2026-11-12", TOMT_FILTER, NÅ)).toEqual([]);
   });
 
   it("elementerEtterDag gir alle dagene, også de tomme (tom måned)", () => {
     const dager = månedsrutenett("2026-11-11").flat();
-    const kart = elementerEtterDag({ oppgaver: [], hendelser: [] }, dager, TOMT_FILTER, NÅ);
+    const kart = elementerEtterDag({ økter: [], oppgaver: [], hendelser: [] }, dager, TOMT_FILTER, NÅ);
     expect(kart.size).toBe(dager.length);
     expect([...kart.values()].every((e) => e.length === 0)).toBe(true);
+  });
+});
+
+describe("økter i Kalender", () => {
+  const o = oppgave({ id: "o", tekst: "Innlevering", frist: "2026-11-20" });
+
+  it("økt i måneden: vises på sin dato som «Økt 1/1»", () => {
+    const ø = økt({ id: "ø", oppgaveId: "o", dato: "2026-11-13" });
+    expect(elementerPåDag({ oppgaver: [o], hendelser: [], økter: [ø] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual([
+      { type: "økt", økt: ø, oppgave: o, nummer: 1, av: 1, forfalt: false },
+    ]);
+    expect(elementerPåDag({ oppgaver: [o], hendelser: [], økter: [ø] }, "2026-11-12", TOMT_FILTER, NÅ)).toEqual([]);
+  });
+
+  it("n/N: tre økter gir «Økt 2/3» på den midterste", () => {
+    const økter = [
+      økt({ id: "c", oppgaveId: "o", dato: "2026-11-14" }),
+      økt({ id: "a", oppgaveId: "o", dato: "2026-11-12" }),
+      økt({ id: "b", oppgaveId: "o", dato: "2026-11-13" }),
+    ];
+    const [e] = elementerPåDag({ oppgaver: [o], hendelser: [], økter }, "2026-11-13", TOMT_FILTER, NÅ);
+    expect(e).toMatchObject({ type: "økt", nummer: 2, av: 3 });
+  });
+
+  it("fletting: hendelser og økter etter start (lik start: hendelse først), så oppgavene", () => {
+    const data = {
+      oppgaver: [oppgave({ id: "oppg", frist: "2026-11-12" }), oppgave({ id: "eier" })],
+      hendelser: [
+        hendelse({ id: "h10", dato: "2026-11-12", start: "10:00", slutt: "11:00" }),
+        hendelse({ id: "h09", dato: "2026-11-12", start: "09:00", slutt: "09:30" }),
+      ],
+      økter: [
+        økt({ id: "ø09", oppgaveId: "eier", dato: "2026-11-12", start: "09:00" }),
+        økt({ id: "ø08", oppgaveId: "eier", dato: "2026-11-12", start: "08:00" }),
+      ],
+    };
+    expect(elementerPåDag(data, "2026-11-12", TOMT_FILTER, NÅ).map(id)).toEqual(["ø08", "h09", "ø09", "h10", "oppg"]);
+  });
+
+  it("forfalt: en økt på en passert dag som ikke er huket av", () => {
+    const ø = økt({ id: "ø", oppgaveId: "o", dato: "2026-11-09" });
+    expect(elementerPåDag({ oppgaver: [o], hendelser: [], økter: [ø] }, "2026-11-09", TOMT_FILTER, NÅ)).toEqual([
+      { type: "økt", økt: ø, oppgave: o, nummer: 1, av: 1, forfalt: true },
+    ]);
+  });
+
+  it("i dag og avhuket i dag er ikke forfalt", () => {
+    const økter = [
+      økt({ id: "i-dag", oppgaveId: "o", dato: "2026-11-11", start: "08:00" }),
+      økt({ id: "huket", oppgaveId: "o", dato: "2026-11-11", avhuket: "2026-11-11T09:00:00.000Z" }),
+    ];
+    const elementer = elementerPåDag({ oppgaver: [o], hendelser: [], økter }, "2026-11-11", TOMT_FILTER, NÅ);
+    expect(elementer.map(id)).toEqual(["i-dag", "huket"]);
+    expect(elementer.every((e) => e.type === "økt" && !e.forfalt)).toBe(true);
+  });
+
+  it("avhuket i går: vises ikke, men teller i N", () => {
+    const økter = [
+      økt({ id: "i-går", oppgaveId: "o", dato: "2026-11-10", avhuket: "2026-11-10T10:00:00.000Z" }),
+      økt({ id: "senere", oppgaveId: "o", dato: "2026-11-13" }),
+    ];
+    const data = { oppgaver: [o], hendelser: [], økter };
+    expect(elementerPåDag(data, "2026-11-10", TOMT_FILTER, NÅ)).toEqual([]);
+    expect(elementerPåDag(data, "2026-11-13", TOMT_FILTER, NÅ)[0]).toMatchObject({ nummer: 2, av: 2 });
+  });
+
+  it("fullført oppgave: øktene vises ikke", () => {
+    const ferdig = oppgave({ id: "o", fullført: "2026-11-10T10:00:00.000Z" });
+    const ø = økt({ id: "ø", oppgaveId: "o", dato: "2026-11-13" });
+    expect(elementerPåDag({ oppgaver: [ferdig], hendelser: [], økter: [ø] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual(
+      [],
+    );
+  });
+
+  it("filter Skole: økt på Jobb-oppgave vises ikke", () => {
+    const jobb = oppgave({ id: "jobb", etikett: "Jobb" });
+    const ø = økt({ id: "ø", oppgaveId: "jobb", dato: "2026-11-13" });
+    const filter = { ...TOMT_FILTER, etikett: "Skole" as const };
+    expect(elementerPåDag({ oppgaver: [jobb], hendelser: [], økter: [ø] }, "2026-11-13", filter, NÅ)).toEqual([]);
+  });
+
+  it("fristfilteret gjelder ikke: filter «I dag» og økt 20.11 vises", () => {
+    const ø = økt({ id: "ø", oppgaveId: "o", dato: "2026-11-20" });
+    const filter = { ...TOMT_FILTER, frist: "I dag" as const };
+    expect(elementerPåDag({ oppgaver: [o], hendelser: [], økter: [ø] }, "2026-11-20", filter, NÅ).map(id)).toEqual([
+      "ø",
+      "o",
+    ]);
+  });
+
+  it("økt uten oppgave i dokumentet vises ikke", () => {
+    const ø = økt({ id: "ø", oppgaveId: "borte", dato: "2026-11-13" });
+    expect(elementerPåDag({ oppgaver: [o], hendelser: [], økter: [ø] }, "2026-11-13", TOMT_FILTER, NÅ)).toEqual([]);
   });
 });
 
@@ -254,7 +362,7 @@ describe("tekster", () => {
     const o1 = oppgave({ id: "1", frist: "2026-11-11" });
     const o2 = oppgave({ id: "2", frist: "2026-11-11" });
     const h = hendelse({ id: "h", dato: "2026-11-11" });
-    const elementer = elementerPåDag({ oppgaver: [o1, o2], hendelser: [h] }, "2026-11-11", TOMT_FILTER, NÅ);
+    const elementer = elementerPåDag({ økter: [], oppgaver: [o1, o2], hendelser: [h] }, "2026-11-11", TOMT_FILTER, NÅ);
     expect(dagTekst("2026-11-11", elementer)).toBe("Onsdag 11. november, 2 oppgaver, 1 hendelse");
     expect(dagTekst("2026-11-12", [])).toBe("Torsdag 12. november");
     expect(dagTekst("2026-11-12", [{ type: "hendelse", hendelse: h }, { type: "hendelse", hendelse: h }])).toBe(
@@ -265,9 +373,38 @@ describe("tekster", () => {
     );
   });
 
+  it("dagTekst teller økter og forfalte økter i fast rekkefølge", () => {
+    const o1 = oppgave({ id: "1", frist: "2026-11-11" });
+    const o2 = oppgave({ id: "2", frist: "2026-11-11" });
+    const h = hendelse({ id: "h", dato: "2026-11-11" });
+    const ø = økt({ id: "ø", oppgaveId: "1", dato: "2026-11-11" });
+    const elementer = elementerPåDag(
+      { oppgaver: [o1, o2], hendelser: [h], økter: [ø] },
+      "2026-11-11",
+      TOMT_FILTER,
+      NÅ,
+    );
+    expect(dagTekst("2026-11-11", elementer)).toBe("Onsdag 11. november, 2 oppgaver, 1 økt, 1 hendelse");
+
+    const økt1 = { type: "økt", økt: ø, oppgave: o1, nummer: 1, av: 2, forfalt: false } as const;
+    const forfalt = { ...økt1, forfalt: true } as const;
+    expect(
+      dagTekst("2026-11-09", [
+        { type: "hendelse", hendelse: h },
+        forfalt,
+        økt1,
+        { type: "oppgave", oppgave: o1, forfalt: true },
+        { type: "oppgave", oppgave: o2, forfalt: false },
+        økt1,
+        forfalt,
+      ]),
+    ).toBe("Mandag 9. november, 1 oppgave, 1 forfalt oppgave, 2 økter, 2 forfalte økter, 1 hendelse");
+    expect(dagTekst("2026-11-09", [forfalt])).toBe("Mandag 9. november, 1 forfalt økt");
+  });
+
   it("dagTekst nevner forfalte", () => {
     const o = oppgave({ id: "o", frist: "2026-11-09" });
-    const elementer = elementerPåDag({ oppgaver: [o], hendelser: [] }, "2026-11-09", TOMT_FILTER, NÅ);
+    const elementer = elementerPåDag({ økter: [], oppgaver: [o], hendelser: [] }, "2026-11-09", TOMT_FILTER, NÅ);
     expect(dagTekst("2026-11-09", elementer)).toBe("Mandag 9. november, 1 forfalt oppgave");
     expect(
       dagTekst("2026-11-09", [...elementer, { type: "oppgave", oppgave: o, forfalt: true }]),
