@@ -124,8 +124,9 @@ export function sjekkØktforslag(
 /**
  * Kontrollerer en liste med forslag: forkaster ugyldige én og én, og beholder
  * så de første `MAKS_ØKTER` gyldige i rekkefølgen fra svaret. Overskytende
- * gyldige får `for-mange`. Forslagene gis tilbake uendret. Overlapp mellom
- * forslagene sjekkes ikke.
+ * gyldige får `for-mange`. Forslagene gis tilbake uendret. Et forslag som er
+ * beholdt, regnes som opptatt for de neste, så et forslag som overlapper et
+ * tidligere beholdt forslag, får `overlapp-økt` (beslutning 3, spec 6.5).
  */
 export function kontrollerØktforslag<T extends DatertTidsrom>(
   forslag: readonly T[],
@@ -134,7 +135,10 @@ export function kontrollerØktforslag<T extends DatertTidsrom>(
   const beholdt: T[] = [];
   const forkastet: Kontrollresultat<T>["forkastet"] = [];
   for (const f of forslag) {
-    const resultat = sjekkØktforslag(f, kontekst);
+    const resultat = sjekkØktforslag(f, {
+      ...kontekst,
+      godtatteØkter: [...kontekst.godtatteØkter, ...beholdt],
+    });
     if (!resultat.ok) forkastet.push({ forslag: f, årsak: resultat.årsak });
     else if (beholdt.length >= MAKS_ØKTER)
       forkastet.push({ forslag: f, årsak: "for-mange" });

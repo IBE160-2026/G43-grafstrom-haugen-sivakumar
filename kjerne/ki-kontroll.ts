@@ -6,8 +6,10 @@ import {
   modellsvarSkjema,
   passerForespørsel,
 } from "./ki-kontrakt";
+import { kontrollerØktforslag } from "./okter";
 import type { Feltnavn } from "./reserve";
 import { etikettSkjema, prioritetSkjema, øktForslagSkjema } from "./skjema";
+import { fraLokaltTidspunkt } from "./tid";
 
 /**
  * Kontrollen av modellsvaret (FR-14, NFR-6): gjør et svar fra Claude eller
@@ -36,12 +38,35 @@ function gyldigVerdi<N extends Feltnavn>(
 }
 
 /**
+ * Øktene som holder FR-49 mot utdraget, i rekkefølgen fra svaret. Hendelsene
+ * i utdraget kan ha en nattevakt fra i går med `dato` før `periode.fra`, og
+ * den er med i konteksten. «Nå» er `utdrag.nå`, ikke serverklokka.
+ */
+function innenforGrensene(
+  økter: OkSvar["økter"],
+  utdrag: Forespørsel["utdrag"],
+): OkSvar["økter"] {
+  const frist = utdrag.oppgave.frist;
+  if (frist === null) return [];
+  return kontrollerØktforslag(økter, {
+    hendelser: utdrag.hendelser ?? [],
+    godtatteØkter: utdrag.opptatt ?? [],
+    frist,
+    nå: fraLokaltTidspunkt(utdrag.nå),
+  }).beholdt;
+}
+
+/**
  * Kontrollerer modellsvaret mot forespørselen:
  * - svar som ikke passer `modellsvarSkjema`, gir `reserve: ugyldig`
  * - bare ønskede felt beholdes. Et ønsket felt som er ugyldig, mangler eller
  *   er tomt etter trim, havner i `forkastet`
- * - økter beholdes bare når de er ønsket (ved `nyTid` høyst én), og hver
- *   ugyldig økt droppes for seg
+ * - økter beholdes bare når de er ønsket (ved `nyTid` høyst én). Hver økt
+ *   med feil form droppes for seg, og så kontrolleres resten mot FR-49 med
+ *   `kontrollerØktforslag` og konteksten fra utdraget (`hendelser`, `opptatt`,
+ *   `oppgave.frist` og `utdrag.nå`, beslutning 2 i spec 6.5). Hver økt som
+ *   bryter grensene, forkastes for seg, og høyst `MAKS_ØKTER` beholdes. Uten
+ *   frist beholdes ingen
  * - fikk ingen ønsket del en verdi, blir svaret `reserve: tomt`
  * - passer resultatet ikke forespørselen, blir svaret `reserve: ugyldig`
  */
@@ -76,6 +101,7 @@ export function kontrollerModellsvar(
       const gyldig = øktSkjema.safeParse(økt);
       if (gyldig.success) økter.push(gyldig.data);
     }
+    økter = innenforGrensene(økter, forespørsel.utdrag);
     if (forespørsel.type === "nyTid") økter = økter.slice(0, 1);
   }
 

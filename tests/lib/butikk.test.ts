@@ -1640,10 +1640,8 @@ describe("når KI spørres (4.5)", () => {
     expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver.find((o: Oppgave) => o.id === id).ventendeKall).toBeNull();
   });
 
-  it("endret tekst gir ett kall; bare frist, prioritet, notater eller 🔒 gir ingen", () => {
+  it("endret tekst gir ett kall; bare prioritet, notater eller 🔒 gir ingen", () => {
     const { butikk, spørKi } = klar();
-    const utkast = utkastFra(oppgaveMed(butikk, "a"));
-    butikk.getState().endreOppgave("a", { ...utkast, frist: "2026-11-20" });
     butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), prioritet: "Høy" });
     butikk.getState().endreOppgave("a", { ...utkastFra(oppgaveMed(butikk, "a")), notater: "Husk kilder" });
     expect(spørKi).not.toHaveBeenCalled();
@@ -1712,6 +1710,171 @@ describe("når KI spørres (4.5)", () => {
     expect(før.ventendeKall).not.toBeNull();
     await kall[0].svar(OK);
     expect(oppgaveMed(butikk, "a")).toEqual({ ...før, ventendeKall: null });
+  });
+});
+
+describe("øktforslag fra KI (6.5)", () => {
+  const NÅ = new Date(2026, 10, 3, 9, 5);
+  const SAMTYKKE = { svar: "ja" as const, tidspunkt: "2026-11-01T10:00:00.000Z", tekstversjon: GJELDENDE_SAMTYKKEVERSJON };
+  const ØKTER = [
+    { dato: "2026-11-04", start: "09:00", slutt: "11:00" },
+    { dato: "2026-11-05", start: "10:00", slutt: "12:00" },
+  ];
+  const OK: KiSvar = {
+    type: "ok",
+    felt: { etikett: "Skole", prioritet: "Høy", sammendrag: "Skriv rapporten" },
+    økter: ØKTER,
+    forkastet: [],
+  };
+  const FORSLAG = [{ id: "f1", dato: "2026-11-04", start: "09:00", slutt: "10:00" }];
+  const A: Oppgave = {
+    id: "a",
+    tekst: "Lever rapport",
+    frist: "2026-11-08",
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: null,
+    ventendeKall: null,
+  };
+
+  function falskKi() {
+    const kall: { forespørsel: Forespørsel; svar: (s: KiSvar) => Promise<void> }[] = [];
+    const spørKi = vi.fn((forespørsel: Forespørsel) => {
+      let løs!: (s: KiSvar) => void;
+      const løfte = new Promise<KiSvar>((r) => (løs = r));
+      kall.push({
+        forespørsel,
+        svar: async (s) => {
+          løs(s);
+          await løfte;
+          await Promise.resolve();
+        },
+      });
+      return løfte;
+    });
+    return { spørKi, kall };
+  }
+
+  function klar(oppgaver: Oppgave[] = [A]) {
+    const start: Dokument = { ...nyttDokument(), samtykke: SAMTYKKE, oppgaver };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const ki = falskKi();
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi: ki.spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, ...ki };
+  }
+
+  const a = (butikk: ReturnType<typeof lagButikk>) => butikk.getState().dokument!.oppgaver.find((o) => o.id === "a")!;
+
+  it("ny oppgave med frist: ett kall med økter, og øktene lagres med nye id-er", async () => {
+    const { s, butikk, spørKi, kall } = klar([]);
+    const id = butikk.getState().opprettOppgave({ ...TOMT_UTKAST, tekst: "Les kapittel 4", frist: "2026-11-06" })!;
+    expect(spørKi).toHaveBeenCalledTimes(1);
+    expect(kall[0].forespørsel).toMatchObject({
+      ønsker: { felt: ["etikett", "prioritet", "sammendrag"], økter: true },
+      utdrag: { oppgave: { frist: "2026-11-06" }, periode: { fra: "2026-11-03", til: "2026-11-06" } },
+    });
+    await kall[0].svar(OK);
+    const oppgave = butikk.getState().dokument!.oppgaver.find((o) => o.id === id)!;
+    expect(oppgave.forslag?.økter).toEqual(ØKTER.map((ø) => ({ id: expect.any(String), ...ø })));
+    const [id1, id2] = oppgave.forslag!.økter.map((ø) => ø.id);
+    expect(id1).not.toBe(id2);
+    // Øktforslagene ligger bare i oppgaven, aldri i `økter`.
+    expect(butikk.getState().dokument!.økter).toEqual([]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver[0].forslag).toEqual(oppgave.forslag);
+  });
+
+  it("frist lagt til: ett kall med bare økter", () => {
+    const { butikk, kall } = klar([{ ...A, frist: null }]);
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), frist: "2026-11-08" });
+    expect(kall).toHaveLength(1);
+    expect(kall[0].forespørsel).toMatchObject({ ønsker: { felt: [], økter: true } });
+  });
+
+  it("endret frist forkaster ubesvarte øktforslag uten nytt kall, også med ny tekst", () => {
+    const felt = { sammendrag: { verdi: "Les", kilde: "ki" as const } };
+    const { s, butikk, kall } = klar([{ ...A, forslag: { felt, økter: FORSLAG } }]);
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), frist: "2026-11-20" });
+    expect(a(butikk).forslag).toEqual({ felt, økter: [] });
+    expect(kall).toHaveLength(0);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver[0].forslag).toEqual({ felt, økter: [] });
+
+    const med = klar([{ ...A, forslag: { felt: {}, økter: FORSLAG } }]);
+    med.butikk.getState().endreOppgave("a", { ...utkastFra(a(med.butikk)), tekst: "Ny", frist: "" });
+    expect(a(med.butikk).forslag).toBeNull();
+    expect(med.kall).toHaveLength(1);
+    expect(med.kall[0].forespørsel).toMatchObject({ ønsker: { økter: false } });
+  });
+
+  it("ny tekst med ubesvarte øktforslag: kall uten økter, og forslagene står", async () => {
+    const { butikk, kall } = klar([{ ...A, forslag: { felt: {}, økter: FORSLAG } }]);
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), tekst: "Ny tekst" });
+    expect(a(butikk).forslag?.økter).toEqual(FORSLAG);
+    expect(kall[0].forespørsel).toMatchObject({ ønsker: { økter: false } });
+    await kall[0].svar({ ...OK, økter: [] });
+    expect(a(butikk).forslag?.økter).toEqual(FORSLAG);
+  });
+
+  it("frist endret under kallet: øktene forkastes, feltene brukes", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), tekst: "Ny tekst" });
+    expect(kall[0].forespørsel).toMatchObject({ ønsker: { økter: true } });
+    // Fjernet frist gir ikke noe nytt kall, så svaret på det første brukes.
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), frist: "" });
+    expect(kall).toHaveLength(1);
+    await kall[0].svar(OK);
+    expect(a(butikk)).toMatchObject({
+      ventendeKall: null,
+      forslag: { felt: { etikett: { verdi: "Skole", kilde: "ki" } }, økter: [] },
+    });
+  });
+
+  it("økt lagt til under kallet: ingen øktforslag, feltene brukes", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), tekst: "Ny tekst" });
+    expect(kall[0].forespørsel).toMatchObject({ ønsker: { økter: true } });
+    expect(butikk.getState().leggTilØkt("a", { dato: "2026-11-06", start: "12:00", slutt: "13:00" })).toBe(true);
+    await kall[0].svar(OK);
+    expect(a(butikk)).toMatchObject({
+      ventendeKall: null,
+      forslag: { felt: { etikett: { verdi: "Skole", kilde: "ki" } }, økter: [] },
+    });
+  });
+
+  it("reserve på et kall med økter: ingen øktforslag", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), tekst: "Betale husleie" });
+    await kall[0].svar({ type: "reserve", årsak: "tidsavbrudd" });
+    expect(a(butikk).forslag).toEqual({
+      felt: { etikett: { verdi: "Privat", kilde: "regelbasert" }, prioritet: { verdi: "Høy", kilde: "regelbasert" } },
+      økter: [],
+    });
+  });
+
+  it("vedlikehold fjerner passerte øktforslag og lagrer", () => {
+    const passert = { id: "f0", dato: "2026-11-02", start: "09:00", slutt: "10:00" };
+    const { s, butikk } = klar([{ ...A, forslag: { felt: {}, økter: [passert, ...FORSLAG] } }]);
+    butikk.getState().vedlikehold(NÅ);
+    expect(a(butikk).forslag).toEqual({ felt: {}, økter: FORSLAG });
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver[0].forslag).toEqual({ felt: {}, økter: FORSLAG });
+
+    butikk.getState().vedlikehold(new Date(2026, 10, 5, 8, 0));
+    expect(a(butikk).forslag).toBeNull();
+  });
+
+  it("vedlikehold skriver ikke når ingen øktforslag er passert", () => {
+    const { s, butikk } = klar([{ ...A, forslag: { felt: {}, økter: FORSLAG } }]);
+    const før = butikk.getState().dokument;
+    butikk.getState().vedlikehold(NÅ);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
   });
 });
 

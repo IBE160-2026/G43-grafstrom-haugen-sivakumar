@@ -36,6 +36,9 @@ function lagret(page: Page) {
 }
 
 test("gyldige data leses uten å skrive", async ({ page }) => {
+  // Før øktforslaget i fiksturen (2026-11-27 09:00): ellers forkaster
+  // `vedlikehold` det ved oppstart og skriver (6.5).
+  await page.clock.setFixedTime(new Date(2026, 10, 26, 12, 0));
   const rå = JSON.stringify(fulltDokument());
   await leggInnÉnGang(page, rå);
   await page.goto("/");

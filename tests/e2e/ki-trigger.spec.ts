@@ -105,16 +105,21 @@ test("ny oppgave med KI på: lagres straks, ett kall til /api/ki, og svaret lagr
   });
 });
 
-test("endret oppgave med KI på: bare frist gir ingen kall, endret tekst gir ett kall og lagret forslag", async ({
+test("endret oppgave med KI på: frist lagt til gir ett kall med bare økter, endret tekst gir ett kall og lagret forslag", async ({
   page,
 }) => {
+  // Fast «nå», så fristen alltid ligger fram i tid (6.5: frist lagt til ber om økter).
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 9, 0));
   const kall = await start(page, [LES]);
 
   await åpneEndre(page, "Les kapittel 3");
   await detalj(page).getByLabel("Frist").fill("2026-12-20");
   await lagreKnapp(page).click();
-  await expect.poll(async () => (await lagrede(page))[0].frist).toBe("2026-12-20");
-  expect((await lagrede(page))[0]).toMatchObject({ forslag: null, ventendeKall: null });
+  await expect.poll(() => kall.length, VENT).toBe(1);
+  expect(JSON.parse(kall[0])).toMatchObject({ type: "forslag", ønsker: { felt: [], økter: true } });
+  // Mocken `gyldig` har ingen økter, så svaret blir `reserve: tomt` og ingen forslag.
+  await expect.poll(async () => (await lagrede(page))[0].ventendeKall, VENT).toBeNull();
+  expect((await lagrede(page))[0]).toMatchObject({ frist: "2026-12-20", forslag: null });
 
   // Etter Lagre står detaljen åpen igjen.
   await page.getByRole("button", { name: "Endre", exact: true }).click();
@@ -124,6 +129,8 @@ test("endret oppgave med KI på: bare frist gir ingen kall, endret tekst gir ett
 
   await expect.poll(async () => (await lagrede(page))[0].forslag, VENT).toEqual({ felt: FORVENTET, økter: [] });
   expect((await lagrede(page))[0]).toMatchObject({ tekst: "Les kapittel 4", ventendeKall: null });
-  // Bare tekstendringen sendte et kall.
-  expect(kall).toHaveLength(1);
+  expect(kall).toHaveLength(2);
+  expect(JSON.parse(kall[1])).toMatchObject({
+    ønsker: { felt: ["etikett", "prioritet", "sammendrag"], økter: true },
+  });
 });

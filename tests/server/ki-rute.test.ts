@@ -3,6 +3,9 @@ import { POST } from "@/app/api/ki/route";
 import { hentClaudeSvar } from "@/server/claude";
 import { kiSvarSkjema } from "@/kjerne/ki-kontrakt";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
+import okterBryterFr49 from "@/tests/ki-testsett/mock/okter-bryter-fr49.json";
+import okterGyldig from "@/tests/ki-testsett/mock/okter-gyldig.json";
+import planleggingscaser from "@/tests/ki-testsett/planleggingscaser.json";
 import ugyldig from "@/tests/ki-testsett/mock/ugyldig.json";
 
 vi.mock("@/server/claude", async (importOriginal) => {
@@ -192,6 +195,58 @@ describe("POST /api/ki: mockvalg", () => {
     expect(ferdig).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
     const svar = await løfte;
+    expect(await les(svar)).toEqual({ type: "reserve", årsak: "tidsavbrudd" });
+  });
+});
+
+describe("POST /api/ki: mockvalg med økter (6.5)", () => {
+  /** Forslagskallet med økter for en planleggingscase. */
+  function medØkter(id: number): string {
+    const c = planleggingscaser.caser.find((x) => x.id === id)!;
+    return JSON.stringify({
+      type: "forslag",
+      ønsker: { felt: ["etikett", "prioritet", "sammendrag"], økter: true },
+      utdrag: {
+        oppgave: c.oppgave,
+        nå: c.nå,
+        periode: { fra: c.nå.slice(0, 10), til: c.oppgave.frist },
+        hendelser: c.hendelser.map(({ dato, start, slutt }) => ({ dato, start, slutt })),
+        opptatt: c.godtatteØkter,
+      },
+    });
+  }
+
+  it("okter-gyldig mot case 1: alle tre øktene", async () => {
+    const svar = await POST(forespørsel({ mock: "okter-gyldig", body: medØkter(okterGyldig.planleggingscase) }));
+    expect(svar.status).toBe(200);
+    expect(await les(svar)).toEqual({
+      type: "ok",
+      felt: okterGyldig.svar.felt,
+      økter: okterGyldig.svar.økter,
+      forkastet: [],
+    });
+  });
+
+  it("okter-bryter-fr49 mot case 2: onsdagsøkta er forkastet", async () => {
+    const [mandag, , torsdag] = okterBryterFr49.svar.økter;
+    const svar = await POST(
+      forespørsel({ mock: "okter-bryter-fr49", body: medØkter(okterBryterFr49.planleggingscase) }),
+    );
+    expect(await les(svar)).toEqual({
+      type: "ok",
+      felt: okterBryterFr49.svar.felt,
+      økter: [mandag, torsdag],
+      forkastet: [],
+    });
+  });
+
+  it("okter-gyldig uten ønsker.økter: øktene droppes", async () => {
+    const svar = await POST(forespørsel({ mock: "okter-gyldig" }));
+    expect(await les(svar)).toMatchObject({ type: "ok", felt: okterGyldig.svar.felt, økter: [] });
+  });
+
+  it("tidsavbrudd på et kall med økter: reserve uten økter", async () => {
+    const svar = await POST(forespørsel({ mock: "tidsavbrudd", body: medØkter(1) }));
     expect(await les(svar)).toEqual({ type: "reserve", årsak: "tidsavbrudd" });
   });
 });

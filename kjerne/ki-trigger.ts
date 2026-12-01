@@ -1,8 +1,8 @@
-import { FELTNAVN, type Forespørsel, type KiSvar } from "./ki-kontrakt";
+import { FELTNAVN, type Forespørsel, type KiSvar, type Utdrag } from "./ki-kontrakt";
 import { type Feltforslag, type Feltnavn, type Kall, reserve } from "./reserve";
 import { kanSendes, kiErPå } from "./samtykke";
-import type { Dokument, Oppgave } from "./skjema";
-import { lokalDato } from "./tid";
+import type { Dokument, Oppgave, ØktForslag } from "./skjema";
+import { lokalDato, lokaltKlokkeslett, tilMinutter } from "./tid";
 import { lagUtdrag } from "./utdrag";
 
 /**
@@ -24,12 +24,13 @@ type Rad = { felt: readonly Feltnavn[]; økter: boolean };
 /**
  * Tabellen (AD-13). Ny oppgave og endret tekst gir feltforslag. Bare endret
  * frist gir ingen feltforslag (FR-62). Andre endringer har ingen rad og gir
- * ikke kall. `økter` er `false` i Epic 4; Epic 6 fyller den (6.5, 6.9).
+ * ikke kall. `økter` sier at endringen kan gi øktforslag; om den gjør det,
+ * avgjøres av tilstanden i `ønskerØkter` (6.5).
  */
 const TABELL: Record<Endring, Rad> = {
-  ny: { felt: FELTNAVN, økter: false },
-  tekst: { felt: FELTNAVN, økter: false },
-  frist: { felt: [], økter: false },
+  ny: { felt: FELTNAVN, økter: true },
+  tekst: { felt: FELTNAVN, økter: true },
+  frist: { felt: [], økter: true },
 };
 
 /**
@@ -39,6 +40,28 @@ const TABELL: Record<Endring, Rad> = {
  */
 export function kanSpørreOmØkter(frist: string | null, nå: Date): boolean {
   return frist !== null && frist >= lokalDato(nå);
+}
+
+/**
+ * Om en lagring som kan gi øktforslag, skal be om dem (spec 6.5, epics.md):
+ * - fristen finnes og er i dag eller senere (`kanSpørreOmØkter`)
+ * - oppgaven har ingen godtatte økter (da får den aldri øktforslag)
+ * - oppgaven hadde ingen ubesvarte øktforslag før lagringen. Hadde den det og
+ *   fristen er endret eller fjernet, forkastes de (`utenØktforslagVedFristendring`),
+ *   og nye hentes ikke
+ *
+ * Det dekker første lagring med frist, frist lagt til på en oppgave uten frist
+ * og ny tekst eller ny frist på en oppgave med frist.
+ */
+function ønskerØkter(
+  gammel: Oppgave | null,
+  ny: Oppgave,
+  dokument: Pick<Dokument, "økter">,
+  nå: Date,
+): boolean {
+  if (!kanSpørreOmØkter(ny.frist, nå)) return false;
+  if (dokument.økter.some((ø) => ø.oppgaveId === ny.id)) return false;
+  return (gammel?.forslag?.økter.length ?? 0) === 0;
 }
 
 function endringer(gammel: Oppgave | null, ny: Oppgave): Endring[] {
@@ -64,13 +87,19 @@ export function ønskerVedLagring(
 
   const rader = endringer(gammel, ny).map((e) => TABELL[e]);
   const felt = FELTNAVN.filter((navn) => rader.some((r) => r.felt.includes(navn)));
-  const økter = rader.some((r) => r.økter) && kanSpørreOmØkter(ny.frist, nå);
+  const økter = rader.some((r) => r.økter) && ønskerØkter(gammel, ny, dokument, nå);
   if (felt.length === 0 && !økter) return null;
 
   const utdrag = lagUtdrag(ny, dokument, nå, { type: "forslag", økter });
   if (utdrag === null) return null;
   return { type: "forslag", ønsker: { felt, økter }, utdrag };
 }
+
+/**
+ * Kallet som ble sendt: typen, hva det ba om, og fristen oppgaven hadde da
+ * kallet startet (`utdrag.oppgave.frist`). En `Forespørsel` passer.
+ */
+export type SendtKall = Kall & { utdrag: { oppgave: Pick<Utdrag["oppgave"], "frist"> } };
 
 /**
  * Bruker svaret på kallet `id` for oppgaven `oppgaveId`, eller forkaster det
@@ -86,15 +115,21 @@ export function ønskerVedLagring(
  * (`kilde: "regelbasert"`). Ved `reserve` blir reserveforslagene de nye
  * feltforslagene. `RESERVETABELL` i `kjerne/reserve.ts` avgjør hvilke felt som
  * får reserveforslag (AD-8). De nye feltforslagene erstatter ubesvarte
- * feltforslag, og foreslåtte økter beholdes. `svar.økter` brukes ikke ennå
- * (Epic 6).
+ * feltforslag.
+ *
+ * Øktene i et `ok`-svar på et forslagskall med `ønsker.økter` får hver sin id
+ * fra `nyId` og blir oppgavens øktforslag (spec 6.5). Har fristen på oppgaven
+ * endret seg siden kallet startet, eller har oppgaven fått en økt i `økter`
+ * mens kallet pågikk, forkastes de, men feltene brukes (beslutning 1). Ellers beholdes øktforslagene oppgaven har. Reserveløsningen
+ * gir aldri økter (FR-17).
  */
 export function mottaKiSvar(
   dokument: Dokument,
   oppgaveId: string,
   id: string,
-  kall: Kall,
+  kall: SendtKall,
   svar: KiSvar,
+  nyId: () => string,
 ): Dokument {
   const oppgave = dokument.oppgaver.find((o) => o.id === oppgaveId);
   if (!oppgave || oppgave.ventendeKall?.id !== id) return dokument;
@@ -102,13 +137,58 @@ export function mottaKiSvar(
   let forslag = oppgave.forslag;
   if (kanSendes(oppgave, dokument)) {
     const felt = nyeFeltforslag(kall, svar, oppgave.tekst);
-    const økter = oppgave.forslag?.økter ?? [];
-    // Når alt er besvart, er `forslag` `null` (AD-13).
-    forslag = Object.keys(felt).length === 0 && økter.length === 0 ? null : { felt, økter };
+    // Fikk oppgaven en økt mens kallet pågikk, får den aldri øktforslag (6.5).
+    const harØkter = dokument.økter.some((ø) => ø.oppgaveId === oppgave.id);
+    const nye = harØkter ? [] : nyeØktforslag(oppgave, kall, svar, nyId);
+    const økter = nye.length > 0 ? nye : (oppgave.forslag?.økter ?? []);
+    forslag = medForslag(felt, økter);
   }
 
   const ny: Oppgave = { ...oppgave, forslag, ventendeKall: null };
   return { ...dokument, oppgaver: dokument.oppgaver.map((o) => (o.id === oppgaveId ? ny : o)) };
+}
+
+/** `forslag` med feltene og øktene, eller `null` når alt er besvart (AD-13). */
+function medForslag(felt: Feltforslag, økter: ØktForslag[]): Oppgave["forslag"] {
+  return Object.keys(felt).length === 0 && økter.length === 0 ? null : { felt, økter };
+}
+
+/** Øktforslagene et svar gir, med nye id-er. Tom når svaret ikke gir økter, eller fristen er endret. */
+function nyeØktforslag(oppgave: Oppgave, kall: SendtKall, svar: KiSvar, nyId: () => string): ØktForslag[] {
+  if (kall.type !== "forslag" || !kall.ønsker.økter || svar.type !== "ok") return [];
+  if (oppgave.frist !== kall.utdrag.oppgave.frist) return [];
+  return svar.økter.map((økt) => ({ id: nyId(), dato: økt.dato, start: økt.start, slutt: økt.slutt }));
+}
+
+/**
+ * Oppgaven `ny` uten ubesvarte øktforslag når fristen er endret eller fjernet
+ * siden `gammel` (spec 6.5), uten melding. `forslag` blir `null` når heller
+ * ingen feltforslag står igjen. Gir `ny` når fristen er den samme, eller
+ * oppgaven ikke har øktforslag.
+ */
+export function utenØktforslagVedFristendring(gammel: Oppgave, ny: Oppgave): Oppgave {
+  if (gammel.frist === ny.frist || !ny.forslag || ny.forslag.økter.length === 0) return ny;
+  return { ...ny, forslag: medForslag(ny.forslag.felt, []) };
+}
+
+/**
+ * Dokumentet uten øktforslag som har startet ved `nå` (beslutning 4, spec
+ * 6.5): de holder ikke lenger FR-49. Et forslag som starter akkurat ved `nå`,
+ * står (samme grense som `fortid` i `kjerne/okter.ts`). `forslag` blir `null`
+ * når heller ingen feltforslag står igjen. Gir samme dokument når ingenting er
+ * passert. Kalles av `vedlikehold(nå)`.
+ */
+export function utenPasserteØktforslag(dokument: Dokument, nå: Date): Dokument {
+  const nåMinutter = tilMinutter(lokalDato(nå), lokaltKlokkeslett(nå));
+  const passert = (ø: ØktForslag) => tilMinutter(ø.dato, ø.start) < nåMinutter;
+  if (!dokument.oppgaver.some((o) => o.forslag?.økter.some(passert))) return dokument;
+  return {
+    ...dokument,
+    oppgaver: dokument.oppgaver.map((o) => {
+      if (!o.forslag || !o.forslag.økter.some(passert)) return o;
+      return { ...o, forslag: medForslag(o.forslag.felt, o.forslag.økter.filter((ø) => !passert(ø))) };
+    }),
+  };
 }
 
 /** Feltforslagene et svar gir: KI-feltene ved `ok`, og reserveforslag etter `RESERVETABELL`. */

@@ -35,7 +35,13 @@ import {
 } from "@/kjerne/hendelsesutkast";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
-import { mottaKiSvar, utenVentendeKall, ønskerVedLagring } from "@/kjerne/ki-trigger";
+import {
+  mottaKiSvar,
+  utenPasserteØktforslag,
+  utenVentendeKall,
+  utenØktforslagVedFristendring,
+  ønskerVedLagring,
+} from "@/kjerne/ki-trigger";
 import { besvarFelt, godtaAlle, godtaFelt } from "@/kjerne/ki-forslag";
 import type { Feltnavn } from "@/kjerne/reserve";
 import { spørKi as standardSpørKi } from "@/lib/ki/klient";
@@ -224,8 +230,9 @@ export type Tilstand = {
   lukkSnackbar(): void;
   /**
    * Rydder Arkiv (FR-30, AD-5, 2.3): sletter oppgaver som har vært fullført i
-   * minst 7 × 24 timer, sammen med øktene deres. Kjøres ved oppstart og hver
-   * time av `startVedlikehold`. Skriver bare når noe ble slettet, og gjør
+   * minst 7 × 24 timer, sammen med øktene deres, og forkaster øktforslag som
+   * har startet (6.5). Kjøres ved oppstart og hver time av
+   * `startVedlikehold`. Skriver bare når noe ble fjernet, og gjør
    * ingenting med sperret skriving eller før innlasting.
    */
   vedlikehold(nå: Date): void;
@@ -336,7 +343,7 @@ export function lagButikk({
       void spørKi(forespørsel).then((svar) => {
         const dokument = redigerbart();
         if (!dokument) return;
-        const nytt = mottaKiSvar(dokument, oppgaveId, kallId, forespørsel, svar);
+        const nytt = mottaKiSvar(dokument, oppgaveId, kallId, forespørsel, svar, () => crypto.randomUUID());
         if (nytt !== dokument) set({ dokument: nytt });
       });
     }
@@ -583,7 +590,8 @@ export function lagButikk({
         if (!dokument || !sjekkUtkast(utkast).ok) return false;
         const gammel = dokument.oppgaver.find((o) => o.id === id);
         if (!gammel) return false;
-        const endret = endretOppgave(gammel, utkast);
+        // Endret eller fjernet frist forkaster ubesvarte øktforslag uten melding (6.5).
+        const endret = utenØktforslagVedFristendring(gammel, endretOppgave(gammel, utkast));
         if (!oppgaveSkjema.safeParse(endret).success) return false;
         // Ingenting endret: ingen skriving og ingen kall.
         if (likeUtkast(utkastFra(gammel), utkastFra(endret))) return true;
@@ -685,7 +693,8 @@ export function lagButikk({
       vedlikehold(nå) {
         const dokument = redigerbart();
         if (!dokument) return;
-        const ryddet = ryddArkiv(dokument, nå);
+        // Arkivet ryddes, og øktforslag som har startet, forkastes uten melding (6.5).
+        const ryddet = utenPasserteØktforslag(ryddArkiv(dokument, nå), nå);
         if (ryddet !== dokument) set({ dokument: ryddet });
       },
 

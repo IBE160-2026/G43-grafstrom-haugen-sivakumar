@@ -93,10 +93,10 @@
   summary: Story 5.7 må utvide gjentatte hendelser i `lagUtdrag` (`kjerne/utdrag.ts`). I dag regnes bare den lagrede raden som opptatt, ikke de senere forekomstene i perioden.
   evidence: Ingen del av appen lager hendelser med `gjentakelse` ennå. Uten utvidelse kan KI foreslå økter oppå ukentlige forelesninger.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
-  summary: Story 4.5 må avgjøre om `nyTid` og forslag med økter skal sendes når fristen er passert. `lagUtdrag` gir da ingen periode og tomme `hendelser` og `opptatt`.
+  summary: (Avklart i story 6.5: `kanSpørreOmØkter` i `ønskerVedLagring` gir `økter: false` når fristen er passert, så forslag med økter sendes ikke da. `nyTid` hører til 6.9.) Story 4.5 må avgjøre om `nyTid` og forslag med økter skal sendes når fristen er passert. `lagUtdrag` gir da ingen periode og tomme `hendelser` og `opptatt`.
   evidence: Triage #11 i spec 4.1 overlot dette til 4.5 uten at det ble ført opp her.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
-  summary: (Prompt-delen løst i story 4.3: `server/systemprompt.ts` sier at en hendelse kan ha `dato` dagen før `periode.fra`. Overlappsjekken i 6.5 gjenstår.) Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
+  summary: (Prompt-delen løst i story 4.3: `server/systemprompt.ts` sier at en hendelse kan ha `dato` dagen før `periode.fra`. Overlappsjekken løst i story 6.5: `kontrollerModellsvar` sender alle `utdrag.hendelser` til `kontrollerØktforslag`, også nattevakt fra i går, testet i `tests/kjerne/ki-kontroll.test.ts`.) Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
   evidence: `iPerioden` i `kjerne/utdrag.ts` tar med hendelser og økter fra i går som slutter i dag. Kode som krever at alt ligger i perioden, ville forkaste dem.
 
 ## Deferred from: code review of spec-4-2-serverrute-med-mock-ki (2026-11-29)
@@ -105,7 +105,7 @@
   summary: (Løst i story 4.3 med beslutning B: mocken brukes bare når `KI_MOCK === "1"` og `NODE_ENV !== "production"`. `npm run dev` med `KI_MOCK=1` i `.env.local` mocker fortsatt; akseptert av Sabrina, `.env.example` sier at variabelen bare er for tester.) Sørg for at `KI_MOCK=1` aldri gir stille mock ved vanlig bruk (resten av punktet fra spec-1-1). `/api/ki` bruker mock så lenge `KI_MOCK === "1"`, også ved `npm run dev` eller `npm start` med `KI_MOCK=1` i `.env.local`.
   evidence: Uverifisert (middels). Intent i 4.2 sa bare `KI_MOCK === "1"`. Avgjøres i 4.3, for eksempel med en vakt på `NODE_ENV` eller ved at Playwright setter variabelen bare for sin egen dev-server. En test som starter ruta med `KI_MOCK=1` uten testmiljø, vil vise det.
 - source_spec: `docs/stories/spec-4-2-serverrute-med-mock-ki.md`
-  summary: Like eller overlappende økter i samme modellsvar slipper gjennom både `kontrollerModellsvar` og `kontrollerØktforslag`.
+  summary: (Løst i story 6.5, beslutning 3: et beholdt forslag regnes som opptatt for de neste i samme svar, så overlapp gir `overlapp-økt`.) Like eller overlappende økter i samme modellsvar slipper gjennom både `kontrollerModellsvar` og `kontrollerØktforslag`.
   evidence: `kontrollerØktforslag` i `kjerne/okter.ts` sier selv «Overlapp mellom forslagene sjekkes ikke». Får betydning først i 6.5, når klienten viser øktforslag.
 - source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`
   summary: Ved import bør KI-kall som alt er i gang for det gamle dokumentet, avbrytes eller ignoreres, så et svar ikke havner på en oppgave med samme id i det importerte dokumentet.
@@ -117,7 +117,7 @@
   summary: `nyTid` sender ikke hvor lang økta er eller når den ligger nå, siden økta som flyttes holdes utenfor `opptatt` (4.1). Modellen må derfor gjette varigheten.
   evidence: `nyTid`-forespørselen har bare `øktId` og `utdrag`, og systemprompten forklarer ikke varigheten. Hører til 6.9 (Bør): enten sendes varigheten i utdraget, eller så sier prompten hvordan den skal tolkes.
 - source_spec: `docs/stories/spec-4-3-claude-kallet.md`
-  summary: Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden.
+  summary: (Avklart i story 6.5: `kanSpørreOmØkter` hindrer forslagskall med økter når fristen er passert, og FR-49-kontrollen på serveren avviser datoer etter fristen og i fortiden. `nyTid` hører til 6.9.) Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden.
   evidence: Uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
 - source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
   summary: Ingen e2e-test sjekker at en halvt skrevet dato eller et halvt skrevet klokkeslett får Esc og tilbakepilen til å spørre «Forkaste endringene?», verken i hendelsesskjemaet eller for Frist i oppgaveskjemaet.
@@ -126,13 +126,13 @@
 ## Deferred from: code review of spec-4-5-nar-ki-sporres (2026-11-29)
 
 - source_spec: `docs/stories/spec-4-5-nar-ki-sporres.md`
-  summary: `mottaKiSvar` ser bort fra `svar.økter` og beholder bare eksisterende `forslag.økter`. Når 6.5 slår på `ønsker.økter`, må øktforslagene fra svaret lagres (med ny `id`) og forkastes hvis fristen er endret siden kallet startet (AD-13).
+  summary: (Løst i story 6.5: `mottaKiSvar` gir øktene nye id-er fra `nyId` og forkaster dem når fristen er endret siden kallet startet, beslutning 1.) `mottaKiSvar` ser bort fra `svar.økter` og beholder bare eksisterende `forslag.økter`. Når 6.5 slår på `ønsker.økter`, må øktforslagene fra svaret lagres (med ny `id`) og forkastes hvis fristen er endret siden kallet startet (AD-13).
   evidence: Gjennomgang av 4.5 (funn E8). I 4.5 er `ønsker.økter` alltid `false`, og da krever `passerForespørsel` tomme `økter`, så det gir ingen feil ennå.
 
 ## Deferred from: code review of spec-4-5-nar-ki-sporres.md (2026-11-30)
 
 - source_spec: `docs/stories/spec-4-5-nar-ki-sporres.md`
-  summary: Regelen `kanSpørreOmØkter` (beslutning A) blir aldri kalt fra `ønskerVedLagring`, fordi alle radene i tabellen har `økter: false`. Testen «frist passert» ville derfor bestått også uten regelen.
+  summary: (Løst i story 6.5: testene «frist passert, ny tekst» og «bare frist endret til en passert dato» i `tests/kjerne/ki-trigger.test.ts` feiler uten regelen.) Regelen `kanSpørreOmØkter` (beslutning A) blir aldri kalt fra `ønskerVedLagring`, fordi alle radene i tabellen har `økter: false`. Testen «frist passert» ville derfor bestått også uten regelen.
   evidence: Fjerner man `&& kanSpørreOmØkter(ny.frist, nå)` i `kjerne/ki-trigger.ts:73`, feiler ingen test. 6.5/6.9 må legge til tester av `ønskerVedLagring`: passert frist gir `økter: false`, frist i dag eller senere gir `true`, og bare frist med passert frist gir `null`.
 
 ## Deferred from: code review of spec-4-6-godta-og-endre-ki-forslag (2026-11-30)
@@ -144,7 +144,7 @@
 ## Deferred from: code review of spec-5-3-legge-inn-en-hendelse (2026-11-30)
 
 - source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
-  summary: Ved omskrivingen av `docs/stories/epic-5-context.md` i 5.3 falt to ting ut: FR-49-grensene (1–5 økter, 30 min–3 t, 07–23, ingen økt de 8 timene etter en nattevakt) og at mock-svarene fra 5.1 (ett gyldig, og ett med en økt som bryter FR-49) brukes i Epic 6.
+  summary: (Avklart i story 6.5: FR-49-grensene og mock-svarene står i `docs/stories/epic-6-context.md`, og 6.5 bruker dem.) Ved omskrivingen av `docs/stories/epic-5-context.md` i 5.3 falt to ting ut: FR-49-grensene (1–5 økter, 30 min–3 t, 07–23, ingen økt de 8 timene etter en nattevakt) og at mock-svarene fra 5.1 (ett gyldig, og ett med en økt som bryter FR-49) brukes i Epic 6.
   evidence: Gjennomgang av 5.3 (Blind Hunter). Begge står fortsatt i `docs/epics.md` (FR-49, FR-14). Ta dem med i `epic-6-context.md` når specene for 6.5 og 6.6 skrives, eller lag epic-5-konteksten på nytt.
 
 ## Deferred from: code review of spec-5-5-endre-og-slette-en-hendelse.md (2026-11-30)
@@ -159,7 +159,7 @@
   summary: Kjente svakheter i nøkkelordlista i `kjerne/reserve.ts` (bøyninger, sammensatte ord, «arbeidskrav») er ikke rettet.
   evidence: Overført til 4.8 i `.logs/stine-olsen/issues.md:8`, men spec 4.8 forbyr endring av `kjerne/reserve.ts` (faglærers råd: ingen KI-måling, bare dokumentasjon og fasit).
 - source_spec: `docs/stories/spec-4-8-male-ki-forslagene-mot-testsettet.md`
-  summary: Akseptkriteriet for øktforslag i Epic 6 (`docs/epics.md:1430`) forutsetter «skriptet fra story 4.8» og en ekte nøkkel, men 4.8 lager ikke noe skript.
+  summary: (Avklart i story 6.5: kriteriet er erstattet av Vitest. Begge mock-svarene kjøres mot sin planleggingscase, og alle seks casene kjøres gjennom serverkontrollen med eksempeløktene fra README. At KI-forslagene ikke er målt, står som begrensning i spec 6.5.) Akseptkriteriet for øktforslag i Epic 6 (`docs/epics.md:1430`) forutsetter «skriptet fra story 4.8» og en ekte nøkkel, men 4.8 lager ikke noe skript.
   evidence: Beslutning 1A i spec 4.8 (ingen måleskript, ingen betalte kall etter faglærers råd 2026-11-30). Kriteriet må skrives om eller dokumenteres som begrensning når 6.5 spesifiseres.
 - source_spec: `docs/stories/spec-4-7-regelbaserte-forslag-nar-ki-ikke-svarer.md`
   summary: Beslutning B i 4.7 (reservelinjen vises bare når alle radene er regelbaserte) står ikke som avvik i `EXPERIENCE.md` (:101, :154) eller `prd-avvik.md`.
@@ -193,3 +193,21 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/epics.md`
   summary: Story 6.9 (Bør, Foreslå ny tid) hvis gruppa kutter den nå.
   evidence: Kuttrekkefølgen i `docs/epics.md:294` kutter Bør-stories i skive 3 først. Varigheten i `nyTid` er heller ikke avklart (punktet om `nyTid` over).
+
+## Deferred from: code review of spec-6-5-ki-foreslar-okter (2026-12-01)
+
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: 6.6 må avgjøre om ubesvarte øktforslag skal fjernes når en økt legges til eller godtas på oppgaven (`leggTilØkt`). I dag står de, og regelen i 6.5 hindrer bare nye forslag.
+  evidence: Triage #2. Godtak av ett forslag i 6.6 må ikke fjerne de andre, så regelen hører hjemme der.
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: Øktforslag kontrolleres mot kalenderen slik den var da kallet startet. En hendelse eller en annen økt som legges til mens kallet pågår, kan derfor overlappe et lagret forslag. Det samme gjelder ubesvarte forslag på andre oppgaver, som ikke regnes som opptatt. 6.6 må sjekke kollisjon på nytt ved godtak.
+  evidence: Triage #3 og #5. Medium, uverifisert i praksis. `mottaKiSvar` sjekker bare fristen, og `utdrag.opptatt` har bare godtatte økter. Epic-6-konteksten sier at kollisjon sjekkes ved godtak.
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: Et øktforslag som har startet, ligger i `forslag.økter` til neste `vedlikehold` (oppstart eller hver time), også når svaret kom sent. 6.6 må skjule eller sjekke passerte forslag på nytt når de vises og godtas.
+  evidence: Triage #4. `utenPasserteØktforslag` kalles bare fra `vedlikehold`.
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: Serverkontrollen (FR-49 mot utdraget) gjelder allerede `nyTid`, med `utdrag.opptatt` uten økta som flyttes. 6.9 bygger på dette. Fortsatt åpent for 6.9: prompten sier ikke at `økter` skal være `[]` når `utdrag.periode` mangler (fra 4.1 og 4.3).
+  evidence: Triage #9 og #13. `innenforGrensene` i `kjerne/ki-kontroll.ts` kjøres for begge kalltypene. Punktene fra 4.1 og 4.3 ble avklart bare for forslagskall.
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: Mockvalgene `okter-gyldig` og `okter-bryter-fr49` har faste datoer i november 2026. En e2e-test i 6.6 som bruker dem, må låse klokka til «nå» fra casen og bruke fristen og kalenderen fra casen. Ellers forkaster kontrollen alle øktene.
+  evidence: Triage #15 (Verification Gap). Kontrollen bruker `utdrag.nå` og `oppgave.frist`.

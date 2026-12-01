@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lokalDato, lokaltKlokkeslett, tilMinutter } from "@/kjerne/tid";
+import { fraLokaltTidspunkt, lokalDato, lokaltKlokkeslett, tilMinutter } from "@/kjerne/tid";
 
 describe("lokalDato", () => {
   it("gir YYYY-MM-DD med ledende nuller", () => {
@@ -56,5 +56,16 @@ describe("tilMinutter", () => {
     expect(
       tilMinutter("2027-03-28", "00:00") - tilMinutter("2027-03-27", "00:00"),
     ).toBe(1440);
+  });
+});
+
+describe("fraLokaltTidspunkt", () => {
+  it.each([
+    ["2026-12-01T09:05", "2026-12-01", "09:05"],
+    ["2026-12-31T00:00", "2026-12-31", "00:00"],
+  ])("%s gir samme lokale dato og klokkeslett tilbake", (tidspunkt, dato, klokkeslett) => {
+    const nå = fraLokaltTidspunkt(tidspunkt);
+    expect(lokalDato(nå)).toBe(dato);
+    expect(lokaltKlokkeslett(nå)).toBe(klokkeslett);
   });
 });

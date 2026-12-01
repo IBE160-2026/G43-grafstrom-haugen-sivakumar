@@ -324,6 +324,22 @@ describe("kontrollerØktforslag", () => {
     ]);
   });
 
+  it("forslag som overlapper et beholdt forslag, får overlapp-økt (beslutning 3, 6.5)", () => {
+    const første = ø(ONSDAG, "14:00", "16:00");
+    const andre = ø(ONSDAG, "15:00", "17:00");
+    const kant = ø(ONSDAG, "16:00", "17:00");
+    const resultat = kontrollerØktforslag([første, andre, kant], TOM);
+    expect(resultat.beholdt).toEqual([første, kant]);
+    expect(resultat.forkastet).toEqual([{ forslag: andre, årsak: "overlapp-økt" }]);
+  });
+
+  it("et forkastet forslag regnes ikke som opptatt", () => {
+    const forLang = ø(ONSDAG, "09:00", "13:00");
+    const inni = ø(ONSDAG, "10:00", "11:00");
+    const resultat = kontrollerØktforslag([forLang, inni], TOM);
+    expect(resultat.beholdt).toEqual([inni]);
+  });
+
   it("gir forslagene tilbake uendret, med ekstra felt", () => {
     const medId = { id: "a", ...ø(MANDAG, "09:00", "10:00") };
     const resultat = kontrollerØktforslag([medId], TOM);

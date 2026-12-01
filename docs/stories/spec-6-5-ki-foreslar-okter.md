@@ -2,7 +2,8 @@
 title: 'Story 6.5: KI foreslår økter'
 type: 'feature'
 created: '2026-12-01'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: 'e95966e487026f28a837a025ac6247591ebaf211'
 route: 'dispatch'
 story_key: '6-5-ki-foreslår-økter'
 review_loop_iteration: 0
@@ -97,14 +98,14 @@ At KI-forslagene ikke er målt, dokumenteres som begrensning. Dette følger besl
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/ki-trigger.ts` -- regelen for økter etter tilstand. Funksjon som fjerner ubesvarte øktforslag ved fristendring, og en som fjerner passerte øktforslag. `mottaKiSvar` med `nyId` og fristsjekk (beslutning 1).
-- [ ] `kjerne/ki-kontroll.ts` + `kjerne/okter.ts` -- FR-49-kontrollen mot utdraget, med `utdrag.nå` (beslutning 2). Overlapp mellom forslagene gir `overlapp-økt` (beslutning 3).
-- [ ] `lib/store/index.ts` -- send `crypto.randomUUID` som `nyId`. Fjern øktforslag ved fristendring i `endreOppgave`. `vedlikehold` kaller funksjonen for passerte øktforslag (beslutning 4).
-- [ ] `server/mock.ts` -- `okter-gyldig` og `okter-bryter-fr49` i `MOCKVALG`.
-- [ ] `tests/kjerne/ki-trigger.test.ts` -- hver rad i matrisen som gjelder utløsere, også tekst og frist endret i samme lagring, og passert frist (utsatt fra 4.5).
-- [ ] `tests/kjerne/ki-kontroll.test.ts` -- planleggingscasene og mock-svarene gjennom kontrollen, overlapp mellom forslagene og nattevakt fra i går.
-- [ ] `tests/lib/butikk.test.ts`, `tests/server/ki-rute.test.ts` -- mottak med id-er, frist endret under kallet, reserve uten økter, `vedlikehold` fjerner passerte øktforslag, og ruta med de to nye mockvalgene.
-- [ ] `docs/stories/deferred-work.md` -- marker punktene fra 4.1, 4.2, 4.3, 4.5 (to), 4.8 og 5.3 som løst eller avklart.
+- [x] `kjerne/ki-trigger.ts` -- regelen for økter etter tilstand. Funksjon som fjerner ubesvarte øktforslag ved fristendring, og en som fjerner passerte øktforslag. `mottaKiSvar` med `nyId` og fristsjekk (beslutning 1).
+- [x] `kjerne/ki-kontroll.ts` + `kjerne/okter.ts` -- FR-49-kontrollen mot utdraget, med `utdrag.nå` (beslutning 2). Overlapp mellom forslagene gir `overlapp-økt` (beslutning 3).
+- [x] `lib/store/index.ts` -- send `crypto.randomUUID` som `nyId`. Fjern øktforslag ved fristendring i `endreOppgave`. `vedlikehold` kaller funksjonen for passerte øktforslag (beslutning 4).
+- [x] `server/mock.ts` -- `okter-gyldig` og `okter-bryter-fr49` i `MOCKVALG`.
+- [x] `tests/kjerne/ki-trigger.test.ts` -- hver rad i matrisen som gjelder utløsere, også tekst og frist endret i samme lagring, og passert frist (utsatt fra 4.5).
+- [x] `tests/kjerne/ki-kontroll.test.ts` -- planleggingscasene og mock-svarene gjennom kontrollen, overlapp mellom forslagene og nattevakt fra i går.
+- [x] `tests/lib/butikk.test.ts`, `tests/server/ki-rute.test.ts` -- mottak med id-er, frist endret under kallet, reserve uten økter, `vedlikehold` fjerner passerte øktforslag, og ruta med de to nye mockvalgene.
+- [x] `docs/stories/deferred-work.md` -- marker punktene fra 4.1, 4.2, 4.3, 4.5 (to), 4.8 og 5.3 som løst eller avklart.
 
 **Acceptance Criteria:**
 - Given en oppgave lagres, when utløserreglene gjelder, then har forespørselen `ønsker.økter` etter matrisen, og én lagring gir høyst ett kall.
@@ -115,9 +116,36 @@ At KI-forslagene ikke er målt, dokumenteres som begrensning. Dette følger besl
 
 ## Implementation Notes
 
+- `mottaKiSvar(dokument, oppgaveId, id, kall, svar, nyId)`: `kall` har typen `SendtKall` (`Kall` + `utdrag.oppgave.frist`), og en `Forespørsel` passer. Nye øktforslag erstatter de gamle bare når svaret faktisk har økter; ellers står eksisterende øktforslag (de finnes ikke når økter ble ønsket, etter utløserregelen).
+- Utløserregelen for økter ligger i `ønskerØkter` i `kjerne/ki-trigger.ts`: `kanSpørreOmØkter`, ingen godtatte økter på oppgaven, og ingen ubesvarte øktforslag før lagringen (på `gammel`). `TABELL` har `økter: true` på alle rader, og tilstanden avgjør resten.
+- Nye rene funksjoner: `utenØktforslagVedFristendring(gammel, ny)` (brukes i `endreOppgave`) og `utenPasserteØktforslag(dokument, nå)` (brukes i `vedlikehold`). Et forslag som starter akkurat ved «nå», står, som `fortid` i FR-49.
+- Serverkontrollen gjelder også `nyTid` (konteksten er den samme). Uten frist i utdraget beholdes ingen økter. «Nå» tolkes med `fraLokaltTidspunkt` (ny i `kjerne/tid.ts`).
+- Testsettet har seks planleggingscaser, ikke fem; alle seks kjøres gjennom kontrollen.
+- E2e: `ki-trigger.spec.ts` endret, fordi frist lagt til nå gir ett kall `{ felt: [], økter: true }`. Testen har fast «nå» med `page.clock.setFixedTime`.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 2026-12-01, tre lag: Blind Hunter (B), Edge Case Hunter (E) og Verification Gap (V).
+
+| # | Funn | Vurdering | Begrunnelse | Rute |
+|---|------|-----------|-------------|------|
+| 1 | E1, E7, B4: hvis en økt legges til på oppgaven mens et kall med økter pågår, lagrer `mottaKiSvar` likevel øktforslagene | medium | `nyeØktforslag` sjekker bare fristen, ikke `dokument.økter`. Det bryter regelen «godtatte økter → aldri øktforslag» | patch |
+| 2 | E5: `leggTilØkt` på en oppgave med ubesvarte øktforslag lar forslagene stå | maybe-false | Regelen gjelder *nye* forslag. Om forslag som står, skal fjernes når en økt godtas, avgjøres i 6.6, der godtak av ett forslag ikke må fjerne de andre | defer |
+| 3 | E2, B5: en hendelse eller en annen økt lagt til mens kallet pågår, sjekkes ikke ved mottak | medium (uverifisert) | Utdraget ble tatt da kallet startet. Epic-6-konteksten sier at kollisjon sjekkes på nytt ved godtak i 6.6, men det står ikke som et åpent punkt | defer |
+| 4 | E3, B10: svaret kommer sent og forslag har startet, eller passerte forslag står til neste time | low | `vedlikehold` kjører ved oppstart og hver time. Visningen i 6.6 må skjule eller sjekke passerte forslag på nytt. Å rette det her krever en ny parameter på `mottaKiSvar` | defer |
+| 5 | E4: ubesvarte øktforslag på andre oppgaver regnes ikke som opptatt | low | `opptatt` har bare godtatte økter (AD-12, 4.1). To oppgaver kan få forslag i samme tidsrom, og det fanges ved godtak i 6.6 | defer |
+| 6 | E6: `fraLokaltTidspunkt` gir feil år for årene 0000–0099 | false | `utdrag.nå` kommer fra klientens klokke, som ikke kan stå på år 0–99. Ikke mulig i praksis | avvist |
+| 7 | B1, V: specen sier `in-review`, sprint-status sier `in-progress` | false | Steg 5 setter sprint-status til `review`. Statusene skal ikke være like ennå | avvist |
+| 8 | B2: brødteksten sier «fem casene», men testsettet har seks | false | Alle seks er testet, og det står i Implementation Notes. Rettelsen ville vært å endre den frosne specen | avvist |
+| 9 | B3: FR-49-kontrollen gjelder også `nyTid`, selv om specen sier «Ingen nyTid» | low | Specen sier at kontrollen kjøres etter `kontrollerModellsvar`, uten unntak. «Ingen nyTid» betyr at funksjonen ikke bygges. Ingen klient sender `nyTid` ennå, men 6.9 må vite at kontrollen allerede gjelder | defer |
+| 10 | B6: testene sjekker ikke årsaken `etter-nattevakt` | false | `tests/kjerne/okter.test.ts` (6.4) sjekker `{ forslag: onsdag, årsak: "etter-nattevakt" }` for den samme mocken | avvist |
+| 11 | B7: `fraLokaltTidspunkt` har ingen egne enhetstester | low | Den er ny og eksportert. En test som regner tilbake og fram igjen, er en direkte rettelse | patch |
+| 12 | B8: ingen e2e lagrer øktforslag gjennom ruta | false | Ruta er testet med begge mockvalgene i `ki-rute.test.ts`, og lagringen er testet i butikken. Akseptkriteriene krever ikke e2e for dette, og det finnes ingen UI før 6.6 | avvist |
+| 13 | B9: delene om `nyTid` i punktene fra 4.1 og 4.3 ser lukket ut | low | Teksten sier «`nyTid` hører til 6.9», men punktet er fortsatt åpent | defer (nytt punkt for 6.9) |
+| 14 | B11: på butikknivå mangler «frist lagt til med godtatt økt» og «passert frist», og «høyst 5» sjekker ikke `for-mange` | false | Kjernetestene i `ki-trigger.test.ts` dekker radene, og `okter.test.ts` (6.4) sjekker `for-mange` | avvist |
+| 15 | V (annet): mock-svarene har faste datoer i november 2026, så alle forkastes i appen med ekte klokke | low | Bare relevant for e2e i 6.6, som må låse klokka og bruke kalenderen fra casen | defer |
 
 ## Design Notes
 

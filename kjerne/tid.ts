@@ -45,3 +45,15 @@ export function dagnummer(dato: string): number {
 export function ukedag(dato: string): number {
   return (((dagnummer(dato) + 3) % 7) + 7) % 7;
 }
+
+/**
+ * `Date` for et lokalt tidspunkt `YYYY-MM-DDTHH:mm` (som `utdrag.nå`), slik at
+ * `lokalDato` og `lokaltKlokkeslett` gir tilbake samme dato og klokkeslett.
+ * Unntaket er en time som ikke finnes fordi klokka stilles fram (sommertid).
+ */
+export function fraLokaltTidspunkt(tidspunkt: string): Date {
+  const [dato, klokkeslett] = tidspunkt.split("T");
+  const [år, måned, dag] = dato.split("-").map(Number);
+  const [timer, minutter] = klokkeslett.split(":").map(Number);
+  return new Date(år, måned - 1, dag, timer, minutter);
+}
