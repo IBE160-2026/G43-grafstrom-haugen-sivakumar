@@ -41,7 +41,7 @@
 - [x] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — story 5.4 står på `review`: Sabrina må gå gjennom den (løst 2026-12-01: gjennomgått, funnet er rettet i 1313acf)
 - [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — si fra til Lena at 5.4 er bygget, så hun kan begynne på 5.6 (Kalender)
 - [x] 2026-11-30 [story-5-5-spec](983-2026-11-30-12-18-40-story-5-5-spec.md) — implementer 5.5 i en ny økt: `/bmad-build docs/stories/spec-5-5-endre-og-slette-en-hendelse.md` (løst 2026-11-30: commit 2bf90f3)
-- [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — story 5.5 står på `review`: Sabrina må gå gjennom den
+- [x] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — story 5.5 står på `review`: Sabrina må gå gjennom den (løst 2026-12-01: gjennomgått, funnene er rettet i 45dbe7f)
 - [x] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — 5.7: bestem hva Endre og Slett gjør med hendelser i en serie (utsatt i deferred-work.md) (løst 2026-11-30: avgjort i spec-5-7)
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — dobbel Esc eller dobbeltklikk på Tilbake kan kalle `router.back()` to ganger i `lukkDetalj`. Prøv i nettleseren (utsatt i deferred-work.md)
 - [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — 5.3 er rettet etter gjennomgangen og står på `review`: Sabrina må gå gjennom rettingene
@@ -56,3 +56,4 @@
 - [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — Sabrina ser over svarene på funnene i spec 5.7 før implementeringen
 - [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — si fra til Lena: detaljen eier valgdialogen for serier, og den storyen som blir ferdig sist av 5.6/5.7 kobler `vedSlett(id, omfang)` i Kalender og lager e2e-testen
 - [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — si fra til gruppa at «Denne og alle senere» ikke kan flytte datoer (beslutning 4 og 5 i spec 5.7)
+- [ ] 2026-12-01 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — Sabrina går gjennom rettingen i 5.5 på nytt (navigasjonslogg i 3 tester, fokus i «uendret»)
