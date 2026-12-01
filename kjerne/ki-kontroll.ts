@@ -40,7 +40,9 @@ function gyldigVerdi<N extends Feltnavn>(
 /**
  * Øktene som holder FR-49 mot utdraget, i rekkefølgen fra svaret. Hendelsene
  * i utdraget kan ha en nattevakt fra i går med `dato` før `periode.fra`, og
- * den er med i konteksten. «Nå» er `utdrag.nå`, ikke serverklokka.
+ * den er med i konteksten. «Nå» er `utdrag.nå`, ikke serverklokka. Økter
+ * etter `periode.til` forkastes: kalenderen i utdraget slutter der, så de
+ * kan ikke sjekkes mot hendelser og opptatt tid.
  */
 function innenforGrensene(
   økter: OkSvar["økter"],
@@ -48,7 +50,9 @@ function innenforGrensene(
 ): OkSvar["økter"] {
   const frist = utdrag.oppgave.frist;
   if (frist === null) return [];
-  return kontrollerØktforslag(økter, {
+  const til = utdrag.periode?.til;
+  const iPerioden = til === undefined ? økter : økter.filter((ø) => ø.dato <= til);
+  return kontrollerØktforslag(iPerioden, {
     hendelser: utdrag.hendelser ?? [],
     godtatteØkter: utdrag.opptatt ?? [],
     frist,

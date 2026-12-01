@@ -229,3 +229,12 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-okter-i-kalender-rutenett.md`
   summary: Til Abhira (fra Lenas gjennomgang av del 1, 2026-12-01): økttitlene i rutenettet på PC blir kuttet før oppgavenavnet, så det står bare «09:00 Økt 1/…».
   evidence: Sett i nettleser (1280 px): titlene «HH:MM Økt n/N – <oppgave>» (`components/kalender.tsx:432`) får `truncate`, og cellene er for smale til at oppgavenavnet vises. Mulig retting: kortere form (for eksempel «09:00 <oppgave> 1/6»), eller oppgavenavnet først. Lena godkjente del 1 med punktet notert.
+
+## Deferred from: code review of spec-6-5-ki-foreslar-okter.md (2026-12-01)
+
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: Serverkontrollen (`innenforGrensene` i `kjerne/ki-kontroll.ts`) beholder ingen økter når utdraget ikke har frist. Da blir hvert `nyTid`-kall på en oppgave uten frist `reserve: tomt`, selv om manuelle økter er lov på slike oppgaver. 6.9 må bestemme hva som skal gjelde.
+  evidence: Gjennomgang av 6.5 (Stine, Edge Case Hunter og Acceptance Auditor). Står i Implementation Notes i spec 6.5, men punktet for 6.9 sier bare at kontrollen gjelder `nyTid`.
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: AD-14 i `docs/epics.md:146`, `docs/stories/epic-4-context.md:42` og arkitekturen viser bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`. `MOCKVALG` har nå også `okter-gyldig` og `okter-bryter-fr49`.
+  evidence: Gjennomgang av 6.5 (Blind Hunter). 6.6 trenger valgene når e2e for øktforslag skrives.

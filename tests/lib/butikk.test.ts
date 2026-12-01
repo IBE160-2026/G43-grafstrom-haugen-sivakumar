@@ -1819,6 +1819,12 @@ describe("øktforslag fra KI (6.5)", () => {
     expect(a(med.butikk).forslag).toBeNull();
     expect(med.kall).toHaveLength(1);
     expect(med.kall[0].forespørsel).toMatchObject({ ønsker: { økter: false } });
+
+    const ny = klar([{ ...A, forslag: { felt: {}, økter: FORSLAG } }]);
+    ny.butikk.getState().endreOppgave("a", { ...utkastFra(a(ny.butikk)), tekst: "Ny", frist: "2026-11-20" });
+    expect(a(ny.butikk).forslag).toBeNull();
+    expect(ny.kall).toHaveLength(1);
+    expect(ny.kall[0].forespørsel).toMatchObject({ ønsker: { økter: false } });
   });
 
   it("ny tekst med ubesvarte øktforslag: kall uten økter, og forslagene står", async () => {

@@ -282,6 +282,24 @@ describe("kontrollerModellsvar: FR-49 mot utdraget (6.5)", () => {
     expect(kontroller(f, modellsvar({}, [forTidlig, etterHvilen]))).toMatchObject({ økter: [etterHvilen] });
   });
 
+  it("økt etter periode.til forkastes selv om den er før fristen", () => {
+    // Frist om 20 dager: kalenderen i utdraget dekker bare 14 dager.
+    const f = forespørselSkjema.parse({
+      type: "forslag",
+      ønsker: { felt: [], økter: true },
+      utdrag: {
+        oppgave: { tekst: "Les", frist: "2026-11-23" },
+        nå: "2026-11-03T09:05",
+        periode: { fra: "2026-11-03", til: "2026-11-16" },
+        hendelser: [],
+        opptatt: [],
+      },
+    });
+    const siste = { dato: "2026-11-16", start: "10:00", slutt: "12:00" };
+    const etter = { dato: "2026-11-17", start: "10:00", slutt: "12:00" };
+    expect(kontroller(f, modellsvar({}, [siste, etter]))).toMatchObject({ økter: [siste] });
+  });
+
   it("bruker utdrag.nå, ikke serverklokka", () => {
     // `utdrag.nå` er 2026-11-03 09:05: en økt kl. 09:00 samme dag er i fortiden.
     const forbi = { dato: "2026-11-03", start: "09:00", slutt: "10:00" };

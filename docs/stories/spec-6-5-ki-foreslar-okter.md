@@ -2,7 +2,7 @@
 title: 'Story 6.5: KI foreslår økter'
 type: 'feature'
 created: '2026-12-01'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'e95966e487026f28a837a025ac6247591ebaf211'
 route: 'dispatch'
 story_key: '6-5-ki-foreslår-økter'
@@ -113,6 +113,33 @@ At KI-forslagene ikke er målt, dokumenteres som begrensning. Dette følger besl
 - Given et svar med økter, when fristen er endret siden kallet startet, then lagres ingen øktforslag, men feltforslagene brukes.
 - Given et svar av typen `reserve`, when det tas imot, then får oppgaven ingen øktforslag.
 - Given `npm test`, `npm run lint`, `npm run typecheck` og `npx playwright test`, when de kjøres, then går de uten feil.
+
+### Review Findings
+
+Kodegjennomgang 2026-12-01 av Stine (`bmad-code-review` av `15b0d6f` med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor).
+- **Akseptkriteriene:** oppfylt. Acceptance Auditor fant ingen blokkerende avvik: utløserne, serverkontrollen med `utdrag.nå`, overlapp mellom forslagene, mottaket med `nyId` og fristsjekk, opprydding og mockvalgene stemmer. Ingen UI, `kiBoks` og `visPrikk` er uendret, og `reserve.ts`, `utdrag` og skjemaversjonen er urørt.
+- **Tester på `main`:** `npm test` 1145/1145, lint og typesjekk uten feil. E2e for `ki-trigger`, `ki-forslag`, `reserve` og `lagring` ga 61 grønne.
+- **Verification Gap:** fant ingen hull i testene. Hver endring i oppførsel har en test som feiler om den brytes.
+- **Etter rettingene:** `npm test` 1146/1146, lint og typesjekk uten feil, e2e for `ki-trigger`, `ki-forslag`, `reserve` og `ki-rute` 47 grønne og 2 hoppet over. 6.5 er godkjent.
+
+- [x] [Review][Patch] **Økter etter `periode.til` slipper gjennom serverkontrollen uten sjekk mot kalenderen** [kjerne/ki-kontroll.ts:45-56] — `innenforGrensene` bruker bare `frist` som øvre grense, mens `lagUtdrag` bare sender hendelser og opptatt tid for 14 dager (`periode.til` = i dag + 13). Er fristen lenger unna, kan modellen foreslå en økt etter `periode.til` som overlapper en hendelse eller økt serveren aldri fikk, og den lagres som forslag. Prompten sier allerede at økter skal ligge «i perioden» (`server/systemprompt.ts:31`). Rett slik: forkast økter med dato etter `utdrag.periode.til` (og alle når `periode` mangler) før `kontrollerØktforslag`, og legg til en test med frist om 20 dager og en økt på dag 15. Funnet av tre lag (B, E, V). **Rettet av Stine 2026-12-01:** `innenforGrensene` forkaster økter etter `periode.til` når perioden finnes. Uten periode (fristen passert) gjelder fristen som før. Ny test «økt etter periode.til forkastes selv om den er før fristen». Uten filteret blir den rød.
+- [x] [Review][Patch] **Testtittelen i butikken lover mer enn testen sjekker** [tests/lib/butikk.test.ts:1809] — «endret frist forkaster ubesvarte øktforslag uten nytt kall, også med ny tekst» fjerner fristen sammen med ny tekst, men endrer aldri fristen til en ny dato sammen med ny tekst. Kombinasjonen er dekket i `ki-trigger.test.ts`. Rett slik: legg til tilfellet med ny dato og ny tekst, eller endre tittelen. **Rettet av Stine 2026-12-01:** tilfellet med ny dato og ny tekst er lagt til (forslagene fjernes, ett kall med `økter: false`).
+- [x] [Review][Defer] **`nyTid` på en oppgave uten frist blir alltid `reserve: tomt`** [kjerne/ki-kontroll.ts:50] — deferred: `nyTid` bygges i 6.9. Implementation Notes sier det, men punktet for 6.9 i `deferred-work.md` sier bare at kontrollen gjelder `nyTid`, ikke at oppgaver uten frist da ikke kan få ny tid. Manuelle økter er lov på oppgaver uten frist.
+- [x] [Review][Defer] **AD-14 viser de gamle verdiene for `x-ki-mock`** [docs/epics.md:146, docs/stories/epic-4-context.md:42] — deferred: `MOCKVALG` har nå også `okter-gyldig` og `okter-bryter-fr49`. Retting endrer andre planleggingsdokumenter, og 6.6 bør vite om valgene når e2e skrives.
+
+**Avvist:**
+- Ingen kalender i utdraget gir tom kalender i kontrollen (B, E) — low: `lagUtdrag` sender alltid `hendelser` og `opptatt` når økter ønskes, og kontrakten avviser dem ellers. Bare en klient som sender feil skader seg selv. Retting krever en ny vakt.
+- Svaret kommer etter at et forslag har startet, og passerte forslag står til neste `vedlikehold` (B, E) — allerede utsatt til 6.6 (triage #4).
+- Forslag for ulike oppgaver kan overlappe hverandre (E) — allerede utsatt (triage #5).
+- En hendelse lagt til under kallet sjekkes ikke ved mottak (E) — allerede utsatt (triage #3).
+- Gamle øktforslag står når oppgaven har fått en økt, og et `reserve`-svar fjerner ikke eksisterende forslag (B, A) — samme tilstand som triage #2 (utsatt til 6.6). Matrisen sier at forslagene står ved ny tekst, så akseptkriteriet om `reserve` gjelder nye forslag.
+- Fristen endret og så tilbake (A→B→A) under kallet (B) — false: svaret er laget for frist A, og utdraget og perioden er de samme som da kallet startet. Forslagene gjelder fortsatt.
+- `fraLokaltTidspunkt` mangler inndatasjekk og tester for sommertid (B) — low: `utdragSkjema` sjekker formatet på `nå` før kontrollen, og testene i `tid.test.ts:62` dekker vanlige tidspunkt. Avviket ved sommertid er nevnt i kommentaren.
+- `fulltDokument()` har både godtatt økt og øktforslag på samme oppgave (B) — low: fiksturen virker, og `lagring.spec.ts` låser klokka med en kommentar.
+- Lange kommentarlinjer i `mottaKiSvar` og `nyeØktforslag` (B) — false: ingen navngitt skade.
+- Sjekken av økt lagt til under kallet står ikke i den frosne specen (A) — retting betyr å endre specen. Den kom fra triage #1 og følger regelen «godtatte økter → aldri øktforslag».
+- Manuelle økter regnes som godtatte (A) — false: epics.md og datamodellen bruker «godtatte økter» om hele samlingen `økter`.
+- `etter-nattevakt` sjekkes ikke gjennom serverveien (A) — allerede avvist (triage #10): `okter.test.ts` sjekker årsaken.
 
 ## Implementation Notes
 
