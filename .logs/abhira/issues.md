@@ -122,7 +122,7 @@
 - [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — Lena går gjennom 6.3 (løst 2026-11-30: godkjent av Lena)
 - [ ] 2026-12-01 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avtaler hvilken commit som testes i 4.9, før 10.12; kommenter ut `ANTHROPIC_API_KEY` i egen `.env.local` før testene
 - [x] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — gruppa avgjør om KI-forslaget skal fjernes når feltet endres med vanlig Endre, før brukertest 4.9 (se deferred-work.md) (løst 2026-12-01: rettet i 5769c6b)
-- [ ] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — si fra til Sabrina om rettingen (5769c6b) og det utsatte punktet om pågående kall i deferred-work.md
+- [x] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — si fra til Sabrina om rettingen (5769c6b) og det utsatte punktet om pågående kall i deferred-work.md (løst 2026-12-01: sendt til Sabrina)
 - [x] 2026-12-01 [gjennomgang-story-5-6](948-2026-12-01-13-35-25-gjennomgang-story-5-6.md) — si fra til Lena at 5.6 er godkjent (løst 2026-12-01)
 - [ ] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom økter i Kalender, del 1 og del 2 (spec-okter-i-kalender-rutenett.md og -dagsliste.md, dd20632 og 56a5f14)
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg økter i Kalender, del 2: øktkort i dagslista (deferred-work.md) (løst 2026-12-01: 56a5f14)
