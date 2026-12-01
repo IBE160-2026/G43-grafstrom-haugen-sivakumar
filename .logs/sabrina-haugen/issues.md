@@ -43,3 +43,4 @@
 - [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — gå gjennom 5.4 og 5.5 (Stine, i review); 5.7 venter på 5.5
 - [x] 2026-12-01 [gjennomgang-story-5-4](987-2026-12-01-07-35-14-gjennomgang-story-5-4.md) — 5.4: vurder resultatet av gjennomgangen (1 testfunn, 1 dokumentasjonsretting), ikke godkjent ennå (løst 2026-12-01: ført i Review Findings, 5.4 er `in-progress`)
 - [ ] 2026-12-01 [gjennomgang-story-5-4](987-2026-12-01-07-35-14-gjennomgang-story-5-4.md) — 5.4: Stine retter funn 1 (testen for utvalg og rekkefølge), deretter gjennomgang 2 av Sabrina
+- [ ] 2026-12-01 [spec-story-6-5](986-2026-12-01-08-30-57-spec-story-6-5.md) — implementer 6.5 (spec ready-for-dev) i ny bmad-build-økt
