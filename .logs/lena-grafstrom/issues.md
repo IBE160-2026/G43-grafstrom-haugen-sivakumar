@@ -68,7 +68,7 @@
 - [x] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — Abhira går gjennom 5.6 før den settes til `done` (løst 2026-12-01: godkjent av Abhira, commit a8e87d9)
 - [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — ingen e2e for fokus etter siste avhuking i dagslista fra `lg`
 - [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — prioritet og prosjekt fra Oppgaver gjelder i Kalender uten å vises (2B); sjekk om det forvirrer
-- [x] 2026-12-01 [spec-story-6-8](964-2026-12-01-14-39-52-spec-story-6-8.md) — bygg 6.8 i ny økt: `/bmad-build docs/stories/spec-6-8-merker-pa-okter-som-kolliderer-eller-ligger-etter-fristen.md` (løst 2026-12-01: bygget, commit 6dc7868)
+- [x] 2026-12-01 [spec-story-6-8](964-2026-12-01-14-39-52-spec-story-6-8.md) — bygg 6.8 i ny økt: `/bmad-build docs/stories/spec-6-8-merker-pa-okter-som-kolliderer-eller-ligger-etter-fristen.md` (løst 2026-12-01: bygget, commit ad2eb3c)
 - [ ] 2026-12-01 [spec-story-6-8](964-2026-12-01-14-39-52-spec-story-6-8.md) — si fra til gruppa at 6.8 ikke lenger venter på 6.6, og til Sabrina at 6.8 og 6.6 begge endrer oppgavedetaljen
 - [ ] 2026-12-01 [story-6-8-merker](963-2026-12-01-15-48-27-story-6-8-merker.md) — Abhira går gjennom 6.8 (og tester på mobil og PC) før den settes til `done`
 - [ ] 2026-12-01 [story-6-8-merker](963-2026-12-01-15-48-27-story-6-8-merker.md) — tastaturtesten for «…»-menyen i `tests/e2e/okter.spec.ts` feiler av og til under full last; ikke sjekket på koden fra før 6.8
