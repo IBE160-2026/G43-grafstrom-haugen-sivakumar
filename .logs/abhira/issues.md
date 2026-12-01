@@ -131,4 +131,5 @@
 - [x] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — si fra til Lena at 6.8 er godkjent (løst 2026-12-01)
 - [ ] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — idé: vise kollisjonsmerket også i Kalender-rutenettet (ikke en del av 6.8)
 - [ ] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — gruppa går gjennom de 14 tiltakene og eierne fra retrospektivene (sprint-status.yaml action_items), blant annet FR-43 etter 6.5
-- [ ] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — Abhiras tiltak: ESLint for AD-1/AD-3, merke 2.3-punktet løst, testpunktet fra 2.2, .gitattributes
+- [x] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — Abhiras tiltak: ESLint for AD-1/AD-3, merke 2.3-punktet løst, testpunktet fra 2.2, .gitattributes (løst 2026-12-01: ESLint, .gitattributes og 2.3 i 578d4b2)
+- [ ] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — Abhiras tiltak: test at fokus hopper over ringer som animeres (2.2)
