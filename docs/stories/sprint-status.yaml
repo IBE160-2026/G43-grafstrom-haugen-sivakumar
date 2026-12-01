@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-01-2026 13:35
+last_updated: 12-01-2026 14:39
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -98,6 +98,6 @@ development_status:
   6-5-ki-foreslår-økter: review  # implementert 2026-12-01 (kjerne/ki-trigger.ts, ki-kontroll.ts, okter.ts, tid.ts, lib/store/index.ts, server/mock.ts) etter beslutning 1A–4A i specen; gjennomgått i bmad-build (2 funn rettet, 5 utsatt til 6.6/6.9, 8 avvist); Vitest 1058/1058, full e2e 747 grønne + 2 mobil-tidsavbrudd under last, grønne ved omkjøring; venter på gjennomgang fra Stine
   6-6-godta-øktforslag: backlog  # Sabrina tar 6.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.5 og 6.1
   6-7-brukertest-av-planlegging: backlog  # Stine har ansvaret for 6.7, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
-  6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: backlog  # Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
+  6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: ready-for-dev  # spec godkjent av Lena 2026-12-01 (spec-6-8-…): merkene gjelder alle økter, også manuelle (1A), så 6.8 venter ikke lenger på 6.6; «Endre tid» på øktkortet åpner detaljen med skjemaet åpent på økta (2A); implementeres i ny bmad-build-økt; berører oppgavedetaljen, som 6.6 også utvider; Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   6-9-bør-foreslå-ny-tid: backlog  # Sabrina tar 6.9 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.8
   epic-6-retrospective: optional
