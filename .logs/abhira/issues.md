@@ -115,7 +115,7 @@
 - [x] 2026-11-30 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena godkjenner forslagene i testmanuset (én person per testbruker, PC, ingen API-nøkkel under testen, fast frist, spørsmål 3) og avtaler commit før 10.12 (løst 2026-12-01: Lena godtok forslagene i 58af549; bare commit gjenstår)
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom 6.1 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — si fra til Lena at Kalender i 5.6 skal vise øktene (hul ring på mobil, klokkeslett på PC) (løst 2026-11-30: spec 5.6 tar det ikke med; bygges etter 5.6, se punktet under)
-- [ ] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg Kalender-visningen av økter (hul ring på mobil, klokkeslett på PC) etter 5.6 som egen liten story (ikke med i spec 6.2, fordi 5.6 ikke var ferdig) — 5.6 er godkjent 2026-12-01, så den kan bygges nå
+- [x] 2026-11-30 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg Kalender-visningen av økter (hul ring på mobil, klokkeslett på PC) etter 5.6 som egen liten story (ikke med i spec 6.2, fordi 5.6 ikke var ferdig) — 5.6 er godkjent 2026-12-01, så den kan bygges nå (løst 2026-12-01: del 1 rutenettet i 2bffcad; del 2 dagslista er eget punkt)
 - [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — implementer 6.2 når 6.1 er done (løst 2026-11-30: 2447fbb)
 - [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done (løst 2026-11-30: 44c41ed)
 - [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2 (løst 2026-11-30: godkjent av Lena)
@@ -124,3 +124,5 @@
 - [x] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — gruppa avgjør om KI-forslaget skal fjernes når feltet endres med vanlig Endre, før brukertest 4.9 (se deferred-work.md) (løst 2026-12-01: rettet i 5769c6b)
 - [ ] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — si fra til Sabrina om rettingen (5769c6b) og det utsatte punktet om pågående kall i deferred-work.md
 - [x] 2026-12-01 [gjennomgang-story-5-6](948-2026-12-01-13-35-25-gjennomgang-story-5-6.md) — si fra til Lena at 5.6 er godkjent (løst 2026-12-01)
+- [ ] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — Lena går gjennom økter i Kalender, del 1 (spec-okter-i-kalender-rutenett.md, 2bffcad)
+- [ ] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg økter i Kalender, del 2: øktkort i dagslista (deferred-work.md)
