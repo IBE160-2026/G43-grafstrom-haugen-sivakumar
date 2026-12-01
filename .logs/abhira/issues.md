@@ -128,3 +128,5 @@
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg økter i Kalender, del 2: øktkort i dagslista (deferred-work.md) (løst 2026-12-01: 56a5f14)
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — fra Lena (del 1): oppgavefrist kan havne bak «+n til» på PC fordi hendelser og økter står først (deferred-work.md) (løst 2026-12-01: f611272)
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — fra Lena (del 1): økttitlene på PC kuttes før oppgavenavnet («09:00 Økt 1/…») (deferred-work.md) (løst 2026-12-01: f611272)
+- [ ] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — si fra til Lena at 6.8 er godkjent
+- [ ] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — idé: vise kollisjonsmerket også i Kalender-rutenettet (ikke en del av 6.8)
