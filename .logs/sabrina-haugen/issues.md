@@ -36,5 +36,6 @@
 - [ ] 2026-11-30 [story-4-6-implementering](990-2026-11-30-12-02-41-story-4-6-implementering.md) — Stine går gjennom 4.6
 - [x] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: avgjør de to beslutningene i gjennomgangen og gi funnene til Stine (ikke godkjent ennå) (løst 2026-11-30: ført i Review Findings i spec 5.3)
 - [x] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — spec 4.3: før inn at det ekte kallet ikke er kjørt (ingen kreditt, faglærers svar); 4.3 til `done` etter Stines godkjenning (løst 2026-11-30: Abhira førte det i spec 4.3, `dae43d9`)
-- [ ] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: Stine retter funn 1–3 (Review Findings), deretter gjennomgang 2 av Sabrina
+- [x] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: Stine retter funn 1–3 (Review Findings), deretter gjennomgang 2 av Sabrina (løst 2026-12-01: rettet i `52557e0`, gjennomgang 2 uten nye funn)
 - [ ] 2026-11-30 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
+- [ ] 2026-12-01 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: godkjenn resultatet av gjennomgang 2, sett 5.3 til `done` i spec og sprint-status, og push
