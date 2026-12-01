@@ -173,3 +173,23 @@
 - source_spec: `docs/stories/spec-4-3-claude-kallet.md`
   summary: Kjør kallet med ekte nøkkel og kreditt når det finnes (`npm run dev` uten `KI_MOCK`, én forespørsel med alle tre felt til `/api/ki`), og strek begrensningen i spec-4-3. Gir det 400 på `effort` sammen med `output_config.format`, rettes `server/claude.ts` i en egen bugfix-spec.
   evidence: Gjennomgang 2 av 4.3 (Stine 2026-11-30). Kallet fra Abhira 2026-11-29 ble avvist fordi kontoen mangler kreditt (`req_011ChY17U8FtykCdGvy8iBxQ`). Faglæreren sa 2026-11-30 at det skal dokumenteres som en begrensning, og 4.3 er satt til `done` med den.
+
+## Videre arbeid (v2): ekte KI-kall (Abhira 2026-12-01)
+
+Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med mock, men ikke kjørt mot ekte KI: gruppa betaler ikke for API-kall (faglærer 2026-11-30). Dette er derfor ikke ny funksjonalitet, men kall og målinger som gjenstår. Alt under forutsetter kreditt på API-kontoen. I rapporten står det som første punkt i videre arbeid.
+
+- source_spec: `docs/stories/spec-4-3-claude-kallet.md`
+  summary: Kreditt på API-kontoen, og ett ekte kall som bekrefter at `server/claude.ts` virker (se punktet over fra gjennomgangen av 4.3).
+  evidence: Kallet 2026-11-29 ble avvist fordi kontoen mangler kreditt (`req_011ChY17U8FtykCdGvy8iBxQ`). Uten nøkkel eller kreditt viser appen de regelbaserte forslagene fra 4.7.
+- source_spec: `docs/stories/spec-4-8-male-ki-forslagene-mot-testsettet.md`
+  summary: Måleskript som kjører KI-testsettet (`tests/ki-testsett/testsett.json`) mot ekte Claude, og måling mot suksesskriteriene: etikett ≥ 16/20, prioritet ≥ 14/20, smarte lister 20/20.
+  evidence: Beslutning 1A i spec 4.8: ingen måleskript og ingen betalte kall. I dag er bare reserveløsningen talt opp (README i `tests/ki-testsett/`).
+- source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
+  summary: Hvis 6.5 blir med: mål øktforslagene fra ekte Claude mot planleggingscasene (alle forslag holder FR-49, hvert case får minst én økt).
+  evidence: Spec 6.5 bytter måleskriptet med Vitest mot planleggingscasene (begrensning, jf. 4.8). Om 6.5, 6.6 og 6.9 kuttes eller gjøres mindre, venter på gruppa (2026-12-01).
+- source_spec: `docs/brukertest/testmanus-4-9.md`
+  summary: Ny brukertest med ekte KI-forslag, siden testbrukerne i 4.9 bare ser regelbaserte forslag.
+  evidence: Testmanuset (forslag 2026-11-30/12-01) kjører testen uten API-nøkkel. Resultatet viser om testbrukerne klarer å endre et forslag, men ikke hvordan de opplever forslag fra KI.
+- source_spec: `docs/epics.md`
+  summary: Story 6.9 (Bør, Foreslå ny tid) hvis gruppa kutter den nå.
+  evidence: Kuttrekkefølgen i `docs/epics.md:294` kutter Bør-stories i skive 3 først. Varigheten i `nyTid` er heller ikke avklart (punktet om `nyTid` over).
