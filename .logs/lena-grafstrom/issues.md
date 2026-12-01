@@ -50,7 +50,7 @@
 - [ ] 2026-11-29 [e2e-ki-bryter-sperret](974-2026-11-29-23-20-00-e2e-ki-bryter-sperret.md) — si fra til Abhira at testhullet fra 3.4 (KI-bryteren med sperret skriving) er tettet
 - [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — avklar med gruppa eller faglæreren hvem som betaler for API-nøkkelen (trengs for kallet med ekte nøkkel i 4.3 og for 4.8) (4.3 løst 2026-11-29: Abhira kjører kallet med sin nøkkel; 4.8 flyttet til eget punkt)
 - [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — 4.8 trenger API-nøkkel: få nøkkelen delt trygt fra Abhira (aldri i Git eller chat), eller avklar betaling i gruppa (løst 2026-11-29: 4.8 flyttet til Abhira)
-- [ ] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — ta 5.6 når Stines 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig (5.6: spec godkjent 2026-11-30, se eget punkt)
+- [x] 2026-11-29 [api-nokkel-4-3](973-2026-11-29-23-35-00-api-nokkel-4-3.md) — ta 5.6 når Stines 5.4 er ferdig, og 6.8 (Bør) når 6.6 er ferdig (5.6: spec godkjent 2026-11-30, se eget punkt) (løst 2026-12-01: 5.6 er done; 6.8 venter ikke lenger på 6.6, se eget punkt)
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — si fra til Abhira at 4.8 er godkjent
 - [ ] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — si fra til Sabrina at akseptkriteriet i 6.5 (`docs/epics.md:1430`) forutsetter et måleskript fra 4.8 som ikke finnes
 - [x] 2026-11-30 [gjennomgang-story-4-8](972-2026-11-30-15-37-15-gjennomgang-story-4-8.md) — rett testmanuset for 4.9 (`docs/brukertest/testmanus-4-9.md:18`): uten kreditt blir det bare reserveforslag, ikke en API-nøkkel som virker (løst 2026-11-30: rettet av Abhira, commit 4511bf6)
@@ -68,3 +68,5 @@
 - [x] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — Abhira går gjennom 5.6 før den settes til `done` (løst 2026-12-01: godkjent av Abhira, commit a8e87d9)
 - [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — ingen e2e for fokus etter siste avhuking i dagslista fra `lg`
 - [ ] 2026-12-01 [story-5-6-kalender](965-2026-12-01-12-42-46-story-5-6-kalender.md) — prioritet og prosjekt fra Oppgaver gjelder i Kalender uten å vises (2B); sjekk om det forvirrer
+- [ ] 2026-12-01 [spec-story-6-8](964-2026-12-01-14-39-52-spec-story-6-8.md) — bygg 6.8 i ny økt: `/bmad-build docs/stories/spec-6-8-merker-pa-okter-som-kolliderer-eller-ligger-etter-fristen.md`
+- [ ] 2026-12-01 [spec-story-6-8](964-2026-12-01-14-39-52-spec-story-6-8.md) — si fra til gruppa at 6.8 ikke lenger venter på 6.6, og til Sabrina at 6.8 og 6.6 begge endrer oppgavedetaljen
