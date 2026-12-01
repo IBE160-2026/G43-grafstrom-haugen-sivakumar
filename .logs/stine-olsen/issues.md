@@ -53,3 +53,6 @@
 - [ ] 2026-11-30 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — kjør kallet med ekte nøkkel og kreditt hvis gruppa får det, og strek begrensningen i spec-4-3 (står i deferred-work.md)
 - [ ] 2026-11-30 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Sabrina og Abhira at 4.3 er `done` med begrensningen, og at testen er utvidet
 - [ ] 2026-12-01 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — Sabrina går gjennom rettingen i 5.4 på nytt (testene for den flate lista og uten aktive oppgaver)
+- [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — Sabrina ser over svarene på funnene i spec 5.7 før implementeringen
+- [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — si fra til Lena: detaljen eier valgdialogen for serier, og den storyen som blir ferdig sist av 5.6/5.7 kobler `vedSlett(id, omfang)` i Kalender og lager e2e-testen
+- [ ] 2026-12-01 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — si fra til gruppa at «Denne og alle senere» ikke kan flytte datoer (beslutning 4 og 5 i spec 5.7)
