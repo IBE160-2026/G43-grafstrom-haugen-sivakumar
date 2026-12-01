@@ -41,3 +41,4 @@
 - [x] 2026-12-01 [gjennomgang-story-5-3](989-2026-11-30-12-45-39-gjennomgang-story-5-3.md) — 5.3: godkjenn resultatet av gjennomgang 2, sett 5.3 til `done` i spec og sprint-status, og push (løst 2026-12-01: godkjent, 5.3 er `done`)
 - [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — spec 5.7: vurder funnene og send dem til Stine (ikke godkjent)
 - [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — gå gjennom 5.4 og 5.5 (Stine, i review); 5.7 venter på 5.5
+- [ ] 2026-12-01 [gjennomgang-story-5-4](987-2026-12-01-07-35-14-gjennomgang-story-5-4.md) — 5.4: vurder resultatet av gjennomgangen (1 testfunn, 1 dokumentasjonsretting), ikke godkjent ennå
