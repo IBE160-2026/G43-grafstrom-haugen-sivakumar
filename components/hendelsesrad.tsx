@@ -20,12 +20,15 @@ export function Hendelsesrad({
   hendelse,
   valgt = false,
   erstatt = false,
+  href = `/?hendelse=${encodeURIComponent(hendelse.id)}`,
 }: {
   hendelse: Hendelse;
   /** Raden til hendelsen som står i detaljen. Gir `aria-current="true"`. */
   valgt?: boolean;
   /** Et panel står allerede åpent: lenken erstatter adressen i stedet for å legge til. */
   erstatt?: boolean;
+  /** Detaljen raden åpner. Standard `/?hendelse=<id>`; Kalender (5.6) åpner den over valgt dag. */
+  href?: string;
 }) {
   return (
     <div
@@ -37,7 +40,7 @@ export function Hendelsesrad({
       <span className="shrink-0 text-meta text-text-muted">{visTid(hendelse)}</span>
       <p className="min-w-0 flex-1 text-task-title break-words">
         <Link
-          href={`/?hendelse=${encodeURIComponent(hendelse.id)}`}
+          href={href}
           scroll={false}
           replace={erstatt}
           aria-current={valgt ? "true" : undefined}

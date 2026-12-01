@@ -7,7 +7,7 @@ import { expect, test as oppsett } from "@playwright/test";
  * tilfeldigvis er først, feiler. Her besøkes alle sidene og API-ruta én gang,
  * så testene starter mot ferdig kompilerte sider.
  */
-const SIDER = ["/", "/arkiv", "/innstillinger", "/oppstart", "/personvern", "/personvernerklaering"];
+const SIDER = ["/", "/kalender", "/arkiv", "/innstillinger", "/oppstart", "/personvern", "/personvernerklaering"];
 
 oppsett("kompiler alle sidene og /api/ki", async ({ page, request }) => {
   oppsett.setTimeout(240_000);

@@ -30,6 +30,7 @@ import { prosjektnavn } from "@/kjerne/prosjekter";
 import type { Feltnavn } from "@/kjerne/reserve";
 import { etikettSkjema, type Hendelse, type Oppgave } from "@/kjerne/skjema";
 import { LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
+import { medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
 
 const ETIKETTER: readonly NonNullable<Oppgave["etikett"]>[] = etikettSkjema.options;
@@ -58,15 +59,46 @@ const VALG_PÅ = `${VALG} border-2 border-accent-ink bg-accent font-medium text-
  * følger oppgaveteksten med som tittel og tilbake; de andre feltene blir
  * stående i sin modus. «Endret» måles mot et tomt skjema i modusen som
  * vises. Lagre og *Forkast* tømmer begge utkastene. Lagre og lukking går
- * til `/` med `router.replace`, så tilbakeknappen ikke åpner skjemaet igjen.
+ * til `rute` (standard `/`) med `router.replace`, så tilbakeknappen ikke
+ * åpner skjemaet igjen, og bytte av modus erstatter `?ny=` på samme rute.
+ *
+ * Fra Kalender (5.6) er `dag` fylt ut som frist og dato. Da regnes både et
+ * tomt skjema og et skjema med bare den dagen som uendret, og et utkast med
+ * bare dagen tømmes når skjemaet forsvinner (Lagre, lukking, tilbake, annen
+ * fane), så dagen ikke blir stående til neste gang skjemaet åpnes.
  */
-export function Nyskjema({ modus }: { modus: Nymodus }) {
+export function Nyskjema({ modus, rute = "/", dag }: { modus: Nymodus; rute?: string; dag?: string }) {
   const router = useRouter();
   const utkast = useButikk((s) => s.visning.utkast) ?? TOMT_UTKAST;
   const hendelse = useButikk((s) => s.visning.hendelsesutkast) ?? TOMT_HENDELSESUTKAST;
   const felt = useRef<Feltsjekk>(null);
   // Etter et bytte skal fokus bli på velgeren, ikke hoppe til første felt.
   const [byttet, settByttet] = useState(false);
+  // Det skjemaet regnes som uendret mot: tomt, eller med dagen fra Kalender.
+  const startOppgave = dag ? { ...TOMT_UTKAST, frist: dag } : TOMT_UTKAST;
+  const startHendelse = dag ? { ...TOMT_HENDELSESUTKAST, dato: dag } : TOMT_HENDELSESUTKAST;
+
+  // Når skjemaet forsvinner, tømmes utkast med bare dagen fra Kalender. Etter
+  // en tidsfrist, så Strict Modes avmonter-og-monter i utvikling ikke tømmer
+  // utkastet rett etter at skjemaet åpnes.
+  const montert = useRef(false);
+  useEffect(() => {
+    montert.current = true;
+    if (!dag) return;
+    const oppgave = { ...TOMT_UTKAST, frist: dag };
+    const hendelse = { ...TOMT_HENDELSESUTKAST, dato: dag };
+    return () => {
+      montert.current = false;
+      setTimeout(() => {
+        if (montert.current) return;
+        const s = butikk.getState();
+        if (s.visning.utkast && likeUtkast(s.visning.utkast, oppgave)) s.settUtkast(null);
+        if (s.visning.hendelsesutkast && likeHendelsesutkast(s.visning.hendelsesutkast, hendelse)) {
+          s.settHendelsesutkast(null);
+        }
+      }, 0);
+    };
+  }, [dag]);
 
   // Et tomt skjema er det samme som ingen utkast.
   const settOppgave = (u: Utkast) => butikk.getState().settUtkast(likeUtkast(u, TOMT_UTKAST) ? null : u);
@@ -81,13 +113,18 @@ export function Nyskjema({ modus }: { modus: Nymodus }) {
       if (utkast.tekst.trim() !== "") settHendelse({ ...hendelse, tittel: utkast.tekst });
     } else if (hendelse.tittel.trim() !== "") settOppgave({ ...utkast, tekst: hendelse.tittel });
     settByttet(true);
-    router.replace(`/?ny=${ny}`, { scroll: false });
+    router.replace(medParameter(rute, "ny", ny), { scroll: false });
   }
 
+  // Uendret: tomt, eller med bare dagen fra Kalender (også når adressen er åpnet direkte og utkastet er tomt).
   const endret =
     modus === "hendelse"
-      ? () => !likeHendelsesutkast(hendelse, TOMT_HENDELSESUTKAST) || (felt.current?.ufullstendig() ?? false)
-      : () => !likeUtkast(utkast, TOMT_UTKAST) || (felt.current?.ufullstendig() ?? false);
+      ? () =>
+          !(likeHendelsesutkast(hendelse, TOMT_HENDELSESUTKAST) || likeHendelsesutkast(hendelse, startHendelse)) ||
+          (felt.current?.ufullstendig() ?? false)
+      : () =>
+          !(likeUtkast(utkast, TOMT_UTKAST) || likeUtkast(utkast, startOppgave)) ||
+          (felt.current?.ufullstendig() ?? false);
 
   function lagre(): boolean {
     if (!felt.current?.valider()) return false;
@@ -108,7 +145,7 @@ export function Nyskjema({ modus }: { modus: Nymodus }) {
       endret={endret}
       vedLagre={lagre}
       vedForkast={forkast}
-      vedLukk={() => router.replace("/")}
+      vedLukk={() => router.replace(rute)}
       velger={<Modusvelger modus={modus} vedValg={bytt} />}
     >
       {modus === "hendelse" ? (

@@ -34,7 +34,7 @@ test.describe("mobil", () => {
       // Trykkflater ≥ 44 × 44 px.
       const lenker = page.locator("nav, header").getByRole("link");
       const antall = await lenker.count();
-      expect(antall).toBe(3);
+      expect(antall).toBe(4);
       for (let i = 0; i < antall; i++) {
         const b = (await lenker.nth(i).boundingBox())!;
         expect(b.width).toBeGreaterThanOrEqual(44);
@@ -102,10 +102,15 @@ test.describe("nettbrett og PC", () => {
   });
 });
 
-test("ingen Kalender-fane eller ny oppgave-knapp; lupen bare på mobil", async ({ page }, info) => {
+test("Kalender-fanen står mellom Oppgaver og Arkiv; ingen ny oppgave-knapp; lupen bare på mobil", async ({ page }, info) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /^Hei/ })).toBeVisible();
-  await expect(page.getByText("Kalender")).toHaveCount(0);
+  // Fanene først i menyen, i fast rekkefølge (5.6).
+  const faner = meny(page).getByRole("link");
+  await expect(faner.nth(0)).toHaveText("Oppgaver");
+  await expect(faner.nth(1)).toHaveText("Kalender");
+  await expect(faner.nth(2)).toHaveText("Arkiv");
+  await expect(faner.nth(1)).toHaveAttribute("href", "/kalender");
   // Next sin dev-verktøyknapp ligger i en egen shadow root utenfor appen.
   // Den eneste knappen er lupen øverst på mobil (2.6).
   const app = page.locator("main, nav, header");

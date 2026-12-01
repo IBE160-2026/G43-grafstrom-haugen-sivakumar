@@ -70,6 +70,7 @@ export function Oppgavekort({
   valgt = false,
   erstatt = false,
   status,
+  href = `/?oppgave=${encodeURIComponent(oppgave.id)}`,
 }: {
   oppgave: Oppgave;
   /** Fristmerkelappen fra `fristMerkelapp`, eller `null` når den ikke vises. */
@@ -84,6 +85,8 @@ export function Oppgavekort({
   erstatt?: boolean;
   /** Bare i trefflista for søket: merkelappen *Aktiv* eller *Fullført*. */
   status?: Søkestatus;
+  /** Detaljen kortet åpner. Standard `/?oppgave=<id>`; Kalender (5.6) åpner den over valgt dag. */
+  href?: string;
 }) {
   const fullført = status === "Fullført";
   const fylt = useButikk((s) => s.visning.avhukes.includes(oppgave.id));
@@ -193,7 +196,7 @@ export function Oppgavekort({
           <div className="min-w-0 flex-1">
             <p className={`text-task-title break-words ${fullført ? "line-through" : ""}`}>
               <Link
-                href={`/?oppgave=${encodeURIComponent(oppgave.id)}`}
+                href={href}
                 scroll={false}
                 replace={erstatt}
                 aria-current={valgt ? "true" : undefined}

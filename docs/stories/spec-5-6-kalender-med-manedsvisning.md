@@ -2,7 +2,8 @@
 title: 'Story 5.6: Kalender med månedsvisning'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '22db2d7d6d0d9e94cc112f58e3346226644e0376'
 route: 'dispatch'
 story_key: '5-6-kalender-med-månedsvisning'
 review_loop_iteration: 0
@@ -82,13 +83,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/kalender.ts` -- rene funksjoner: `månedsrutenett(dag)` (uker mandag–søndag), `elementerPåDag(...)` (filtrerte aktive oppgaver på fristdagen, forfalt-merke og hendelser på dato, sortert), `ingenFrist(...)`, `dagTekst(...)` for skjermleser, `flyttDag(dag, steg)`, `gyldigDag(verdi, nå)` og månedsnavn -- reglene skal kunne testes uten UI.
-- [ ] `tests/kjerne/kalender.test.ts` -- alle radene i matrisen, overgang mellom år, februar i skuddår og `dagTekst`.
-- [ ] `kjerne/tekster.ts` + `tests/kjerne/tekster.test.ts` -- de nye tekstene, ordrett mot EXPERIENCE.md.
-- [ ] `lib/ruter.ts`, `components/ikoner.tsx`, `components/ramme.tsx` -- fanen.
-- [ ] `components/oppgaveskjema.tsx`, `components/oppgaver.tsx` (og detaljene ved behov) -- ruten for lukking, lagring og modusbytte som parameter, med `/` som standard -- så Kalender kan bruke dem (1B) uten at Oppgaver endrer oppførsel.
-- [ ] `app/kalender/page.tsx` + `components/kalender.tsx` -- siden: topplinje, etikettknapper (2B), rutenett med tastaturstyring, dagsliste eller detalj/skjema i panelet, «Ingen frist», «+ Ny» og FAB.
-- [ ] `tests/e2e/kalender.spec.ts` -- fanen, `?dag`, prikker og titler på mobil og PC, «+n til», filter, tomtilstander, piltaster, «+ Ny» med dagen utfylt, detalj og skjema som lukkes tilbake til samme dag, og axe.
+- [x] `kjerne/kalender.ts` -- rene funksjoner: `månedsrutenett(dag)` (uker mandag–søndag), `elementerPåDag(...)` (filtrerte aktive oppgaver på fristdagen, forfalt-merke og hendelser på dato, sortert), `ingenFrist(...)`, `dagTekst(...)` for skjermleser, `flyttDag(dag, steg)`, `gyldigDag(verdi, nå)` og månedsnavn -- reglene skal kunne testes uten UI.
+- [x] `tests/kjerne/kalender.test.ts` -- alle radene i matrisen, overgang mellom år, februar i skuddår og `dagTekst`.
+- [x] `kjerne/tekster.ts` + `tests/kjerne/tekster.test.ts` -- de nye tekstene, ordrett mot EXPERIENCE.md.
+- [x] `lib/ruter.ts`, `components/ikoner.tsx`, `components/ramme.tsx` -- fanen.
+- [x] `components/oppgaveskjema.tsx`, `components/oppgaver.tsx` (og detaljene ved behov) -- ruten for lukking, lagring og modusbytte som parameter, med `/` som standard -- så Kalender kan bruke dem (1B) uten at Oppgaver endrer oppførsel.
+- [x] `app/kalender/page.tsx` + `components/kalender.tsx` -- siden: topplinje, etikettknapper (2B), rutenett med tastaturstyring, dagsliste eller detalj/skjema i panelet, «Ingen frist», «+ Ny» og FAB.
+- [x] `tests/e2e/kalender.spec.ts` -- fanen, `?dag`, prikker og titler på mobil og PC, «+n til», filter, tomtilstander, piltaster, «+ Ny» med dagen utfylt, detalj og skjema som lukkes tilbake til samme dag, og axe.
 
 **Acceptance Criteria:**
 - Given bunnmenyen eller sidemenyen, when Kalender trykkes, then åpnes `/kalender` med fanen aktiv (`aria-current`).
@@ -102,6 +103,29 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+Gjennomgang 1 (2026-12-01): tre lag (blind, kanttilfeller, verifikasjonshull).
+
+| # | Funn | Vurdering | Begrunnelse | Rute |
+|---|---|---|---|---|
+| 1 | Klikk på dag, ‹ › eller «I dag» fra `lg` lukker et åpent skjema uten spørsmål om å forkaste | low | Utkastet ligger igjen i butikken og kommer tilbake ved neste «+ Ny», som når et kort trykkes med skjemaet åpent på Oppgaver. Å rette det krever ny logikk | avvist |
+| 2 | Utkast med bare dagen fra Kalender blir liggende når skjemaet forlates på annen måte enn Tilbake, og testen laster siden på nytt, så den ville bestått uansett | medium | `lukk()` er eneste sted som tømmer, og `page.goto` nullstiller `visning` | patch |
+| 3 | `fyllUt` overskriver en frist studenten har valgt i utkastet | false | Specen sier at valgt dag fylles ut som frist, og at annen tekst beholdes | avvist |
+| 4 | Kortene i «Ingen frist» mangler `erstatt` og `valgt` fra `lg` | medium | Ny historikkoppføring per kort, så Tilbake går til forrige detalj i stedet for dagen | patch |
+| 5 | Prioritet og prosjekt fra Oppgaver gjelder i Kalender uten at det vises | false | Beslutning 2B sier at de gjelder | avvist |
+| 6 | `ventende` kan henge når navigering går foran `router.replace` | low | Krever tilbake/frem midt i en ventende erstatning. Rettingen krever ekstra tilstand | avvist |
+| 7 | Valgt dag leses ikke opp, og Home/End/PageUp/PageDown og `aria-live` på måneden | low | Specen krever piltaster og gir formatet for `dagTekst`. axe er grønn | avvist |
+| 8 | Kalender importerer `FAB` fra hele `components/oppgaver.tsx` | low | Drar Oppgaver-modulen inn i `/kalender`. Rettingen er å flytte en konstant | patch |
+| 9 | `lukk()` bruker `router.replace` uten `scroll: false` | low | Samme som før endringen (`router.replace("/")`) | avvist |
+| 10 | Statusen er ulik i specen og sprint-status | false | Arbeidsflyten oppdaterer sprint-status når storyen settes til review | avvist |
+| 11 | Ukjent id i Kalender, tittelen med panel åpent og `medParameter` er ikke testet | medium | Ingen test feiler om ruten eller tittelen går tilbake til Oppgaver | patch |
+| 12 | `first:border-l-0` og `text-left` gjør ingenting i `Dag` | low | Ren sletting | patch |
+| 13 | «+ Ny» i topplinjen fra `lg` står mens skjemaet er åpent | low | Nytt trykk kjører `fyllUt` igjen og bytter et hendelsesskjema til oppgave | patch |
+| 14 | `/kalender?dag=…&ny=…` lastet direkte gir et urørt skjema som spør om å forkaste | low | `endret` sammenligner et tomt utkast med utkastet som har dagen | patch |
+| 15 | År utenfor 0100–9999 ved ‹ › og piltaster | low | Ikke realistisk i bruk | avvist |
+| 16 | Fokus går til `body` når siste oppgave i dagslista hukes av fra `lg` | low | Skrivefeltet finnes ikke, og den flytende knappen er skjult fra `lg` | patch |
+| 17 | Titler i dager fra nabomånedene dempes ikke | low | Specen sier at dager fra nabomånedene vises dempet | patch |
+| 18 | Dagen fylles bare ut når «+ Ny» trykkes, ikke ved direkte adresse | false | Akseptkriteriet gjelder trykk på «+ Ny». Spørsmålet ved direkte adresse rettes i #14 | avvist |
 
 ## Design Notes
 

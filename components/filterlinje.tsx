@@ -72,6 +72,28 @@ function Valggruppe<T extends string>({
 }
 
 /**
+ * Etikettknappene Alle / Skole / Jobb / Privat (`filter-chip`). Én etikett
+ * er valgt om gangen, og valget ligger i `visning.filter.etikett`, så
+ * Oppgaver og Kalender (5.6, beslutning 2B) deler det.
+ */
+export function Etikettknapper() {
+  const etikett = useButikk((s) => s.visning.filter.etikett);
+  const settEtikett = (verdi: Etikett | null) => butikk.getState().settFilter({ etikett: verdi });
+  return (
+    <>
+      <Filterknapp valgt={etikett === null} onClick={() => settEtikett(null)}>
+        Alle
+      </Filterknapp>
+      {ETIKETTER.map((e) => (
+        <Filterknapp key={e} valgt={etikett === e} onClick={() => settEtikett(e)}>
+          {e}
+        </Filterknapp>
+      ))}
+    </>
+  );
+}
+
+/**
  * Filterknappene på Oppgaver (UX-DR11): etikett, «☰ Filter» med ark nedenfra
  * på mobil og nedtrekk på PC, aktive valg fra arket som knapper med «×», og
  * sorteringsmenyen. Filteret ligger i butikkens `visning`, sorteringen hos
@@ -109,18 +131,7 @@ export function Filterlinje({
       <div className="flex flex-wrap items-center gap-2">
         {!søker && (
           <>
-            <Filterknapp valgt={filter.etikett === null} onClick={() => settFilter({ etikett: null })}>
-              Alle
-            </Filterknapp>
-            {ETIKETTER.map((etikett) => (
-              <Filterknapp
-                key={etikett}
-                valgt={filter.etikett === etikett}
-                onClick={() => settFilter({ etikett })}
-              >
-                {etikett}
-              </Filterknapp>
-            ))}
+            <Etikettknapper />
             <Filterark filter={filter} prosjekter={prosjekter} settFilter={settFilter} knapp={filterKnapp} />
           </>
         )}

@@ -3,22 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
-import { ArkivIkon, InnstillingerIkon, LupeIkon, LåsIkon, OppgaverIkon } from "@/components/ikoner";
+import { ArkivIkon, InnstillingerIkon, KalenderIkon, LupeIkon, LåsIkon, OppgaverIkon } from "@/components/ikoner";
 import { Snackbar } from "@/components/snackbar";
 import { SØK_I_OPPGAVER, Søkefelt } from "@/components/sokefelt";
 import { butikk, useButikk } from "@/lib/store";
 import { PERSONVERN_VALG } from "@/kjerne/tekster";
-import { PERSONVERN, PERSONVERNERKLÆRING } from "@/lib/ruter";
+import { KALENDER, PERSONVERN, PERSONVERNERKLÆRING } from "@/lib/ruter";
 
 type Fane = {
-  href: "/" | "/arkiv" | "/innstillinger" | typeof PERSONVERN;
+  href: "/" | typeof KALENDER | "/arkiv" | "/innstillinger" | typeof PERSONVERN;
   navn: string;
   Ikon: ComponentType<SVGProps<SVGSVGElement>>;
 };
 
-/** Hovedfanene. Kalender kommer i story 5.6. */
+/** Hovedfanene. Kalender (5.6) står mellom Oppgaver og Arkiv. */
 const FANER: readonly Fane[] = [
   { href: "/", navn: "Oppgaver", Ikon: OppgaverIkon },
+  { href: KALENDER, navn: "Kalender", Ikon: KalenderIkon },
   { href: "/arkiv", navn: "Arkiv", Ikon: ArkivIkon },
 ];
 

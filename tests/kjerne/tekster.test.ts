@@ -6,6 +6,7 @@ import * as tekster from "@/kjerne/tekster";
 import {
   FULLFØR_MED_ØKTER,
   GJELDENDE_SAMTYKKEVERSJON,
+  KALENDER_TEKSTER,
   KI_BOKS,
   SAMTYKKETEKST,
   SKJEMAFEIL,
@@ -13,9 +14,11 @@ import {
   SLETT_ØKT,
   ØKTER,
   endreForslagNavn,
+  flereTil,
   fullførMedØkter,
   godtaForslagNavn,
   hendelseLåsHjelpetekst,
+  ingenFristOverskrift,
   kiForslagKlare,
   oppgavePåminnelse,
   øktMenyNavn,
@@ -58,7 +61,7 @@ type Avvik = { sti: string; tekst: string };
  * tekst, med knappene og entallsformen besluttet i specen.
  * De sjekkes i egne tester.
  */
-const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
+const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "KALENDER_TEKSTER", "SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -383,6 +386,7 @@ describe("fastsatte tekster", () => {
         "GJELDENDE_SAMTYKKEVERSJON",
         "HVA_SENDES_TIL_KI",
         "IMPORT_DIALOG",
+        "KALENDER_TEKSTER",
         "KI_BOKS",
         "KI_PÅMINNELSER",
         "LAGRING",
@@ -396,9 +400,11 @@ describe("fastsatte tekster", () => {
         "SLETT_ØKT",
         "ØKTER",
         "endreForslagNavn",
+        "flereTil",
         "fullførMedØkter",
         "godtaForslagNavn",
         "hendelseLåsHjelpetekst",
+        "ingenFristOverskrift",
         "kiForslagKlare",
         "oppgavePåminnelse",
         "øktMenyNavn",
@@ -733,5 +739,28 @@ describe("GJELDENDE_SAMTYKKEVERSJON", () => {
       hash,
       `SAMTYKKETEKST er endret. Øk GJELDENDE_SAMTYKKEVERSJON i kjerne/tekster.ts og legg inn den nye hashen for versjonen i SAMTYKKEHASHER.`,
     ).toBe(SAMTYKKEHASHER[GJELDENDE_SAMTYKKEVERSJON]);
+  });
+});
+
+describe("KALENDER_TEKSTER, ingenFristOverskrift og flereTil (5.6)", () => {
+  it.each([KALENDER_TEKSTER.friDag, KALENDER_TEKSTER.tomMåned, KALENDER_TEKSTER.iDag, KALENDER_TEKSTER.ny])(
+    "«%s» står ordrett i EXPERIENCE.md",
+    (tekst) => {
+      expect(EXPERIENCE).toContain(`«${tekst}»`);
+    },
+  );
+
+  it("tomtilstandene står i radene for Kalender", () => {
+    expect(EXPERIENCE).toContain(
+      `| Valgt dag uten noe | Kalender | «${KALENDER_TEKSTER.friDag}» og knappen «${KALENDER_TEKSTER.ny}»`,
+    );
+    expect(EXPERIENCE).toContain(`| Tom måned | Kalender | Rutenettet vises som vanlig, med teksten «${KALENDER_TEKSTER.tomMåned}»`);
+  });
+
+  it("«Ingen frist (n)» og «+n til» følger malene i EXPERIENCE.md", () => {
+    expect(EXPERIENCE).toContain("«Ingen frist (n)»");
+    expect(EXPERIENCE).toContain("«+n til»");
+    expect(ingenFristOverskrift(3)).toBe("Ingen frist (3)");
+    expect(flereTil(2)).toBe("+2 til");
   });
 });

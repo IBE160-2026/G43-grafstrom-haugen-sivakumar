@@ -199,6 +199,31 @@ export const SLETT_HENDELSE = {
 } as const;
 
 /**
+ * Kalender (5.6): tomtilstandene, topplinjen og knappene. Står ordrett i
+ * EXPERIENCE.md («Kalender», «Tomtilstander»), utenfor seksjonen med
+ * fastsatte personverntekster, og sjekkes for seg i `tests/kjerne/tekster.test.ts`.
+ * Tekster med tall ligger i funksjonene under.
+ */
+export const KALENDER_TEKSTER = {
+  /** Valgt dag uten noe. */
+  friDag: "Fri dag 🙌",
+  /** Måned uten oppgaver eller hendelser. */
+  tomMåned: "Ingen planer denne måneden ennå",
+  iDag: "I dag",
+  ny: "+ Ny",
+} as const;
+
+/** Overskriften på den sammenleggbare seksjonen, for eksempel «Ingen frist (3)». */
+export function ingenFristOverskrift(antall: number): string {
+  return `Ingen frist (${antall})`;
+}
+
+/** Når en dag har flere elementer enn det er plass til (PC), for eksempel «+2 til». */
+export function flereTil(antall: number): string {
+  return `+${antall} til`;
+}
+
+/**
  * Øktene (6.1): knappen `add-session-button`, skjemaet for dag og tid og
  * overskriften i detaljen. «+ Legg til økt» står ordrett i EXPERIENCE.md;
  * resten er besluttet i spec 6.1. Står utenfor seksjonen med fastsatte

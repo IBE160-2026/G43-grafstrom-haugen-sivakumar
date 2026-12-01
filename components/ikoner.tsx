@@ -41,6 +41,34 @@ export function ArkivIkon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Kalender: ark med to ringer øverst */
+export function KalenderIkon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Ikon {...props}>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+    </Ikon>
+  );
+}
+
+/** ‹ Forrige */
+export function ForrigeIkon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Ikon {...props}>
+      <path d="m15 18-6-6 6-6" />
+    </Ikon>
+  );
+}
+
+/** › Neste */
+export function NesteIkon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <Ikon {...props}>
+      <path d="m9 18 6-6-6-6" />
+    </Ikon>
+  );
+}
+
 /** ⚙ Innstillinger */
 export function InnstillingerIkon(props: SVGProps<SVGSVGElement>) {
   return (
