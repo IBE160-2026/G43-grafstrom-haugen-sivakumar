@@ -14,15 +14,14 @@ Fra suksesskriteriene og motmålet i PRD-en:
 ## Før testen
 
 **Appen**
-- ~~Story 4.7 og 3.3 må være ferdige.~~ Avklart: 3.3 (førstegangsoppsettet), 3.4 (Personvern og data) og 4.7 (regelbaserte forslag) er ferdige. En testbruker som sier nei til KI, kan slå det på selv (se «Hvis testbrukeren sier nei» under).
-- ~~API-nøkkelen virker og kontoen har kreditt. Test én KI-forespørsel samme dag.~~ **Forslag (Abhira 2026-11-30, til Lena):** gruppa betaler ikke for API-kall (faglærer 2026-11-30). Testbrukerne ser derfor de **regelbaserte forslagene** fra 4.7, med merket «regelbasert». Ingen må ha `KI_MOCK=1` i `.env.local`: da viser appen faste mock-svar som ser ut som KI. Sjekk samme dag at en ny oppgave får regelbaserte forslag.
-- **Forslag (Abhira 2026-12-01, til Lena): ingen API-nøkkel under testen.** Den som har `ANTHROPIC_API_KEY` i `.env.local`, kommenterer den ut og starter `npm run dev` på nytt før testen. Med nøkkel, men uten kreditt, sender appen oppgaveteksten til Anthropic, får en feil tilbake og viser de regelbaserte forslagene etter en liten forsinkelse. Uten nøkkel forlater ingenting PC-en, forslagene kommer med en gang, og testen blir lik for alle fem.
+- 3.3 (førstegangsoppsettet), 3.4 (Personvern og data) og 4.7 (regelbaserte forslag) er ferdige. En testbruker som sier nei til KI, kan slå det på selv (se «Hvis testbrukeren sier nei til KI» under).
+- **Ingen ekte KI:** gruppa betaler ikke for API-kall (faglærer 2026-11-30). Testbrukerne ser derfor de **regelbaserte forslagene** fra 4.7, med merket «regelbasert». Ingen må ha `KI_MOCK=1` i `.env.local`: da viser appen faste mock-svar som ser ut som KI. Sjekk samme dag at en ny oppgave får regelbaserte forslag.
+- **Ingen API-nøkkel under testen.** Den som har `ANTHROPIC_API_KEY` i `.env.local`, kommenterer den ut og starter `npm run dev` på nytt før testen. Med nøkkel, men uten kreditt, sender appen oppgaveteksten til Anthropic, får en feil tilbake og viser de regelbaserte forslagene etter en liten forsinkelse. Uten nøkkel forlater ingenting PC-en, forslagene kommer med en gang, og testen blir lik for alle fem.
 - **Samme versjon hos alle:** gruppa avtaler én commit på `main`. Hver testleder kjører `git pull`, `npm install` og `npm run dev` på den før testen.
 - Hver testbruker starter i et **nytt inkognitovindu**, så appen starter med førstegangsoppsettet og ingen data fra forrige test.
-- Bestem på forhånd om testen kjøres på mobil eller PC, og bruk det samme for alle fem.
-  **Forslag: PC for alle fem.** Appen kjører bare lokalt på `127.0.0.1` (NFR-1), så den kan ikke åpnes på testbrukerens mobil.
+- **PC for alle fem.** Appen kjører bare lokalt på `127.0.0.1` (NFR-1), så den kan ikke åpnes på testbrukerens mobil.
 
-**Hva testbrukeren ser (forslag, Abhira 2026-12-01)**
+**Hva testbrukeren ser**
 
 Uten KI viser appen alltid reserveløsningen. Testlederen bør vite dette på forhånd, så det ikke kommer som en overraskelse:
 - KI-boksen har linja «Forslag basert på nøkkelord – KI var ikke tilgjengelig», og forslagene har merket «regelbasert».
@@ -36,7 +35,7 @@ Oppgaven i del 2 kan altså alltid løses, fordi det alltid finnes et prioritets
 - **Testleder** leser manuset, gir oppgavene og hjelper bare når reglene under sier det.
 - **Notatskriver** fyller ut skjemaet for testbrukeren og tar tiden. Sitter litt bak, sier ingenting.
 
-**Forslag (Abhira 2026-11-30, til Lena): én person per testbruker.** Gruppa bor på ulike steder, så hver av oss tester den testbrukeren vi har rekruttert (Abhira har to). Da er én person både testleder og notatskriver:
+**Én person per testbruker.** Gruppa bor på ulike steder, så hver av oss tester den testbrukeren vi har rekruttert (Abhira har to). Da er én person både testleder og notatskriver:
 - Testen kjøres **på testlederens egen PC**, med testbrukeren til stede. Bor dere ikke på samme sted, kan testbrukeren styre testlederens skjerm over Teams («Gi kontroll»). Testbrukeren trenger da ikke installere noe. **Prøv «Gi kontroll» med testbrukeren før testdagen:** det virker ikke alltid med private Teams-kontoer.
 - Les manuset **ordrett**, så de fem testene blir like.
 - Ta tiden med stoppeklokke på telefonen. Start den når oppgaven er ferdig lest opp.
@@ -106,16 +105,13 @@ Notatskriver starter tiden når testleder er ferdig med å lese oppgaven.
 
 **Les høyt, og gi testbrukeren lappen med teksten:**
 > Du har fått en innlevering i markedsføring med frist fredag 18. desember. Legg den inn i appen. Se så på hva appen foreslår. Ett av forslagene passer ikke deg: endre det så det blir slik du vil ha det.
-
-(Forslag, Abhira 2026-12-01: fast dato i stedet for «fredag». Testdagene er torsdag 10., fredag 11. og lørdag 12.12., og «fredag» kan da bety i dag eller neste uke.)
-
 **Testbrukeren har klart oppgaven når**
 1. oppgaven er lagret, og
 2. testbrukeren har endret minst ett forslag (etikett eller prioritet), enten med *Endre* i KI-boksen eller ved å endre feltet selv.
 
 Å godta alle forslagene uten å endre noe er **ikke** nok.
 
-~~**Hvis KI ikke svarer**, viser appen «Forslag basert på nøkkelord – KI var ikke tilgjengelig». Det teller likt: hun skal endre ett av de forslagene. Noter at KI ikke svarte.~~ Uten KI viser appen alltid de regelbaserte forslagene (se «Hva testbrukeren ser»). De teller som KI-forslag i denne oppgaven.
+Uten KI viser appen alltid de regelbaserte forslagene (se «Hva testbrukeren ser»). De teller som KI-forslag i denne oppgaven.
 
 ### Regler for hjelp
 
@@ -129,9 +125,6 @@ Spør, og noter svarene med testbrukerens egne ord:
 1. Hva var lettest?
 2. Var det noe som var forvirrende eller vanskelig å finne?
 3. Ville du brukt forslagene appen ga, hvis du brukte appen selv? Hvorfor eller hvorfor ikke?
-
-(Forslag, Abhira 2026-12-01: spørsmål 3 sa «KI-forslagene», men testbrukerne ser bare regelbaserte forslag.)
-
 > Takk for hjelpen! Det du har gjort, gjør appen bedre.
 
 Lukk inkognitovinduet, så dataene forsvinner.
@@ -141,7 +134,7 @@ Lukk inkognitovinduet, så dataene forsvinner.
 | Felt | Notat |
 |---|---|
 | Testbruker | T_ |
-| Dato, enhet | |
+| Dato | |
 | Leste samtykketeksten? | ja / delvis / nei |
 | Åpnet personvernerklæringen? | ja / nei |
 | KI-valg | ja / nei |
@@ -170,9 +163,6 @@ Skriv resultatene i `docs/brukertest/resultater-4-9.md`:
 
 ## Må avklares i gruppa før testen
 
-- ~~Hvem rekrutterer de fem?~~ Avklart 2026-11-30: én hver, Abhira to.
-- Hvem er testleder og notatskriver? **Forslag:** én person per testbruker (se «Roller»). Lena avgjør.
-- Mobil eller PC? **Forslag:** PC for alle fem (se «Før testen»). Lena avgjør.
-- Ingen API-nøkkel under testen? **Forslag:** ja (se «Før testen»). Lena avgjør.
 - Hvilken commit testes? Avtales før 10.12.
-- ~~Er 3.4 (Personvern og data) ferdig før testen?~~ Ja, godkjent 2026-11-29.
+
+Avklart: én rekrutterer hver, Abhira to (2026-11-30). Lena har bestemt (2026-12-01): én person per testbruker, PC for alle fem og ingen API-nøkkel under testen (se «Før testen» og «Roller»).
