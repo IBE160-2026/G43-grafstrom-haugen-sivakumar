@@ -120,7 +120,7 @@
 - [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — implementer 6.3 når 6.2 er done (løst 2026-11-30: 44c41ed)
 - [x] 2026-11-30 [spec-story-6-2](954-2026-11-30-18-16-17-spec-story-6-2.md) — Lena går gjennom 6.2 (løst 2026-11-30: godkjent av Lena)
 - [x] 2026-11-30 [spec-story-6-3](953-2026-11-30-18-38-47-spec-story-6-3.md) — Lena går gjennom 6.3 (løst 2026-11-30: godkjent av Lena)
-- [ ] 2026-12-01 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avtaler hvilken commit som testes i 4.9, før 10.12; kommenter ut `ANTHROPIC_API_KEY` i egen `.env.local` før testene — Abhira venter med sine tester til gruppa har låst commit (andre testbruker kan 7.–8.12)
+- [ ] 2026-12-01 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — gruppa avtaler hvilken commit som testes i 4.9, før 10.12; kommenter ut `ANTHROPIC_API_KEY` i egen `.env.local` før testene — Abhira venter med sine tester til gruppa har låst commit (andre testbruker kan 7.–8.12); gruppa tar det i samtalen før brukertesten
 - [x] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — gruppa avgjør om KI-forslaget skal fjernes når feltet endres med vanlig Endre, før brukertest 4.9 (se deferred-work.md) (løst 2026-12-01: rettet i 5769c6b)
 - [x] 2026-12-01 [forslag-etter-endre](949-2026-12-01-12-53-20-forslag-etter-endre.md) — si fra til Sabrina om rettingen (5769c6b) og det utsatte punktet om pågående kall i deferred-work.md (løst 2026-12-01: sendt til Sabrina)
 - [x] 2026-12-01 [gjennomgang-story-5-6](948-2026-12-01-13-35-25-gjennomgang-story-5-6.md) — si fra til Lena at 5.6 er godkjent (løst 2026-12-01)
@@ -128,5 +128,5 @@
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — bygg økter i Kalender, del 2: øktkort i dagslista (deferred-work.md) (løst 2026-12-01: 56a5f14)
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — fra Lena (del 1): oppgavefrist kan havne bak «+n til» på PC fordi hendelser og økter står først (deferred-work.md) (løst 2026-12-01: f611272)
 - [x] 2026-12-01 [story-6-1-okter](955-2026-11-30-16-50-18-story-6-1-okter.md) — fra Lena (del 1): økttitlene på PC kuttes før oppgavenavnet («09:00 Økt 1/…») (deferred-work.md) (løst 2026-12-01: f611272)
-- [ ] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — si fra til Lena at 6.8 er godkjent
+- [x] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — si fra til Lena at 6.8 er godkjent (løst 2026-12-01)
 - [ ] 2026-12-01 [gjennomgang-story-6-8](947-2026-12-01-17-31-20-gjennomgang-story-6-8.md) — idé: vise kollisjonsmerket også i Kalender-rutenettet (ikke en del av 6.8)
