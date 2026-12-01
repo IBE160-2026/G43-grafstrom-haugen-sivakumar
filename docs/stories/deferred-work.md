@@ -82,7 +82,7 @@
 - (Løst i `spec-frist-nedre-grense.md` 2026-11-29: `TIDLIGSTE_FRIST` = `2000-01-01` i `kjerne/oppgave.ts`, håndhevet av `sjekkUtkast` og satt som `min` på fristfeltet.) Fristfeltet godtar år som 0001 (gyldig `YYYY-MM-DD`), så en oppgave kan få en frist langt bak i tid og havne i Forfalt. Vurder `min` på feltet når skjemaet gjenbrukes i 1.7.
 - source_spec: `docs/stories/spec-2-2-huke-av-en-oppgave-og-angre.md`
   summary: Test at fokus etter avhuking hopper over ringer som allerede animeres (to avhukinger innen 500 ms).
-  evidence: `.filter(...)` på `avhukes` i `fullførOgFlyttFokus` er ikke testet; uten den kan fokus havne på `body`.
+  evidence: `.filter(...)` på `avhukes` i `fullførOgFlyttFokus` er ikke testet; uten den kan fokus havne på `body`. **Løst 2026-12-01** (retrospektiv Epic 2): testen «fokus etter avhuking hopper over en ring som fortsatt animeres» i `tests/e2e/avhuking.spec.ts` feiler uten filteret.
 - source_spec: `docs/stories/spec-2-3-arkiv-med-nedtelling.md`
   summary: Test `Meny` med to eller flere valg (piltaster rundt, Home/End, Shift+Tab) når *Slett nå* legges til i 2.4.
   evidence: Med bare *Gjenopprett* består tastaturtestene trivielt; `Meny` gjenbrukes i 2.4 og 6.2. **Løst 2026-12-01** (retrospektiv Epic 2): testen «Arkiv: menyen har Gjenopprett og Slett nå, ↑/↓ rundt og Home/End» i `tests/e2e/sletting.spec.ts:303`.

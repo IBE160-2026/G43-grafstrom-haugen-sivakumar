@@ -322,6 +322,33 @@ test("fokus etter avhuking: neste kort, ellers forrige, ellers skrivefelt eller 
   else await expect(page.getByRole("textbox", { name: "Ny oppgave" })).toBeFocused();
 });
 
+test("fokus etter avhuking hopper over en ring som fortsatt animeres (to avhukinger innen 500 ms)", async ({
+  page,
+}) => {
+  await start(page);
+  await stoppKlokka(page);
+  // A med tastaturet: fokus står på ringen til A mens den animeres.
+  await ring(page, "Levere oblig").focus();
+  await page.keyboard.press("Enter");
+  await page.clock.runFor(100);
+  // B mens A animeres, uten å flytte fokus (et klikk med musen ville flyttet det).
+  await ring(page, "Lese kapittel 3").dispatchEvent("click");
+  await expect(ring(page, "Levere oblig")).toBeFocused();
+
+  // A er ferdig (300 + 200 ms) mens B fortsatt animeres: fokus hopper over B til C.
+  await page.clock.runFor(450);
+  await expect(kortlenke(page, "Levere oblig")).toHaveCount(0);
+  await expect(kortlenke(page, "Lese kapittel 3")).toHaveCount(1);
+  await expect(ring(page, "Handle mat")).toBeFocused();
+
+  // B blir også ferdig, og fokus blir stående på C.
+  await page.clock.runFor(200);
+  await expect(kortlenke(page, "Lese kapittel 3")).toHaveCount(0);
+  await expect(ring(page, "Handle mat")).toBeFocused();
+  expect((await lagret(page, "a")).fullført).not.toBeNull();
+  expect((await lagret(page, "b")).fullført).not.toBeNull();
+});
+
 test("ny sortering under animasjon: ringen blinker ikke tom, og fullfør kjører én gang", async ({ page }) => {
   await start(page);
   await stoppKlokka(page);
