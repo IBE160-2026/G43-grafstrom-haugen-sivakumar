@@ -239,6 +239,31 @@ function antall(n: number, entall: string, flertall: string): string {
 }
 
 /**
+ * Elementene som får plass i en dag i rutenettet fra `md` (høyst `maks`), i
+ * samme rekkefølge som `elementerEtterDag`. Er det ikke plass til alt og dagen
+ * har en oppgave, holdes siste plass av til den første oppgaven, så en frist
+ * aldri havner bak «+n til» (Lenas gjennomgang av del 1). Resten telles i «+n til».
+ */
+export function synligeIDag(elementer: readonly Kalenderelement[], maks: number): Kalenderelement[] {
+  if (elementer.length <= maks) return [...elementer];
+  const første = elementer.slice(0, maks);
+  if (første.some((e) => e.type === "oppgave")) return første;
+  const oppgave = elementer.find((e) => e.type === "oppgave");
+  return oppgave ? [...første.slice(0, maks - 1), oppgave] : første;
+}
+
+/**
+ * Tittelen på et element i en dag i rutenettet fra `md`. En økt står som
+ * «09:00 Levere rapport 1/3», med oppgavenavnet foran n/N så det ikke kuttes
+ * bort i smale celler. Hendelser har starttid, oppgaver bare teksten.
+ */
+export function celletittel(e: Kalenderelement): string {
+  if (e.type === "hendelse") return `${e.hendelse.start} ${e.hendelse.tittel}`;
+  if (e.type === "økt") return `${e.økt.start} ${e.oppgave.tekst} ${e.nummer}/${e.av}`;
+  return e.oppgave.tekst;
+}
+
+/**
  * Teksten for skjermleser på en dag, for eksempel «Onsdag 11. november,
  * 2 oppgaver, 1 økt, 1 hendelse». Rekkefølgen er oppgaver, forfalte oppgaver,
  * økter, forfalte økter, hendelser, og typer med 0 utelates. Uten noe er det

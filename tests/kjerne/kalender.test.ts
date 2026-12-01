@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TOMT_FILTER } from "@/kjerne/filter";
 import {
+  celletittel,
   dagOverskrift,
   dagTekst,
   elementerEtterDag,
@@ -11,6 +12,7 @@ import {
   ingenFrist,
   månedsoverskrift,
   månedsrutenett,
+  synligeIDag,
   type Kalenderelement,
 } from "@/kjerne/kalender";
 import { visTid } from "@/kjerne/hendelser";
@@ -409,5 +411,49 @@ describe("tekster", () => {
     expect(
       dagTekst("2026-11-09", [...elementer, { type: "oppgave", oppgave: o, forfalt: true }]),
     ).toBe("Mandag 9. november, 2 forfalte oppgaver");
+  });
+});
+
+describe("synligeIDag og celletittel (Lenas gjennomgang av del 1)", () => {
+  const eier = oppgave({ id: "eier", tekst: "Levere rapport" });
+  const øktEl = (id: string, start: string, nummer: number): Kalenderelement => ({
+    type: "økt",
+    økt: økt({ id, oppgaveId: "eier", dato: "2026-11-16", start }),
+    oppgave: eier,
+    nummer,
+    av: 3,
+    forfalt: false,
+  });
+  const møte: Kalenderelement = { type: "hendelse", hendelse: hendelse({ id: "m", tittel: "Møte", start: "12:00" }) };
+  const frist: Kalenderelement = { type: "oppgave", oppgave: oppgave({ id: "v", tekst: "Vaktplan" }), forfalt: false };
+  const frist2: Kalenderelement = { type: "oppgave", oppgave: oppgave({ id: "w", tekst: "Annen" }), forfalt: false };
+  const tre = [øktEl("a", "08:00", 1), øktEl("b", "09:00", 2), øktEl("c", "10:00", 3)];
+
+  it("alt får plass: uendret", () => {
+    expect(synligeIDag([tre[0], frist], 3)).toEqual([tre[0], frist]);
+  });
+
+  it("tre økter, et møte og en frist: to økter og fristen, resten i «+n til»", () => {
+    const alle = [...tre, møte, frist];
+    expect(synligeIDag(alle, 3)).toEqual([tre[0], tre[1], frist]);
+  });
+
+  it("fristen er alt blant de første: ingen endring", () => {
+    expect(synligeIDag([tre[0], frist, frist2, møte], 3)).toEqual([tre[0], frist, frist2]);
+  });
+
+  it("uten oppgaver: de første etter rekkefølgen", () => {
+    expect(synligeIDag([...tre, møte], 3)).toEqual(tre);
+  });
+
+  it("forfalt oppgave får også plassen", () => {
+    const forfalt: Kalenderelement = { type: "oppgave", oppgave: oppgave({ id: "f", tekst: "Forfalt" }), forfalt: true };
+    expect(synligeIDag([...tre, forfalt], 3)).toEqual([tre[0], tre[1], forfalt]);
+  });
+
+  it("celletittel: økt med oppgavenavnet foran n/N, hendelse med start, oppgave med tekst", () => {
+    expect(celletittel(tre[1])).toBe("09:00 Levere rapport 2/3");
+    expect(celletittel(møte)).toBe("12:00 Møte");
+    expect(celletittel(frist)).toBe("Vaktplan");
   });
 });

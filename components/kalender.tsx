@@ -13,6 +13,7 @@ import { Oppgavekort } from "@/components/oppgavekort";
 import {
   UKEDAGER_KORT,
   UKEDAGSNAVN,
+  celletittel,
   dagIMåned,
   dagOverskrift,
   dagTekst,
@@ -24,12 +25,13 @@ import {
   månedsoverskrift,
   månedsrutenett,
   sammeMåned,
+  synligeIDag,
   type Kalenderelement,
 } from "@/kjerne/kalender";
 import { TOMT_HENDELSESUTKAST } from "@/kjerne/hendelsesutkast";
 import { TOMT_UTKAST } from "@/kjerne/oppgave";
 import type { Oppgave } from "@/kjerne/skjema";
-import { KALENDER_TEKSTER, flereTil, ingenFristOverskrift, øktTittel } from "@/kjerne/tekster";
+import { KALENDER_TEKSTER, flereTil, ingenFristOverskrift } from "@/kjerne/tekster";
 import { lokalDato } from "@/kjerne/tid";
 import { KALENDER, medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
@@ -353,7 +355,8 @@ export function Kalender({
  * Én dag i rutenettet: en knapp med teksten for skjermleser som navn
  * (`dagTekst`, skjult tekst i knappen; tall, prikker og titler er `aria-hidden`). Dagens dato har tallet i en ring, valgt dag pastellfyll og
  * 2 px kant. Under `md` prikker, én per type (økter som hul ring); fra `md`
- * titler, økter som «HH:MM Økt n/N – <oppgave>».
+ * titler (`celletittel`), økter som «HH:MM <oppgave> n/N». Er dagen full,
+ * holdes siste plass av til fristen (`synligeIDag`); hele tittelen står i `title`.
  */
 function Dag({
   dag,
@@ -375,7 +378,7 @@ function Dag({
   const harForfalt = elementer.some((e) => e.type === "oppgave" && e.forfalt);
   const harØkt = elementer.some((e) => e.type === "økt" && !e.forfalt);
   const harForfaltØkt = elementer.some((e) => e.type === "økt" && e.forfalt);
-  const synlige = elementer.slice(0, MAKS_I_DAG);
+  const synlige = synligeIDag(elementer, MAKS_I_DAG);
   const resten = elementer.length - synlige.length;
 
   return (
@@ -414,6 +417,7 @@ function Dag({
             <span
               key={e.type === "hendelse" ? `h-${e.hendelse.id}` : e.type === "økt" ? `ø-${e.økt.id}` : `o-${e.oppgave.id}`}
               data-tittel
+              title={celletittel(e)}
               className={`truncate text-tag ${e.type === "økt" && e.økt.avhuket !== null ? "line-through" : ""} ${
                 valgt
                   ? "text-text-on-pastel"
@@ -426,11 +430,7 @@ function Dag({
                         : "text-text-muted"
               }`}
             >
-              {e.type === "hendelse"
-                ? `${e.hendelse.start} ${e.hendelse.tittel}`
-                : e.type === "økt"
-                  ? `${e.økt.start} ${øktTittel(e.nummer, e.av, e.oppgave.tekst)}`
-                  : e.oppgave.tekst}
+              {celletittel(e)}
             </span>
           ))}
           {resten > 0 && (
