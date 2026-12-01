@@ -42,7 +42,7 @@ import {
   utenØktforslagVedFristendring,
   ønskerVedLagring,
 } from "@/kjerne/ki-trigger";
-import { besvarFelt, godtaAlle, godtaFelt } from "@/kjerne/ki-forslag";
+import { besvarFelt, godtaAlle, godtaFelt, utenForslagForEndredeFelt } from "@/kjerne/ki-forslag";
 import type { Feltnavn } from "@/kjerne/reserve";
 import { spørKi as standardSpørKi } from "@/lib/ki/klient";
 import { tidsstempel } from "@/lib/klokke";
@@ -183,7 +183,9 @@ export type Tilstand = {
    * Lagrer feltene fra Endre-skjemaet på oppgaven `id` (FR-6, 1.7). Gir
    * `false` ved ukjent id, ugyldig utkast, sperret skriving og før
    * innlasting, og `true` uten å skrive når ingenting er endret. Rører ikke
-   * `visning.utkast`.
+   * `visning.utkast`. Felt hun har endret (etikett, prioritet, sammendrag)
+   * mister KI-forslaget sitt (bugfiks 2026-12-01), og endret eller fjernet
+   * frist forkaster ubesvarte øktforslag (6.5).
    */
   endreOppgave(id: string, utkast: Utkast): boolean;
   /**
@@ -591,7 +593,11 @@ export function lagButikk({
         const gammel = dokument.oppgaver.find((o) => o.id === id);
         if (!gammel) return false;
         // Endret eller fjernet frist forkaster ubesvarte øktforslag uten melding (6.5).
-        const endret = utenØktforslagVedFristendring(gammel, endretOppgave(gammel, utkast));
+        // Felt hun har endret selv, mister KI-forslaget sitt (bugfiks 2026-12-01).
+        const endret = utenForslagForEndredeFelt(
+          gammel,
+          utenØktforslagVedFristendring(gammel, endretOppgave(gammel, utkast)),
+        );
         if (!oppgaveSkjema.safeParse(endret).success) return false;
         // Ingenting endret: ingen skriving og ingen kall.
         if (likeUtkast(utkastFra(gammel), utkastFra(endret))) return true;

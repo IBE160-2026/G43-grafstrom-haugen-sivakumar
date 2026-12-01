@@ -7,6 +7,7 @@ import {
   godtaFelt,
   kiBoks,
   radtekst,
+  utenForslagForEndredeFelt,
   visPrikk,
   visReservelinje,
 } from "@/kjerne/ki-forslag";
@@ -203,6 +204,67 @@ describe("godtaFelt, godtaAlle og besvarFelt", () => {
     godtaAlle(d, "o1");
     besvarFelt(d, "o1", "etikett");
     expect(d).toEqual(kopi);
+  });
+});
+
+describe("utenForslagForEndredeFelt (vanlig Endre, bugfiks 2026-12-01)", () => {
+  it("endret etikett fjerner bare etikettforslaget", () => {
+    const gammel = oppgave();
+    const ny = utenForslagForEndredeFelt(gammel, { ...gammel, etikett: "Jobb" });
+    expect(ny.etikett).toBe("Jobb");
+    expect(ny.forslag).toEqual({ felt: { prioritet: TRE.felt.prioritet, sammendrag: TRE.felt.sammendrag }, økter: [] });
+  });
+
+  it("endret prioritet og sammendrag fjerner begge, og etikettforslaget står", () => {
+    const gammel = oppgave();
+    const ny = utenForslagForEndredeFelt(gammel, { ...gammel, prioritet: "Lav", sammendrag: "Eget" });
+    expect(ny.forslag).toEqual({ felt: { etikett: TRE.felt.etikett }, økter: [] });
+  });
+
+  it("fjernet sammendrag (til null) teller som endret", () => {
+    const gammel = oppgave({ sammendrag: "Gammelt" });
+    expect(utenForslagForEndredeFelt(gammel, { ...gammel, sammendrag: null }).forslag?.felt.sammendrag).toBeUndefined();
+  });
+
+  it("verdi lik forslaget teller også som endret, og forslaget fjernes", () => {
+    const gammel = oppgave();
+    expect(utenForslagForEndredeFelt(gammel, { ...gammel, etikett: "Skole" }).forslag?.felt.etikett).toBeUndefined();
+  });
+
+  it("alle tre endret uten øktforslag gir forslag null", () => {
+    const gammel = oppgave();
+    const ny = utenForslagForEndredeFelt(gammel, { ...gammel, etikett: "Jobb", prioritet: "Lav", sammendrag: "Eget" });
+    expect(ny.forslag).toBeNull();
+  });
+
+  it("øktforslag blir stående når alle feltforslagene er fjernet", () => {
+    const økter = [{ id: "ø", dato: "2026-11-05", start: "08:00", slutt: "10:00" }];
+    const gammel = oppgave({ forslag: { ...TRE, økter } });
+    const ny = utenForslagForEndredeFelt(gammel, { ...gammel, etikett: "Jobb", prioritet: "Lav", sammendrag: "Eget" });
+    expect(ny.forslag).toEqual({ felt: {}, økter });
+  });
+
+  it("endret tekst, frist eller notater rører ikke forslagene, og gir samme objekt", () => {
+    const gammel = oppgave();
+    const endret = { ...gammel, tekst: "Ny tekst", frist: "2026-12-18", notater: "Notat" };
+    expect(utenForslagForEndredeFelt(gammel, endret)).toBe(endret);
+  });
+
+  it("endret felt uten forslag, eller ingen forslag, gir samme objekt", () => {
+    const gammel = oppgave({ forslag: { felt: { etikett: TRE.felt.etikett }, økter: [] } });
+    const endret = { ...gammel, prioritet: "Lav" as const };
+    expect(utenForslagForEndredeFelt(gammel, endret)).toBe(endret);
+    const uten = oppgave({ forslag: null });
+    const endretUten = { ...uten, etikett: "Jobb" as const };
+    expect(utenForslagForEndredeFelt(uten, endretUten)).toBe(endretUten);
+  });
+
+  it("endrer ikke oppgavene den får", () => {
+    const gammel = oppgave();
+    const ny = { ...gammel, etikett: "Jobb" as const };
+    const kopi = structuredClone(ny);
+    utenForslagForEndredeFelt(gammel, ny);
+    expect(ny).toEqual(kopi);
   });
 });
 

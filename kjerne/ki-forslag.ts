@@ -127,6 +127,26 @@ export function godtaAlle(dokument: Dokument, id: string): Dokument {
   return besvar(dokument, id, FELTNAVN, true);
 }
 
+/**
+ * Oppgaven `ny` uten feltforslagene for felt studenten har endret siden
+ * `gammel` (vanlig *Endre* i detaljen, bugfiks 2026-12-01). Et forslag for et
+ * felt hun har satt selv, skal ikke kunne overskrive verdien med *Godta*.
+ * Forslag for uendrede felt og øktforslag blir stående. `forslag` blir `null`
+ * når ingenting står igjen. Gir `ny` når ingen endrede felt har forslag.
+ */
+export function utenForslagForEndredeFelt(gammel: Oppgave, ny: Oppgave): Oppgave {
+  const forslag = ny.forslag;
+  if (!forslag) return ny;
+  const endrede = FELTNAVN.filter((navn) => gammel[navn] !== ny[navn] && forslag.felt[navn] !== undefined);
+  if (endrede.length === 0) return ny;
+  const gjenstår = { ...forslag.felt };
+  for (const navn of endrede) delete gjenstår[navn];
+  return {
+    ...ny,
+    forslag: Object.keys(gjenstår).length === 0 && forslag.økter.length === 0 ? null : { ...forslag, felt: gjenstår },
+  };
+}
+
 /** Fjerner feltforslaget `felt` uten å sette verdien (*Endre* lagret, beslutning 1). */
 export function besvarFelt(dokument: Dokument, id: string, felt: Feltnavn): Dokument {
   return besvar(dokument, id, [felt], false);

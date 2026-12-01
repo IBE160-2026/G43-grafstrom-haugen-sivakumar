@@ -1085,6 +1085,14 @@ describe("endreOppgave og visning.åpnetFraListe (1.7)", () => {
     expect(lagret.oppgaver[0]).toEqual(a);
   });
 
+  it("endret etikett fjerner etikettforslaget, og ventendeKall står (bugfiks 2026-12-01)", () => {
+    const { s, butikk } = klar();
+    expect(butikk.getState().endreOppgave("a", { ...utkastFra(OPPGAVE), etikett: "Privat" })).toBe(true);
+    const a = butikk.getState().dokument!.oppgaver[0];
+    expect(a).toEqual({ ...OPPGAVE, etikett: "Privat", forslag: null });
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).oppgaver[0].forslag).toBeNull();
+  });
+
   it("uendret utkast gir true uten å skrive", () => {
     const { s, butikk } = klar();
     const før = butikk.getState().dokument;
@@ -1946,13 +1954,25 @@ describe("godtaForslag, godtaAlleForslag og besvarForslag (4.6)", () => {
 
   it("besvarForslag fjerner raden uten å sette verdien (Endre lagret)", () => {
     const { butikk, spørKi } = klar();
-    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), prioritet: "Lav" });
+    const førPrioritet = a(butikk).prioritet;
+    // Uendret verdi (beslutning 1A): Lagre fra raden fjerner forslaget likevel.
+    butikk.getState().endreOppgave("a", utkastFra(a(butikk)));
     expect(butikk.getState().besvarForslag("a", "prioritet")).toBe(true);
+    expect(a(butikk)).toMatchObject({
+      prioritet: førPrioritet,
+      forslag: { felt: { etikett: FORSLAG.felt.etikett, sammendrag: FORSLAG.felt.sammendrag }, økter: [] },
+    });
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("Endre fra raden med ny verdi: endreOppgave fjerner forslaget, og besvarForslag gir false (bugfiks 2026-12-01)", () => {
+    const { butikk } = klar();
+    butikk.getState().endreOppgave("a", { ...utkastFra(a(butikk)), prioritet: "Lav" });
     expect(a(butikk)).toMatchObject({
       prioritet: "Lav",
       forslag: { felt: { etikett: FORSLAG.felt.etikett, sammendrag: FORSLAG.felt.sammendrag }, økter: [] },
     });
-    expect(spørKi).not.toHaveBeenCalled();
+    expect(butikk.getState().besvarForslag("a", "prioritet")).toBe(false);
   });
 
   it("ukjent id eller felt uten forslag: false og ingen skriving", () => {

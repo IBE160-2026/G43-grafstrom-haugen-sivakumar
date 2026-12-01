@@ -205,8 +205,9 @@ function Modusvelger({ modus, vedValg }: { modus: Nymodus; vedValg: (modus: Nymo
  *
  * Åpnet fra *Endre* på en rad i KI-boksen (4.6, beslutning 1) får
  * `forslagsfelt` fokus, og forslaget til feltet fjernes (`besvarForslag`)
- * først når skjemaet lagres, også når verdien er uendret. *Forkast* eller
- * tilbake lar forslaget stå.
+ * først når skjemaet lagres, også når verdien er uendret. Er verdien
+ * endret, har `endreOppgave` alt fjernet forslaget, og `besvarForslag` gir
+ * `false`. *Forkast* eller tilbake lar forslaget stå.
  */
 export function EndreOppgaveskjema({
   oppgave,

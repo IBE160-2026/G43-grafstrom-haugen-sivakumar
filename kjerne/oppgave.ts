@@ -127,7 +127,8 @@ export function nyOppgave(utkast: Utkast, id: string, nå: Date): Oppgave {
  * Oppgaven med feltene fra Endre-skjemaet (FR-6). Tekstfeltene trimmes, og
  * tomme felt blir `null`, som i `nyOppgave`, og 🔒 (`skjultForKi`) følger
  * utkastet (3.5). `id`, `createdAt`, `fullført`,
- * `forslag` og `ventendeKall` beholdes. Sjekk utkastet med
+ * `forslag` og `ventendeKall` beholdes; `endreOppgave` i butikken fjerner
+ * forslag for endrede felt (`utenForslagForEndredeFelt`). Sjekk utkastet med
  * `sjekkUtkast` først.
  */
 export function endretOppgave(oppgave: Oppgave, utkast: Utkast): Oppgave {

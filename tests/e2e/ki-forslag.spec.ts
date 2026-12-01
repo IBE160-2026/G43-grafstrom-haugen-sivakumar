@@ -244,6 +244,37 @@ test("Endre: forkastet lar forslaget stå; lagret fjerner bare den raden; «(nå
   await expect(rader(page)).toHaveCount(1);
 });
 
+test("vanlig Endre: endret prioritet fjerner bare det forslaget, og Godta kan ikke overskrive (bugfiks 2026-12-01)", async ({
+  page,
+}) => {
+  await start(page, [oppgave()]);
+  await åpne(page, "Les kapittel 3");
+  await expect(rader(page)).toHaveCount(3);
+
+  await detalj(page).getByRole("button", { name: "Endre", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Endre oppgave" })).toBeVisible();
+  await knapp(page, "Lav").click();
+  await knapp(page, "Lagre").click();
+  await expect(detaljtittel(page)).toHaveText("Les kapittel 3");
+
+  await expect(verdi(page, "Prioritet")).toHaveText("Lav");
+  await expect(rader(page)).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /^Godta foreslått prioritet/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Godta foreslått etikett/ })).toHaveCount(1);
+  const [lagret] = await lagrede(page);
+  expect(lagret.prioritet).toBe("Lav");
+  expect(lagret.forslag).toEqual({ felt: { etikett: FORSLAG.felt.etikett, sammendrag: FORSLAG.felt.sammendrag }, økter: [] });
+
+  // Godta alle setter bare de to som står igjen.
+  await knapp(page, "Godta alle").click();
+  await expect(boks(page)).toHaveCount(0);
+  await expect(verdi(page, "Prioritet")).toHaveText("Lav");
+  await expect(verdi(page, "Etikett")).toContainText(ETIKETT);
+  await expect(verdi(page, "Sammendrag")).toContainText(SAMMENDRAG);
+  const [etter] = await lagrede(page);
+  expect(etter).toMatchObject({ etikett: ETIKETT, prioritet: "Lav", sammendrag: SAMMENDRAG, forslag: null });
+});
+
 test("Godta på midterste rad: fokus til neste Godta, og på siste rad til den som står igjen", async ({ page }) => {
   await start(page, [oppgave()]);
   await åpne(page, "Les kapittel 3");
