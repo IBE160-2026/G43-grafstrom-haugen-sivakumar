@@ -38,7 +38,7 @@
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — før «Skriv inn et klokkeslett» inn i EXPERIENCE.md, og endre testen i `tekster.test.ts`
 - [ ] 2026-11-29 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — e2e for at Esc spør «Forkaste endringene?» når en dato eller et klokkeslett er halvt skrevet, i begge skjemaene (utsatt i deferred-work.md)
 - [ ] 2026-11-30 [gjennomgang-story-4-5](985-2026-11-30-11-22-44-gjennomgang-story-4-5.md) — si fra til Sabrina at 4.5 er godkjent, og at to små rettinger er gjort i testen og i doc-kommentaren
-- [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — story 5.4 står på `review`: Sabrina må gå gjennom den
+- [x] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — story 5.4 står på `review`: Sabrina må gå gjennom den (løst 2026-12-01: gjennomgått, funnet er rettet i 1313acf)
 - [ ] 2026-11-30 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — si fra til Lena at 5.4 er bygget, så hun kan begynne på 5.6 (Kalender)
 - [x] 2026-11-30 [story-5-5-spec](983-2026-11-30-12-18-40-story-5-5-spec.md) — implementer 5.5 i en ny økt: `/bmad-build docs/stories/spec-5-5-endre-og-slette-en-hendelse.md` (løst 2026-11-30: commit 2bf90f3)
 - [ ] 2026-11-30 [story-5-5-implementering](982-2026-11-30-13-02-54-story-5-5-implementering.md) — story 5.5 står på `review`: Sabrina må gå gjennom den
@@ -52,3 +52,4 @@
 - [ ] 2026-11-30 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — de nye tekstene i 5.7 (dialoger, «Til og med», feiltekstene for sluttdato) står ikke i EXPERIENCE.md: gi beskjed til gruppa, og før dem eventuelt inn
 - [ ] 2026-11-30 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — kjør kallet med ekte nøkkel og kreditt hvis gruppa får det, og strek begrensningen i spec-4-3 (står i deferred-work.md)
 - [ ] 2026-11-30 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Sabrina og Abhira at 4.3 er `done` med begrensningen, og at testen er utvidet
+- [ ] 2026-12-01 [story-5-4-implementering](984-2026-11-30-12-45-00-story-5-4-implementering.md) — Sabrina går gjennom rettingen i 5.4 på nytt (testene for den flate lista og uten aktive oppgaver)
