@@ -61,17 +61,21 @@ export type Kontrollresultat<T> = {
   forkastet: { forslag: T; årsak: Kontrollårsak }[];
 };
 
-type Intervall = { start: number; slutt: number };
+export type Intervall = { start: number; slutt: number };
 
-/** Halvåpent intervall i veggklokkeminutter. Slutt før start betyr neste dag. */
-function intervall(t: DatertTidsrom): Intervall {
+/**
+ * Halvåpent intervall i veggklokkeminutter. Slutt før start betyr neste dag.
+ * Gjenbrukes av merkene (6.8), så overlapp har én regel.
+ */
+export function intervall(t: DatertTidsrom): Intervall {
   const start = tilMinutter(t.dato, t.start);
   const slutt =
     tilMinutter(t.dato, t.slutt) + (slutterNesteDag(t) ? MINUTTER_PER_DØGN : 0);
   return { start, slutt };
 }
 
-function overlapper(a: Intervall, b: Intervall): boolean {
+/** Om to halvåpne intervaller overlapper. Kant i kant er ikke overlapp. */
+export function overlapper(a: Intervall, b: Intervall): boolean {
   return a.start < b.slutt && b.start < a.slutt;
 }
 

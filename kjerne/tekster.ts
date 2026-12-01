@@ -8,6 +8,8 @@
  * markdown i strengen. Ren TypeScript: ingen import fra React, Next eller `lib/`.
  */
 
+import type { Øktmerke } from "./okt-merker";
+
 /**
  * Versjonen av samtykketeksten. Øk den når `SAMTYKKETEKST` endres, slik at
  * tidligere samtykker ikke lenger gjelder. Testen holder en hash av teksten.
@@ -287,6 +289,14 @@ export function øktMenyNavn(nummer: number, av: number, oppgave: string): strin
  */
 export function øktRingNavn(nummer: number, av: number, oppgave: string, avhuket: boolean): string {
   return `${avhuket ? "Angre avhuking" : "Huk av"}: ${øktTittel(nummer, av, oppgave)}`;
+}
+
+/**
+ * Øktvarselet (`session-warning`, 6.8): «⚠ Kolliderer med <tittel>» eller
+ * «⚠ Etter fristen», ordrett i EXPERIENCE.md.
+ */
+export function øktmerkeTekst(merke: Øktmerke): string {
+  return merke.type === "kollisjon" ? `⚠ Kolliderer med ${merke.tittel}` : "⚠ Etter fristen";
 }
 
 /** Tittelen på øktkortet (`session-card`), for eksempel «Økt 1/3 – Innlevering». */

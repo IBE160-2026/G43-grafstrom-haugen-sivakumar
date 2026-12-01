@@ -24,6 +24,7 @@ import {
   øktMenyNavn,
   øktRingNavn,
   øktTittel,
+  øktmerkeTekst,
 } from "@/kjerne/tekster";
 
 const EXPERIENCE_STI = fileURLToPath(
@@ -410,6 +411,7 @@ describe("fastsatte tekster", () => {
         "øktMenyNavn",
         "øktRingNavn",
         "øktTittel",
+        "øktmerkeTekst",
       ].sort(),
     );
   });
@@ -705,6 +707,19 @@ describe("FULLFØR_MED_ØKTER og fullførMedØkter (6.3)", () => {
     expect(FULLFØR_MED_ØKTER.avbryt).toBe("Avbryt");
     expect(EXPERIENCE).toContain(`*${FULLFØR_MED_ØKTER.avbryt}*`);
     expect(EXPERIENCE).toContain(`*${FULLFØR_MED_ØKTER.bekreft}*`);
+  });
+});
+
+describe("øktmerkeTekst (6.8)", () => {
+  it("«⚠ Kolliderer med <tittel>» og «⚠ Etter fristen» står ordrett i EXPERIENCE.md", () => {
+    expect(EXPERIENCE).toContain("«⚠ Kolliderer med <hendelse>» eller «⚠ Etter fristen»");
+    expect(EXPERIENCE).toContain(`«${øktmerkeTekst({ type: "kollisjon", tittel: "Legetime" })}»`);
+    expect(EXPERIENCE).toContain(`«${øktmerkeTekst({ type: "etter-frist" })}»`);
+  });
+
+  it("setter inn hendelsens tittel", () => {
+    expect(øktmerkeTekst({ type: "kollisjon", tittel: "Nattevakt" })).toBe("⚠ Kolliderer med Nattevakt");
+    expect(øktmerkeTekst({ type: "etter-frist" })).toBe("⚠ Etter fristen");
   });
 });
 

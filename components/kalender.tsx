@@ -74,12 +74,15 @@ export function Kalender({
   ny: nymodus,
   oppgaveId,
   hendelseId,
+  endreOkt = null,
 }: {
   /** `?dag=` slik den står i adressen, også ugyldig. */
   dag: string | null;
   ny: Nymodus | null;
   oppgaveId: string | null;
   hendelseId: string | null;
+  /** Økta der *Endre tid* starter åpent i detaljen (6.8), fra `?endreOkt=`. */
+  endreOkt?: string | null;
 }) {
   const router = useRouter();
   const nå = useButikk((s) => s.nå);
@@ -270,6 +273,7 @@ export function Kalender({
           panel={panel}
           rute={rute}
           dag={valgtDag}
+          endreOkt={endreOkt}
           className={`${PANEL} lg:col-start-2 lg:row-span-2 lg:row-start-1`}
         />
       ) : (

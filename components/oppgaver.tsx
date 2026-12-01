@@ -31,10 +31,13 @@ export function Oppgaver({
   ny: nymodus,
   oppgaveId,
   hendelseId = null,
+  endreOkt = null,
 }: {
   ny: Nymodus | null;
   oppgaveId: string | null;
   hendelseId?: string | null;
+  /** Økta der *Endre tid* starter åpent i detaljen (6.8), fra `?endreOkt=`. */
+  endreOkt?: string | null;
 }) {
   const router = useRouter();
   const ny = nymodus !== null;
@@ -135,7 +138,7 @@ export function Oppgaver({
       </div>
 
       {panelÅpent ? (
-        <Detaljpanelet nymodus={nymodus} skjemanøkkel={skjemanøkkel} panel={panel} rute="/" />
+        <Detaljpanelet nymodus={nymodus} skjemanøkkel={skjemanøkkel} panel={panel} rute="/" endreOkt={endreOkt} />
       ) : (
         <Link
           ref={knapp}

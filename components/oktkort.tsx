@@ -1,13 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useMemo, useRef, type MouseEvent } from "react";
 import { fokuser, fokuserSkrivefeltEllerKnapp, ringer } from "@/components/fokus";
 import { HakeIkon } from "@/components/ikoner";
+import { ENDRE_TID, Oktmerke } from "@/components/oktmerke";
 import { visTid } from "@/kjerne/hendelser";
 import type { Øktelement } from "@/kjerne/okt-liste";
+import { øktmerker } from "@/kjerne/okt-merker";
+import type { Hendelse } from "@/kjerne/skjema";
 import { ØKTER, øktRingNavn, øktTittel } from "@/kjerne/tekster";
-import { butikk } from "@/lib/store";
+import { medParameter } from "@/lib/ruter";
+import { butikk, useButikk } from "@/lib/store";
+
+const INGEN_HENDELSER: readonly Hendelse[] = [];
 
 /**
  * Øktkortet (`session-card`, 6.1) i de smarte listene og i dagslista i Kalender: «Økt n/N – <oppgave>»
@@ -26,6 +32,13 @@ import { butikk } from "@/lib/store";
  * tittelen, og står til dagen er over (`øktVises`). Forsvinner kortet (en
  * forfalt økt hukes av) mens ringen har fokus, går fokus til neste ring,
  * ellers forrige, ellers skrivefeltet eller den flytende knappen.
+ *
+ * Merkene (6.8) står under tiden når økta kolliderer med en hendelse eller
+ * ligger etter fristen, og kortet får kant i `warn` (unntatt når det er
+ * valgt, der `accent-ink` viser valget). *Endre tid* er en lenke over
+ * kortlenken (`relative z-10`, som ringen) til
+ * `href` med `&endreOkt=<øktId>` (på Oppgaver og i Kalender), som åpner detaljen med skjemaet åpent
+ * på økta (beslutning 2A).
  */
 export function Oktkort({
   element,
@@ -50,6 +63,14 @@ export function Oktkort({
   const ring = useRef<HTMLButtonElement>(null);
   const tid = dag ? `${dag} ${visTid(økt)}` : visTid(økt);
   const avhuket = økt.avhuket !== null;
+  const hendelser = useButikk((s) => s.dokument?.hendelser ?? INGEN_HENDELSER);
+  const merker = useMemo(() => øktmerker(økt, oppgave, hendelser), [økt, oppgave, hendelser]);
+
+  /** Lenkene på kortet. Ny fane eller nytt vindu er ikke «åpnet fra lista» i denne fanen. */
+  function vedLenke(e: MouseEvent) {
+    if (erstatt || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    butikk.getState().settÅpnetFraListe(true);
+  }
 
   function hukAv() {
     const egen = ring.current;
@@ -68,8 +89,8 @@ export function Oktkort({
   return (
     <div
       data-okt-id={økt.id}
-      className={`relative flex items-start gap-3 rounded-lg border bg-surface-raised p-3 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent-ink ${
-        valgt ? "border-accent-ink" : "border-border-hairline"
+      className={`relative flex items-start gap-3 rounded-lg border bg-surface-raised p-3 has-[a:not([data-endre-okt]):focus-visible]:outline-2 has-[a:not([data-endre-okt]):focus-visible]:outline-offset-2 has-[a:not([data-endre-okt]):focus-visible]:outline-accent-ink ${
+        valgt ? "border-accent-ink" : merker.length > 0 ? "border-warn" : "border-border-hairline"
       } ${forfalt ? "border-l-4 border-l-warn" : ""}`}
     >
       <button
@@ -96,11 +117,7 @@ export function Oktkort({
             scroll={false}
             replace={erstatt}
             aria-current={valgt ? "true" : undefined}
-            onClick={(e) => {
-              // Ny fane eller nytt vindu er ikke «åpnet fra lista» i denne fanen.
-              if (erstatt || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-              butikk.getState().settÅpnetFraListe(true);
-            }}
+            onClick={vedLenke}
             className="after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
           >
             {øktTittel(nummer, av, oppgave.tekst)}
@@ -114,6 +131,22 @@ export function Oktkort({
             {tid}
           </li>
         </ul>
+        <Oktmerke
+          merker={merker}
+          endre={(beskrivelse) => (
+            <Link
+              href={medParameter(href, "endreOkt", økt.id)}
+              scroll={false}
+              replace={erstatt}
+              aria-describedby={beskrivelse}
+              data-endre-okt={økt.id}
+              onClick={vedLenke}
+              className={`relative z-10 ${ENDRE_TID} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink`}
+            >
+              {ØKTER.endreTid}
+            </Link>
+          )}
+        />
       </div>
     </div>
   );

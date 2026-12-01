@@ -6,14 +6,16 @@ import { HakeIkon, LåsIkon, PilVenstreIkon } from "@/components/ikoner";
 import { KiBoks } from "@/components/ki-boks";
 import { fokuser } from "@/components/fokus";
 import { Meny } from "@/components/meny";
+import { ENDRE_TID, Oktmerke } from "@/components/oktmerke";
 import { Oktskjema } from "@/components/oktskjema";
 import { EndreOppgaveskjema, FARE, PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
 import { visTid } from "@/kjerne/hendelser";
 import { oppgavensØkter } from "@/kjerne/okt-liste";
+import { øktmerker } from "@/kjerne/okt-merker";
 import { utkastFraØkt } from "@/kjerne/okt-utkast";
 import { antallUferdigeØkter, antallØkter, slettebekreftelse } from "@/kjerne/oppgave";
 import type { Feltnavn } from "@/kjerne/reserve";
-import type { Oppgave } from "@/kjerne/skjema";
+import type { Hendelse, Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
 import { FULLFØR_MED_ØKTER, SLETT_ØKT, ØKTER, fullførMedØkter, øktMenyNavn } from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
@@ -28,14 +30,24 @@ import { butikk, useButikk } from "@/lib/store";
  * Esc lytter på dokumentet og lukker detaljen bare når Endre og ingen
  * dialog er åpen, så én Esc aldri lukker både Endre og detaljen, eller både
  * slettedialogen og detaljen.
+ *
+ * `endreOkt` (6.8, beslutning 2A) er en engangsbestilling: hver ny, gyldig
+ * verdi åpner *Endre tid* på den økta, både når detaljen åpnes og når den
+ * alt står åpen. Når adressen ryddes (`endreOkt` blir `null`), skjer
+ * ingenting, så skjemaet står og fokus blir der det er. En ukjent økt, en
+ * økt på en annen oppgave, en avhuket økt eller en fullført oppgave
+ * ignoreres stille, og det gjør også en bestilling mens Endre står åpent
+ * (utkastet der skal ikke gå tapt).
  */
 export function Oppgavedetalj({
   oppgave,
+  endreOkt = null,
   vedLukk,
   vedFullfør,
   vedSlett,
 }: {
   oppgave: Oppgave;
+  endreOkt?: string | null;
   vedLukk: () => void;
   /**
    * *Fullfør* (2.2): lukker detaljen og huker av oppgaven. Med uferdige
@@ -47,6 +59,24 @@ export function Oppgavedetalj({
 }) {
   /** `null`: visningen. Ellers Endre, med feltet fra KI-boksen når det ble åpnet derfra. */
   const [endrer, settEndrer] = useState<{ forslagsfelt?: Feltnavn } | null>(null);
+  /** Om `id` er en uavhuket økt på denne, aktive oppgaven. */
+  function gyldig(id: string | null): id is string {
+    if (id === null || oppgave.fullført !== null) return false;
+    const økt = butikk.getState().dokument?.økter.find((ø) => ø.id === id);
+    return økt !== undefined && økt.oppgaveId === oppgave.id && økt.avhuket === null;
+  }
+  // Den siste bestillingen fra `?endreOkt=`. Et nytt objekt per bestilling,
+  // så samme økt to ganger åpner skjemaet igjen. Glemmes når Endre åpnes,
+  // så visningen etter Endre ikke åpner skjemaet på nytt.
+  const [bestilling, settBestilling] = useState<Bestilling | null>(() =>
+    gyldig(endreOkt) ? { økt: endreOkt } : null,
+  );
+  // Juster tilstand når prop endres: bare en ny, ikke-tom verdi er en bestilling.
+  const [forrigeEndreOkt, settForrigeEndreOkt] = useState(endreOkt);
+  if (endreOkt !== forrigeEndreOkt) {
+    settForrigeEndreOkt(endreOkt);
+    if (endrer === null && gyldig(endreOkt)) settBestilling({ økt: endreOkt });
+  }
 
   useEffect(() => {
     if (endrer) return;
@@ -72,8 +102,12 @@ export function Oppgavedetalj({
   return (
     <Visning
       oppgave={oppgave}
+      bestilling={bestilling}
       vedLukk={vedLukk}
-      vedEndre={(forslagsfelt) => settEndrer({ forslagsfelt })}
+      vedEndre={(forslagsfelt) => {
+        settBestilling(null);
+        settEndrer({ forslagsfelt });
+      }}
       vedFullfør={() => vedFullfør(oppgave.id)}
       vedSlett={() => vedSlett(oppgave.id)}
     />
@@ -100,14 +134,20 @@ export function Felt({ navn, children }: { navn: string; children: ReactNode }) 
   );
 }
 
+/** En bestilling av *Endre tid* på økta `økt` fra `?endreOkt=` (6.8). */
+type Bestilling = { økt: string };
+
 function Visning({
   oppgave,
+  bestilling,
   vedLukk,
   vedEndre,
   vedFullfør,
   vedSlett,
 }: {
   oppgave: Oppgave;
+  /** Siste bestilling av *Endre tid* fra `?endreOkt=` (6.8), eller `null`. */
+  bestilling: Bestilling | null;
   vedLukk: () => void;
   vedEndre: (forslagsfelt?: Feltnavn) => void;
   vedFullfør: () => void;
@@ -134,10 +174,13 @@ function Visning({
   }
   const tittel = useRef<HTMLHeadingElement>(null);
 
-  // Tittelen får fokus når detaljen åpnes, og når Endre lukkes.
+  // Tittelen får fokus når detaljen åpnes, og når Endre lukkes. Står
+  // *Endre tid* åpent fra start (6.8), har skjemaet alt tatt fokus. Bare
+  // verdien ved montering teller: senere bestillinger flytter ikke fokus hit.
+  const [startetMedSkjema] = useState(bestilling !== null);
   useEffect(() => {
-    tittel.current?.focus();
-  }, []);
+    if (!startetMedSkjema) tittel.current?.focus();
+  }, [startetMedSkjema]);
 
   return (
     <div>
@@ -215,10 +258,12 @@ function Visning({
         <Felt navn="Notater">{oppgave.notater ?? <Tomt />}</Felt>
       </dl>
 
-      <Oktliste oppgave={oppgave} />
+      <Oktliste oppgave={oppgave} bestilling={bestilling} />
     </div>
   );
 }
+
+const INGEN_HENDELSER: readonly Hendelse[] = [];
 
 /**
  * Øktene i detaljen (6.1): dato og tid, sortert etter dato og start, og
@@ -233,13 +278,26 @@ function Visning({
  * *Slett* bekreftes i slettedialogen, og fokus går så til neste økt, ellers
  * til «+ Legg til økt». Bare ett skjema står åpent om gangen. En avhuket økt
  * har strek over. n/N regnes av kjernen og lagres ikke.
+ *
+ * 6.8: en økt som kolliderer med en hendelse eller ligger etter fristen, har
+ * merket under raden med *Endre tid*, som åpner det samme skjemaet og gir
+ * fokus tilbake som i 6.2. Mens skjemaet står åpent, vises bare teksten.
+ * Hver ny `bestilling` (fra `?endreOkt=`) åpner skjemaet på den økta, også
+ * når lista alt står.
  */
-function Oktliste({ oppgave }: { oppgave: Oppgave }) {
+function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Bestilling | null }) {
   const nå = useButikk((s) => s.nå);
   const alle = useButikk((s) => s.dokument?.økter ?? null);
+  const hendelser = useButikk((s) => s.dokument?.hendelser ?? INGEN_HENDELSER);
   const økter = useMemo(() => (alle ? oppgavensØkter(alle, oppgave.id) : []), [alle, oppgave.id]);
   /** `"ny"`: «+ Legg til økt» er åpent. En øktid: *Endre tid* på den økta. */
-  const [skjema, settSkjema] = useState<string | null>(null);
+  const [skjema, settSkjema] = useState<string | null>(bestilling?.økt ?? null);
+  // Juster tilstand når prop endres: en ny bestilling åpner skjemaet på økta.
+  const [forrigeBestilling, settForrigeBestilling] = useState(bestilling);
+  if (bestilling !== forrigeBestilling) {
+    settForrigeBestilling(bestilling);
+    if (bestilling !== null) settSkjema(bestilling.økt);
+  }
   /** Økta som står i slettedialogen. */
   const [sletter, settSletter] = useState<string | null>(null);
   const knapp = useRef<HTMLButtonElement>(null);
@@ -300,6 +358,24 @@ function Oktliste({ oppgave }: { oppgave: Oppgave }) {
                   </Meny>
                 )}
               </div>
+              <Oktmerke
+                merker={øktmerker(økt, oppgave, hendelser)}
+                endre={
+                  aktiv && skjema !== økt.id
+                    ? (beskrivelse) => (
+                        <button
+                          type="button"
+                          aria-describedby={beskrivelse}
+                          data-endre-okt={økt.id}
+                          onClick={() => settSkjema(økt.id)}
+                          className={ENDRE_TID}
+                        >
+                          {ØKTER.endreTid}
+                        </button>
+                      )
+                    : undefined
+                }
+              />
               {aktiv && skjema === økt.id && (
                 <Oktskjema
                   start={utkastFraØkt(økt)}

@@ -7,6 +7,7 @@ import { Oppgavedetalj } from "@/components/oppgavedetalj";
 import { nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { Nyskjema } from "@/components/oppgaveskjema";
 import type { Hendelse, Oppgave } from "@/kjerne/skjema";
+import { medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
 
 /** Egen side under `lg` (opak flate, ikke på gløden), panel til høyre fra `lg`. */
@@ -148,6 +149,14 @@ export function useDetaljpanel({
  * Panelet med skjemaet Ny, hendelsesdetaljen eller oppgavedetaljen, eller
  * `null` når ingenting er åpent. `rute` er siden skjemaet går tilbake til,
  * og `dag` er dagen Kalender har fylt ut i utkastene (5.6).
+ *
+ * `endreOkt` (6.8, beslutning 2A) er en engangsbestilling av *Endre tid* på
+ * en økt i oppgavedetaljen, ikke tilstand. `key` forblir `oppgave.id`, så
+ * parameteren aldri laster detaljen på nytt (et åpent Endre-skjema eller en
+ * slettedialog går ikke tapt). Når detaljen har lest bestillingen, fjernes
+ * `endreOkt` fra adressen med `router.replace` til `?oppgave=<id>` uten ny
+ * historikkoppføring. Da endrer et nytt klikk på samme *Endre tid* alltid
+ * adressen, og omlasting eller tilbake åpner ikke skjemaet igjen.
  */
 export function Detaljpanelet({
   nymodus,
@@ -155,6 +164,7 @@ export function Detaljpanelet({
   panel,
   rute,
   dag,
+  endreOkt = null,
   className = PANEL,
 }: {
   nymodus: Nymodus | null;
@@ -162,9 +172,17 @@ export function Detaljpanelet({
   panel: Detaljpanel;
   rute: string;
   dag?: string;
+  endreOkt?: string | null;
   className?: string;
 }) {
+  const router = useRouter();
   const { hendelse, oppgave } = panel;
+  // Detaljen har lest bestillingen i samme rendering (barnas rendering og
+  // effekter kommer før denne), så adressen kan ryddes.
+  const ryddId = nymodus === null && hendelse === null && endreOkt !== null ? (oppgave?.id ?? null) : null;
+  useEffect(() => {
+    if (ryddId !== null) router.replace(medParameter(rute, "oppgave", ryddId), { scroll: false });
+  }, [ryddId, endreOkt, router, rute]);
   if (nymodus !== null) {
     return (
       <section aria-label={nyOverskrift(nymodus)} className={className}>
@@ -190,6 +208,7 @@ export function Detaljpanelet({
         <Oppgavedetalj
           key={oppgave.id}
           oppgave={oppgave}
+          endreOkt={endreOkt}
           vedLukk={panel.lukkDetalj}
           vedFullfør={panel.fullførFraDetalj}
           vedSlett={panel.slettFraDetalj}

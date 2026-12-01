@@ -158,7 +158,8 @@ test("økt i går som ikke er huket av, står i Forfalt", async ({ page }) => {
 test("Prioritet: øktene står rett etter oppgaven sin med dag og tid, og den forfalte er merket", async ({ page }) => {
   await start(page, {
     oppgaver: [
-      oppgave({ id: "lav", tekst: "Vakt", prioritet: "Lav", frist: "2026-12-04" }),
+      // Fristen er fristdagen til økta l1, så den ikke får «⚠ Etter fristen» (6.8).
+      oppgave({ id: "lav", tekst: "Vakt", prioritet: "Lav", frist: "2026-12-07" }),
       { ...INNLEVERING, prioritet: "Høy" },
     ],
     økter: [

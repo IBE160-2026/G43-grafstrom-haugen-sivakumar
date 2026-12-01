@@ -22,21 +22,32 @@ export function første(verdi: string | string[] | undefined): string | undefine
 }
 
 /** Det som er åpent over en side: skjemaet Ny, hendelsesdetaljen eller oppgavedetaljen. */
-export type Åpent = { ny: Nymodus | null; oppgave: string | null; hendelse: string | null };
+export type Åpent = {
+  ny: Nymodus | null;
+  oppgave: string | null;
+  hendelse: string | null;
+  /** Økta der *Endre tid* starter åpent i oppgavedetaljen (6.8), eller `null`. */
+  endreOkt: string | null;
+};
 
 /**
  * Hva som er åpent etter søkeparametrene, på Oppgaver (`/`) og i Kalender
  * (5.6, beslutning 1B): `?ny=oppgave|hendelse` åpner skjemaet Ny,
  * `?hendelse=<id>` hendelsesdetaljen og `?oppgave=<id>` oppgavedetaljen.
  * `?ny=` vinner over `?hendelse=`, og `?hendelse=` over `?oppgave=`.
+ * `&endreOkt=<øktId>` gjelder bare sammen med oppgavedetaljen (6.8,
+ * beslutning 2A), på Oppgaver og i Kalender. Om økta finnes, sjekker
+ * detaljen.
  */
 export function lesÅpent(parametre: Record<string, string | string[] | undefined>): Åpent {
   const verdi = første(parametre.ny);
   const ny = verdi === "oppgave" || verdi === "hendelse" ? verdi : null;
   const hendelseParam = første(parametre.hendelse);
   const hendelse = ny === null && hendelseParam ? hendelseParam : null;
-  const oppgave = første(parametre.oppgave);
-  return { ny, hendelse, oppgave: ny === null && hendelse === null && oppgave ? oppgave : null };
+  const oppgaveParam = første(parametre.oppgave);
+  const oppgave = ny === null && hendelse === null && oppgaveParam ? oppgaveParam : null;
+  const endreOkt = oppgave !== null ? første(parametre.endreOkt) || null : null;
+  return { ny, hendelse, oppgave, endreOkt };
 }
 
 /** Sidetittelen for det som er åpent, eller `side` når ingenting er åpent. */
