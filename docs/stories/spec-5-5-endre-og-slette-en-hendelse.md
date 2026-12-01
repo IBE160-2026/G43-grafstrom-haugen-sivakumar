@@ -2,7 +2,7 @@
 title: 'Story 5.5: Endre og slette en hendelse'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'done'
 baseline_commit: '5ae62fd8980859ac97aebd82472a4b408c4971b4'
 route: 'dispatch'
 story_key: '5-5-endre-og-slette-en-hendelse'
@@ -113,6 +113,15 @@ Funn 1–3 sendes tilbake til Stine og må rettes før 5.5 kan godkjennes. Funn 
 - [x] [Review][Dokumentasjon] **Kommentaren for 5.5 i `sprint-status.yaml` stemmer ikke** [docs/stories/sprint-status.yaml]
   - Den sier «11 avvist», men Review Triage Log har 10 avviste (V2/B6, B1, B3, B5, B7/E3, B8, B9, B10, B11/E2, B12).
   - «venter på 5.4» oppdateres når 5.4 er godkjent. Stine skriver hva som er rettet når hun leverer 5.5 til ny gjennomgang. **Gjort 2026-12-01.**
+
+**Gjennomgang 2 (2026-12-01, Sabrina): godkjent.**
+- Funn 1–3 er rettet i `45dbe7f`. Bare testene, `fikstur.ts` og dokumentasjonen er endret.
+- Mutasjoner kjørt på nytt (PC):
+  - uten `settÅpnetFraListe(true)` i `Hendelsesrad`: 2 røde
+  - nullstilling bare ved `detaljId === null` (`components/detaljpanel.tsx`): 3 røde, blant annet «PC: fra oppgavedetaljen til en hendelse og Esc»
+  - uten `slettet.current = id` i `slettHendelseFraDetalj`: ingen røde, slik Stine skrev. Kontrollen uten `slettet.current = id` i `slettFraDetalj` gir heller ingen røde i `sletting.spec.ts`. Vakten er derfor forebyggende for både oppgaver og hendelser, og sluttsjekken av navigasjonsloggen fanger en sen `replace`. Ikke et funn.
+- `npm test` 1152/1152, og lint og typesjekk uten feil. E2e for `hendelsesdetalj`, `sletting`, `dagens-hendelser`, `oppgaveliste` og `kalender` ga 181 grønne og 8 hoppet over (mobil og PC).
+- Ingen nye funn. 5.4 er `done`, så 5.7 kan implementeres.
 
 **Avvist (kort):**
 - **Ulagrede endringer forsvinner ved klikk på en annen rad eller Enter i skrivefeltet (PC):** samme oppførsel med vilje som for oppgaver, testet i `oppgavedetalj.spec.ts:459` («forkaster uten spørsmål»).
