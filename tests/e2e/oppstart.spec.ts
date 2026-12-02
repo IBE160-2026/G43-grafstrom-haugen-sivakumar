@@ -255,7 +255,7 @@ test("med lagret fornavn går omdirigeringen rett til steg 2, uten fornavn til s
   await expect(page).toHaveURL(/\/oppstart\?steg=2$/);
   await expect(steg2(page)).toBeVisible();
 
-  // Hopper hun over fornavnet, finnes det ikke noe å hoppe til: steg 1.
+  // Uten lagrede data (og dermed uten fornavn) finnes det ikke noe å hoppe til: steg 1.
   await page.evaluate((nøkkel) => localStorage.removeItem(nøkkel), NØKKEL);
   await page.goto("/kalender");
   await expect(page).toHaveURL(/\/oppstart$/);

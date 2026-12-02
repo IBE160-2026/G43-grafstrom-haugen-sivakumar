@@ -261,7 +261,11 @@ function Prosjekter() {
       <Slettedialog
         åpen={valgt !== null}
         tittel="Er du sikker?"
-        tekst={`Prosjektet «${valgt ?? ""}» fjernes fra ${antall} ${antall === 1 ? "oppgave" : "oppgaver"}. Oppgavene beholdes.`}
+        tekst={
+          valgt === null
+            ? undefined
+            : `Prosjektet «${valgt}» fjernes fra ${antall} ${antall === 1 ? "oppgave" : "oppgaver"}. Oppgavene beholdes.`
+        }
         vedSlett={slett}
         vedLukk={() => settValgt(null)}
       />
