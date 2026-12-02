@@ -40,10 +40,10 @@
   evidence: axe kjøres i dag bare i lys modus med blått tema; `warn` og `text-muted` på `surface-base` har annen kontrast i mørk modus.
 - source_spec: `docs/stories/spec-3-2-personvernerklaering-ett-klikk-unna.md`
   summary: Når Personvern og data finnes (3.4), bør erklæringen si hvor KI slås av og hvor data slettes, og «Personvern og data» legges over lenken i sidemenyen.
-  evidence: Erklæringen sier bare «når som helst», og PC-lenken står i dag rett under Innstillinger fordi /personvern ikke finnes.
+  evidence: Erklæringen sier bare «når som helst», og PC-lenken står i dag rett under Innstillinger fordi /personvern ikke finnes. **Delvis løst** (merket 2026-12-02, retrospektiv Epic 3, tiltak 2): erklæringen sier hvor KI slås av («Innstillinger → Personvern og data», `SAMTYKKETEKST.duBestemmer` og `utenKi` i `kjerne/tekster.ts`), og *Personvern og data* står over lenken til erklæringen i sidemenyen (`components/ramme.tsx`). Erklæringen sier fortsatt ikke hvor data slettes (*Slett alle data* i Personvern og data).
 - source_spec: `docs/stories/spec-3-2-personvernerklaering-ett-klikk-unna.md`
   summary: Omdirigeringen til /oppstart i 3.3 må unnta /personvernerklaering, slik at erklæringen kan leses fra oppsettet.
-  evidence: Unntaket står bare i Design Notes i 3.2; ruta er en privat konstant i components/ramme.tsx.
+  evidence: Unntaket står bare i Design Notes i 3.2; ruta er en privat konstant i components/ramme.tsx. **Løst** (merket 2026-12-02, retrospektiv Epic 3, tiltak 2): `omdirigering` i `components/app-tilstand.tsx:20` unntar `PERSONVERNERKLÆRING`, testet i `tests/e2e/oppstart.spec.ts` («personvernerklæringen kan leses uten å ha svart»).
 - source_spec: `docs/stories/spec-3-2-personvernerklaering-ett-klikk-unna.md`
   summary: Erklæringen kan ikke nås når feilsiden vises (data kan ikke leses).
   evidence: AppTilstand viser Feilside i stedet for rammen og sidene; godtatt i intent-matrisen for 3.2.
@@ -109,7 +109,7 @@
   evidence: `kontrollerØktforslag` i `kjerne/okter.ts` sier selv «Overlapp mellom forslagene sjekkes ikke». Får betydning først i 6.5, når klienten viser øktforslag.
 - source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`
   summary: Ved import bør KI-kall som alt er i gang for det gamle dokumentet, avbrytes eller ignoreres, så et svar ikke havner på en oppgave med samme id i det importerte dokumentet.
-  evidence: Gjennomgang av 3.7 (funn 9). Ingen KI-kall finnes før Epic 4; avgjøres i 4.4 (KI-klient med tidsfrist og kallgrense), f.eks. ved å sjekke at dokumentet er det samme når svaret kommer.
+  evidence: Gjennomgang av 3.7 (funn 9). Ingen KI-kall finnes før Epic 4; avgjøres i 4.4 (KI-klient med tidsfrist og kallgrense), f.eks. ved å sjekke at dokumentet er det samme når svaret kommer. **Løst** (merket 2026-12-02, retrospektiv Epic 3, tiltak 2): `importert` setter `ventendeKall` til `null` på alle oppgaver (`kjerne/import.ts:19`, testet i `tests/kjerne/import.test.ts`), og `mottaKiSvar` forkaster et svar når id-en ikke er oppgavens ventende kall (`kjerne/ki-trigger.ts:135`, testet i «nyere kall eller ingen ventende kall: samme dokument» i `tests/kjerne/ki-trigger.test.ts`).
 
 ## Deferred from: code review of spec-4-3-claude-kallet (2026-11-29)
 
