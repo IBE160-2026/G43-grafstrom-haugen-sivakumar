@@ -9,6 +9,7 @@ import {
 import { kontrollerModellsvar } from "@/kjerne/ki-kontroll";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
 import okterBryterFr49 from "@/tests/ki-testsett/mock/okter-bryter-fr49.json";
+import nyTidMock from "@/tests/ki-testsett/mock/ny-tid.json";
 import okterGyldig from "@/tests/ki-testsett/mock/okter-gyldig.json";
 import planleggingscaser from "@/tests/ki-testsett/planleggingscaser.json";
 import tomt from "@/tests/ki-testsett/mock/tomt.json";
@@ -207,6 +208,31 @@ describe("kontrollerModellsvar: FR-49 mot utdraget (6.5)", () => {
       type: "ok",
       felt: okterGyldig.svar.felt,
       økter: okterGyldig.svar.økter,
+      forkastet: [],
+    });
+  });
+
+  it("ny-tid.json mot case 1 med Legetime over den flyttede økta: én økt beholdes (6.9)", () => {
+    const c = kase(nyTidMock.planleggingscase);
+    const forespørsel = forespørselSkjema.parse({
+      type: "nyTid",
+      øktId: "ø1",
+      varighet: 120,
+      utdrag: {
+        oppgave: c.oppgave,
+        nå: c.nå,
+        periode: { fra: c.nå.slice(0, 10), til: c.oppgave.frist },
+        hendelser: [
+          ...c.hendelser.map(({ dato, start, slutt }) => ({ dato, start, slutt })),
+          { dato: "2026-11-02", start: "10:30", slutt: "11:00" },
+        ],
+        opptatt: c.godtatteØkter,
+      },
+    });
+    expect(kontroller(forespørsel, nyTidMock.svar)).toEqual({
+      type: "ok",
+      felt: {},
+      økter: nyTidMock.svar.økter,
       forkastet: [],
     });
   });

@@ -74,6 +74,9 @@ describe("forespørselSkjema", () => {
     ["forslag med felt og økter", forslag(["etikett"], true, { ...utdrag, ...kalender })],
     ["nyTid med kalender", { type: "nyTid", øktId: "ø1", utdrag: { ...utdrag, ...kalender } }],
     ["nyTid uten kalender", { type: "nyTid", øktId: "ø1", utdrag }],
+    ["nyTid med varighet (6.9)", { type: "nyTid", øktId: "ø1", varighet: 120, utdrag: { ...utdrag, ...kalender } }],
+    ["nyTid med varighet 1440", { type: "nyTid", øktId: "ø1", varighet: 1440, utdrag }],
+    ["nyTid med varighet 1", { type: "nyTid", øktId: "ø1", varighet: 1, utdrag }],
   ])("godtar %s", (_, verdi) => {
     expect(forespørselSkjema.safeParse(verdi).success).toBe(true);
   });
@@ -89,6 +92,12 @@ describe("forespørselSkjema", () => {
     ["nyTid uten øktId", { type: "nyTid", utdrag }],
     ["nyTid med tom øktId", { type: "nyTid", øktId: "", utdrag }],
     ["nyTid med ønsker", { type: "nyTid", øktId: "ø1", ønsker: { felt: [], økter: true }, utdrag }],
+    ["nyTid med varighet 0", { type: "nyTid", øktId: "ø1", varighet: 0, utdrag }],
+    ["nyTid med negativ varighet", { type: "nyTid", øktId: "ø1", varighet: -30, utdrag }],
+    ["nyTid med varighet over et døgn", { type: "nyTid", øktId: "ø1", varighet: 1441, utdrag }],
+    ["nyTid med varighet som desimaltall", { type: "nyTid", øktId: "ø1", varighet: 90.5, utdrag }],
+    ["nyTid med varighet som tekst", { type: "nyTid", øktId: "ø1", varighet: "120", utdrag }],
+    ["forslag med varighet", { ...forslag(["etikett"], false), varighet: 120 }],
     ["forslag med ugyldig utdrag", forslag(["etikett"], false, { oppgave: { tekst: "x" }, nå: utdrag.nå })],
   ])("avviser %s", (_, verdi) => {
     expect(forespørselSkjema.safeParse(verdi).success).toBe(false);
@@ -96,7 +105,7 @@ describe("forespørselSkjema", () => {
 });
 
 describe("modellsvarSkjema", () => {
-  it.each(["okter-gyldig.json", "okter-bryter-fr49.json"])(
+  it.each(["okter-gyldig.json", "okter-bryter-fr49.json", "ny-tid.json"])(
     "godtar svar i mock/%s",
     (fil) => {
       const innhold = JSON.parse(

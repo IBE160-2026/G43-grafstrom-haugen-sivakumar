@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Forespørsel, kiSvarSkjema } from "@/kjerne/ki-kontrakt";
 import { kontrollerModellsvar } from "@/kjerne/ki-kontroll";
 import { type Claudeklient, hentClaudeSvar } from "@/server/claude";
-import { SYSTEMPROMPT } from "@/server/systemprompt";
+import { PROMPTVERSJON, SYSTEMPROMPT } from "@/server/systemprompt";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
 
 /**
@@ -333,5 +333,12 @@ describe("hentClaudeSvar: frist og avbrudd", () => {
     const signal = (parse.mock.calls[0][1] as { signal: AbortSignal }).signal;
     expect(signal.aborted).toBe(true);
     expect(await løfte).toEqual({ type: "reserve", årsak: "tidsavbrudd" });
+  });
+});
+
+describe("systemprompten (6.9)", () => {
+  it("beskriver varighet i nyTid, og PROMPTVERSJON er 2", () => {
+    expect(SYSTEMPROMPT).toContain("varighet");
+    expect(PROMPTVERSJON).toBe("2");
   });
 });

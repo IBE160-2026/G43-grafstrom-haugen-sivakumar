@@ -50,6 +50,7 @@ import {
   godtaØktforslag as godtattØktforslag,
   utenForslagForEndredeFelt,
 } from "@/kjerne/ki-forslag";
+import { nyTidKall, nyTidSvar, type NyTid } from "@/kjerne/ny-tid";
 import type { Feltnavn } from "@/kjerne/reserve";
 import { spørKi as standardSpørKi } from "@/lib/ki/klient";
 import { tidsstempel } from "@/lib/klokke";
@@ -59,6 +60,15 @@ export type Status = "laster" | "klar" | "for-ny" | "ugyldig";
 
 /** Snackbaren «Flyttet til Arkiv · Angre» (2.2). Ny `id` for hver avhuking. */
 export type Snackbar = { id: string; oppgaveId: string };
+
+/**
+ * *Foreslå ny tid* på én økt (6.9, beslutning 2): kallet venter, KI har
+ * foreslått en tid, eller KI svarte ikke. Bare i minnet.
+ */
+export type NyTidVisning =
+  | { type: "venter"; kallId: string }
+  | { type: "forslag"; tid: NyTid }
+  | { type: "ingen" };
 
 export type Tilstand = {
   status: Status;
@@ -94,6 +104,8 @@ export type Tilstand = {
     avhukes: string[];
     /** «Importen er fullført.» på steg 1 i oppsettet (3.7). Lagres aldri. */
     importert: boolean;
+    /** *Foreslå ny tid* per øktId (6.9, beslutning 2). Lagres aldri. */
+    nyTid: Readonly<Record<string, NyTidVisning>>;
   };
 
   lastInn(): void;
@@ -177,9 +189,32 @@ export type Tilstand = {
    * validering som `leggTilØkt`, ingen grenser og ingen KI-kall. Gir `false`
    * (og endrer ingenting) ved ukjent økt, fullført eller manglende oppgave,
    * ugyldig utkast, sperret skriving og før innlasting, og `true` uten å
-   * skrive når ingenting er endret.
+   * skrive når ingenting er endret. Når den gir `true`, forsvinner forslaget
+   * eller meldingen fra *Foreslå ny tid* på økta (6.9).
    */
   endreØktTid(id: string, utkast: Øktutkast): boolean;
+  /**
+   * *Foreslå ny tid* på økta `id` (6.9, FR-53): sender `{ type: "nyTid",
+   * øktId, varighet, utdrag }` gjennom `spørKi` (kallgrensen gjelder) og
+   * setter `visning.nyTid[id]` til `venter`. Svaret blir `forslag` eller
+   * `ingen`, eller forkastes stille (`nyTidSvar`). Kallet rører ikke
+   * oppgaven: ikke `ventendeKall`, ikke `forslag` og ikke `mottaKiSvar`. Et
+   * forslag eller en melding som står, erstattes. Gir `false` (og sender
+   * ikke) når et kall alt venter på økta, når knappen ikke vises
+   * (`visForeslåNyTid`), ved sperret skriving, før innlasting og uten `nå`.
+   */
+  foreslåNyTid(id: string): boolean;
+  /**
+   * *Godta* på forslaget fra *Foreslå ny tid* (6.9): `endreØktTid` med den
+   * foreslåtte tiden, så id, `kilde` og `avhuket` beholdes. Gir `false` når
+   * økta ikke har et forslag, eller `endreØktTid` gir `false`.
+   */
+  godtaNyTid(id: string): boolean;
+  /**
+   * Glemmer *Foreslå ny tid* på økta `id`, eller på alle økter uten `id`
+   * (6.9, beslutning 2). Et svar som kommer senere, forkastes.
+   */
+  glemNyTid(id?: string): void;
   /**
    * Sletter økta `id` (FR-64, 6.2). n/N regnes på nytt av kjernen. Gir
    * `false` (og endrer ingenting) ved ukjent økt, fullført oppgave, sperret
@@ -291,6 +326,7 @@ function startvisning(): Tilstand["visning"] {
     snackbar: null,
     avhukes: [],
     importert: false,
+    nyTid: {},
   };
 }
 
@@ -377,6 +413,16 @@ export function lagButikk({
         const nytt = mottaKiSvar(dokument, oppgaveId, kallId, forespørsel, svar, () => crypto.randomUUID());
         if (nytt !== dokument) set({ dokument: nytt });
       });
+    }
+
+    /** `visning.nyTid` med økta `id` satt til `verdi`, eller fjernet med `null` (6.9). */
+    function settNyTid(id: string, verdi: NyTidVisning | null) {
+      const { visning } = get();
+      if (verdi === null && !(id in visning.nyTid)) return;
+      const nyTid = { ...visning.nyTid };
+      if (verdi === null) delete nyTid[id];
+      else nyTid[id] = verdi;
+      set({ visning: { ...visning, nyTid } });
     }
 
     /** Kjører et svar på KI-forslag fra `kjerne/ki-forslag.ts`. `false` når ingenting endres. */
@@ -600,10 +646,43 @@ export function lagButikk({
         if (!gammel) return false;
         const endret = endretØkt(gammel, utkast);
         if (!øktSkjema.safeParse(endret).success) return false;
+        // Forslaget fra *Foreslå ny tid* gjelder ikke lenger (6.9).
+        settNyTid(id, null);
         // Ingenting endret: ingen skriving.
         if (endret.dato === gammel.dato && endret.start === gammel.start && endret.slutt === gammel.slutt) return true;
         set({ dokument: { ...dokument, økter: dokument.økter.map((ø) => (ø.id === id ? endret : ø)) } });
         return true;
+      },
+
+      foreslåNyTid(id) {
+        const dokument = redigerbart();
+        const { nå, visning } = get();
+        if (!dokument || !nå || visning.nyTid[id]?.type === "venter") return false;
+        const nytt = nyTidKall(dokument, id, nå);
+        if (!nytt) return false;
+        const kallId = crypto.randomUUID();
+        settNyTid(id, { type: "venter", kallId });
+        void spørKi(nytt.forespørsel).then((svar) => {
+          // Glemt, eller et nyere kall har tatt over: svaret forkastes.
+          const gjeldende = get().visning.nyTid[id];
+          if (gjeldende?.type !== "venter" || gjeldende.kallId !== kallId) return;
+          const etter = get().dokument;
+          const resultat = etter ? nyTidSvar(etter, nytt.kall, svar) : ({ type: "forkast" } as const);
+          settNyTid(id, resultat.type === "forkast" ? null : resultat);
+        });
+        return true;
+      },
+
+      godtaNyTid(id) {
+        const gjeldende = get().visning.nyTid[id];
+        if (gjeldende?.type !== "forslag") return false;
+        return get().endreØktTid(id, gjeldende.tid);
+      },
+
+      glemNyTid(id) {
+        const { visning } = get();
+        if (id !== undefined) settNyTid(id, null);
+        else if (Object.keys(visning.nyTid).length > 0) set({ visning: { ...visning, nyTid: {} } });
       },
 
       slettØkt(id) {

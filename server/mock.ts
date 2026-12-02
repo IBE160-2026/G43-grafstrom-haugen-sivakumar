@@ -1,6 +1,7 @@
 import "server-only";
 import type { Årsak } from "@/kjerne/reserve";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
+import nyTid from "@/tests/ki-testsett/mock/ny-tid.json";
 import okterBryterFr49 from "@/tests/ki-testsett/mock/okter-bryter-fr49.json";
 import okterGyldig from "@/tests/ki-testsett/mock/okter-gyldig.json";
 import tomt from "@/tests/ki-testsett/mock/tomt.json";
@@ -19,6 +20,7 @@ export type Modellresultat =
 /**
  * Verdiene `x-ki-mock` kan ha. Uten header brukes `gyldig`. `okter-gyldig` og
  * `okter-bryter-fr49` gir mock-svarene med økter (planleggingscase 1 og 2).
+ * `ny-tid` er svaret på *Foreslå ny tid* (6.9): én økt på en ledig tid i case 1.
  */
 export const MOCKVALG = [
   "gyldig",
@@ -28,6 +30,7 @@ export const MOCKVALG = [
   "treg-10s",
   "okter-gyldig",
   "okter-bryter-fr49",
+  "ny-tid",
 ] as const;
 
 export type Mockvalg = (typeof MOCKVALG)[number];
@@ -66,6 +69,8 @@ export async function hentMockSvar(
       return { type: "svar", svar: okterGyldig.svar };
     case "okter-bryter-fr49":
       return { type: "svar", svar: okterBryterFr49.svar };
+    case "ny-tid":
+      return { type: "svar", svar: nyTid.svar };
     case "tidsavbrudd":
       return { type: "reserve", årsak: "tidsavbrudd" };
     case "treg-10s": {

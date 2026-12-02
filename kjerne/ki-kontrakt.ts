@@ -69,9 +69,15 @@ const forslagForespørsel = z.strictObject({
   utdrag: utdragSkjema,
 });
 
+/**
+ * *Foreslå ny tid* på én økt (6.9). `varighet` er øktas lengde i hele
+ * minutter (beslutning 3). Valgfritt, så en forespørsel uten feltet er
+ * fortsatt gyldig. Serveren krever ikke at den nye tiden har samme lengde.
+ */
 const nyTidForespørsel = z.strictObject({
   type: z.literal("nyTid"),
   øktId: øktForslagSkjema.shape.id,
+  varighet: z.number().int().min(1).max(1440).optional(),
   utdrag: utdragSkjema,
 });
 

@@ -162,6 +162,10 @@ export function useDetaljpanel({
  * `endreOkt` fra adressen med `router.replace` til `?oppgave=<id>` uten ny
  * historikkoppføring. Da endrer et nytt klikk på samme *Endre tid* alltid
  * adressen, og omlasting eller tilbake åpner ikke skjemaet igjen.
+ *
+ * `nyTid` (6.9, beslutning 1A) er en engangsbestilling av *Foreslå ny tid* på
+ * samme måte: detaljen sender kallet, og `nyTid` fjernes fra adressen, så
+ * omlasting eller tilbake ikke sender et nytt kall.
  */
 export function Detaljpanelet({
   nymodus,
@@ -170,6 +174,7 @@ export function Detaljpanelet({
   rute,
   dag,
   endreOkt = null,
+  nyTid = null,
   className = PANEL,
 }: {
   nymodus: Nymodus | null;
@@ -178,16 +183,18 @@ export function Detaljpanelet({
   rute: string;
   dag?: string;
   endreOkt?: string | null;
+  nyTid?: string | null;
   className?: string;
 }) {
   const router = useRouter();
   const { hendelse, oppgave } = panel;
   // Detaljen har lest bestillingen i samme rendering (barnas rendering og
   // effekter kommer før denne), så adressen kan ryddes.
-  const ryddId = nymodus === null && hendelse === null && endreOkt !== null ? (oppgave?.id ?? null) : null;
+  const bestilt = endreOkt !== null || nyTid !== null;
+  const ryddId = nymodus === null && hendelse === null && bestilt ? (oppgave?.id ?? null) : null;
   useEffect(() => {
     if (ryddId !== null) router.replace(medParameter(rute, "oppgave", ryddId), { scroll: false });
-  }, [ryddId, endreOkt, router, rute]);
+  }, [ryddId, endreOkt, nyTid, router, rute]);
   if (nymodus !== null) {
     return (
       <section aria-label={nyOverskrift(nymodus)} className={className}>
@@ -214,6 +221,7 @@ export function Detaljpanelet({
           key={oppgave.id}
           oppgave={oppgave}
           endreOkt={endreOkt}
+          nyTid={nyTid}
           vedLukk={panel.lukkDetalj}
           vedFullfør={panel.fullførFraDetalj}
           vedSlett={panel.slettFraDetalj}

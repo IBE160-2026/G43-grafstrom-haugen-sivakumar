@@ -8,8 +8,9 @@ import { ENDRE_TID, Oktmerke } from "@/components/oktmerke";
 import { visTid } from "@/kjerne/hendelser";
 import type { Øktelement } from "@/kjerne/okt-liste";
 import { øktmerker } from "@/kjerne/okt-merker";
+import { visForeslåNyTid } from "@/kjerne/ny-tid";
 import type { Hendelse } from "@/kjerne/skjema";
-import { ØKTER, øktRingNavn, øktTittel } from "@/kjerne/tekster";
+import { NY_TID, ØKTER, øktRingNavn, øktTittel } from "@/kjerne/tekster";
 import { medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
 
@@ -39,6 +40,11 @@ const INGEN_HENDELSER: readonly Hendelse[] = [];
  * kortlenken (`relative z-10`, som ringen) til
  * `href` med `&endreOkt=<øktId>` (på Oppgaver og i Kalender), som åpner detaljen med skjemaet åpent
  * på økta (beslutning 2A).
+ *
+ * 6.9: når `visForeslåNyTid` er sann (KI på, ikke 🔒, frist som ikke er
+ * passert), står *Foreslå ny tid* ved siden av *Endre tid*, som en lenke til
+ * `href` med `&nyTid=<øktId>` (beslutning 1A). Detaljen åpnes, sender kallet
+ * én gang og viser svaret der.
  */
 export function Oktkort({
   element,
@@ -65,6 +71,12 @@ export function Oktkort({
   const avhuket = økt.avhuket !== null;
   const hendelser = useButikk((s) => s.dokument?.hendelser ?? INGEN_HENDELSER);
   const merker = useMemo(() => øktmerker(økt, oppgave, hendelser), [økt, oppgave, hendelser]);
+  const samtykke = useButikk((s) => s.dokument?.samtykke ?? null);
+  const nå = useButikk((s) => s.nå);
+  const kanForeslå = useMemo(
+    () => visForeslåNyTid(økt, { samtykke, oppgaver: [oppgave], hendelser }, nå),
+    [økt, oppgave, hendelser, samtykke, nå],
+  );
 
   /** Lenkene på kortet. Ny fane eller nytt vindu er ikke «åpnet fra lista» i denne fanen. */
   function vedLenke(e: MouseEvent) {
@@ -89,7 +101,7 @@ export function Oktkort({
   return (
     <div
       data-okt-id={økt.id}
-      className={`relative flex items-start gap-3 rounded-lg border bg-surface-raised p-3 has-[a:not([data-endre-okt]):focus-visible]:outline-2 has-[a:not([data-endre-okt]):focus-visible]:outline-offset-2 has-[a:not([data-endre-okt]):focus-visible]:outline-accent-ink ${
+      className={`relative flex items-start gap-3 rounded-lg border bg-surface-raised p-3 has-[a:not([data-endre-okt]):not([data-foresla-ny-tid]):focus-visible]:outline-2 has-[a:not([data-endre-okt]):not([data-foresla-ny-tid]):focus-visible]:outline-offset-2 has-[a:not([data-endre-okt]):not([data-foresla-ny-tid]):focus-visible]:outline-accent-ink ${
         valgt ? "border-accent-ink" : merker.length > 0 ? "border-warn" : "border-border-hairline"
       } ${forfalt ? "border-l-4 border-l-warn" : ""}`}
     >
@@ -146,6 +158,23 @@ export function Oktkort({
               {ØKTER.endreTid}
             </Link>
           )}
+          foreslå={
+            kanForeslå
+              ? (beskrivelse) => (
+                  <Link
+                    href={medParameter(href, "nyTid", økt.id)}
+                    scroll={false}
+                    replace={erstatt}
+                    aria-describedby={beskrivelse}
+                    data-foresla-ny-tid={økt.id}
+                    onClick={vedLenke}
+                    className={`relative z-10 ${ENDRE_TID} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink`}
+                  >
+                    {NY_TID.foreslå}
+                  </Link>
+                )
+              : undefined
+          }
         />
       </div>
     </div>

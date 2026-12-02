@@ -14,6 +14,7 @@ import {
 import planleggingscaser from "./planleggingscaser.json";
 import bryterFr49 from "./mock/okter-bryter-fr49.json";
 import gyldig from "./mock/okter-gyldig.json";
+import nyTid from "./mock/ny-tid.json";
 import testsett from "./testsett.json";
 
 const FORVENTET = "Minst én økt, og alle økter holder FR-49";
@@ -169,5 +170,23 @@ describe("mock-svar med økter", () => {
       (c) => c.id === bryterFr49.planleggingscase,
     );
     expect(nattevaktcase?.hendelser.some((h) => h.slutt < h.start)).toBe(true);
+  });
+});
+
+describe("mock-svar for Foreslå ny tid (6.9)", () => {
+  const nyTidSkjema = z.strictObject({
+    planleggingscase: z.number().int().positive(),
+    beskrivelse: z.string().min(1),
+    svar: z.strictObject({ felt: z.strictObject({}), økter: z.array(økt).length(1) }),
+  });
+
+  it("ny-tid.json har tomme felt og én økt mellom «nå» og fristen i case 1", () => {
+    const m = nyTidSkjema.parse(nyTid);
+    expect(m.planleggingscase).toBe(1);
+    const c = caser.find((k) => k.id === m.planleggingscase);
+    expect(c).toBeDefined();
+    if (!c) return;
+    const [ø] = m.svar.økter;
+    expect(ø.dato >= c.nå.slice(0, 10) && ø.dato <= c.oppgave.frist).toBe(true);
   });
 });

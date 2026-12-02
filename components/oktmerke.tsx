@@ -14,26 +14,40 @@ export const ENDRE_TID =
  * id, så en beskrivelse med to merker blir «⚠ Kolliderer med Legetime ⚠ Etter
  * fristen» og ikke sammenskrevet. Uten `endre` vises bare teksten, for
  * eksempel mens skjemaet står åpent på økta.
+ *
+ * 6.9: `foreslå` står ved siden av *Endre tid* (*Foreslå ny tid*, eller
+ * «✦ Lager forslag …» mens kallet venter) og får de samme id-ene. `children`
+ * står under merket: svarraden med *Godta* og *Endre*, eller meldingen når KI
+ * ikke svarte.
  */
 export function Oktmerke({
   merker,
   endre,
+  foreslå,
+  children,
 }: {
   merker: readonly Øktmerke[];
   endre?: (beskrivelse: string) => ReactNode;
+  foreslå?: (beskrivelse: string) => ReactNode;
+  children?: ReactNode;
 }) {
   const id = useId();
   if (merker.length === 0) return null;
+  const beskrivelse = merker.map((merke) => `${id}-${merke.type}`).join(" ");
   return (
-    <div data-okt-merke className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p className="flex flex-col text-tag text-warn">
-        {merker.map((merke) => (
-          <span key={merke.type} id={`${id}-${merke.type}`}>
-            {øktmerkeTekst(merke)}
-          </span>
-        ))}
-      </p>
-      {endre?.(merker.map((merke) => `${id}-${merke.type}`).join(" "))}
-    </div>
+    <>
+      <div data-okt-merke className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="flex flex-col text-tag text-warn">
+          {merker.map((merke) => (
+            <span key={merke.type} id={`${id}-${merke.type}`}>
+              {øktmerkeTekst(merke)}
+            </span>
+          ))}
+        </p>
+        {endre?.(beskrivelse)}
+        {foreslå?.(beskrivelse)}
+      </div>
+      {children}
+    </>
   );
 }

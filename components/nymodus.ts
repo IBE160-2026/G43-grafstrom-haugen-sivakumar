@@ -28,6 +28,8 @@ export type Åpent = {
   hendelse: string | null;
   /** Økta der *Endre tid* starter åpent i oppgavedetaljen (6.8), eller `null`. */
   endreOkt: string | null;
+  /** Økta der *Foreslå ny tid* sendes når oppgavedetaljen åpnes (6.9), eller `null`. */
+  nyTid: string | null;
 };
 
 /**
@@ -36,8 +38,8 @@ export type Åpent = {
  * `?hendelse=<id>` hendelsesdetaljen og `?oppgave=<id>` oppgavedetaljen.
  * `?ny=` vinner over `?hendelse=`, og `?hendelse=` over `?oppgave=`.
  * `&endreOkt=<øktId>` gjelder bare sammen med oppgavedetaljen (6.8,
- * beslutning 2A), på Oppgaver og i Kalender. Om økta finnes, sjekker
- * detaljen.
+ * beslutning 2A), på Oppgaver og i Kalender. Det samme gjelder
+ * `&nyTid=<øktId>` (6.9, beslutning 1A). Om økta finnes, sjekker detaljen.
  */
 export function lesÅpent(parametre: Record<string, string | string[] | undefined>): Åpent {
   const verdi = første(parametre.ny);
@@ -47,7 +49,8 @@ export function lesÅpent(parametre: Record<string, string | string[] | undefine
   const oppgaveParam = første(parametre.oppgave);
   const oppgave = ny === null && hendelse === null && oppgaveParam ? oppgaveParam : null;
   const endreOkt = oppgave !== null ? første(parametre.endreOkt) || null : null;
-  return { ny, hendelse, oppgave, endreOkt };
+  const nyTid = oppgave !== null ? første(parametre.nyTid) || null : null;
+  return { ny, hendelse, oppgave, endreOkt, nyTid };
 }
 
 /** Sidetittelen for det som er åpent, eller `side` når ingenting er åpent. */

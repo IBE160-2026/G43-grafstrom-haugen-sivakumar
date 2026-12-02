@@ -287,6 +287,27 @@ export const ØKTER = {
 } as const;
 
 /**
+ * *Foreslå ny tid* (6.9, FR-53). Knappen og meldingen står ordrett i
+ * EXPERIENCE.md; «Ny tid: …», *Godta*, *Endre* og navnet på skjemaet er
+ * besluttet i spec 6.9. Står utenfor seksjonen med fastsatte personverntekster
+ * og sjekkes for seg i `tests/kjerne/tekster.test.ts`.
+ */
+export const NY_TID = {
+  foreslå: "Foreslå ny tid",
+  /** Når KI ikke svarer, gir `reserve` eller kallgrensen er nådd. */
+  ingenSvar: "KI svarte ikke. Flytt økta selv med Endre tid.",
+  godta: "Godta",
+  endre: "Endre",
+  /** Navnet på øktskjemaet når *Endre* er åpent på forslaget. */
+  endreSkjema: "Endre foreslått tid",
+} as const;
+
+/** Raden med forslaget, for eksempel «Ny tid: Man 2. nov 13:00–15:00» (`tid` fra `øktradtekst`). */
+export function nyTidTekst(tid: string): string {
+  return `Ny tid: ${tid}`;
+}
+
+/**
  * Slettedialogen for en økt (6.2). Tittel og tekst gir til sammen
  * «Slette økta? Det kan ikke angres.» (EXPERIENCE.md, livsløp rad 6).
  */

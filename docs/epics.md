@@ -143,7 +143,7 @@ Krav uten merke er **Må**. Skive står i parentes.
 - AD-11: Bare `127.0.0.1`; `/api/ki` avviser `Host` som ikke er `127.0.0.1` eller `localhost`.
 - AD-12: Zod-skjema i `kjerne/skjema.ts` med låste former for `forslag`, `fullført`, `avhuket`, `kilde`, `ventendeKall` og `samtykke`; `kiErPå` og `kanSendes` er eneste beslutningssteder.
 - AD-13: KI-kall startes bare av kommandoer etter tabellen i `kjerne/ki-trigger.ts`; `ventendeKall` med id; `mottaKiSvar` forkaster foreldede svar.
-- AD-14: Mock-KI bare i `server/`, aktivert med `KI_MOCK=1` og headeren `x-ki-mock` (`gyldig`, `ugyldig`, `tomt`, `tidsavbrudd`, `treg-10s`), svar fra `tests/ki-testsett/mock/`.
+- AD-14: Mock-KI bare i `server/`, aktivert med `KI_MOCK=1` og headeren `x-ki-mock` (`gyldig`, `ugyldig`, `tomt`, `tidsavbrudd`, `treg-10s`, `okter-gyldig`, `okter-bryter-fr49`, `ny-tid`), svar fra `tests/ki-testsett/mock/`.
 - AD-15: Ruter `/`, `/kalender`, `/arkiv`, `/innstillinger`, `/personvern`, `/personvernerklaering`, `/oppstart`; valgt innhold i søkeparametre; egen side under `lg`, detaljpanel fra `lg`; rotlayouten sender til `/oppstart` når `samtykke` er `null`.
 - AD-16: `<html lang="nb">`, tema-skript i `<head>` setter `data-tema` og `data-modus` før første tegning; farger som CSS-variabler i `app/globals.css`.
 - AD-17: Filter og søk i `visning` (ikke lagret, delt av Oppgaver og Kalender); sortering lokal og starter på «Frist».

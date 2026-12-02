@@ -77,6 +77,7 @@ export function Kalender({
   oppgaveId,
   hendelseId,
   endreOkt = null,
+  nyTid = null,
 }: {
   /** `?dag=` slik den står i adressen, også ugyldig. */
   dag: string | null;
@@ -85,6 +86,8 @@ export function Kalender({
   hendelseId: string | null;
   /** Økta der *Endre tid* starter åpent i detaljen (6.8), fra `?endreOkt=`. */
   endreOkt?: string | null;
+  /** Økta der *Foreslå ny tid* sendes når detaljen åpnes (6.9), fra `?nyTid=`. */
+  nyTid?: string | null;
 }) {
   const router = useRouter();
   const nå = useButikk((s) => s.nå);
@@ -276,6 +279,7 @@ export function Kalender({
           rute={rute}
           dag={valgtDag}
           endreOkt={endreOkt}
+          nyTid={nyTid}
           className={`${PANEL} lg:col-start-2 lg:row-span-2 lg:row-start-1`}
         />
       ) : (

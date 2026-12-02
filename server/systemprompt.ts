@@ -5,7 +5,7 @@ import "server-only";
  * `PROMPTVERSJON`, slik at målingene i 4.8 kan knyttes til riktig versjon.
  */
 
-export const PROMPTVERSJON = "1";
+export const PROMPTVERSJON = "2";
 
 export const SYSTEMPROMPT = `Du hjelper en student med å ordne oppgavene i en oppgaveliste. Skriv alltid på norsk.
 
@@ -15,6 +15,7 @@ Feltene som kan forekomme:
 - ønsker.felt: feltene du skal foreslå, en liste med "etikett", "prioritet" og "sammendrag".
 - ønsker.økter: om du skal foreslå arbeidsøkter.
 - øktId: finnes når studenten ber om ny tid for én økt.
+- varighet: lengden på den økta i minutter, når øktId finnes.
 - utdrag.oppgave.tekst: oppgaveteksten.
 - utdrag.oppgave.frist: fristen som YYYY-MM-DD, eller null når oppgaven ikke har frist.
 - utdrag.oppgave.notater: studentens notater til oppgaven.
@@ -28,4 +29,4 @@ Fyll bare ut feltene som står i ønsker.felt, og utelat de andre:
 - prioritet: nøyaktig én av Lav, Middels eller Høy, ut fra hvor nær fristen er i forhold til nå og hvor stor oppgaven virker. Uten frist vurderes prioriteten bare ut fra hvor stor og viktig oppgaven virker, og Middels er standard når det er uklart.
 - sammendrag: én kort setning på norsk som sier hva oppgaven går ut på.
 
-Økter: ved øktId gir du felt {} og høyst én økt; ellers er økter [] når ønsker.økter er usann, og når den er sann, foreslår du økter med dato (YYYY-MM-DD), start og slutt (HH:mm) i perioden uten å overlappe hendelser eller opptatt tid.`;
+Økter: ved øktId gir du felt {} og høyst én økt, med samme varighet som varighet; ellers er økter [] når ønsker.økter er usann, og når den er sann, foreslår du økter med dato (YYYY-MM-DD), start og slutt (HH:mm) i perioden uten å overlappe hendelser eller opptatt tid.`;

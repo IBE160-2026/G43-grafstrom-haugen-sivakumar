@@ -143,6 +143,8 @@ Begge er kontrollert for hånd mot FR-49 (2026-11-27):
 
 Story 6.4 skal forkaste onsdagsøkta og beholde de to andre.
 
+**`ny-tid.json` → case 1 (6.9).** Svaret på *Foreslå ny tid*: `felt` er tom, og `økter` har én økt, man. 02.11 13:00–15:00 (2 t, etter forelesningen og ledig). Filen har også `beskrivelse`. Mockvalget er `ny-tid`.
+
 ### Mock-svar for feltforslag
 
 `/api/ki` bruker tre faste svar når `KI_MOCK=1` (story 4.2). De har formen `{ "beskrivelse", "svar" }`, der `svar` er et modellsvar som over, alltid med `økter: []`:
@@ -153,4 +155,4 @@ Story 6.4 skal forkaste onsdagsøkta og beholde de to andre.
 | `ugyldig.json` | Etiketten «Fritid», ellers gyldig | `ok` med `forkastet: ["etikett"]` |
 | `tomt.json` | Ingen felt og ingen økter | `reserve: tomt` |
 
-Headeren `x-ki-mock` velger svar: `gyldig` (også uten header), `ugyldig`, `tomt`, `tidsavbrudd` (svarer straks med `reserve: tidsavbrudd`) og `treg-10s` (gir `gyldig` etter 10 s, avbrytes når forespørselen avbrytes). En ukjent verdi gir 400 `reserve: ugyldig`. Uten `KI_MOCK=1`, eller ved `NODE_ENV=production`, ignoreres headeren, og ruta kaller Claude (`server/claude.ts`), eller svarer `reserve: ingen-nokkel` når nøkkelen mangler.
+Headeren `x-ki-mock` velger svar: `gyldig` (også uten header), `ugyldig`, `tomt`, `tidsavbrudd` (svarer straks med `reserve: tidsavbrudd`) og `treg-10s` (gir `gyldig` etter 10 s, avbrytes når forespørselen avbrytes), og `okter-gyldig`, `okter-bryter-fr49` og `ny-tid` med økter (over). En ukjent verdi gir 400 `reserve: ugyldig`. Uten `KI_MOCK=1`, eller ved `NODE_ENV=production`, ignoreres headeren, og ruta kaller Claude (`server/claude.ts`), eller svarer `reserve: ingen-nokkel` når nøkkelen mangler.

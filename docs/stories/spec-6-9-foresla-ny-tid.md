@@ -2,10 +2,11 @@
 title: 'Story 6.9 (Bør): Foreslå ny tid'
 type: 'feature'
 created: '2026-12-02'
-status: 'ready-for-dev'
+status: 'done'
 route: 'dispatch'
 story_key: '6-9-bør-foreslå-ny-tid'
 review_loop_iteration: 0
+baseline_commit: '35f67947062d70608d34bd65ce8d577f38a2bd69'
 context:
   - '{project-root}/docs/stories/epic-6-context.md'
 ---
@@ -86,14 +87,14 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `server/mock.ts`, `tests/ki-testsett/mock/ny-tid.json`, `docs/epics.md` (AD-14) -- mock `ny-tid`.
-- [ ] `kjerne/` -- ren regel for når knappen vises, og for om et svar skal brukes eller forkastes. Tester for hver rad i matrisen som ikke er UI.
-- [ ] `lib/store/index.ts` -- `foreslåNyTid` og tilstanden i `visning`. Tester i `tests/lib/butikk.test.ts`: kallet sendes én gang, kallgrensen, forkastet svar, at `forslag` og `ventendeKall` står urørt, og sperret skriving.
-- [ ] `kjerne/ki-kontrakt.ts`, `server/systemprompt.ts` -- valgfri `varighet` og `PROMPTVERSJON` 2, med tester i `tests/kjerne/ki-kontrakt.test.ts` (med og uten `varighet`, ugyldig verdi).
-- [ ] `kjerne/tekster.ts`, `components/oktmerke.tsx`, `components/oppgavedetalj.tsx` -- knappen, ventetekst, svarraden med *Godta* og *Endre*, meldingen og fokus.
-- [ ] `components/oktkort.tsx`, `components/detaljpanel.tsx`, `components/nymodus.ts` og sidene som sender `endreOkt` -- lenken og engangsbestillingen `nyTid` (beslutning 1).
-- [ ] `tests/e2e/ny-tid.spec.ts` -- Flyt 2 fra Kalender med `x-ki-mock: ny-tid` og låst klokke, *Foreslå ny tid* i detaljen, reserve, KI av, 🔒, uten frist, uten merke, omlasting og axe lys/mørk.
-- [ ] `docs/stories/deferred-work.md` -- marker punktene for 6.9 som løst eller avklart (varighet, frist, mock-listen).
+- [x] `server/mock.ts`, `tests/ki-testsett/mock/ny-tid.json`, `docs/epics.md` (AD-14) -- mock `ny-tid`.
+- [x] `kjerne/` -- ren regel for når knappen vises, og for om et svar skal brukes eller forkastes. Tester for hver rad i matrisen som ikke er UI.
+- [x] `lib/store/index.ts` -- `foreslåNyTid` og tilstanden i `visning`. Tester i `tests/lib/butikk.test.ts`: kallet sendes én gang, kallgrensen, forkastet svar, at `forslag` og `ventendeKall` står urørt, og sperret skriving.
+- [x] `kjerne/ki-kontrakt.ts`, `server/systemprompt.ts` -- valgfri `varighet` og `PROMPTVERSJON` 2, med tester i `tests/kjerne/ki-kontrakt.test.ts` (med og uten `varighet`, ugyldig verdi).
+- [x] `kjerne/tekster.ts`, `components/oktmerke.tsx`, `components/oppgavedetalj.tsx` -- knappen, ventetekst, svarraden med *Godta* og *Endre*, meldingen og fokus.
+- [x] `components/oktkort.tsx`, `components/detaljpanel.tsx`, `components/nymodus.ts` og sidene som sender `endreOkt` -- lenken og engangsbestillingen `nyTid` (beslutning 1).
+- [x] `tests/e2e/ny-tid.spec.ts` -- Flyt 2 fra Kalender med `x-ki-mock: ny-tid` og låst klokke, *Foreslå ny tid* i detaljen, reserve, KI av, 🔒, uten frist, uten merke, omlasting og axe lys/mørk.
+- [x] `docs/stories/deferred-work.md` -- marker punktene for 6.9 som løst eller avklart (varighet, frist, mock-listen).
 
 **Acceptance Criteria:**
 - Given en økt med merke, KI på og oppgave uten 🔒, when studenten trykker *Foreslå ny tid*, then sendes et `nyTid`-kall med utdraget fra AD-9 som teller i kallgrensen, og KI foreslår én tid innenfor FR-49 som hun kan godta eller endre.
@@ -107,9 +108,40 @@ context:
 
 ## Implementation Notes
 
+- **Kjernen:** `kjerne/ny-tid.ts` har `visForeslåNyTid` (når knappen vises), `varighet`, `nyTidKall` (forespørselen og det kallet gjelder) og `nyTidSvar` (`forslag`, `ingen` eller `forkast`). Ut over listen i «Svaret forkastes stille» forkastes svaret også når oppgaven er fullført eller slettet, eller når KI er slått av eller oppgaven har fått 🔒 mens kallet pågikk (samme regel som `mottaKiSvar`, beslutning 3 i 4.5).
+- **Butikken:** `visning.nyTid` per øktId (`venter` med kall-id, `forslag` eller `ingen`), og kommandoene `foreslåNyTid`, `godtaNyTid` og `glemNyTid`. Et svar brukes bare når økta fortsatt venter på samme kall-id. `endreØktTid` glemmer forslaget når den lykkes, så både *Godta*, *Endre* → *Lagre* og vanlig *Endre tid* → *Lagre* fjerner det. `foreslåNyTid` krever at skrivingen ikke er sperret (forslaget kan uansett ikke godtas da).
+- **Glemmes når detaljen lukkes:** gjort ved at `Oppgavedetalj` glemmer alle forslag når den åpnes (én gang per detalj, med en ref som tåler StrictMode), før en `?nyTid=`-bestilling sendes. Et svar som kommer etter at detaljen er lukket, havner derfor i minnet til neste detalj åpnes, men vises ikke noe sted.
+- **Fokus:** *Foreslå ny tid* → ventelinjen (`role="status"`, `tabIndex=-1`). Kommer svaret mens fokus er borte, går det til *Godta*, eller til *Endre tid* ved meldingen. *Godta* → «…»-knappen. *Endre* → *Avbryt* → tilbake til *Endre*.
+- **Mock:** `ny-tid.json` har også `beskrivelse`, så den har egen formsjekk i `tests/ki-testsett/planleggingscaser.test.ts`. E2e bruker en økt onsdag 4. nov 09:00–11:00 og Legetime 09:30–10:00, fordi forelesningen i case 1 (man. 10:15–12:00) ellers ville gitt merket først.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Runde 1 (2026-12-02): Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG).
+
+| # | Kilde | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | VG, BH | E2e-testen for «lukket detalj glemmer forslaget» åpner oppgaven igjen med `page.goto`, som tømmer butikken uansett. Fjernes `glemNyTid()` i `Oppgavedetalj`, blir ingen test rød | Testhull (VG, forhåndsverifisert) | Rettet (patch): åpnes igjen med klikk i appen |
+| 2 | VG | Fokus til *Endre tid* når svaret er «KI svarte ikke» er ikke sjekket | Testhull (VG, forhåndsverifisert) | Rettet (patch): `toBeFocused` i reservetestene |
+| 3 | EC | Fokusregelen flytter fokus også når en `venter` fjernes (`glemNyTid` ved åpning, *Endre tid*, forkastet svar), for eksempel når samme oppgave åpnes igjen mens kallet pågår | low, men retting er en direkte endring av betingelsen | Rettet (patch): flytter bare ved `forslag` eller `ingen` |
+| 4 | BH | «KI svarte ikke …» settes inn sammen med `role="status"`, så skjermlesere melder den ofte ikke, og fokus går til *Endre tid*, som ikke beskriver meldingen | medium. Skjermleserbrukere får ikke vite at KI ikke svarte. Prosjektet holder live-regioner i DOM-en (`snackbar.tsx`, `eksport-import.tsx`) | Rettet (patch): statuselementet står alltid når knappen vises, og bare teksten skifter |
+| 5 | BH | `vi.unstubAllGlobals()` kjøres bare når testen for kallgrensen går grønt, så falsk `fetch` lekker ved feil | low, men retting er direkte | Rettet (patch): `try/finally` |
+| 6 | BH | Andre `svar` med `tidsavbrudd` i testen «står urørt» løser et løfte som alt er løst, og tester ingenting | low, direkte sletting | Rettet (patch): steget er fjernet |
+| 7 | BH | Ingen test sjekker at `SYSTEMPROMPT` nevner `varighet` og at `PROMPTVERSJON` er 2 | low, direkte | Rettet (patch): ny test |
+| 8 | BH | AD-14-punktet i `deferred-work.md` er merket løst, men `epic-4-context.md` og arkitekturen viser fortsatt den gamle mock-lista | low, dokumentasjon. Retting er utenfor denne storyens filer | Utsatt: nytt punkt i `deferred-work.md` |
+| 9 | BH, EC | Forslaget i `visning.nyTid` blir stående ved avhuking, sletting, KI av/på og 🔒, og kan komme tilbake når knappen vises igjen | low. Krever at økta hukes av og på igjen eller at KI veksles mens detaljen står åpen, og tiden på økta er den samme som da forslaget kom. Retting gir nye vakter i flere kommandoer | Avvist |
+| 10 | BH, EC | *Godta* sjekker ikke forslaget på nytt (startet, ny frist, ny hendelse) | low. Godtak skjer uansett (FR-50, som 6.6), og merket fra 6.8 vises ved visning. Et forslag som har startet, krever at detaljen står åpen over starttiden (som 6.6 triage #2). Retting gir ny regel | Avvist |
+| 11 | BH | Varigheten sjekkes ikke i svaret, og `varighet()` gir `undefined` over midnatt | false. Beslutning 3A sier at serveren ikke krever lik varighet, og `validerØkt` krever slutt etter start, så en lagret økt har alltid varighet | Avvist |
+| 12 | BH | Knappen vises ved sperret skriving, men trykket gjør ingenting | low. Banneret forklarer sperret skriving, og samme mønster gjelder *Endre tid* og *Godta* (6.6 triage #1) | Avvist |
+| 13 | BH, EC | `?nyTid=` ignoreres mens oppgaveskjemaet står åpent, og adressen ryddes | low. Samme regel som `endreOkt` (6.8), sjelden på `lg` | Avvist |
+| 14 | BH | Ingen regel for både `?endreOkt=` og `?nyTid=` i adressen | low. Lenkene i appen lager aldri begge, bare en håndskrevet adresse | Avvist |
+| 15 | BH | Fokusregelen kan ta fokus når `activeElement` er `body`, og løkka stopper ved første endrede økt | low. Etter lenken fra kortet er ønsket fokus nettopp *Godta*. Flere samtidige kall på samme oppgave er sjeldne | Avvist |
+| 16 | EC | Fokus faller til `body` når knappen forsvinner mens ventelinjen har fokus (hendelsen slettes, fristen passerer) | low. Krever endring av hendelser eller klokke under kallet. Retting gir ny fokusregel | Avvist |
+| 17 | BH | Statusen er `in-review` i specen og `in-progress` i sprint-status | false. Steg 5 i `bmad-build` setter begge | Avvist |
+| 18 | BH | Punktet om prompten og tom `periode` er merket avklart uten at prompten er endret | false. Beslutning 4A gjør at `nyTid` aldri sendes uten `periode`, så prompten trenger ikke endres | Avvist |
+| 19 | BH | 4.8-målingene hører til en eldre promptversjon, og det finnes ingen ekte `nyTid`-case | false. 4.8 har ingen målinger (beslutning 1A i 4.8), og måling med ekte Claude står allerede i `deferred-work.md` (v2) | Avvist |
+| 20 | BH | Lenken på kortet glemmer et forslag som står, og sender et nytt kall | false. Samme oppgave får ikke ny `key`, så glemmingen kjører ikke. En ny bestilling mens kallet venter, sender ikke (`foreslåNyTid` gir `false`), og et nytt trykk når forslaget står, er ment å gi nytt forslag (Boundaries) | Avvist |
 
 ## Design Notes
 

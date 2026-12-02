@@ -1,0 +1,10 @@
+{
+  "planleggingscase": 1,
+  "beskrivelse": "Svar på Foreslå ny tid (6.9): én økt på en ledig tid i case 1, mandag 13:00–15:00",
+  "svar": {
+    "felt": {},
+    "økter": [
+      { "dato": "2026-11-02", "start": "13:00", "slutt": "15:00" }
+    ]
+  }
+}

@@ -9,6 +9,7 @@ import {
   GJENTAKELSE,
   KALENDER_TEKSTER,
   KI_BOKS,
+  NY_TID,
   SAMTYKKETEKST,
   SKJEMAFEIL,
   SLETT_HENDELSE,
@@ -24,6 +25,7 @@ import {
   hendelseLåsHjelpetekst,
   ingenFristOverskrift,
   kiForslagKlare,
+  nyTidTekst,
   oppgavePåminnelse,
   øktMenyNavn,
   øktRingNavn,
@@ -67,7 +69,7 @@ type Avvik = { sti: string; tekst: string };
  * tekst, med knappene og entallsformen besluttet i specen.
  * De sjekkes i egne tester.
  */
-const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "GJENTAKELSE", "KALENDER_TEKSTER", "SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
+const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "GJENTAKELSE", "KALENDER_TEKSTER", "SKJEMAFEIL", "KI_BOKS", "NY_TID", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -399,6 +401,7 @@ describe("fastsatte tekster", () => {
         "LAGRING",
         "LAGRINGSBANNER",
         "LÅS_VALG",
+        "NY_TID",
         "PERSONVERN_VALG",
         "SAMTYKKETEKST",
         "SKJEMAFEIL",
@@ -416,6 +419,7 @@ describe("fastsatte tekster", () => {
         "hendelseLåsHjelpetekst",
         "ingenFristOverskrift",
         "kiForslagKlare",
+        "nyTidTekst",
         "oppgavePåminnelse",
         "øktMenyNavn",
         "øktRingNavn",
@@ -765,6 +769,24 @@ describe("øktmerkeTekst (6.8)", () => {
   it("setter inn hendelsens tittel", () => {
     expect(øktmerkeTekst({ type: "kollisjon", tittel: "Nattevakt" })).toBe("⚠ Kolliderer med Nattevakt");
     expect(øktmerkeTekst({ type: "etter-frist" })).toBe("⚠ Etter fristen");
+  });
+});
+
+describe("NY_TID og nyTidTekst (6.9)", () => {
+  it("knappen og meldingen står ordrett i EXPERIENCE.md", () => {
+    expect(NY_TID.foreslå).toBe("Foreslå ny tid");
+    expect(NY_TID.ingenSvar).toBe("KI svarte ikke. Flytt økta selv med Endre tid.");
+    expect(EXPERIENCE).toContain(`*${NY_TID.foreslå}*`);
+    expect(EXPERIENCE).toContain(`«${NY_TID.ingenSvar}»`);
+  });
+
+  it("Godta og Endre er de samme som i KI-boksen", () => {
+    expect(NY_TID.godta).toBe(KI_BOKS.godta);
+    expect(NY_TID.endre).toBe(KI_BOKS.endre);
+  });
+
+  it("raden med forslaget (besluttet i spec 6.9)", () => {
+    expect(nyTidTekst("Man 2. nov 13:00–15:00")).toBe("Ny tid: Man 2. nov 13:00–15:00");
   });
 });
 

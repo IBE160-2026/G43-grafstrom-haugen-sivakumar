@@ -8,9 +8,11 @@ import { fokuser } from "@/components/fokus";
 import { Meny } from "@/components/meny";
 import { ENDRE_TID, Oktmerke } from "@/components/oktmerke";
 import { Oktskjema } from "@/components/oktskjema";
-import { FARE, PRIMÆR, SEKUNDÆR } from "@/components/knappestil";
+import { FARE, PRIMÆR, PRIMÆR_LITEN, SEKUNDÆR, SEKUNDÆR_LITEN } from "@/components/knappestil";
 import { EndreOppgaveskjema } from "@/components/oppgaveskjema";
 import { visTid } from "@/kjerne/hendelser";
+import { øktradtekst } from "@/kjerne/ki-forslag";
+import { visForeslåNyTid } from "@/kjerne/ny-tid";
 import { oppgavensØkter } from "@/kjerne/okt-liste";
 import { øktmerker } from "@/kjerne/okt-merker";
 import { utkastFraØkt } from "@/kjerne/okt-utkast";
@@ -18,7 +20,16 @@ import { antallUferdigeØkter, antallØkter, slettebekreftelse } from "@/kjerne/
 import type { Feltnavn } from "@/kjerne/reserve";
 import type { Hendelse, Oppgave } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
-import { FULLFØR_MED_ØKTER, SLETT_ØKT, ØKTER, fullførMedØkter, øktMenyNavn } from "@/kjerne/tekster";
+import {
+  FULLFØR_MED_ØKTER,
+  KI_BOKS,
+  NY_TID,
+  SLETT_ØKT,
+  ØKTER,
+  fullførMedØkter,
+  nyTidTekst,
+  øktMenyNavn,
+} from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 /**
@@ -39,16 +50,29 @@ import { butikk, useButikk } from "@/lib/store";
  * økt på en annen oppgave, en avhuket økt eller en fullført oppgave
  * ignoreres stille, og det gjør også en bestilling mens Endre står åpent
  * (utkastet der skal ikke gå tapt).
+ *
+ * `nyTid` (6.9, beslutning 1A) er en engangsbestilling av *Foreslå ny tid*
+ * fra et øktkort: hver ny verdi på en uavhuket økt på denne, aktive oppgaven
+ * sender kallet én gang (`foreslåNyTid`), og svaret vises i detaljen. Er
+ * økta ukjent, avhuket eller uten merke, eller viser knappen seg ikke av
+ * andre grunner, sendes ingenting, og detaljen åpnes som vanlig.
+ *
+ * Forslag og meldinger fra *Foreslå ny tid* ligger bare i minnet og glemmes
+ * når en detalj åpnes (beslutning 2), så de er borte etter at detaljen er
+ * lukket.
  */
 export function Oppgavedetalj({
   oppgave,
   endreOkt = null,
+  nyTid = null,
   vedLukk,
   vedFullfør,
   vedSlett,
 }: {
   oppgave: Oppgave;
   endreOkt?: string | null;
+  /** Økta der *Foreslå ny tid* sendes når detaljen åpnes (6.9), fra `?nyTid=`. */
+  nyTid?: string | null;
   vedLukk: () => void;
   /**
    * *Fullfør* (2.2): lukker detaljen og huker av oppgaven. Med uferdige
@@ -78,6 +102,34 @@ export function Oppgavedetalj({
     settForrigeEndreOkt(endreOkt);
     if (endrer === null && gyldig(endreOkt)) settBestilling({ økt: endreOkt });
   }
+  // Den siste bestillingen fra `?nyTid=` (6.9), som `endreOkt`.
+  const [nyTidBestilling, settNyTidBestilling] = useState<Bestilling | null>(() =>
+    gyldig(nyTid) ? { økt: nyTid } : null,
+  );
+  const [forrigeNyTid, settForrigeNyTid] = useState(nyTid);
+  if (nyTid !== forrigeNyTid) {
+    settForrigeNyTid(nyTid);
+    if (endrer === null && gyldig(nyTid)) settNyTidBestilling({ økt: nyTid });
+  }
+
+  // Detaljen er åpnet: forslag og meldinger fra en tidligere detalj glemmes
+  // (6.9, beslutning 2). Refen holder dette til én gang per detalj, også når
+  // StrictMode kjører effekten to ganger. Står før kallet under, så et kall
+  // fra `?nyTid=` ikke glemmes med en gang.
+  const glemt = useRef(false);
+  useEffect(() => {
+    if (glemt.current) return;
+    glemt.current = true;
+    butikk.getState().glemNyTid();
+  }, []);
+
+  // Hver bestilling sender kallet én gang. `foreslåNyTid` sjekker merke, KI og frist.
+  const sendt = useRef<Bestilling | null>(null);
+  useEffect(() => {
+    if (nyTidBestilling === null || sendt.current === nyTidBestilling) return;
+    sendt.current = nyTidBestilling;
+    butikk.getState().foreslåNyTid(nyTidBestilling.økt);
+  }, [nyTidBestilling]);
 
   useEffect(() => {
     if (endrer) return;
@@ -135,7 +187,7 @@ export function Felt({ navn, children }: { navn: string; children: ReactNode }) 
   );
 }
 
-/** En bestilling av *Endre tid* på økta `økt` fra `?endreOkt=` (6.8). */
+/** En bestilling på økta `økt`: *Endre tid* fra `?endreOkt=` (6.8) eller *Foreslå ny tid* fra `?nyTid=` (6.9). */
 type Bestilling = { økt: string };
 
 function Visning({
@@ -285,19 +337,37 @@ const INGEN_HENDELSER: readonly Hendelse[] = [];
  * fokus tilbake som i 6.2. Mens skjemaet står åpent, vises bare teksten.
  * Hver ny `bestilling` (fra `?endreOkt=`) åpner skjemaet på den økta, også
  * når lista alt står.
+ *
+ * 6.9: når `visForeslåNyTid` er sann, har merket også *Foreslå ny tid*.
+ * Trykket sender kallet (`foreslåNyTid`), og mens det venter, står
+ * «✦ Lager forslag …» i stedet for knappen (med fokus). Svaret står under
+ * merket: «Ny tid: …» med *Godta* og *Endre*, eller «KI svarte ikke. Flytt
+ * økta selv med Endre tid.» (`role="status"`). Kommer svaret mens fokus er
+ * borte (ventelinjen forsvant), går fokus til *Godta*, ellers til *Endre tid*.
+ * *Godta* flytter økta (`godtaNyTid`), og fokus går til «…»-knappen. *Endre*
+ * åpner skjemaet utfylt med forslaget: *Lagre* flytter økta, *Avbryt* lar
+ * forslaget stå og gir fokus tilbake til *Endre*. *Endre tid* glemmer
+ * forslaget.
  */
 function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Bestilling | null }) {
   const nå = useButikk((s) => s.nå);
   const alle = useButikk((s) => s.dokument?.økter ?? null);
   const hendelser = useButikk((s) => s.dokument?.hendelser ?? INGEN_HENDELSER);
+  const samtykke = useButikk((s) => s.dokument?.samtykke ?? null);
+  const nyTid = useButikk((s) => s.visning.nyTid);
   const økter = useMemo(() => (alle ? oppgavensØkter(alle, oppgave.id) : []), [alle, oppgave.id]);
-  /** `"ny"`: «+ Legg til økt» er åpent. En øktid: *Endre tid* på den økta. */
-  const [skjema, settSkjema] = useState<string | null>(bestilling?.økt ?? null);
+  /**
+   * `"ny"`: «+ Legg til økt» er åpent. Ellers skjemaet på økta `økt`: *Endre
+   * tid*, eller *Endre* på forslaget fra *Foreslå ny tid* (`fraForslag`).
+   */
+  const [skjema, settSkjema] = useState<Skjema | null>(
+    bestilling ? { økt: bestilling.økt, fraForslag: false } : null,
+  );
   // Juster tilstand når prop endres: en ny bestilling åpner skjemaet på økta.
   const [forrigeBestilling, settForrigeBestilling] = useState(bestilling);
   if (bestilling !== forrigeBestilling) {
     settForrigeBestilling(bestilling);
-    if (bestilling !== null) settSkjema(bestilling.økt);
+    if (bestilling !== null) settSkjema({ økt: bestilling.økt, fraForslag: false });
   }
   /** Økta som står i slettedialogen. */
   const [sletter, settSletter] = useState<string | null>(null);
@@ -306,11 +376,30 @@ function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Besti
   const overskrift = useId();
   const aktiv = oppgave.fullført === null;
 
+  // Når et svar på *Foreslå ny tid* kommer og ventelinjen med fokus er borte,
+  // får *Godta* (eller *Endre tid*) fokus. Ellers flyttes ikke fokus.
+  const forrigeNyTid = useRef(nyTid);
+  useEffect(() => {
+    const før = forrigeNyTid.current;
+    forrigeNyTid.current = nyTid;
+    const aktivt = document.activeElement;
+    if (aktivt !== null && aktivt !== document.body) return;
+    for (const [id, tilstand] of Object.entries(før)) {
+      // Bare når et svar er kommet: en glemt eller forkastet venting flytter ikke fokus.
+      const nå = nyTid[id];
+      if (tilstand.type !== "venter" || nå === undefined || nå.type === "venter") continue;
+      const mål = nå.type === "forslag" ? `[data-ny-tid-godta="${CSS.escape(id)}"]` : `[data-endre-okt="${CSS.escape(id)}"]`;
+      fokuser(liste.current?.querySelector<HTMLElement>(mål) ?? null);
+      return;
+    }
+  }, [nyTid]);
+
   if (!aktiv && økter.length === 0) return null;
 
+  /** Elementet `selektor` i lista, når det står. */
+  const element = (selektor: string) => liste.current?.querySelector<HTMLElement>(selektor) ?? null;
   /** «…»-knappen til økta `id`, når den står. */
-  const menyknapp = (id: string) =>
-    liste.current?.querySelector<HTMLElement>(`[data-okt-meny="${CSS.escape(id)}"]`) ?? null;
+  const menyknapp = (id: string) => element(`[data-okt-meny="${CSS.escape(id)}"]`);
 
   function lukk(fokus: string | null) {
     settSkjema(null);
@@ -330,6 +419,26 @@ function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Besti
     });
   }
 
+  /** *Endre tid*: forslaget fra *Foreslå ny tid* glemmes, og skjemaet åpnes (6.9). */
+  function endreTid(id: string) {
+    butikk.getState().glemNyTid(id);
+    settSkjema({ økt: id, fraForslag: false });
+  }
+
+  /** *Foreslå ny tid*: sender kallet, og ventelinjen får fokus. */
+  function foreslå(id: string) {
+    if (!butikk.getState().foreslåNyTid(id)) return;
+    requestAnimationFrame(() => fokuser(element(`[data-ny-tid-venter="${CSS.escape(id)}"]`)));
+  }
+
+  /** *Godta* på forslaget: økta flyttes, og fokus går til «…»-knappen. Ved sperret skriving står alt. */
+  function godta(id: string) {
+    if (!butikk.getState().godtaNyTid(id)) return;
+    requestAnimationFrame(() => {
+      if (!fokuser(menyknapp(id))) knapp.current?.focus();
+    });
+  }
+
   return (
     <section aria-labelledby={overskrift} className="mt-5">
       <h2 id={overskrift} className="text-meta text-text-muted">
@@ -337,60 +446,138 @@ function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Besti
       </h2>
       {økter.length > 0 && (
         <ul ref={liste} className="mt-1 flex flex-col gap-1">
-          {økter.map((økt, i) => (
-            <li key={økt.id} data-okt-id={økt.id} className="text-body text-text-primary">
-              <div className="flex min-h-11 items-center justify-between gap-3">
-                <span data-okt-tid className={økt.avhuket !== null ? "line-through" : undefined}>
-                  {nå ? fristTekst(økt.dato, nå) : økt.dato} {visTid(økt)}
-                  {økt.avhuket !== null && <span className="sr-only"> {ØKTER.avhuket}</span>}
-                </span>
-                {aktiv && skjema !== økt.id && (
-                  <Meny
-                    navn={øktMenyNavn(i + 1, økter.length, oppgave.tekst)}
-                    knappData={{ "data-okt-meny": økt.id }}
-                    valg={[
-                      { tekst: ØKTER.endreTid, vedValg: () => settSkjema(økt.id) },
-                      { tekst: ØKTER.slett, vedValg: () => settSletter(økt.id) },
-                    ]}
-                  >
-                    <span aria-hidden="true" className="text-title leading-none">
-                      …
-                    </span>
-                  </Meny>
-                )}
-              </div>
-              <Oktmerke
-                merker={øktmerker(økt, oppgave, hendelser)}
-                endre={
-                  aktiv && skjema !== økt.id
-                    ? (beskrivelse) => (
+          {økter.map((økt, i) => {
+            const åpent = skjema !== null && skjema !== "ny" && skjema.økt === økt.id ? skjema : null;
+            const kanForeslå =
+              aktiv && nå !== null && visForeslåNyTid(økt, { samtykke, oppgaver: [oppgave], hendelser }, nå);
+            const tilstand = kanForeslå ? nyTid[økt.id] : undefined;
+            const forslag = tilstand?.type === "forslag" && nå ? { tid: tilstand.tid, tekst: øktradtekst(tilstand.tid, nå) } : null;
+            return (
+              <li key={økt.id} data-okt-id={økt.id} className="text-body text-text-primary">
+                <div className="flex min-h-11 items-center justify-between gap-3">
+                  <span data-okt-tid className={økt.avhuket !== null ? "line-through" : undefined}>
+                    {nå ? fristTekst(økt.dato, nå) : økt.dato} {visTid(økt)}
+                    {økt.avhuket !== null && <span className="sr-only"> {ØKTER.avhuket}</span>}
+                  </span>
+                  {aktiv && åpent === null && (
+                    <Meny
+                      navn={øktMenyNavn(i + 1, økter.length, oppgave.tekst)}
+                      knappData={{ "data-okt-meny": økt.id }}
+                      valg={[
+                        { tekst: ØKTER.endreTid, vedValg: () => endreTid(økt.id) },
+                        { tekst: ØKTER.slett, vedValg: () => settSletter(økt.id) },
+                      ]}
+                    >
+                      <span aria-hidden="true" className="text-title leading-none">
+                        …
+                      </span>
+                    </Meny>
+                  )}
+                </div>
+                <Oktmerke
+                  merker={øktmerker(økt, oppgave, hendelser)}
+                  endre={
+                    aktiv && åpent === null
+                      ? (beskrivelse) => (
+                          <button
+                            type="button"
+                            aria-describedby={beskrivelse}
+                            data-endre-okt={økt.id}
+                            onClick={() => endreTid(økt.id)}
+                            className={ENDRE_TID}
+                          >
+                            {ØKTER.endreTid}
+                          </button>
+                        )
+                      : undefined
+                  }
+                  foreslå={
+                    kanForeslå && åpent === null
+                      ? (beskrivelse) =>
+                          tilstand?.type === "venter" ? (
+                            <p
+                              role="status"
+                              tabIndex={-1}
+                              data-ny-tid-venter={økt.id}
+                              className="flex min-h-11 items-center text-meta font-medium text-accent-ink outline-none"
+                            >
+                              {KI_BOKS.lagerForslag}
+                            </p>
+                          ) : (
+                            <button
+                              type="button"
+                              aria-describedby={beskrivelse}
+                              data-foresla-ny-tid={økt.id}
+                              onClick={() => foreslå(økt.id)}
+                              className={ENDRE_TID}
+                            >
+                              {NY_TID.foreslå}
+                            </button>
+                          )
+                      : undefined
+                  }
+                >
+                  {forslag && åpent === null && (
+                    <div
+                      data-ny-tid={økt.id}
+                      className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-surface-raised px-3 py-2 text-meta text-text-primary"
+                    >
+                      <p className="min-w-0 flex-1 basis-40 break-words">{nyTidTekst(forslag.tekst)}</p>
+                      <div className="flex shrink-0 gap-2">
                         <button
                           type="button"
-                          aria-describedby={beskrivelse}
-                          data-endre-okt={økt.id}
-                          onClick={() => settSkjema(økt.id)}
-                          className={ENDRE_TID}
+                          data-ny-tid-godta={økt.id}
+                          aria-label={`${NY_TID.godta}: ${nyTidTekst(forslag.tekst)}`}
+                          onClick={() => godta(økt.id)}
+                          className={PRIMÆR_LITEN}
                         >
-                          {ØKTER.endreTid}
+                          {NY_TID.godta}
                         </button>
-                      )
-                    : undefined
-                }
-              />
-              {aktiv && skjema === økt.id && (
-                <Oktskjema
-                  start={utkastFraØkt(økt)}
-                  navn={ØKTER.endreSkjema}
-                  vedLagre={(utkast) => {
-                    const ok = butikk.getState().endreØktTid(økt.id, utkast);
-                    if (ok) lukk(økt.id);
-                    return ok;
-                  }}
-                  vedAvbryt={() => lukk(økt.id)}
-                />
-              )}
-            </li>
-          ))}
+                        <button
+                          type="button"
+                          data-ny-tid-endre={økt.id}
+                          aria-label={`${NY_TID.endre}: ${nyTidTekst(forslag.tekst)}`}
+                          onClick={() => settSkjema({ økt: økt.id, fraForslag: true })}
+                          className={SEKUNDÆR_LITEN}
+                        >
+                          {NY_TID.endre}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  {/* Statusområdet står alltid, så meldingen leses opp når teksten kommer. */}
+                  {kanForeslå && åpent === null && (
+                    <p
+                      role="status"
+                      data-ny-tid-ingen={økt.id}
+                      className={tilstand?.type === "ingen" ? "mt-1.5 text-meta text-text-primary" : undefined}
+                    >
+                      {tilstand?.type === "ingen" ? NY_TID.ingenSvar : null}
+                    </p>
+                  )}
+                </Oktmerke>
+                {aktiv && åpent !== null && (
+                  <Oktskjema
+                    start={åpent.fraForslag && forslag ? forslag.tid : utkastFraØkt(økt)}
+                    navn={åpent.fraForslag && forslag ? NY_TID.endreSkjema : ØKTER.endreSkjema}
+                    vedLagre={(utkast) => {
+                      const ok = butikk.getState().endreØktTid(økt.id, utkast);
+                      if (ok) lukk(økt.id);
+                      return ok;
+                    }}
+                    vedAvbryt={() => {
+                      if (!åpent.fraForslag) return lukk(økt.id);
+                      // Forslaget står, og fokus går tilbake til *Endre* på raden.
+                      settSkjema(null);
+                      requestAnimationFrame(() => {
+                        if (!fokuser(element(`[data-ny-tid-endre="${CSS.escape(økt.id)}"]`))) fokuser(menyknapp(økt.id));
+                      });
+                    }}
+                  />
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {aktiv &&
@@ -425,3 +612,6 @@ function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Besti
     </section>
   );
 }
+
+/** Skjemaet i øktlista: «+ Legg til økt» (`"ny"`) eller skjemaet på en økt. */
+type Skjema = "ny" | { økt: string; fraForslag: boolean };

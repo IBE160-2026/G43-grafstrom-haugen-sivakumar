@@ -4,6 +4,7 @@ import { hentClaudeSvar } from "@/server/claude";
 import { kiSvarSkjema } from "@/kjerne/ki-kontrakt";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
 import okterBryterFr49 from "@/tests/ki-testsett/mock/okter-bryter-fr49.json";
+import nyTidMock from "@/tests/ki-testsett/mock/ny-tid.json";
 import okterGyldig from "@/tests/ki-testsett/mock/okter-gyldig.json";
 import planleggingscaser from "@/tests/ki-testsett/planleggingscaser.json";
 import ugyldig from "@/tests/ki-testsett/mock/ugyldig.json";
@@ -243,6 +244,24 @@ describe("POST /api/ki: mockvalg med økter (6.5)", () => {
   it("okter-gyldig uten ønsker.økter: øktene droppes", async () => {
     const svar = await POST(forespørsel({ mock: "okter-gyldig" }));
     expect(await les(svar)).toMatchObject({ type: "ok", felt: okterGyldig.svar.felt, økter: [] });
+  });
+
+  it("ny-tid mot case 1: nyTid med varighet gir én økt (6.9)", async () => {
+    const c = planleggingscaser.caser.find((x) => x.id === nyTidMock.planleggingscase)!;
+    const body = JSON.stringify({
+      type: "nyTid",
+      øktId: "x1",
+      varighet: 120,
+      utdrag: {
+        oppgave: c.oppgave,
+        nå: c.nå,
+        periode: { fra: c.nå.slice(0, 10), til: c.oppgave.frist },
+        hendelser: c.hendelser.map(({ dato, start, slutt }) => ({ dato, start, slutt })),
+        opptatt: c.godtatteØkter,
+      },
+    });
+    const svar = await POST(forespørsel({ mock: "ny-tid", body }));
+    expect(await les(svar)).toEqual({ type: "ok", felt: {}, økter: nyTidMock.svar.økter, forkastet: [] });
   });
 
   it("tidsavbrudd på et kall med økter: reserve uten økter", async () => {

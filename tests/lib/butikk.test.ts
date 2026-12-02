@@ -7,6 +7,8 @@ import { TOMT_UTKAST, utkastFra, type Utkast } from "@/kjerne/oppgave";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
 import { nyttDokument, type Dokument, type Hendelse, type Oppgave, type Økt } from "@/kjerne/skjema";
 import { LAGRINGSNØKKEL, lagLagring } from "@/lib/storage";
+import { lagKallgrense } from "@/lib/ki/kallgrense";
+import { lagSpørKi } from "@/lib/ki/klient";
 import { lagButikk } from "@/lib/store";
 import { fulltDokument } from "../kjerne/fikstur";
 import { falskStorage } from "./falsk-storage";
@@ -317,6 +319,7 @@ describe("slettAlleData", () => {
       snackbar: null,
       avhukes: [],
       importert: false,
+      nyTid: {},
     });
   });
 
@@ -797,6 +800,7 @@ describe("opprettOppgave og visning.utkast (1.6)", () => {
       snackbar: null,
       avhukes: [],
       importert: false,
+      nyTid: {},
     });
   });
 
@@ -1661,6 +1665,7 @@ describe("importer", () => {
       snackbar: null,
       avhukes: [],
       importert: true,
+      nyTid: {},
     });
   });
 
@@ -2564,5 +2569,282 @@ describe("endreØktTid, slettØkt og hukAvØkt (6.2)", () => {
     butikk.getState().lastInn();
     expect(butikk.getState().hukAvØkt("ø2")).toBe(false);
     expect(butikk.getState().dokument!.økter).toEqual(TRE);
+  });
+});
+
+describe("foreslåNyTid, godtaNyTid og glemNyTid (6.9)", () => {
+  // Mandag 2026-11-02 08:00, som i planleggingscase 1.
+  const NÅ = new Date(2026, 10, 2, 8, 0);
+  const T = "2026-11-01T10:00:00.000Z";
+  const SAMTYKKE = { svar: "ja" as const, tidspunkt: T, tekstversjon: GJELDENDE_SAMTYKKEVERSJON };
+  const OPPGAVE: Oppgave = {
+    id: "o1",
+    tekst: "Levere programmeringsoppgave",
+    frist: "2026-11-06",
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: T,
+    fullført: null,
+    forslag: null,
+    ventendeKall: null,
+  };
+  const ØKT: Økt = {
+    id: "x1",
+    oppgaveId: "o1",
+    dato: "2026-11-02",
+    start: "10:00",
+    slutt: "12:00",
+    kilde: "ki",
+    avhuket: null,
+    createdAt: T,
+  };
+  const LEGETIME: Hendelse = {
+    id: "h1",
+    tittel: "Legetime",
+    dato: "2026-11-02",
+    start: "10:30",
+    slutt: "11:00",
+    skjulTittelForKi: false,
+    seriesId: null,
+    gjentakelse: null,
+    createdAt: T,
+  };
+  const FORSLAG = { dato: "2026-11-02", start: "13:00", slutt: "15:00" };
+  const OK: KiSvar = { type: "ok", felt: {}, økter: [FORSLAG], forkastet: [] };
+
+  function falskKi() {
+    const kall: { forespørsel: Forespørsel; svar: (s: KiSvar) => Promise<void> }[] = [];
+    const spørKi = vi.fn((forespørsel: Forespørsel) => {
+      let løs!: (s: KiSvar) => void;
+      const løfte = new Promise<KiSvar>((r) => (løs = r));
+      kall.push({
+        forespørsel,
+        svar: async (s) => {
+          løs(s);
+          await løfte;
+          await Promise.resolve();
+        },
+      });
+      return løfte;
+    });
+    return { spørKi, kall };
+  }
+
+  function klar(
+    endring: Partial<Dokument> = {},
+    spørKi?: (f: Forespørsel) => Promise<KiSvar>,
+  ) {
+    const start: Dokument = {
+      ...nyttDokument(),
+      samtykke: SAMTYKKE,
+      oppgaver: [OPPGAVE],
+      økter: [ØKT],
+      hendelser: [LEGETIME],
+      ...endring,
+    };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const ki = falskKi();
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi: spørKi ?? ki.spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, ...ki };
+  }
+
+  const nyTid = (butikk: ReturnType<typeof lagButikk>) => butikk.getState().visning.nyTid;
+
+  it("sender ett nyTid-kall med varighet, viser venter, og svaret blir forslaget", async () => {
+    const { s, butikk, spørKi, kall } = klar();
+    expect(butikk.getState().foreslåNyTid("x1")).toBe(true);
+    expect(spørKi).toHaveBeenCalledTimes(1);
+    expect(kall[0].forespørsel).toMatchObject({ type: "nyTid", øktId: "x1", varighet: 120 });
+    expect(kall[0].forespørsel.utdrag.opptatt).toEqual([]);
+    expect(nyTid(butikk).x1).toEqual({ type: "venter", kallId: expect.any(String) });
+    // Kallet skriver ingenting.
+    expect(s.skrivinger).toEqual([]);
+
+    await kall[0].svar(OK);
+    expect(nyTid(butikk).x1).toEqual({ type: "forslag", tid: FORSLAG });
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("et nytt trykk mens kallet venter, sender ikke", () => {
+    const { butikk, spørKi } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    expect(butikk.getState().foreslåNyTid("x1")).toBe(false);
+    expect(spørKi).toHaveBeenCalledTimes(1);
+  });
+
+  it("et nytt trykk når forslaget står, sender et nytt kall og glemmer forslaget", async () => {
+    const { butikk, spørKi, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar(OK);
+    expect(butikk.getState().foreslåNyTid("x1")).toBe(true);
+    expect(spørKi).toHaveBeenCalledTimes(2);
+    expect(nyTid(butikk).x1.type).toBe("venter");
+  });
+
+  it.each([
+    ["reserve: tidsavbrudd", { type: "reserve", årsak: "tidsavbrudd" }],
+    ["reserve: tomt", { type: "reserve", årsak: "tomt" }],
+    ["ok uten økt", { type: "ok", felt: {}, økter: [], forkastet: [] }],
+  ] as const)("%s gir meldingen (ingen)", async (_, svar) => {
+    const { butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar(svar as KiSvar);
+    expect(nyTid(butikk).x1).toEqual({ type: "ingen" });
+  });
+
+  it("kallgrensen: 10 kall siste 60 s gir meldingen uten forespørsel", async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const grense = lagKallgrense(() => Date.now());
+    for (let i = 0; i < 10; i++) grense.prøv();
+    try {
+      const { butikk } = klar({}, lagSpørKi(grense));
+      expect(butikk.getState().foreslåNyTid("x1")).toBe(true);
+      await vi.waitFor(() => expect(nyTid(butikk).x1).toEqual({ type: "ingen" }));
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each([
+    ["økta er slettet", (b: ReturnType<typeof lagButikk>) => b.getState().slettØkt("x1")],
+    ["økta er avhuket", (b: ReturnType<typeof lagButikk>) => b.getState().hukAvØkt("x1")],
+    [
+      "økta har fått ny tid",
+      (b: ReturnType<typeof lagButikk>) => b.getState().endreØktTid("x1", { dato: "2026-11-02", start: "16:00", slutt: "18:00" }),
+    ],
+    [
+      "fristen er endret",
+      (b: ReturnType<typeof lagButikk>) =>
+        b.getState().endreOppgave("o1", { ...utkastFra(OPPGAVE), frist: "2026-11-05" }),
+    ],
+  ])("svaret forkastes stille når %s mens kallet pågikk", async (_, endring) => {
+    const { butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    endring(butikk);
+    await kall[0].svar(OK);
+    expect(nyTid(butikk).x1).toBeUndefined();
+  });
+
+  it("et ventende forslag-kall og ubesvarte forslag på oppgaven står urørt", async () => {
+    const medForslag: Oppgave = {
+      ...OPPGAVE,
+      ventendeKall: { id: "k1", type: "forslag" },
+      forslag: {
+        felt: { etikett: { verdi: "Skole", kilde: "ki" } },
+        økter: [{ id: "f1", dato: "2026-11-04", start: "09:00", slutt: "11:00" }],
+      },
+    };
+    const { butikk, kall } = klar({ oppgaver: [medForslag] });
+    // `lastInn` nullstiller ventende kall (AD-13): et kall som venter nå, settes her.
+    butikk.setState({ dokument: { ...butikk.getState().dokument!, oppgaver: [medForslag] } });
+    butikk.getState().foreslåNyTid("x1");
+    expect(butikk.getState().dokument!.oppgaver[0]).toEqual(medForslag);
+    await kall[0].svar(OK);
+    expect(butikk.getState().dokument!.oppgaver[0]).toEqual(medForslag);
+  });
+
+  it.each([
+    ["uten merke", { hendelser: [] }],
+    ["KI av", { samtykke: { ...SAMTYKKE, svar: "nei" as const } }],
+    ["🔒", { oppgaver: [{ ...OPPGAVE, skjultForKi: true }] }],
+    ["uten frist", { oppgaver: [{ ...OPPGAVE, frist: null }] }],
+    ["passert frist", { oppgaver: [{ ...OPPGAVE, frist: "2026-11-01" }] }],
+    ["avhuket økt", { økter: [{ ...ØKT, avhuket: T }] }],
+  ] as const)("%s: sender ikke", (_, endring) => {
+    const { butikk, spørKi } = klar(endring as Partial<Dokument>);
+    expect(butikk.getState().foreslåNyTid("x1")).toBe(false);
+    expect(spørKi).not.toHaveBeenCalled();
+    expect(nyTid(butikk)).toEqual({});
+  });
+
+  it("ukjent økt, sperret skriving og uten nå: sender ikke", () => {
+    const { butikk, spørKi } = klar();
+    expect(butikk.getState().foreslåNyTid("ukjent")).toBe(false);
+    butikk.setState({ skrivingSperret: true });
+    expect(butikk.getState().foreslåNyTid("x1")).toBe(false);
+    butikk.setState({ skrivingSperret: false, nå: null });
+    expect(butikk.getState().foreslåNyTid("x1")).toBe(false);
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("godtaNyTid flytter økta med samme id, kilde og avhuket, og forslaget forsvinner", async () => {
+    const { s, butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar(OK);
+    expect(butikk.getState().godtaNyTid("x1")).toBe(true);
+    expect(butikk.getState().dokument!.økter).toEqual([{ ...ØKT, ...FORSLAG }]);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).økter).toEqual([{ ...ØKT, ...FORSLAG }]);
+    expect(nyTid(butikk).x1).toBeUndefined();
+  });
+
+  it("godtaNyTid uten forslag gir false", async () => {
+    const { butikk, kall } = klar();
+    expect(butikk.getState().godtaNyTid("x1")).toBe(false);
+    butikk.getState().foreslåNyTid("x1");
+    expect(butikk.getState().godtaNyTid("x1")).toBe(false);
+    await kall[0].svar({ type: "reserve", årsak: "tomt" });
+    expect(butikk.getState().godtaNyTid("x1")).toBe(false);
+    expect(butikk.getState().dokument!.økter).toEqual([ØKT]);
+  });
+
+  it("sperret skriving: Godta endrer ingenting, og forslaget står", async () => {
+    const { s, butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar(OK);
+    butikk.setState({ skrivingSperret: true });
+    const skrivinger = s.skrivinger.length;
+    expect(butikk.getState().godtaNyTid("x1")).toBe(false);
+    expect(butikk.getState().dokument!.økter).toEqual([ØKT]);
+    expect(s.skrivinger).toHaveLength(skrivinger);
+    expect(nyTid(butikk).x1).toEqual({ type: "forslag", tid: FORSLAG });
+  });
+
+  it("endreØktTid (Endre og Lagre) glemmer forslaget og flytter økta", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar(OK);
+    expect(butikk.getState().endreØktTid("x1", { dato: "2026-11-02", start: "14:00", slutt: "16:00" })).toBe(true);
+    expect(butikk.getState().dokument!.økter[0]).toMatchObject({ id: "x1", start: "14:00", slutt: "16:00", kilde: "ki" });
+    expect(nyTid(butikk).x1).toBeUndefined();
+  });
+
+  it("glemNyTid glemmer én eller alle, og et svar etterpå forkastes", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    butikk.getState().glemNyTid("x1");
+    expect(nyTid(butikk)).toEqual({});
+    await kall[0].svar(OK);
+    expect(nyTid(butikk)).toEqual({});
+
+    butikk.getState().foreslåNyTid("x1");
+    await kall[1].svar(OK);
+    butikk.getState().glemNyTid();
+    expect(nyTid(butikk)).toEqual({});
+  });
+
+  it("et eldre svar etter et nytt trykk forkastes", async () => {
+    const { butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar({ type: "reserve", årsak: "tomt" });
+    butikk.getState().foreslåNyTid("x1");
+    // Svaret på det første kallet kommer ikke igjen; det andre avgjør.
+    await kall[1].svar(OK);
+    expect(nyTid(butikk).x1).toEqual({ type: "forslag", tid: FORSLAG });
+  });
+
+  it("forslaget lagres aldri i dokumentet", async () => {
+    const { s, butikk, kall } = klar();
+    butikk.getState().foreslåNyTid("x1");
+    await kall[0].svar(OK);
+    butikk.getState().settFornavn("Ida");
+    expect(s.data.get(LAGRINGSNØKKEL)).not.toContain("13:00");
   });
 });

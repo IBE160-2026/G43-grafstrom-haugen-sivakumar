@@ -8,7 +8,8 @@ import { lesÅpent, åpentTittel } from "@/components/nymodus";
  * og `?hendelse=<id>` hendelsesdetaljen (5.5). `?ny=` vinner over
  * `?hendelse=`, og `?hendelse=` over `?oppgave=` (`lesÅpent`).
  * `?oppgave=<id>&endreOkt=<øktId>` åpner detaljen med *Endre tid* åpent på
- * økta (6.8, beslutning 2A).
+ * økta (6.8, beslutning 2A), og `&nyTid=<øktId>` sender *Foreslå ny tid* på
+ * økta én gang (6.9, beslutning 1A).
  */
 
 /**
@@ -22,6 +23,6 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
 }
 
 export default async function OppgaverSide({ searchParams }: PageProps<"/">) {
-  const { ny, oppgave, hendelse, endreOkt } = lesÅpent(await searchParams);
-  return <Oppgaver ny={ny} oppgaveId={oppgave} hendelseId={hendelse} endreOkt={endreOkt} />;
+  const { ny, oppgave, hendelse, endreOkt, nyTid } = lesÅpent(await searchParams);
+  return <Oppgaver ny={ny} oppgaveId={oppgave} hendelseId={hendelse} endreOkt={endreOkt} nyTid={nyTid} />;
 }

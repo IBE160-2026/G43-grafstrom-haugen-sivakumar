@@ -94,7 +94,7 @@
   evidence: Ingen del av appen lager hendelser med `gjentakelse` ennå. Uten utvidelse kan KI foreslå økter oppå ukentlige forelesninger. **Avklart 2026-12-02** i `docs/stories/spec-5-7-gjentakende-hendelser.md`: serien foldes ut ved lagring, så hver forekomst er en vanlig rad i `hendelser`, og `lagUtdrag` trenger ingen endring. 5.7 legger til en test i `tests/kjerne/utdrag.test.ts`.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: (Avklart i story 6.5: `kanSpørreOmØkter` i `ønskerVedLagring` gir `økter: false` når fristen er passert, så forslag med økter sendes ikke da. `nyTid` hører til 6.9.) Story 4.5 må avgjøre om `nyTid` og forslag med økter skal sendes når fristen er passert. `lagUtdrag` gir da ingen periode og tomme `hendelser` og `opptatt`.
-  evidence: Triage #11 i spec 4.1 overlot dette til 4.5 uten at det ble ført opp her.
+  evidence: Triage #11 i spec 4.1 overlot dette til 4.5 uten at det ble ført opp her. **Avklart 2026-12-02** i `docs/stories/spec-6-9-foresla-ny-tid.md` (beslutning 4A): *Foreslå ny tid* vises og sendes bare når `kanSpørreOmØkter(frist, nå)` er sann, så `nyTid` sendes aldri med passert frist (`visForeslåNyTid` i `kjerne/ny-tid.ts`, testet i `tests/kjerne/ny-tid.test.ts`).
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: (Prompt-delen løst i story 4.3: `server/systemprompt.ts` sier at en hendelse kan ha `dato` dagen før `periode.fra`. Overlappsjekken løst i story 6.5: `kontrollerModellsvar` sender alle `utdrag.hendelser` til `kontrollerØktforslag`, også nattevakt fra i går, testet i `tests/kjerne/ki-kontroll.test.ts`.) Prompten (4.3) og overlappsjekken (6.5) må vite at en nattevakt fra i går har `dato` dagen før `periode.fra`.
   evidence: `iPerioden` i `kjerne/utdrag.ts` tar med hendelser og økter fra i går som slutter i dag. Kode som krever at alt ligger i perioden, ville forkaste dem.
@@ -115,10 +115,10 @@
 
 - source_spec: `docs/stories/spec-4-3-claude-kallet.md`
   summary: `nyTid` sender ikke hvor lang økta er eller når den ligger nå, siden økta som flyttes holdes utenfor `opptatt` (4.1). Modellen må derfor gjette varigheten.
-  evidence: `nyTid`-forespørselen har bare `øktId` og `utdrag`, og systemprompten forklarer ikke varigheten. Hører til 6.9 (Bør): enten sendes varigheten i utdraget, eller så sier prompten hvordan den skal tolkes.
+  evidence: `nyTid`-forespørselen har bare `øktId` og `utdrag`, og systemprompten forklarer ikke varigheten. Hører til 6.9 (Bør): enten sendes varigheten i utdraget, eller så sier prompten hvordan den skal tolkes. **Løst 2026-12-02** i `docs/stories/spec-6-9-foresla-ny-tid.md` (beslutning 3A): `nyTid` har det valgfrie feltet `varighet` (heltall minutter, 1–1440, `kjerne/ki-kontrakt.ts`), klienten sender øktas varighet, og systemprompten ber om samme varighet (`PROMPTVERSJON` 2).
 - source_spec: `docs/stories/spec-4-3-claude-kallet.md`
   summary: (Avklart i story 6.5: `kanSpørreOmØkter` hindrer forslagskall med økter når fristen er passert, og FR-49-kontrollen på serveren avviser datoer etter fristen og i fortiden. `nyTid` hører til 6.9.) Ved `ønsker.økter` eller `øktId` uten `utdrag.periode` (fristen er passert) sier prompten ikke at `økter` skal være `[]`, så modellen kan foreslå datoer utenfor perioden.
-  evidence: Uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall?
+  evidence: Uverifisert (medium). Det avgjøres i 6.5: avviser kontrollen (FR-49) økter utenfor perioden, eller lar 4.5 og 6.5 være å sende slike kall? **Avklart for `nyTid` 2026-12-02** i `docs/stories/spec-6-9-foresla-ny-tid.md` (beslutning 4A): `nyTid` sendes bare når fristen finnes og ikke er passert, så utdraget har alltid `periode`. Prompten er ikke endret på dette punktet.
 - source_spec: `docs/stories/spec-5-3-legge-inn-en-hendelse.md`
   summary: Ingen e2e-test sjekker at en halvt skrevet dato eller et halvt skrevet klokkeslett får Esc og tilbakepilen til å spørre «Forkaste endringene?», verken i hendelsesskjemaet eller for Frist i oppgaveskjemaet.
   evidence: Fjerner man `ufullstendig()` fra `endret` i `components/oppgaveskjema.tsx`, feiler ingen test. Alle testene fyller ut med hele verdier (`fill()`), og den eneste med halv dato (`ny-oppgave.spec.ts`) sjekker valideringen, ikke lukkingen.
@@ -207,7 +207,7 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
   evidence: Triage #4. `utenPasserteØktforslag` kalles bare fra `vedlikehold`. **Løst 2026-12-02** i `docs/stories/spec-6-6-godta-oktforslag.md`: `øktforslagsrader` i `kjerne/ki-forslag.ts` skjuler forslag som har startet, og `godtaØktforslag` og `godtaAlle` godtar dem ikke.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Serverkontrollen (FR-49 mot utdraget) gjelder allerede `nyTid`, med `utdrag.opptatt` uten økta som flyttes. 6.9 bygger på dette. Fortsatt åpent for 6.9: prompten sier ikke at `økter` skal være `[]` når `utdrag.periode` mangler (fra 4.1 og 4.3).
-  evidence: Triage #9 og #13. `innenforGrensene` i `kjerne/ki-kontroll.ts` kjøres for begge kalltypene. Punktene fra 4.1 og 4.3 ble avklart bare for forslagskall.
+  evidence: Triage #9 og #13. `innenforGrensene` i `kjerne/ki-kontroll.ts` kjøres for begge kalltypene. Punktene fra 4.1 og 4.3 ble avklart bare for forslagskall. **Avklart 2026-12-02** i `docs/stories/spec-6-9-foresla-ny-tid.md` (beslutning 4A): `nyTid` sendes bare med frist som ikke er passert, så `utdrag.periode` finnes alltid i et `nyTid`-kall fra appen.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Mockvalgene `okter-gyldig` og `okter-bryter-fr49` har faste datoer i november 2026. En e2e-test i 6.6 som bruker dem, må låse klokka til «nå» fra casen og bruke fristen og kalenderen fra casen. Ellers forkaster kontrollen alle øktene.
   evidence: Triage #15 (Verification Gap). Kontrollen bruker `utdrag.nå` og `oppgave.frist`. **Løst 2026-12-02** i `docs/stories/spec-6-6-godta-oktforslag.md`: `tests/e2e/okt-forslag.spec.ts` låser klokka til «nå» i case 1 og bruker fristen og hendelsene fra casen.
@@ -234,13 +234,19 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Serverkontrollen (`innenforGrensene` i `kjerne/ki-kontroll.ts`) beholder ingen økter når utdraget ikke har frist. Da blir hvert `nyTid`-kall på en oppgave uten frist `reserve: tomt`, selv om manuelle økter er lov på slike oppgaver. 6.9 må bestemme hva som skal gjelde.
-  evidence: Gjennomgang av 6.5 (Stine, Edge Case Hunter og Acceptance Auditor). Står i Implementation Notes i spec 6.5, men punktet for 6.9 sier bare at kontrollen gjelder `nyTid`.
+  evidence: Gjennomgang av 6.5 (Stine, Edge Case Hunter og Acceptance Auditor). Står i Implementation Notes i spec 6.5, men punktet for 6.9 sier bare at kontrollen gjelder `nyTid`. **Avklart 2026-12-02** i `docs/stories/spec-6-9-foresla-ny-tid.md` (beslutning 4A): uten frist vises bare *Endre tid*, og `nyTid` sendes ikke. Kontrollen er ikke endret.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: AD-14 i `docs/epics.md:146`, `docs/stories/epic-4-context.md:42` og arkitekturen viser bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`. `MOCKVALG` har nå også `okter-gyldig` og `okter-bryter-fr49`.
-  evidence: Gjennomgang av 6.5 (Blind Hunter). 6.6 trenger valgene når e2e for øktforslag skrives.
+  evidence: Gjennomgang av 6.5 (Blind Hunter). 6.6 trenger valgene når e2e for øktforslag skrives. **Løst 2026-12-02** i 6.9 for `docs/epics.md` (AD-14 viser nå også `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`) og `tests/ki-testsett/README.md`. `docs/stories/epic-4-context.md` og arkitekturen er ikke endret.
 
 ## Deferred from: code review of a7da4f1 og 6dfed33 (2026-12-02)
 
 - source_spec: none (retro-tiltak 7 og 13, commits `a7da4f1` og `6dfed33`)
   summary: Personvernlenken på mobil kan havne inne i gløden når skjermen er lav (for eksempel liggende telefon, ca. 360 px høy), og kontrasten kan da falle under 4,5:1. Uverifisert, medium hvis det stemmer.
   evidence: Lenken står med `mt-auto` nederst i kolonnen med `.glod` (`components/ramme.tsx:203`), og kontrasttesten i `tests/e2e/personvernerklaering.spec.ts` antar at toppen er over 238 px (70 % av 340 px-gløden i `app/globals.css`) i en vanlig mobilvisning. Avgjøres ved å måle plassering og kontrast med en lav visning (for eksempel 640 × 360) på en side med lite innhold.
+
+## Deferred from: code review of spec-6-9-foresla-ny-tid (2026-12-02)
+
+- source_spec: `docs/stories/spec-6-9-foresla-ny-tid.md`
+  summary: AD-14 i `docs/stories/epic-4-context.md` og i arkitekturen viser fortsatt bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`, uten `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`.
+  evidence: Triage #8 i spec 6.9 (Blind Hunter). `docs/epics.md` og `tests/ki-testsett/README.md` er oppdatert i 6.9, men punktet over fra 6.5 er merket løst uten de to andre filene.
