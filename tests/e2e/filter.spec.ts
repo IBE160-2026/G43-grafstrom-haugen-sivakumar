@@ -99,6 +99,8 @@ test("Høy i arket gir en aktiv filterknapp som kan fjernes", async ({ page }) =
 
   await fjern.click();
   await expect(fjern).toHaveCount(0);
+  // Knappen forsvinner, så fokus går til «☰ Filter».
+  await expect(filterKnapp(page)).toBeFocused();
   await expect(titler(page)).toHaveText(["Lese kapittel 4", "Statistikkprøve"]);
 });
 
@@ -137,6 +139,7 @@ test("tomt filter viser tomteksten, og Fjern filter nullstiller alt", async ({ p
 
   await page.getByRole("button", { name: "Fjern filter", exact: true }).click();
   await expect(page.getByText("Ingen oppgaver med dette filteret.")).toHaveCount(0);
+  await expect(filterKnapp(page)).toBeFocused();
   await expect(page.getByRole("button", { name: "Alle", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: /^Fjern filter:/ })).toHaveCount(0);
   await expect(titler(page)).toHaveCount(6);
@@ -289,4 +292,45 @@ test("nedtrekket på PC lukkes av Esc fra knappen og når fokus går ut med Tab"
   await page.keyboard.press("Shift+Tab");
   await expect(ark(page)).toBeHidden();
   await expect(page.getByRole("button", { name: "Privat", exact: true })).toBeFocused();
+});
+
+test("nedtrekket på PC lukkes av klikk utenfor, og bytte til mobilbredde lukker arket", async ({ page }, info) => {
+  test.skip(info.project.name !== "pc", "Nedtrekket finnes bare på PC");
+  await start(page, OPPGAVER, ONSDAG);
+
+  // Klikk utenfor lukker uten å flytte fokus tilbake.
+  await filterKnapp(page).click();
+  await expect(ark(page)).toBeVisible();
+  await page.getByRole("heading", { level: 1, name: /^Hei/ }).click();
+  await expect(ark(page)).toBeHidden();
+
+  // Over brytepunktet: fokus sto i arket, så det går tilbake til «☰ Filter».
+  await filterKnapp(page).click();
+  await expect(ark(page).getByRole("button", { name: "Høy", exact: true })).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(ark(page)).toBeHidden();
+  await expect(filterKnapp(page)).toBeFocused();
+});
+
+test("arket på mobil lukkes av trykk på bakteppet, og fokus går til «☰ Filter»", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobil", "Bakteppet finnes bare på mobil");
+  await start(page, OPPGAVER, ONSDAG);
+  await filterKnapp(page).click();
+  await expect(ark(page)).toBeVisible();
+
+  // Øverst på skjermen ligger bare bakteppet; arket står nederst.
+  const boks = (await ark(page).boundingBox())!;
+  expect(boks.y).toBeGreaterThan(100);
+  await page.mouse.click(20, 20);
+  await expect(ark(page)).toBeHidden();
+  await expect(filterKnapp(page)).toBeFocused();
+});
+
+test("sorteringsmenyen lukkes av klikk utenfor", async ({ page }) => {
+  await start(page, OPPGAVER, ONSDAG);
+  await page.getByRole("button", { name: /^Sortering:/ }).click();
+  await expect(page.getByRole("menu", { name: "Sortering" })).toBeVisible();
+  await page.getByRole("heading", { level: 1, name: /^Hei/ }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Sortering:/ })).toHaveAccessibleName("Sortering: Frist");
 });

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-02-2026 10:34
+last_updated: 12-02-2026 11:01
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -156,7 +156,7 @@ action_items:
     action: "Lukk eller begrunn de åpne testpunktene fra 2.2 (fokus forbi animerte
       ringer) og 2.5 (lukking utenfor arket, Fjern filter)"
     owner: "Abhira og Stine"
-    status: open
+    status: open  # 2.5-delen (Stine) løst 2026-12-02: nye e2e i filter.spec.ts, kontrollert med mutasjoner, se deferred-work.md; 2.2-delen (Abhira) står åpen
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-2-retro-item-9-prosess-lag-felles-ui-hjelpere-fokus-dia"
     epic: 2
