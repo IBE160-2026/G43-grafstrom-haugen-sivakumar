@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Slettedialog } from "@/components/bekreftelsesdialog";
-import { PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
+import { PRIMÆR, SEKUNDÆR } from "@/components/knappestil";
 import { EKSPORT_ADVARSEL, IMPORT_DIALOG, PERSONVERN_VALG } from "@/kjerne/tekster";
 import { lastNed } from "@/lib/nedlasting";
 import { butikk } from "@/lib/store";

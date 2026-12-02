@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, type KeyboardEvent } from "react";
 import { fokuser } from "@/components/fokus";
-import { FARE, SEKUNDÆR } from "@/components/oppgaveskjema";
+import { FARE, SEKUNDÆR } from "@/components/knappestil";
 
 /**
  * Bekreftelse før sletting (UX-DR17, 2.4; gjenbrukes av 5.5 og 6.2), og i 6.3

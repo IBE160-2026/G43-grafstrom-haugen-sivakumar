@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Bryter } from "@/components/bryter";
 import { EksportImport } from "@/components/eksport-import";
 import { PilVenstreIkon } from "@/components/ikoner";
-import { FARE } from "@/components/oppgaveskjema";
+import { FARE } from "@/components/knappestil";
 import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
 import { SlettAlleData } from "@/components/slett-alle-data";
 import { kiErPå, samtykkestatus } from "@/kjerne/samtykke";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { PRIMÆR, SEKUNDÆR } from "@/components/oppgaveskjema";
+import { PRIMÆR, SEKUNDÆR } from "@/components/knappestil";
 import { FELT, FELT_FEIL, LEDETEKST } from "@/components/skjemastil";
 import { ØKTFELT, TOMT_ØKTUTKAST, validerØkt, type Øktfeil, type Øktfelt, type Øktutkast } from "@/kjerne/okt-utkast";
 import { SKJEMAFEIL, ØKTER } from "@/kjerne/tekster";

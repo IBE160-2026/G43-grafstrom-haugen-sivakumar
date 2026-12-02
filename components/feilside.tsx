@@ -1,12 +1,9 @@
 "use client";
 
+import { SEKUNDÆR } from "@/components/knappestil";
 import { SlettAlleData } from "@/components/slett-alle-data";
 import { FEILSIDE } from "@/kjerne/tekster";
 import { lastNed } from "@/lib/nedlasting";
-
-const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
-/** button-secondary: kortflate og `border-input`. */
-const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
 
 /** Vises når dataene er fra en nyere versjon eller skadet. Endrer aldri det lagrede selv. */
 export function Feilside({ type, rå }: { type: "for-ny" | "ugyldig"; rå: string }) {

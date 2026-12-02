@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { HakeIkon, LåsIkon, SøppelbøtteIkon } from "@/components/ikoner";
+import { FARE, SEKUNDÆR } from "@/components/knappestil";
 import { antallMedProsjekt, prosjektnavn } from "@/kjerne/prosjekter";
 import { innstillingerSkjema, type Innstillinger as InnstillingerData } from "@/kjerne/skjema";
 import { PERSONVERN } from "@/lib/ruter";
@@ -186,11 +187,6 @@ function Temavelger() {
     </>
   );
 }
-
-const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
-/** button-secondary og button-danger, som i dialogen på feilsiden. */
-const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
-const FARE = `${KNAPP} bg-warn text-surface-raised`;
 
 /**
  * Prosjektnavnene som er brukt på oppgaver (FR-61), regnet ut av kjernen og

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { fokuser, fokuserSkrivefeltEllerKnapp, ringer } from "@/components/fokus";
 import { HakeIkon, LåsIkon } from "@/components/ikoner";
-import { PRIMÆR } from "@/components/oppgaveskjema";
+import { PRIMÆR } from "@/components/knappestil";
 import { visPrikk } from "@/kjerne/ki-forslag";
 import { antallUferdigeØkter } from "@/kjerne/oppgave";
 import type { Oppgave } from "@/kjerne/skjema";

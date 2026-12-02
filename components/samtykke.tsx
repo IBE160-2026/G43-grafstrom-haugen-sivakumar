@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { SEKUNDÆR } from "@/components/oppgaveskjema";
+import { SEKUNDÆR } from "@/components/knappestil";
 import type { Samtykke } from "@/kjerne/skjema";
 import { DEMO_ADVARSEL, SAMTYKKETEKST } from "@/kjerne/tekster";
 import { PERSONVERNERKLÆRING } from "@/lib/ruter";

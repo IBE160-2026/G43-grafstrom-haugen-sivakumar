@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { PRIMÆR_LITEN, SEKUNDÆR_LITEN } from "@/components/oppgaveskjema";
+import { PRIMÆR_LITEN, SEKUNDÆR_LITEN } from "@/components/knappestil";
 import { annonsering, kiBoks, radtekst, visReservelinje } from "@/kjerne/ki-forslag";
 import type { Feltnavn } from "@/kjerne/reserve";
 import type { Oppgave } from "@/kjerne/skjema";

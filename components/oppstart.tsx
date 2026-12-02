@@ -2,16 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { KNAPP, PRIMÆR } from "@/components/knappestil";
 import { Logo, PersonvernLenke } from "@/components/ramme";
 import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
 import { IMPORT_DIALOG, SAMTYKKETEKST } from "@/kjerne/tekster";
 import type { Samtykke } from "@/kjerne/skjema";
 import { OPPSTART } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
-
-const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
-/** button-primary: pastell og `text-on-pastel`. */
-const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
 
 /** To prikker øverst, og «Steg 1 av 2» for skjermlesere. */
 function Steg({ nr }: { nr: 1 | 2 }) {

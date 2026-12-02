@@ -17,6 +17,7 @@ import { Bryter } from "@/components/bryter";
 import { Hendelsesfelt } from "@/components/hendelsesfelt";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
+import { FARE, PRIMÆR, SEKUNDÆR } from "@/components/knappestil";
 import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
 import {
@@ -35,16 +36,6 @@ import { butikk, useButikk } from "@/lib/store";
 
 const ETIKETTER: readonly NonNullable<Oppgave["etikett"]>[] = etikettSkjema.options;
 const PRIORITETER: readonly Oppgave["prioritet"][] = ["Lav", "Middels", "Høy"];
-
-const KNAPP = "min-h-11 rounded-full px-5 text-body font-medium";
-/** button-primary, button-secondary og button-danger, som ellers i appen. */
-export const PRIMÆR = `${KNAPP} bg-accent text-text-on-pastel`;
-export const SEKUNDÆR = `${KNAPP} border border-border-input bg-surface-raised text-text-primary`;
-export const FARE = `${KNAPP} bg-warn text-surface-raised`;
-/** Mindre primær- og sekundærknapp i KI-boksen (4.6). Trykkflaten er fortsatt minst 44 px. */
-const LITEN = "min-h-11 min-w-11 rounded-full px-4 text-meta font-medium";
-export const PRIMÆR_LITEN = `${LITEN} bg-accent text-text-on-pastel`;
-export const SEKUNDÆR_LITEN = `${LITEN} border border-border-input bg-surface-raised text-text-primary`;
 
 /** Valgt knapp: pastellfyll og 2 px kant i `accent-ink`, som `filter-chip`. */
 const VALG = "flex min-h-11 items-center justify-center gap-1.5 border text-meta";
