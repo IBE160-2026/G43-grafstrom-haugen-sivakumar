@@ -61,7 +61,7 @@ export function testdata(testdag, nå = new Date()) {
           felt: {},
           økter: [
             { id: "test-forslag-1", dato: etter(testdag, 1), start: "14:00", slutt: "16:00" },
-            { id: "test-forslag-2", dato: etter(testdag, 2), start: "10:00", slutt: "12:00" },
+            { id: "test-forslag-2", dato: etter(testdag, 2), start: "17:00", slutt: "19:00" },
             { id: "test-forslag-3", dato: etter(testdag, 4), start: "17:00", slutt: "19:00" },
           ],
         },
