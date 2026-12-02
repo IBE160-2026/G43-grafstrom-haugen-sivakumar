@@ -137,3 +137,4 @@
 - [ ] 2026-12-02 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — revidere PRD-en senere, blant annet FR-43 (godtatt avvik #26 i prd-avvik.md)
 - [x] 2026-12-02 [gjennomgang-retro-tiltak-7-13](945-2026-12-02-18-17-26-gjennomgang-retro-tiltak-7-13.md) — si fra til Lena at tiltak 7 og 13 er gjennomgått (2b1730c rettet to småting, ett punkt utsatt i deferred-work.md) (løst 2026-12-02)
 - [ ] 2026-12-02 [openrouter-proof-of-concept](944-2026-12-02-18-34-44-openrouter-proof-of-concept.md) — venter på svar fra Sabrina og Lena om OpenRouter som proof-of-concept (gratismodell, egen miljøvariabel, bare fiktive data)
+- [ ] 2026-12-02 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena og Stine godtar eller avviser forslaget om npm run build + npm start i brukertesten (39d9d2a)
