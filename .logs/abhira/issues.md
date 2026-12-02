@@ -135,3 +135,4 @@
 - [x] 2026-12-01 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — Abhiras tiltak: test at fokus hopper over ringer som animeres (2.2) (løst 2026-12-01: bc4ffd8)
 - [ ] 2026-12-02 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — forslag til gruppa (Abhira): kutt 6.9, og gjør 6.7 til en kort test der gruppa selv prøver planleggingen med KI_MOCK=1; rapporten sier at planleggingen ikke er testet med ekte KI. Venter på svar fra Sabrina (6.9) og Stine (6.7)
 - [ ] 2026-12-02 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — revidere PRD-en senere, blant annet FR-43 (godtatt avvik #26 i prd-avvik.md)
+- [ ] 2026-12-02 [gjennomgang-retro-tiltak-7-13](945-2026-12-02-18-17-26-gjennomgang-retro-tiltak-7-13.md) — si fra til Lena at tiltak 7 og 13 er gjennomgått (2b1730c rettet to småting, ett punkt utsatt i deferred-work.md)
