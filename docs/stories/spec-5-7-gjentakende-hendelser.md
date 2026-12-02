@@ -4,6 +4,7 @@ type: 'feature'
 created: '2026-11-30'
 status: 'ready-for-dev'
 route: 'dispatch'
+story_key: '5-7-bør-gjentakende-hendelser'
 review_loop_iteration: 0
 context:
   - '{project-root}/docs/stories/epic-5-context.md'
@@ -224,6 +225,12 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
   - 5.6 er `done`, så det er 5.7 som blir ferdig sist. Design Notes bør si at 5.7 kobler `vedSlett(id, omfang)` og eier e2e-testen for en serie i Kalender.
   - Når dette rettes: marker punktet fra 4.1 i `deferred-work.md` («Story 5.7 må utvide gjentatte hendelser i `lagUtdrag`») som avklart. Radene foldes ut ved lagring, og utdraget trenger ingen endring.
   - **Svar (Stine 2026-12-02):** Code Map viser nå til `useDetaljpanel` og `slettHendelseFraDetalj` i `components/detaljpanel.tsx`, ikke `oppgaver.tsx`. Design Notes sier at 5.7 kobler `vedSlett(id, omfang)` og eier e2e-testen for en serie i Kalender, og `tests/e2e/kalender.spec.ts` står i oppgavene. Punktet fra 4.1 er markert som avklart i `deferred-work.md`.
+
+**Runde 3 (2026-12-02, Sabrina): rettingene etter runde 2. Specen er godkjent.**
+
+- Datoformatet i beslutning 6 er rettet riktig. Eksempelet og regelen sier begge «torsdag 17. des», og det er nøyaktig det `fristTekst` (`kjerne/smarte-lister.ts`) gir med liten forbokstav. Design Notes bruker samme format, og endringen i den frosne delen er ført i Spec Change Log.
+- Code Map, oppgavene og Design Notes viser til `useDetaljpanel` og `slettHendelseFraDetalj` i `components/detaljpanel.tsx`, som både `oppgaver.tsx` og `kalender.tsx` bruker. `tests/e2e/kalender.spec.ts` er med, og punktet fra 4.1 om `lagUtdrag` er avklart i `deferred-work.md`.
+- Ingen nye funn. `story_key` er lagt til i frontmatter ved godkjenningen. Merknad: statusen sto alt på `ready-for-dev` før godkjenningen. Status settes etter godkjenning.
 
 ## Spec Change Log
 
