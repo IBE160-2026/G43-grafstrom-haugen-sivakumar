@@ -2,7 +2,7 @@
 title: 'Story 5.7 (Bør): Gjentakende hendelser'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'in-progress'
 baseline_commit: '1db7dc5a967e36d9e02a0ebdda57b51631870303'
 route: 'dispatch'
 story_key: '5-7-bør-gjentakende-hendelser'
@@ -232,6 +232,35 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
 - Datoformatet i beslutning 6 er rettet riktig. Eksempelet og regelen sier begge «torsdag 17. des», og det er nøyaktig det `fristTekst` (`kjerne/smarte-lister.ts`) gir med liten forbokstav. Design Notes bruker samme format, og endringen i den frosne delen er ført i Spec Change Log.
 - Code Map, oppgavene og Design Notes viser til `useDetaljpanel` og `slettHendelseFraDetalj` i `components/detaljpanel.tsx`, som både `oppgaver.tsx` og `kalender.tsx` bruker. `tests/e2e/kalender.spec.ts` er med, og punktet fra 4.1 om `lagUtdrag` er avklart i `deferred-work.md`.
 - Ingen nye funn. `story_key` er lagt til i frontmatter ved godkjenningen. Merknad: statusen sto alt på `ready-for-dev` før godkjenningen. Status settes etter godkjenning.
+
+**Kodegjennomgang 2026-12-02 av Sabrina** (`bmad-code-review` av `7418b0e` mot `1db7dc5`, med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor).
+
+- **Akseptkriteriene:** alle 9 er oppfylt. Acceptance Auditor fant ingen brudd på Always og Never i koden. Den frosne delen er urørt.
+- **Tester på `main` med 5.7 og 6.9 sammen:** typesjekk og lint uten feil, `npm test` 1322/1322. E2e for `hendelsesdetalj`, `ny-hendelse`, `kalender`, `ny-tid`, `okt-merker` og `okt-forslag`: 245 grønne og 12 hoppet over.
+- **Samspill med 6.9:** 5.7 endrer hendelseskommandoene og omfanget i `useDetaljpanel`, og 6.9 endrer øktkommandoene og `nyTid`. Det ble ingen kodekonflikter. Seriene er vanlige rader, så utdraget, merkene fra 6.8 og *Foreslå ny tid* ser dem uten egen kode.
+- **Resultat:** 20 funn. 1 beslutning (avgjort av Sabrina: b), 3 retting, ingen utsatt, 15 avvist. **Ikke godkjent:** 5.7 går tilbake til `in-progress` til punktene under er rettet. Da gjør Sabrina en kort gjennomgang 2.
+
+- [ ] [Review][Decision → Patch] **En skjult «Til og med» teller som endring i Ny** [kjerne/hendelsesutkast.ts:33, components/oppgaveskjema.tsx:113] — `likeHendelsesutkast` sammenligner alltid `sluttdato`, også når `gjenta` er `"ingen"`. Velger hun Hver uke, skriver en sluttdato og setter Gjenta tilbake til Ingen, spør Esc «Forkaste endringene?» i et ellers tomt skjema, og utkastet lagres i `visning` bare på grunn av et skjult felt. **Beslutning (Sabrina 2026-12-02): b.** Sammenlign `sluttdato` bare når `gjenta` ikke er `"ingen"` (på begge sider). `gjenta` sammenlignes som før. Funnet av Acceptance Auditor.
+- [ ] [Review][Patch] **Ingen test for at bare Gjenta eller «Til og med» teller som endring i Ny** [tests/e2e/ny-hendelse.spec.ts] — ingen test kaller `likeHendelsesutkast` med bare `gjenta` eller `sluttdato` ulik. Alle Esc-testene i Ny endrer tittel, dato eller start først. Fjernes `&& a.gjenta === b.gjenta && a.sluttdato === b.sluttdato`, blir ingen test rød. Rett slik: e2e i stil med «Esc med endringer spør …». Åpne Ny hendelse, velg bare Gjenta: Hver uke, trykk Esc og forvent «Forkaste endringene?». Etter beslutningen over: også Hver uke → sluttdato → Ingen, der Esc lukker uten spørsmål. Gjerne i tillegg en liten Vitest for `likeHendelsesutkast` i `tests/kjerne/`. Funnet av Verification Gap.
+- [ ] [Review][Patch] **Mellomrom i tittelen gir valgdialogen uten virkning** [components/oppgaveskjema.tsx:269] — `EndreHendelsesskjema.lagre()` sammenligner `likeHendelsesutkast(verdi, start)` uten å trimme tittelen, mens butikken (`endreHendelse`) sammenligner etter `endretHendelse`, som trimmer. Legger hun bare til et mellomrom bakerst i tittelen på en forekomst i en serie, åpnes «Endre gjentakende hendelse». Hun velger et omfang, og butikken gir `true` uten å skrive, så spørsmålet hadde ingen virkning. Rett slik: sammenlign skjemaet på samme måte som butikken (trimmet tittel, for eksempel via `utkastFraHendelse(endretHendelse(hendelse, verdi))` mot `start`, eller `hendelsesfelter` på begge sider). Funnet av Edge Case Hunter og Blind Hunter.
+- [ ] [Review][Patch] **Punktet B4/E4 fra 5.5 er ikke merket løst i `deferred-work.md`** [docs/stories/deferred-work.md:153] — specen sier at 5.7 lukker det («serier i Endre og Slett»), og koden gjør det (`endreSerie` og `slettSerie` med omfang), men punktet står fortsatt åpent. Rett slik: legg til «**Løst 2026-12-02** i `docs/stories/spec-5-7-gjentakende-hendelser.md` …» i `evidence`, som for punktet fra 4.1. Funnet av Acceptance Auditor.
+
+**Avvist:**
+- `foldUt` med en sluttdato som ikke er en dato (for eksempel «tull»), som går til år 10000 (EC) — false: `opprettHendelse` kjører `validerGjentakelse` før `foldUt`, og det er den eneste som kaller den.
+- Like `key` i `Valgdialog` når to valg har samme tekst (EC, BH) — false: de to som kaller den, har alltid ulike tekster («Bare denne», «Denne og alle senere»). Fokusfellen, Esc og fokus tilbake er dekket i e2e.
+- En annen visning av en senere forekomst etter «Slett denne og alle senere» får bare den vanlige `replace` for ukjent id (EC) — false: det er regelen for ukjent id fra 5.5, og ingen skade er vist.
+- Statusen er `in-review` i specen og `review` i sprint-status (BH) — low, prosess. Ryddes ved godkjenning (som triage #6).
+- `omfang` er valgfritt og gir «denne» (BH) — low. Den eneste som kaller uten omfang, er Endre for enkelthendelser. Å gjøre det påkrevd gir ny parameter i alle kall.
+- «Til og med» har ikke `min` og `max` etter Dato (BH) — low. Specen gir feilen ved Lagre, og det virker (e2e).
+- En gammel, ugyldig sluttdato kommer tilbake når Hver uke velges igjen (BH) — false: specen (svaret 2026-12-01) sier at verdien beholdes i utkastet, og den valideres ved Lagre.
+- Teksten ved ny dato forklarer ikke at raden forlater serien (BH) — retting endrer specen (beslutning 5).
+- `kjerne/tekster.ts` importerer `fristTekst` og kan gi en importsyklus (BH) — low. Ingen av `smarte-lister`, `hendelser`, `okt-liste` eller `tid` importerer `tekster` i dag.
+- Hardkodede tekster i e2e for Kalender og detaljen (BH) — false: en endret tekst gjør testene røde, så de kan ikke komme ut av takt uten at det merkes.
+- Splitting og sletting er bare testet med Hver uke, og ingen dobbel deling (BH) — false: `endreSerie` og `slettSerie` behandler aldri `hver` ulikt, `gjentakelse` kopieres uendret med `...h`, og en ny deling avgrenses med `seriesId` som den første.
+- `Valgdialog` har ingen egne tester (BH) — low. Fokusfellen, Esc og fokus tilbake er dekket i e2e for Endre og Slett.
+- Testbevisene er tynnere enn for 5.4–5.6, og full e2e er ikke ført (BH) — low, prosess. Gjennomgangen kjørte e2e for hendelser, Kalender og øktene, alle grønne.
+- Avviste funn fra runde 1 er ikke ført i `issues.md` (BH) — false: Review Triage Log i specen dokumenterer dem med begrunnelse, som i 6.6.
+- Rekkefølgen på importene i `components/oppgaveskjema.tsx` (BH) — low, kosmetisk. Lint er grønn.
 
 ## Spec Change Log
 
