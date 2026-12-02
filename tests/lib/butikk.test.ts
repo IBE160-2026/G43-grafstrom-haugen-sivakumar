@@ -820,6 +820,8 @@ describe("opprettHendelse og visning.hendelsesutkast (5.3)", () => {
     start: "18:00",
     slutt: "20:00",
     skjulTittelForKi: false,
+    gjenta: "ingen",
+    sluttdato: "",
   };
 
   function klar() {
@@ -945,6 +947,8 @@ describe("endreHendelse og slettHendelse (5.5)", () => {
     start: "13:00",
     slutt: "15:00",
     skjulTittelForKi: false,
+    gjenta: "ingen",
+    sluttdato: "",
   };
 
   function klar() {
@@ -955,13 +959,13 @@ describe("endreHendelse og slettHendelse (5.5)", () => {
     return { s, butikk };
   }
 
-  it("endrer tiden, trimmer tittelen og beholder id, createdAt, seriesId og gjentakelse", () => {
+  it("endrer tiden, trimmer tittelen og beholder id og createdAt; i en serie løsner «Bare denne» raden (5.7)", () => {
     const { s, butikk } = klar();
     expect(
       butikk.getState().endreHendelse("h1", { ...UTKAST, tittel: "  Forelesning STAT100 ", start: "14:00", slutt: "16:00" }),
     ).toBe(true);
     expect(butikk.getState().dokument!.hendelser).toEqual([
-      { ...FORELESNING, tittel: "Forelesning STAT100", start: "14:00", slutt: "16:00" },
+      { ...FORELESNING, tittel: "Forelesning STAT100", start: "14:00", slutt: "16:00", seriesId: null, gjentakelse: null },
       ANNEN,
     ]);
     expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).hendelser[0]).toMatchObject({ start: "14:00", slutt: "16:00" });
@@ -1040,6 +1044,161 @@ describe("endreHendelse og slettHendelse (5.5)", () => {
     butikk.getState().endreHendelse("h1", { ...UTKAST, start: "14:00", slutt: "16:00" });
     butikk.getState().slettHendelse("h2");
     expect(butikk.getState().visning.hendelsesutkast).toBe(påbegynt);
+  });
+});
+
+describe("gjentakende hendelser i butikken (5.7)", () => {
+  const NÅ = new Date("2026-12-02T11:00:00.000Z");
+  const SERIE: Hendelsesskjemautkast = {
+    tittel: " Trening ",
+    dato: "2026-12-03",
+    start: "18:00",
+    slutt: "20:00",
+    skjulTittelForKi: false,
+    gjenta: "uke",
+    sluttdato: "2026-12-24",
+  };
+
+  afterEach(() => vi.restoreAllMocks());
+
+  function klar(hendelser: Hendelse[] = []) {
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify({ ...nyttDokument(), hendelser }) });
+    const butikk = lagButikk({ lagring: lagLagring(() => s) });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk };
+  }
+
+  /** Serie S lagret gjennom butikken: 3., 10., 17. og 24. des. */
+  function medSerie() {
+    const k = klar();
+    const første = k.butikk.getState().opprettHendelse(SERIE)!;
+    const rader = k.butikk.getState().dokument!.hendelser;
+    const id = (dato: string) => rader.find((h) => h.dato === dato)!.id;
+    return { ...k, første, rader, id };
+  }
+
+  function utkast(h: Hendelse, endring: Partial<Hendelsesskjemautkast> = {}): Hendelsesskjemautkast {
+    const { tittel, dato, start, slutt, skjulTittelForKi } = h;
+    return { tittel, dato, start, slutt, skjulTittelForKi, gjenta: "ingen", sluttdato: "", ...endring };
+  }
+
+  it("opprettHendelse folder ut: 4 rader, felles seriesId, samme gjentakelse, createdAt = nå, id-en til første", () => {
+    const { s, første, rader } = medSerie();
+    expect(rader.map((h) => h.dato)).toEqual(["2026-12-03", "2026-12-10", "2026-12-17", "2026-12-24"]);
+    expect(første).toBe(rader[0].id);
+    expect(new Set(rader.map((h) => h.id)).size).toBe(4);
+    const seriesId = rader[0].seriesId;
+    expect(seriesId).toEqual(expect.any(String));
+    for (const h of rader) {
+      expect(h).toMatchObject({
+        tittel: "Trening",
+        seriesId,
+        gjentakelse: { hver: "uke", sluttdato: "2026-12-24" },
+        createdAt: NÅ.toISOString(),
+      });
+    }
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).hendelser).toHaveLength(4);
+  });
+
+  it("Gjenta Ingen: én rad uten serie, og sluttdatoen valideres ikke", () => {
+    const { butikk } = klar();
+    expect(butikk.getState().opprettHendelse({ ...SERIE, gjenta: "ingen", sluttdato: "2026-01-01" })).not.toBeNull();
+    expect(butikk.getState().dokument!.hendelser).toEqual([
+      expect.objectContaining({ dato: "2026-12-03", seriesId: null, gjentakelse: null }),
+    ]);
+  });
+
+  it.each([
+    ["mangler", ""],
+    ["før datoen", "2026-12-02"],
+    ["over ett år", "2027-12-04"],
+    ["ugyldig", "2026-02-30"],
+  ])("sluttdato %s: null, og ingenting lagres", (_, sluttdato) => {
+    const { s, butikk } = klar();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettHendelse({ ...SERIE, sluttdato })).toBeNull();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("alt eller ingenting: én ugyldig rad i serien stopper hele serien", () => {
+    const { s, butikk } = klar();
+    const ider = ["serie", "a", "b", "", "d", "e"];
+    vi.spyOn(crypto, "randomUUID").mockImplementation(() => ider.shift() as ReturnType<typeof crypto.randomUUID>);
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettHendelse(SERIE)).toBeNull();
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toEqual([]);
+  });
+
+  it("endreHendelse «denne»: bare raden endres og løsnes, også med ny dato", () => {
+    const { butikk, rader, id } = medSerie();
+    const ti = rader[1];
+    expect(butikk.getState().endreHendelse(id("2026-12-10"), utkast(ti, { dato: "2026-12-11" }), "denne")).toBe(true);
+    const etter = butikk.getState().dokument!.hendelser;
+    expect(etter[1]).toEqual({ ...ti, dato: "2026-12-11", seriesId: null, gjentakelse: null });
+    expect([etter[0], etter[2], etter[3]]).toEqual([rader[0], rader[2], rader[3]]);
+  });
+
+  it("endreHendelse «senere»: deler serien ved datoen, samme id-er, ny seriesId", () => {
+    const { s, butikk, rader } = medSerie();
+    expect(butikk.getState().endreHendelse(rader[2].id, utkast(rader[2], { start: "19:00" }), "senere")).toBe(true);
+    const etter = butikk.getState().dokument!.hendelser;
+    expect(etter.map((h) => h.id)).toEqual(rader.map((h) => h.id));
+    expect(etter.slice(0, 2)).toEqual(
+      rader.slice(0, 2).map((h) => ({ ...h, gjentakelse: { hver: "uke", sluttdato: "2026-12-16" } })),
+    );
+    const nySerie = etter[2].seriesId;
+    expect(nySerie).not.toBe(rader[0].seriesId);
+    expect(etter.slice(2)).toEqual(rader.slice(2).map((h) => ({ ...h, start: "19:00", seriesId: nySerie })));
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).hendelser).toEqual(etter);
+  });
+
+  it("endreHendelse «senere» med ny dato: false, og ingenting endres", () => {
+    const { butikk, rader } = medSerie();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreHendelse(rader[1].id, utkast(rader[1], { dato: "2026-12-11" }), "senere")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+  });
+
+  it("endreHendelse uendret: true uten skriving, og raden blir i serien", () => {
+    const { butikk, rader } = medSerie();
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().endreHendelse(rader[1].id, utkast(rader[1]), "denne")).toBe(true);
+    expect(butikk.getState().dokument).toBe(før);
+  });
+
+  it("slettHendelse «senere»: radene fra og med datoen slettes, de før får sluttdato dagen før", () => {
+    const { butikk, rader } = medSerie();
+    expect(butikk.getState().slettHendelse(rader[2].id, "senere")).toBe(true);
+    expect(butikk.getState().dokument!.hendelser).toEqual(
+      rader.slice(0, 2).map((h) => ({ ...h, gjentakelse: { hver: "uke", sluttdato: "2026-12-16" } })),
+    );
+  });
+
+  it("slettHendelse «senere» på første: hele serien slettes", () => {
+    const { butikk, første } = medSerie();
+    expect(butikk.getState().slettHendelse(første, "senere")).toBe(true);
+    expect(butikk.getState().dokument!.hendelser).toEqual([]);
+  });
+
+  it("slettHendelse «denne»: bare raden slettes", () => {
+    const { butikk, rader } = medSerie();
+    expect(butikk.getState().slettHendelse(rader[1].id)).toBe(true);
+    expect(butikk.getState().dokument!.hendelser).toEqual([rader[0], rader[2], rader[3]]);
+  });
+
+  it("sperret skriving: ingen av kommandoene endrer noe", () => {
+    const { s, butikk, rader } = medSerie();
+    const skrivinger = s.skrivinger.length;
+    butikk.setState({ skrivingSperret: true });
+    const før = butikk.getState().dokument;
+    expect(butikk.getState().opprettHendelse(SERIE)).toBeNull();
+    expect(butikk.getState().endreHendelse(rader[1].id, utkast(rader[1], { start: "19:00" }), "senere")).toBe(false);
+    expect(butikk.getState().slettHendelse(rader[1].id, "senere")).toBe(false);
+    expect(butikk.getState().dokument).toBe(før);
+    expect(s.skrivinger).toHaveLength(skrivinger);
   });
 });
 

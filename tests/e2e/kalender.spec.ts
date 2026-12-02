@@ -601,6 +601,30 @@ test("hendelsesdetaljen åpnes over Kalender og lukkes tilbake til samme dag", a
   await expect(page).toHaveTitle("Kalender – dueNext");
 });
 
+test("serie (5.7): Slett → Denne og alle senere fra detaljen i Kalender", async ({ page }) => {
+  const regel = { hver: "uke" as const, sluttdato: "2026-11-26" };
+  const serie = ["2026-11-05", "2026-11-12", "2026-11-19", "2026-11-26"].map((dato, i) =>
+    hendelse({ id: `s${i + 1}`, tittel: "Trening", dato, start: "18:00", slutt: "20:00", seriesId: "S", gjentakelse: regel }),
+  );
+  await start(page, "/kalender?dag=2026-11-12", { oppgaver: [], hendelser: serie });
+  await dagsliste(page).getByRole("link", { name: /Trening/ }).click();
+  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-12&hendelse=s2$/);
+  const detalj = page.getByRole("region", { name: "Hendelse", exact: true });
+  await expect(detalj.locator("dt", { hasText: "Gjentas" }).locator("xpath=following-sibling::dd[1]")).toHaveText(
+    "Hver uke til og med torsdag 26. nov",
+  );
+  await detalj.getByRole("button", { name: "Slett", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Er du sikker?" });
+  await expect(dialog.getByRole("button")).toHaveText(["Avbryt", "Bare denne", "Denne og alle senere"]);
+  await expect(dialog.getByRole("button", { name: "Avbryt" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Denne og alle senere" }).click();
+
+  await expect(detalj).toHaveCount(0);
+  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-12$/);
+  await expect(dagsliste(page).getByRole("link", { name: /Trening/ })).toHaveCount(0);
+  expect((await lagret(page)).hendelser).toEqual([{ ...serie[0], gjentakelse: { ...regel, sluttdato: "2026-11-11" } }]);
+});
+
 for (const [param, region] of [
   ["oppgave", "Oppgave"],
   ["hendelse", "Hendelse"],

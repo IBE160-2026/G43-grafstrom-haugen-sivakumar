@@ -8,7 +8,9 @@
  * markdown i strengen. Ren TypeScript: ingen import fra React, Next eller `lib/`.
  */
 
+import type { Gjentakelse } from "./hendelser";
 import type { Øktmerke } from "./okt-merker";
+import { fristTekst } from "./smarte-lister";
 
 /**
  * Versjonen av samtykketeksten. Øk den når `SAMTYKKETEKST` endres, slik at
@@ -112,6 +114,10 @@ export const SKJEMAFEIL = {
   dato: "Skriv inn en gyldig dato",
   klokkeslett: "Skriv inn et klokkeslett",
   likStart: "Slutt må være etter start",
+  /** «Til og med» før datoen (5.7, beslutning 2). */
+  sluttdatoFørDato: "Sluttdatoen må være samme dag eller senere",
+  /** «Til og med» mer enn ett år etter datoen (5.7, beslutning 1). */
+  sluttdatoForLangt: "Velg en sluttdato innen ett år",
 } as const;
 
 /**
@@ -199,6 +205,35 @@ export const SLETT_HENDELSE = {
   tittel: "Er du sikker?",
   tekst: "Hendelsen kan ikke gjenopprettes.",
 } as const;
+
+/**
+ * Gjentakende hendelser (FR-46, FR-47, 5.7): feltene i Ny, valget ved Endre
+ * og Slett og feltet «Gjentas» i detaljen. Besluttet i spec 5.7 (beslutning
+ * 2, 5 og 6), ikke i EXPERIENCE.md. Slettevalget bruker `SLETT_HENDELSE`.
+ */
+export const GJENTAKELSE = {
+  gjenta: "Gjenta",
+  ingen: "Ingen",
+  uke: "Hver uke",
+  "annenhver-uke": "Annenhver uke",
+  tilOgMed: "Til og med",
+  gjentas: "Gjentas",
+  endreTittel: "Endre gjentakende hendelse",
+  endreTekst: "Gjelder endringen bare denne hendelsen, eller også alle senere?",
+  nyDatoTekst: "En ny dato gjelder bare denne hendelsen.",
+  bareDenne: "Bare denne",
+  senere: "Denne og alle senere",
+} as const;
+
+/**
+ * Feltet «Gjentas» i hendelsesdetaljen (5.7, beslutning 6): «Hver uke til og
+ * med torsdag 17. des». Datoen er `fristTekst` med liten forbokstav, med år
+ * bare når året ikke er det samme som i `nå`.
+ */
+export function gjentakelseTekst(gjentakelse: Gjentakelse, nå: Date): string {
+  const dato = fristTekst(gjentakelse.sluttdato, nå);
+  return `${GJENTAKELSE[gjentakelse.hver]} til og med ${dato[0].toLowerCase()}${dato.slice(1)}`;
+}
 
 /**
  * Kalender (5.6): tomtilstandene, topplinjen og knappene. Står ordrett i

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { forespørselSkjema, utdragSkjema, type Utdrag } from "@/kjerne/ki-kontrakt";
+import { foldUt } from "@/kjerne/hendelser";
 import type { Dokument, Hendelse, Oppgave, Økt } from "@/kjerne/skjema";
 import { lagUtdrag, type Utdragskall } from "@/kjerne/utdrag";
 import { T, fulltDokument } from "./fikstur";
@@ -151,6 +152,23 @@ describe("lagUtdrag – kalender", () => {
 
   it("frist i dag gir perioden i dag–i dag", () => {
     expect(lag(oppgave({ frist: IDAG }), dokument(), MED_ØKTER)?.periode).toEqual({ fra: IDAG, til: IDAG });
+  });
+
+  it("en serie (5.7) er foldet ut ved lagring: alle forekomstene i perioden er med, uten endring i utdraget", () => {
+    let n = 0;
+    const serie = foldUt(
+      { tittel: "Vakt", dato: IDAG, start: "16:00", slutt: "22:00", skjulTittelForKi: true, createdAt: T },
+      { hver: "uke", sluttdato: "2026-11-24" },
+      "serie",
+      () => `s${++n}`,
+    );
+    expect(serie).toHaveLength(4);
+    const u = lag(oppgave({ frist: null }), dokument({ hendelser: serie }), MED_ØKTER);
+    // Perioden er i dag–i dag + 13 (16. nov): 3. og 10. nov er med, 17. og 24. ikke. 🔒 gir bare opptatt-tid.
+    expect(u?.hendelser).toEqual([
+      { dato: IDAG, start: "16:00", slutt: "22:00" },
+      { dato: "2026-11-10", start: "16:00", slutt: "22:00" },
+    ]);
   });
 
   it("vanlig hendelse i går er ikke med, nattevakt i går 21:00–07:30 er med", () => {

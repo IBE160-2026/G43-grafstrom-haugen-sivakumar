@@ -6,6 +6,7 @@ import { Hendelsesdetalj } from "@/components/hendelsesdetalj";
 import { Oppgavedetalj } from "@/components/oppgavedetalj";
 import { nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { Nyskjema } from "@/components/oppgaveskjema";
+import type { Omfang } from "@/kjerne/hendelser";
 import type { Hendelse, Oppgave } from "@/kjerne/skjema";
 import { medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
@@ -26,7 +27,8 @@ export type Detaljpanel = {
   lukkDetalj: () => void;
   fullførFraDetalj: (id: string) => void;
   slettFraDetalj: (id: string) => void;
-  slettHendelseFraDetalj: (id: string) => void;
+  /** Med omfanget fra valget i en serie (5.7). Standard «Bare denne». */
+  slettHendelseFraDetalj: (id: string, omfang?: Omfang) => void;
 };
 
 /**
@@ -108,13 +110,16 @@ export function useDetaljpanel({
     [lukkDetalj],
   );
 
-  /** *Slett* bekreftet i hendelsesdetaljen (5.5): som `slettFraDetalj`, med `slettHendelse`. */
+  /**
+   * *Slett* bekreftet i hendelsesdetaljen (5.5): som `slettFraDetalj`, med
+   * `slettHendelse` og omfanget fra valget i en serie (5.7).
+   */
   const slettHendelseFraDetalj = useCallback(
-    (id: string) => {
+    (id: string, omfang: Omfang = "denne") => {
       if (butikk.getState().skrivingSperret) return;
       slettet.current = id;
       lukkDetalj();
-      butikk.getState().slettHendelse(id);
+      butikk.getState().slettHendelse(id, omfang);
     },
     [lukkDetalj],
   );

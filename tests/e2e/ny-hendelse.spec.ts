@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { SVART, expect, test, type Page } from "./fikstur";
 import { nyttDokument, type Dokument, type Oppgave } from "@/kjerne/skjema";
 import { GJELDENDE_SAMTYKKEVERSJON } from "@/kjerne/samtykke";
-import { KI_PÅMINNELSER, LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
+import { GJENTAKELSE, KI_PÅMINNELSER, LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
 
 test.use({ timezoneId: "Europe/Oslo" });
 
@@ -63,6 +63,9 @@ const lås = (page: Page) => page.getByRole("switch", { name: LÅS_VALG.hendelse
 const lagreKnapp = (page: Page) => page.getByRole("button", { name: "Lagre" });
 const påminnelse = (page: Page) => page.locator("form [data-ki-paminnelse]");
 const forkastDialog = (page: Page) => page.getByRole("dialog", { name: "Forkaste endringene?" });
+const gjenta = (page: Page, navn: string) =>
+  page.getByRole("group", { name: GJENTAKELSE.gjenta }).getByRole("button", { name: navn, exact: true });
+const tilOgMed = (page: Page) => page.getByLabel(GJENTAKELSE.tilOgMed);
 
 /** Åpner «Ny hendelse» direkte på adressen. */
 async function nyHendelse(page: Page) {
@@ -424,6 +427,119 @@ test("Endre i oppgavedetaljen viser ingen velger", async ({ page }) => {
   await expect(velger(page)).toHaveCount(0);
 });
 
+test("Gjenta: Ingen som standard uten «Til og med»; Hver uke viser feltet, og knappene er minst 44 px", async ({ page }) => {
+  await start(page);
+  await nyHendelse(page);
+  await expect(gjenta(page, "Ingen")).toHaveAttribute("aria-pressed", "true");
+  await expect(tilOgMed(page)).toHaveCount(0);
+  for (const navn of ["Ingen", "Hver uke", "Annenhver uke"]) {
+    expect((await gjenta(page, navn).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  }
+  await gjenta(page, "Hver uke").click();
+  await expect(gjenta(page, "Hver uke")).toHaveAttribute("aria-pressed", "true");
+  await expect(gjenta(page, "Ingen")).toHaveAttribute("aria-pressed", "false");
+  await expect(tilOgMed(page)).toBeVisible();
+  await expect(tilOgMed(page)).toHaveAttribute("type", "date");
+  await expect(tilOgMed(page)).toHaveAttribute("aria-required", "true");
+});
+
+test("serie: Hver uke tre uker fram gir 4 rader med felles seriesId, og forekomsten neste uke står i «I dag»", async ({
+  page,
+}) => {
+  await start(page);
+  await åpneIApp(page);
+  await fyllUt(page, { tittel: "Trening", dato: "2026-11-04", start: "18:00", slutt: "20:00" });
+  await gjenta(page, "Hver uke").click();
+  await tilOgMed(page).fill("2026-11-25");
+  await lagreKnapp(page).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  const rader = (await lagret(page)).hendelser;
+  expect(rader.map((h) => h.dato)).toEqual(["2026-11-04", "2026-11-11", "2026-11-18", "2026-11-25"]);
+  expect(new Set(rader.map((h) => h.seriesId)).size).toBe(1);
+  expect(rader[0].seriesId).toMatch(/^[0-9a-f-]{36}$/);
+  for (const h of rader) expect(h.gjentakelse).toEqual({ hver: "uke", sluttdato: "2026-11-25" });
+
+  const rad = page.locator("[data-hendelse-id]").filter({ hasText: "Trening" });
+  await expect(rad).toHaveAttribute("data-hendelse-id", rader[0].id);
+  await page.clock.fastForward(7 * 24 * 60 * 60 * 1000);
+  await expect(rad).toHaveAttribute("data-hendelse-id", rader[1].id);
+});
+
+test("serie: Til og med tom, før datoen eller over ett år gir feil ved feltet, og ingenting lagres", async ({ page }) => {
+  await start(page);
+  await nyHendelse(page);
+  await fyllUt(page, { tittel: "Trening", dato: "2026-12-03", start: "18:00", slutt: "20:00" });
+  await gjenta(page, "Annenhver uke").click();
+
+  for (const [verdi, feil] of [
+    ["", SKJEMAFEIL.dato],
+    ["2026-12-02", SKJEMAFEIL.sluttdatoFørDato],
+    ["2027-12-04", SKJEMAFEIL.sluttdatoForLangt],
+  ] as const) {
+    await tilOgMed(page).fill(verdi);
+    await lagreKnapp(page).click();
+    await expect(page.getByText(feil)).toBeVisible();
+    await expect(tilOgMed(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(tilOgMed(page)).toBeFocused();
+    await expect(tittel(page)).toHaveValue("Trening");
+  }
+  expect((await lagret(page)).hendelser).toEqual([]);
+
+  // Samme dato året etter er lov.
+  await tilOgMed(page).fill("2027-12-03");
+  await lagreKnapp(page).click();
+  await expect(page).toHaveURL(/\/$/);
+  expect((await lagret(page)).hendelser).toHaveLength(27);
+});
+
+test("serie: endret Dato fjerner «før datoen» og «for langt» ved Til og med, men ikke «gyldig dato»", async ({ page }) => {
+  await start(page);
+  await nyHendelse(page);
+  await fyllUt(page, { tittel: "Trening", dato: "2026-12-03", start: "18:00", slutt: "20:00" });
+  await gjenta(page, "Hver uke").click();
+
+  for (const [verdi, feil] of [
+    ["2026-12-02", SKJEMAFEIL.sluttdatoFørDato],
+    ["2027-12-04", SKJEMAFEIL.sluttdatoForLangt],
+  ] as const) {
+    await tilOgMed(page).fill(verdi);
+    await lagreKnapp(page).click();
+    await expect(page.getByText(feil)).toBeVisible();
+    await dato(page).fill("2026-12-01");
+    await expect(page.getByText(feil)).toHaveCount(0);
+    await expect(tilOgMed(page)).not.toHaveAttribute("aria-invalid");
+    await dato(page).fill("2026-12-03");
+  }
+
+  // Tom sluttdato: feilen står til feltet selv endres.
+  await tilOgMed(page).fill("");
+  await lagreKnapp(page).click();
+  await expect(page.getByText(SKJEMAFEIL.dato)).toBeVisible();
+  await dato(page).fill("2026-12-01");
+  await expect(page.getByText(SKJEMAFEIL.dato)).toBeVisible();
+  await expect(tilOgMed(page)).toHaveAttribute("aria-invalid", "true");
+  expect((await lagret(page)).hendelser).toEqual([]);
+});
+
+test("serie: Gjenta tilbake til Ingen lagrer en enkelthendelse uten å sjekke Til og med", async ({ page }) => {
+  await start(page);
+  await nyHendelse(page);
+  await fyllUt(page, { tittel: "Trening", dato: "2026-12-03", start: "18:00", slutt: "20:00" });
+  await gjenta(page, "Hver uke").click();
+  await tilOgMed(page).fill("2026-12-01");
+  await lagreKnapp(page).click();
+  await expect(page.getByText(SKJEMAFEIL.sluttdatoFørDato)).toBeVisible();
+  await gjenta(page, "Ingen").click();
+  await expect(tilOgMed(page)).toHaveCount(0);
+  await expect(page.getByText(SKJEMAFEIL.sluttdatoFørDato)).toHaveCount(0);
+  await lagreKnapp(page).click();
+  await expect(page).toHaveURL(/\/$/);
+  const rader = (await lagret(page)).hendelser;
+  expect(rader).toHaveLength(1);
+  expect(rader[0]).toMatchObject({ dato: "2026-12-03", seriesId: null, gjentakelse: null });
+});
+
 for (const modus of ["light", "dark"] as const) {
   test(`axe i ${modus === "light" ? "lys" : "mørk"} modus med hendelsesskjemaet åpent`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: modus });
@@ -434,10 +550,16 @@ for (const modus of ["light", "dark"] as const) {
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations).toEqual([]);
 
+    // Med Gjenta og «Til og med» (5.7).
+    await gjenta(page, "Hver uke").click();
+    await expect(tilOgMed(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
     // Med feil ved feltene.
     await fyllUt(page, { slutt: "16:00" });
     await lagreKnapp(page).click();
     await expect(tittel(page)).toHaveAttribute("aria-invalid", "true");
+    await expect(tilOgMed(page)).toHaveAttribute("aria-invalid", "true");
     const medFeil = await new AxeBuilder({ page }).analyze();
     expect(medFeil.violations).toEqual([]);
   });

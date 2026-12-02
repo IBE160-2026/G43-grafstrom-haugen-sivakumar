@@ -43,6 +43,46 @@ export function Slettedialog({
   /** Stilen på bekreftknappen. Standard `button-danger`; import og eksport bruker primær (3.7). */
   bekreftStil?: string;
 }) {
+  return (
+    <Valgdialog
+      åpen={åpen}
+      tittel={tittel}
+      tekst={tekst}
+      valg={[{ tekst: bekreft, stil: bekreftStil, vedValg: vedSlett }]}
+      vedLukk={vedLukk}
+    />
+  );
+}
+
+/** Et valg i `Valgdialog`: en knapp etter *Avbryt*. */
+export type Dialogvalg = {
+  tekst: string;
+  /** Knappestilen, f.eks. `FARE` eller `PRIMÆR`. */
+  stil: string;
+  vedValg: () => void;
+};
+
+/**
+ * Dialogen bak `Slettedialog`, med ett eller flere valg etter *Avbryt*
+ * (5.7: Avbryt / Bare denne / Denne og alle senere). Samme oppførsel:
+ * fokusfelle, *Avbryt* har standardfokus, Esc = *Avbryt*, og fokus går
+ * tilbake til opphavsknappen. Et valg lukker dialogen, gir fokus til
+ * opphavsknappen og kjører så `vedValg`, som kan flytte fokus videre.
+ */
+export function Valgdialog({
+  åpen,
+  tittel,
+  tekst,
+  valg,
+  vedLukk,
+}: {
+  åpen: boolean;
+  tittel: string;
+  /** Brødteksten under tittelen. Uten tekst har dialogen bare tittel og knapper. */
+  tekst?: string;
+  valg: readonly Dialogvalg[];
+  vedLukk: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const avbryt = useRef<HTMLButtonElement>(null);
   const opphav = useRef<HTMLElement | null>(null);
@@ -80,12 +120,12 @@ export function Slettedialog({
     }
   }
 
-  function slett() {
+  function velg(vedValg: () => void) {
     fokusSatt.current = true;
     dialog.current?.close();
     const knapp = opphav.current;
     if (knapp?.isConnected) fokuser(knapp);
-    vedSlett();
+    vedValg();
   }
 
   return (
@@ -115,9 +155,11 @@ export function Slettedialog({
         <button ref={avbryt} type="button" className={SEKUNDÆR} onClick={() => dialog.current?.close()}>
           Avbryt
         </button>
-        <button type="button" className={bekreftStil} onClick={slett}>
-          {bekreft}
-        </button>
+        {valg.map((v) => (
+          <button key={v.tekst} type="button" className={v.stil} onClick={() => velg(v.vedValg)}>
+            {v.tekst}
+          </button>
+        ))}
       </div>
     </dialog>
   );

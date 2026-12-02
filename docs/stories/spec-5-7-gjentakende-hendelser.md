@@ -2,7 +2,8 @@
 title: 'Story 5.7 (Bør): Gjentakende hendelser'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: '1db7dc5a967e36d9e02a0ebdda57b51631870303'
 route: 'dispatch'
 story_key: '5-7-bør-gjentakende-hendelser'
 review_loop_iteration: 0
@@ -98,19 +99,19 @@ Bruk funksjonsnavnene. Linjenumrene endrer seg etter 5.5.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/tekster.ts` -- de nye tekstene (beslutning 2, 5 og 6) og `gjentakelseTekst(gjentakelse, nå)` -- én kilde.
-- [ ] `kjerne/hendelser.ts` -- legg til:
+- [x] `kjerne/tekster.ts` -- de nye tekstene (beslutning 2, 5 og 6) og `gjentakelseTekst(gjentakelse, nå)` -- én kilde.
+- [x] `kjerne/hendelser.ts` -- legg til:
   - `foldUt(mal, regel, seriesId, nyId)` og `iSerie(h)`.
   - `validerGjentakelse(dato, gjenta, sluttdato)` med feilkodene `påkrevd`, `ugyldig`, `før-dato` og `for-langt`. `før-dato` og `for-langt` sjekkes bare når datoen er gyldig. Ettårsgrensen er samme måned og dag året etter, og 29.2 gir 28.2.
   - `endreSerie(hendelser, id, felter, omfang, nyId)` og `slettSerie(hendelser, id, omfang)`.
   - Reglene hører til i kjernen.
-- [ ] `kjerne/hendelsesutkast.ts` -- `gjenta` og `sluttdato` i utkastet, i likhetssjekken og i konverteringen -- skjemaet trenger dem.
-- [ ] `lib/store/index.ts` -- `opprettHendelse` folder ut ved gjentakelse, gir alle radene `createdAt` = `nå` og returnerer id-en til første forekomst. `endreHendelse(id, utkast, omfang = "denne")` og `slettHendelse(id, omfang = "denne")` -- én skrivevei.
-- [ ] `components/hendelsesfelt.tsx`, `components/oppgaveskjema.tsx` -- Gjenta og «Til og med» i Ny. Er Gjenta Ingen, valideres ikke sluttdatoen, den lagres ikke og teller ikke i `ufullstendig()`. Lagre i Endre går i denne rekkefølgen: valider, sjekk om noe er endret, vis valget for serier (bare Bare denne ved ny dato), lagre. Gir butikken `false`, lukkes dialogen og Endre blir stående -- UI.
-- [ ] `components/bekreftelsesdialog.tsx`, `components/hendelsesdetalj.tsx`, `components/detaljpanel.tsx` -- valgdialogen, «Gjentas» i detaljen (bare når raden hører til en serie) og valget ved Slett -- UI.
-- [ ] `tests/kjerne/hendelser.test.ts` -- hele I/O-matrisen, med fast dato og Europe/Oslo -- akseptkriteriet fra epics.
-- [ ] `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts` -- utdraget har alle forekomstene i perioden som opptatt. Butikkommandoene med omfang, og alt-eller-ingenting ved en ugyldig rad.
-- [ ] `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts`, `tests/e2e/kalender.spec.ts` -- opprett en serie og se forekomsten neste uke i «I dag» (`page.clock`). Endre og slett med begge valgene. Ny dato gir bare Bare denne. Esc i valget endrer ingenting. Slett med Denne og alle senere fra detaljen i Kalender. axe uten brudd.
+- [x] `kjerne/hendelsesutkast.ts` -- `gjenta` og `sluttdato` i utkastet, i likhetssjekken og i konverteringen -- skjemaet trenger dem.
+- [x] `lib/store/index.ts` -- `opprettHendelse` folder ut ved gjentakelse, gir alle radene `createdAt` = `nå` og returnerer id-en til første forekomst. `endreHendelse(id, utkast, omfang = "denne")` og `slettHendelse(id, omfang = "denne")` -- én skrivevei.
+- [x] `components/hendelsesfelt.tsx`, `components/oppgaveskjema.tsx` -- Gjenta og «Til og med» i Ny. Er Gjenta Ingen, valideres ikke sluttdatoen, den lagres ikke og teller ikke i `ufullstendig()`. Lagre i Endre går i denne rekkefølgen: valider, sjekk om noe er endret, vis valget for serier (bare Bare denne ved ny dato), lagre. Gir butikken `false`, lukkes dialogen og Endre blir stående -- UI.
+- [x] `components/bekreftelsesdialog.tsx`, `components/hendelsesdetalj.tsx`, `components/detaljpanel.tsx` -- valgdialogen, «Gjentas» i detaljen (bare når raden hører til en serie) og valget ved Slett -- UI.
+- [x] `tests/kjerne/hendelser.test.ts` -- hele I/O-matrisen, med fast dato og Europe/Oslo -- akseptkriteriet fra epics.
+- [x] `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts` -- utdraget har alle forekomstene i perioden som opptatt. Butikkommandoene med omfang, og alt-eller-ingenting ved en ugyldig rad.
+- [x] `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts`, `tests/e2e/kalender.spec.ts` -- opprett en serie og se forekomsten neste uke i «I dag» (`page.clock`). Endre og slett med begge valgene. Ny dato gir bare Bare denne. Esc i valget endrer ingenting. Slett med Denne og alle senere fra detaljen i Kalender. axe uten brudd.
 
 **Acceptance Criteria:**
 - Given skjemaet Ny hendelse med Gjenta: Hver uke og «Til og med» tre uker fram, when studenten lagrer, then finnes det 4 rader, én per uke, med felles `seriesId` og samme `gjentakelse`.
@@ -246,6 +247,28 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
   - *KEEP:* beslutning 1–5 og resten av beslutning 6 (liten forbokstav, året bare når det er et annet år).
 
 ## Review Triage Log
+
+Runde 1 (2026-12-02): Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG).
+
+| # | Kilde | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, BH | `foldUt` stopper bare på tekstsammenligningen `dato > sluttdato`. En serie forbi år 9999 gir «10000-01-05», som sorteres før «9999-12-31», så løkka går evig og Lagre henger fanen. En ugyldig sluttdato gjør det samme | medium. Bekreftet med `new Date(9999, 11, 36)` = år 10000. Nås fra Ny med dato 9999-12-01 og Til og med 9999-12-31 | Rettet (patch) |
+| 2 | EC | En feil `før-dato`/`for-langt` ved «Til og med» blir stående når Dato endres | low, men vanlig: hun retter datoen i stedet for sluttdatoen. Direkte retting | Rettet (patch) |
+| 3 | VG | Ingen test for at Endre på en forekomst i en serie validerer feltene før valget vises | Testhull (VG, forhåndsverifisert) | Rettet (patch): ny e2e |
+| 4 | EC, BH | År 0–999: `new Date` gjør år 0–99 til 1900-tallet, og år 100–999 gir datoer uten fire sifre | low. Ingen skriver inn slike år, og retting krever ny vakt | Avvist |
+| 5 | EC | Butikken gir `false` av andre grunner enn sperret skriving (ukjent id, ugyldig rad): dialogen lukkes uten melding | low. Krever at hendelsen slettes i en annen fane mens Endre er åpent | Avvist |
+| 6 | BH | Status ulik i spec og sprint-status, og kommentaren mangler testtall | Prosess: step 5 setter statusen og kommentaren | Avvist |
+| 7 | BH | `gjentakelseTekst` kan gi «til og med i dag» med relative ord | false. `fristTekst` gir alltid ukedag og dato, aldri relative ord (det gjør `fristMerkelapp`) | Avvist |
+| 8 | BH | «Gjentas» uten `nå` viser bare sluttdatoen | false. `AppTilstand` viser skjelett til `nå` er satt, så detaljen tegnes aldri uten `nå` | Avvist |
+| 9 | BH | Slettevalget for en serie har teksten for én hendelse | Beslutning 2: slettedialogen beholder «Er du sikker?» og «Hendelsen kan ikke gjenopprettes.» | Avvist |
+| 10 | BH | Begge valgene har samme knappestil | low. Specen bestemmer ikke stilen, og ingen skade er vist | Avvist |
+| 11 | BH | Gjenta er knapper med `aria-pressed`, ikke en radiogruppe | Code Map: samme stil som `Nymodusvelger` med `aria-pressed` | Avvist |
+| 12 | BH | Tom «Til og med» gir «Skriv inn en gyldig dato» | false. Beslutning 2 sier at tom sluttdato gir den eksisterende «Skriv inn en gyldig dato» | Avvist |
+| 13 | BH | En UUID kastes, og etikettene i alt-eller-ingenting-testen stemmer ikke med rekkefølgen | low. Testen virker og tvinger fram en ugyldig rad | Avvist |
+| 14 | BH | Ingen enhetstester for endringene i `hendelsesutkast.ts` | low. `likeHendelsesutkast` og `utkastFraHendelse` brukes i e2e for uendret Lagre og Forkaste | Avvist |
+| 15 | BH | Gamle lagrede utkast mangler `gjenta` | false. `visning` (med `hendelsesutkast`) lagres aldri, bare `dokument` | Avvist |
+| 16 | BH | E2e mangler Annenhver uke, Senere-endring i Kalender og «Gjentas» etter deling | low. Kjernetestene dekker radene, og Kalender bruker samme detalj og `useDetaljpanel` | Avvist |
+| 17 | BH | Lagre i en serie går utenom `Skjemaramme` | low. Fokus og lukking virker (e2e), og ingen skade er vist | Avvist |
 
 ## Design Notes
 

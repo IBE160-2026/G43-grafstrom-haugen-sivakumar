@@ -407,3 +407,217 @@ for (const modus of ["light", "dark"] as const) {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+// ---------------------------------------------------------------------------
+// Gjentakende hendelser (5.7): serie S hver uke 4., 11., 18. og 25. nov, 18:00–20:00.
+// ---------------------------------------------------------------------------
+
+const S_REGEL = { hver: "uke" as const, sluttdato: "2026-11-25" };
+const S = ["2026-11-04", "2026-11-11", "2026-11-18", "2026-11-25"].map((dato, i) =>
+  hendelse({ id: `s${i + 1}`, tittel: "Trening", dato, start: "18:00", slutt: "20:00", seriesId: "S", gjentakelse: S_REGEL }),
+);
+const avsluttet = (h: Hendelse, sluttdato: string): Hendelse => ({ ...h, gjentakelse: { ...S_REGEL, sluttdato } });
+const valgDialog = (page: Page) => page.getByRole("dialog", { name: "Endre gjentakende hendelse" });
+const knapp = (dialog: ReturnType<Page["getByRole"]>, navn: string) => dialog.getByRole("button", { name: navn, exact: true });
+
+/** Åpner detaljen til `id` i serien og så Endre. */
+async function endreISerie(page: Page, id: string) {
+  await start(page, [...S, KAMP], `/?hendelse=${id}`);
+  await expect(detaljtittel(page)).toHaveText("Trening");
+  await endreKnapp(page).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Endre hendelse" })).toBeVisible();
+}
+
+test("serie: detaljen viser «Gjentas», og Endre viser ikke Gjenta", async ({ page }) => {
+  await start(page, [...S, KAMP], "/?hendelse=s2");
+  await expect(verdi(page, "Gjentas")).toHaveText("Hver uke til og med onsdag 25. nov");
+  await endreKnapp(page).click();
+  await expect(page.getByRole("group", { name: "Gjenta" })).toHaveCount(0);
+  await expect(page.getByLabel("Til og med")).toHaveCount(0);
+  // En enkelthendelse har ikke «Gjentas».
+  await page.goto("/?hendelse=h2");
+  await expect(detaljtittel(page)).toHaveText("Håndballkamp");
+  await expect(detalj(page).locator("dt", { hasText: "Gjentas" })).toHaveCount(0);
+});
+
+test("serie: ugyldige felt valideres før valget – ingen dialog, feilen ved feltet og ingenting lagret", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await felt(page, "Slutt").fill("18:00");
+  await lagreKnapp(page).click();
+  await expect(page.getByText("Slutt må være etter start")).toBeVisible();
+  await expect(felt(page, "Slutt")).toHaveAttribute("aria-invalid", "true");
+  await expect(felt(page, "Slutt")).toBeFocused();
+  await expect(valgDialog(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Endre hendelse" })).toBeVisible();
+  expect((await lagret(page)).hendelser).toEqual([...S, KAMP]);
+});
+
+test("serie: uendret Lagre lukker Endre uten valg", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await lagreKnapp(page).click();
+  await expect(valgDialog(page)).toHaveCount(0);
+  await expect(detaljtittel(page)).toBeFocused();
+  expect((await lagret(page)).hendelser).toEqual([...S, KAMP]);
+});
+
+test("serie: Endre → Bare denne endrer og løsner bare raden, og detaljen står", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await felt(page, "Start").fill("19:00");
+  await lagreKnapp(page).click();
+  await expect(valgDialog(page)).toBeVisible();
+  await expect(valgDialog(page)).toContainText("Gjelder endringen bare denne hendelsen, eller også alle senere?");
+  await expect(valgDialog(page).getByRole("button")).toHaveText(["Avbryt", "Bare denne", "Denne og alle senere"]);
+  await expect(knapp(valgDialog(page), "Avbryt")).toBeFocused();
+  await knapp(valgDialog(page), "Bare denne").click();
+
+  await expect(valgDialog(page)).toBeHidden();
+  await expect(detaljtittel(page)).toBeFocused();
+  await expect(page).toHaveURL(/\?hendelse=s2$/);
+  await expect(verdi(page, "Tid")).toHaveText("19:00 – 20:00");
+  await expect(detalj(page).locator("dt", { hasText: "Gjentas" })).toHaveCount(0);
+  expect((await lagret(page)).hendelser).toEqual([
+    S[0],
+    { ...S[1], start: "19:00", seriesId: null, gjentakelse: null },
+    S[2],
+    S[3],
+    KAMP,
+  ]);
+});
+
+test("serie: Endre → Denne og alle senere deler serien, beholder id-ene, og detaljen står", async ({ page }) => {
+  await endreISerie(page, "s3");
+  await felt(page, "Start").fill("19:00");
+  await lagreKnapp(page).click();
+  await knapp(valgDialog(page), "Denne og alle senere").click();
+
+  await expect(detaljtittel(page)).toBeFocused();
+  await expect(page).toHaveURL(/\?hendelse=s3$/);
+  await expect(verdi(page, "Tid")).toHaveText("19:00 – 20:00");
+  await expect(verdi(page, "Gjentas")).toHaveText("Hver uke til og med onsdag 25. nov");
+  const lagrede = (await lagret(page)).hendelser;
+  const nySerie = lagrede[2].seriesId;
+  expect(nySerie).not.toBe("S");
+  expect(lagrede).toEqual([
+    avsluttet(S[0], "2026-11-17"),
+    avsluttet(S[1], "2026-11-17"),
+    { ...S[2], start: "19:00", seriesId: nySerie },
+    { ...S[3], start: "19:00", seriesId: nySerie },
+    KAMP,
+  ]);
+});
+
+test("serie: ny dato gir bare Avbryt og Bare denne", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await felt(page, "Dato").fill("2026-11-12");
+  await lagreKnapp(page).click();
+  await expect(valgDialog(page)).toContainText("En ny dato gjelder bare denne hendelsen.");
+  await expect(valgDialog(page).getByRole("button")).toHaveText(["Avbryt", "Bare denne"]);
+  await knapp(valgDialog(page), "Bare denne").click();
+  await expect(verdi(page, "Dato")).toHaveText("Torsdag 12. nov");
+  expect((await lagret(page)).hendelser).toEqual([
+    S[0],
+    { ...S[1], dato: "2026-11-12", seriesId: null, gjentakelse: null },
+    S[2],
+    S[3],
+    KAMP,
+  ]);
+});
+
+test("serie: Avbryt og Esc i valget endrer ingenting, og Endre står åpent med endringene", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await felt(page, "Start").fill("19:00");
+  await lagreKnapp(page).click();
+  await knapp(valgDialog(page), "Avbryt").click();
+  await expect(valgDialog(page)).toBeHidden();
+  await expect(lagreKnapp(page)).toBeFocused();
+  await expect(felt(page, "Start")).toHaveValue("19:00");
+
+  await lagreKnapp(page).click();
+  await expect(valgDialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(valgDialog(page)).toBeHidden();
+  await expect(forkastDialog(page)).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Endre hendelse" })).toBeVisible();
+  await expect(felt(page, "Start")).toHaveValue("19:00");
+  expect((await lagret(page)).hendelser).toEqual([...S, KAMP]);
+});
+
+test("serie: Slett viser Avbryt / Bare denne / Denne og alle senere, og Bare denne sletter bare raden", async ({ page }) => {
+  await start(page, [...S, KAMP], "/?hendelse=s2");
+  await slettKnapp(page).click();
+  await expect(slettDialog(page)).toContainText("Hendelsen kan ikke gjenopprettes.");
+  await expect(slettDialog(page).getByRole("button")).toHaveText(["Avbryt", "Bare denne", "Denne og alle senere"]);
+  await expect(knapp(slettDialog(page), "Avbryt")).toBeFocused();
+  await knapp(slettDialog(page), "Bare denne").click();
+  await expect(detalj(page)).toHaveCount(0);
+  expect((await lagret(page)).hendelser).toEqual([S[0], S[2], S[3], KAMP]);
+});
+
+test("serie: Slett → Denne og alle senere sletter fra datoen, og de før får sluttdato dagen før", async ({ page }) => {
+  await start(page, [...S, KAMP], "/?hendelse=s3");
+  await slettKnapp(page).click();
+  await knapp(slettDialog(page), "Denne og alle senere").click();
+  await expect(detalj(page)).toHaveCount(0);
+  expect((await lagret(page)).hendelser).toEqual([avsluttet(S[0], "2026-11-17"), avsluttet(S[1], "2026-11-17"), KAMP]);
+});
+
+test("serie: Slett → Denne og alle senere på første sletter hele serien", async ({ page }) => {
+  await start(page, [...S, KAMP]);
+  await åpne(page, "Trening");
+  await slettKnapp(page).click();
+  await knapp(slettDialog(page), "Denne og alle senere").click();
+  await expect(detalj(page)).toHaveCount(0);
+  await expect(rad(page, "Trening")).toHaveCount(0);
+  expect((await lagret(page)).hendelser).toEqual([KAMP]);
+});
+
+test("serie: Esc i slettevalget sletter ingenting", async ({ page }) => {
+  await start(page, [...S, KAMP], "/?hendelse=s2");
+  await slettKnapp(page).click();
+  await expect(slettDialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(slettDialog(page)).toBeHidden();
+  await expect(slettKnapp(page)).toBeFocused();
+  await expect(detalj(page)).toBeVisible();
+  expect((await lagret(page)).hendelser).toEqual([...S, KAMP]);
+});
+
+test("serie: sperret skriving – valget lagrer ingenting, dialogen lukkes og Endre står", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await page.evaluate((nøkkel) => {
+    Storage.prototype.getItem = () => {
+      throw new Error("SecurityError");
+    };
+    window.dispatchEvent(new StorageEvent("storage", { key: nøkkel, storageArea: localStorage }));
+  }, NØKKEL);
+  await expect(page.getByRole("alert").filter({ hasText: "Nettleseren lar ikke appen lagre." })).toBeVisible();
+  const rå = async () =>
+    JSON.parse(await page.evaluate((n) => (localStorage as unknown as Record<string, string>)[n], NØKKEL));
+
+  await felt(page, "Start").fill("19:00");
+  await lagreKnapp(page).click();
+  await knapp(valgDialog(page), "Denne og alle senere").click();
+  await expect(valgDialog(page)).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1, name: "Endre hendelse" })).toBeVisible();
+  await expect(felt(page, "Start")).toHaveValue("19:00");
+  expect((await rå()).hendelser).toEqual([...S, KAMP]);
+});
+
+for (const modus of ["light", "dark"] as const) {
+  test(`axe i ${modus === "light" ? "lys" : "mørk"} modus: serie med «Gjentas» og valgene`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: modus });
+    await endreISerie(page, "s2");
+    await felt(page, "Start").fill("19:00");
+    await lagreKnapp(page).click();
+    await expect(valgDialog(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await forkastDialog(page).getByRole("button", { name: "Forkast" }).click();
+    await expect(verdi(page, "Gjentas")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await slettKnapp(page).click();
+    await expect(slettDialog(page)).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}

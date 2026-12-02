@@ -4,14 +4,33 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } fro
 import { Bryter } from "@/components/bryter";
 import { useKiHendelsePåminnelse } from "@/components/ki-paminnelse";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
-import { HENDELSESFELT, validerHendelse, type Hendelsesfeil, type Hendelsesfelt } from "@/kjerne/hendelser";
+import {
+  HENDELSESFELT,
+  validerGjentakelse,
+  validerHendelse,
+  type Gjenta,
+  type Gjentakelsesfeil,
+  type Hendelsesfeil,
+  type Hendelsesfelt,
+} from "@/kjerne/hendelser";
 import type { Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
-import { KI_PÅMINNELSER, LÅS_VALG, SKJEMAFEIL, hendelseLåsHjelpetekst } from "@/kjerne/tekster";
+import { GJENTAKELSE, KI_PÅMINNELSER, LÅS_VALG, SKJEMAFEIL, hendelseLåsHjelpetekst } from "@/kjerne/tekster";
 
-type Feil = Partial<Record<Hendelsesfelt, Hendelsesfeil>>;
+/** Feltene i rekkefølge, med «Til og med» (5.7) sist. */
+type Felt = Hendelsesfelt | "sluttdato";
+const FELTENE: readonly Felt[] = [...HENDELSESFELT, "sluttdato"];
 
-function feiltekst(felt: Hendelsesfelt, feil: Hendelsesfeil): string {
+type Feil = Partial<Record<Hendelsesfelt, Hendelsesfeil>> & { sluttdato?: Gjentakelsesfeil };
+
+const GJENTA: readonly Gjenta[] = ["ingen", "uke", "annenhver-uke"];
+
+function feiltekst(felt: Felt, feil: Hendelsesfeil | Gjentakelsesfeil): string {
   if (felt === "tittel") return SKJEMAFEIL.tomTekst;
+  if (felt === "sluttdato") {
+    if (feil === "før-dato") return SKJEMAFEIL.sluttdatoFørDato;
+    if (feil === "for-langt") return SKJEMAFEIL.sluttdatoForLangt;
+    return SKJEMAFEIL.dato;
+  }
   if (felt === "dato") return SKJEMAFEIL.dato;
   if (feil === "lik-start") return SKJEMAFEIL.likStart;
   return SKJEMAFEIL.klokkeslett;
@@ -30,16 +49,24 @@ function gyldigTidsrom(start: string, slutt: string): boolean {
  * endring går til `endre`. Feilene står ved feltet med `aria-invalid` og
  * vises først ved Lagre (`valider` via `ref`). Slutt før start er lov og
  * betyr neste dag.
+ *
+ * Med `medGjentakelse` (bare i Ny, 5.7) kommer «Gjenta: Ingen / Hver uke /
+ * Annenhver uke» og, når Gjenta ikke er Ingen, «Til og med». Med Gjenta
+ * Ingen blir sluttdatoen stående i utkastet, men den valideres ikke og
+ * teller ikke i `ufullstendig()`.
  */
 export function Hendelsesfelt({
   verdi,
   endre,
   fokusVedStart,
+  medGjentakelse = false,
   ref,
 }: {
   verdi: Hendelsesskjemautkast;
   endre: (felt: Partial<Hendelsesskjemautkast>) => void;
   fokusVedStart: boolean;
+  /** Vis Gjenta og «Til og med» (5.7). Bare i Ny. */
+  medGjentakelse?: boolean;
   ref?: Ref<Feltsjekk>;
 }) {
   const [feil, settFeil] = useState<Feil>({});
@@ -47,19 +74,19 @@ export function Hendelsesfelt({
   const dato = useRef<HTMLInputElement>(null);
   const start = useRef<HTMLInputElement>(null);
   const slutt = useRef<HTMLInputElement>(null);
-  const felt = { tittel, dato, start, slutt };
+  const sluttdato = useRef<HTMLInputElement>(null);
+  const felt = { tittel, dato, start, slutt, sluttdato };
+  /** Om «Til og med» vises og gjelder. */
+  const gjentas = medGjentakelse && verdi.gjenta !== "ingen";
   const påminnelse = useKiHendelsePåminnelse(verdi.skjulTittelForKi);
 
   const id = useId();
   const påminnelseId = `${id}-paminnelse`;
-  const ider = Object.fromEntries(HENDELSESFELT.map((f) => [f, `${id}-${f}`])) as Record<Hendelsesfelt, string>;
-  const feilIder = Object.fromEntries(HENDELSESFELT.map((f) => [f, `${id}-${f}-feil`])) as Record<
-    Hendelsesfelt,
-    string
-  >;
+  const ider = Object.fromEntries(FELTENE.map((f) => [f, `${id}-${f}`])) as Record<Felt, string>;
+  const feilIder = Object.fromEntries(FELTENE.map((f) => [f, `${id}-${f}-feil`])) as Record<Felt, string>;
 
   /** Halvt utfylt dato eller klokkeslett: feltet gir `""`, men `validity.badInput` er sann. */
-  const halvt = (f: Hendelsesfelt) => felt[f].current?.validity.badInput ?? false;
+  const halvt = (f: Felt) => felt[f].current?.validity.badInput ?? false;
 
   useImperativeHandle(ref, () => ({
     valider() {
@@ -70,13 +97,19 @@ export function Hendelsesfelt({
       }
       // En halvt utfylt start gjør «lik start» meningsløst.
       if (nye.slutt === "lik-start" && nye.start) delete nye.slutt;
+      if (gjentas) {
+        // En halvt utfylt dato skal ikke gi «før datoen» eller «for langt».
+        const regel = validerGjentakelse(halvt("dato") ? "" : verdi.dato, verdi.gjenta, verdi.sluttdato);
+        if (halvt("sluttdato")) nye.sluttdato = "ugyldig";
+        else if (!regel.gyldig) nye.sluttdato = regel.feil;
+      }
       settFeil(nye);
-      const første = HENDELSESFELT.find((f) => nye[f]);
+      const første = FELTENE.find((f) => nye[f]);
       if (første) felt[første].current?.focus();
       return første === undefined;
     },
     ufullstendig() {
-      return halvt("dato") || halvt("start") || halvt("slutt");
+      return halvt("dato") || halvt("start") || halvt("slutt") || (gjentas && halvt("sluttdato"));
     },
   }));
 
@@ -86,21 +119,26 @@ export function Hendelsesfelt({
     if (fokuser) tittel.current?.focus();
   }, [fokuser]);
 
-  /** Endrer feltet og fjerner feilen ved det. Endret start fjerner også «lik start» ved Slutt. */
-  function endreFelt(f: Hendelsesfelt, ny: string) {
+  /**
+   * Endrer feltet og fjerner feilen ved det. Endret start fjerner også «lik
+   * start» ved Slutt, og endret dato «før datoen» og «for langt» ved «Til og med».
+   */
+  function endreFelt(f: Felt, ny: string) {
     endre({ [f]: ny });
-    if (!feil[f] && !(f === "start" && feil.slutt === "lik-start")) return;
+    const sluttdatoMotDato = f === "dato" && (feil.sluttdato === "før-dato" || feil.sluttdato === "for-langt");
+    if (!feil[f] && !(f === "start" && feil.slutt === "lik-start") && !sluttdatoMotDato) return;
     const uten = { ...feil };
     if (f !== "tittel" || ny.trim() !== "") delete uten[f];
     if (f === "start" && uten.slutt === "lik-start") delete uten.slutt;
+    if (sluttdatoMotDato) delete uten.sluttdato;
     settFeil(uten);
   }
 
-  function beskrivelse(f: Hendelsesfelt, ekstra?: string | false) {
+  function beskrivelse(f: Felt, ekstra?: string | false) {
     return [feil[f] && feilIder[f], ekstra].filter(Boolean).join(" ") || undefined;
   }
 
-  function feiltekstVed(f: Hendelsesfelt) {
+  function feiltekstVed(f: Felt) {
     const kode = feil[f];
     if (!kode) return null;
     return (
@@ -190,6 +228,67 @@ export function Hendelsesfelt({
         {tidsfelt("start", "Start")}
         {tidsfelt("slutt", "Slutt")}
       </div>
+
+      {medGjentakelse && (
+        <div className="mt-4">
+          <p id={`${id}-gjenta`} className={LEDETEKST}>
+            {GJENTAKELSE.gjenta}
+          </p>
+          <div
+            role="group"
+            aria-labelledby={`${id}-gjenta`}
+            className="mt-1 flex w-full rounded-full border border-border-input bg-surface-raised p-1"
+          >
+            {GJENTA.map((g) => {
+              const valgt = g === verdi.gjenta;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  aria-pressed={valgt}
+                  onClick={() => {
+                    endre({ gjenta: g });
+                    // Med Ingen gjelder ikke sluttdatoen, og feilen ved den forsvinner.
+                    if (g === "ingen" && feil.sluttdato) {
+                      const uten = { ...feil };
+                      delete uten.sluttdato;
+                      settFeil(uten);
+                    }
+                  }}
+                  className={`min-h-11 min-w-0 flex-1 rounded-full border-2 px-2 text-body leading-tight ${
+                    valgt
+                      ? "border-accent-ink bg-accent font-medium text-text-on-pastel"
+                      : "border-transparent text-text-primary"
+                  }`}
+                >
+                  {GJENTAKELSE[g]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {gjentas && (
+        <div className="mt-4">
+          <label htmlFor={ider.sluttdato} className={LEDETEKST}>
+            {GJENTAKELSE.tilOgMed} <span aria-hidden="true">*</span>
+          </label>
+          <input
+            ref={sluttdato}
+            id={ider.sluttdato}
+            type="date"
+            max="9999-12-31"
+            aria-required="true"
+            aria-invalid={feil.sluttdato ? true : undefined}
+            aria-describedby={beskrivelse("sluttdato")}
+            value={verdi.sluttdato}
+            onChange={(e) => endreFelt("sluttdato", e.target.value)}
+            className={`${FELT} ${feil.sluttdato ? FELT_FEIL : ""}`}
+          />
+          {feiltekstVed("sluttdato")}
+        </div>
+      )}
 
       {/* 🔒 (FR-38): nederst i skjemaet, også når KI er av. */}
       <div className="mt-4">

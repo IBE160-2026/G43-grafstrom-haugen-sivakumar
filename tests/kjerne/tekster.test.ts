@@ -6,6 +6,7 @@ import * as tekster from "@/kjerne/tekster";
 import {
   FULLFØR_MED_ØKTER,
   GJELDENDE_SAMTYKKEVERSJON,
+  GJENTAKELSE,
   KALENDER_TEKSTER,
   KI_BOKS,
   SAMTYKKETEKST,
@@ -17,6 +18,7 @@ import {
   endreØktforslagNavn,
   flereTil,
   fullførMedØkter,
+  gjentakelseTekst,
   godtaForslagNavn,
   godtaØktforslagNavn,
   hendelseLåsHjelpetekst,
@@ -59,12 +61,13 @@ type Avvik = { sti: string; tekst: string };
 
 /**
  * Konstanter med tekster fra andre deler av EXPERIENCE.md, eller tekster som er
- * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5).
+ * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5;
+ * GJENTAKELSE, spec 5.7).
  * FULLFØR_MED_ØKTER (spec 6.3) er setningen fra livsløp rad 4, delt i tittel og
  * tekst, med knappene og entallsformen besluttet i specen.
  * De sjekkes i egne tester.
  */
-const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "KALENDER_TEKSTER", "SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
+const UTENFOR_SEKSJONEN = ["FULLFØR_MED_ØKTER", "GJENTAKELSE", "KALENDER_TEKSTER", "SKJEMAFEIL", "KI_BOKS", "SLETT_HENDELSE", "SLETT_ØKT", "ØKTER"];
 
 /** Slår sammen mellomrom. Brukes bare på EXPERIENCE.md-siden. */
 function mellomrom(tekst: string): string {
@@ -387,6 +390,7 @@ describe("fastsatte tekster", () => {
         "FEILSIDE",
         "FULLFØR_MED_ØKTER",
         "GJELDENDE_SAMTYKKEVERSJON",
+        "GJENTAKELSE",
         "HVA_SENDES_TIL_KI",
         "IMPORT_DIALOG",
         "KALENDER_TEKSTER",
@@ -406,6 +410,7 @@ describe("fastsatte tekster", () => {
         "endreØktforslagNavn",
         "flereTil",
         "fullførMedØkter",
+        "gjentakelseTekst",
         "godtaForslagNavn",
         "godtaØktforslagNavn",
         "hendelseLåsHjelpetekst",
@@ -641,6 +646,36 @@ describe("KI_BOKS (4.6)", () => {
 describe("SLETT_HENDELSE (5.5)", () => {
   it("følger mønsteret for oppgaver (besluttet i spec 5.5)", () => {
     expect(SLETT_HENDELSE).toEqual({ tittel: "Er du sikker?", tekst: "Hendelsen kan ikke gjenopprettes." });
+  });
+});
+
+describe("GJENTAKELSE, gjentakelseTekst og feilene ved «Til og med» (5.7)", () => {
+  it("tekstene er besluttet i spec 5.7 (beslutning 2 og 5)", () => {
+    expect(GJENTAKELSE).toEqual({
+      gjenta: "Gjenta",
+      ingen: "Ingen",
+      uke: "Hver uke",
+      "annenhver-uke": "Annenhver uke",
+      tilOgMed: "Til og med",
+      gjentas: "Gjentas",
+      endreTittel: "Endre gjentakende hendelse",
+      endreTekst: "Gjelder endringen bare denne hendelsen, eller også alle senere?",
+      nyDatoTekst: "En ny dato gjelder bare denne hendelsen.",
+      bareDenne: "Bare denne",
+      senere: "Denne og alle senere",
+    });
+    expect(SKJEMAFEIL.sluttdatoFørDato).toBe("Sluttdatoen må være samme dag eller senere");
+    expect(SKJEMAFEIL.sluttdatoForLangt).toBe("Velg en sluttdato innen ett år");
+  });
+
+  it("«Gjentas» er fristTekst med liten forbokstav, og året bare når det er et annet år (beslutning 6)", () => {
+    const nå = new Date(2026, 11, 2, 12);
+    expect(gjentakelseTekst({ hver: "uke", sluttdato: "2026-12-17" }, nå)).toBe(
+      "Hver uke til og med torsdag 17. des",
+    );
+    expect(gjentakelseTekst({ hver: "annenhver-uke", sluttdato: "2027-01-14" }, nå)).toBe(
+      "Annenhver uke til og med torsdag 14. jan 2027",
+    );
   });
 });
 

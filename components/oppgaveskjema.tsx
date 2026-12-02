@@ -13,12 +13,13 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { Slettedialog } from "@/components/bekreftelsesdialog";
+import { Slettedialog, Valgdialog } from "@/components/bekreftelsesdialog";
 import { Bryter } from "@/components/bryter";
 import { Hendelsesfelt } from "@/components/hendelsesfelt";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
 import { PRIMÆR } from "@/components/knappestil";
+import { iSerie, type Omfang } from "@/kjerne/hendelser";
 import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
 import {
@@ -31,7 +32,7 @@ import { TIDLIGSTE_FRIST, TOMT_UTKAST, likeUtkast, sjekkUtkast, utkastFra, type 
 import { prosjektnavn } from "@/kjerne/prosjekter";
 import type { Feltnavn } from "@/kjerne/reserve";
 import { etikettSkjema, type Hendelse, type Oppgave } from "@/kjerne/skjema";
-import { LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
+import { GJENTAKELSE, LÅS_VALG, SKJEMAFEIL } from "@/kjerne/tekster";
 import { medParameter } from "@/lib/ruter";
 import { butikk, useButikk } from "@/lib/store";
 
@@ -146,6 +147,7 @@ export function Nyskjema({ modus, rute = "/", dag }: { modus: Nymodus; rute?: st
           verdi={hendelse}
           endre={(endring) => settHendelse({ ...hendelse, ...endring })}
           fokusVedStart={!byttet}
+          medGjentakelse
         />
       ) : (
         <Oppgavefelt
@@ -245,29 +247,64 @@ export function EndreOppgaveskjema({
 
 /**
  * Skjemaet «Endre hendelse» (FR-64, 5.5): feltene fra «Ny hendelse», utfylt
- * med hendelsens verdier og uten velger. Endringene står i lokal tilstand og
- * rører aldri `visning.hendelsesutkast`. «Endret» måles mot hendelsen slik
- * den var da skjemaet ble åpnet.
+ * med hendelsens verdier og uten velger og uten Gjenta. Endringene står i
+ * lokal tilstand og rører aldri `visning.hendelsesutkast`. «Endret» måles
+ * mot hendelsen slik den var da skjemaet ble åpnet.
+ *
+ * Lagre for en forekomst i en serie (FR-47, 5.7): valider, sjekk om noe er
+ * endret (uendret lukker uten dialog), vis valget «Endre gjentakende
+ * hendelse», og lagre med omfanget. Er datoen endret, viser valget bare
+ * *Avbryt* og *Bare denne*. *Avbryt* og Esc lar skjemaet stå med endringene.
+ * Gir butikken `false` (sperret skriving), lukkes dialogen, og skjemaet står.
  */
 export function EndreHendelsesskjema({ hendelse, vedLukk }: { hendelse: Hendelse; vedLukk: () => void }) {
   const [start] = useState(() => utkastFraHendelse(hendelse));
   const [verdi, settVerdi] = useState(start);
+  const [velger, settVelger] = useState(false);
   const felt = useRef<Feltsjekk>(null);
+  const nyDato = verdi.dato !== hendelse.dato;
+
+  function lagre(): boolean {
+    if (!(felt.current?.valider() ?? false)) return false;
+    if (likeHendelsesutkast(verdi, start)) return true;
+    if (iSerie(hendelse)) {
+      settVelger(true);
+      return false;
+    }
+    return butikk.getState().endreHendelse(hendelse.id, verdi);
+  }
+
+  function lagreMed(omfang: Omfang) {
+    if (butikk.getState().endreHendelse(hendelse.id, verdi, omfang)) vedLukk();
+  }
+
   return (
-    <Skjemaramme
-      overskrift="Endre hendelse"
-      endret={() => !likeHendelsesutkast(verdi, start) || (felt.current?.ufullstendig() ?? false)}
-      vedLagre={() => (felt.current?.valider() ?? false) && butikk.getState().endreHendelse(hendelse.id, verdi)}
-      vedForkast={() => settVerdi(start)}
-      vedLukk={vedLukk}
-    >
-      <Hendelsesfelt
-        ref={felt}
-        verdi={verdi}
-        endre={(endring) => settVerdi({ ...verdi, ...endring })}
-        fokusVedStart
+    <>
+      <Skjemaramme
+        overskrift="Endre hendelse"
+        endret={() => !likeHendelsesutkast(verdi, start) || (felt.current?.ufullstendig() ?? false)}
+        vedLagre={lagre}
+        vedForkast={() => settVerdi(start)}
+        vedLukk={vedLukk}
+      >
+        <Hendelsesfelt
+          ref={felt}
+          verdi={verdi}
+          endre={(endring) => settVerdi({ ...verdi, ...endring })}
+          fokusVedStart
+        />
+      </Skjemaramme>
+      <Valgdialog
+        åpen={velger}
+        tittel={GJENTAKELSE.endreTittel}
+        tekst={nyDato ? GJENTAKELSE.nyDatoTekst : GJENTAKELSE.endreTekst}
+        valg={[
+          { tekst: GJENTAKELSE.bareDenne, stil: PRIMÆR, vedValg: () => lagreMed("denne") },
+          ...(nyDato ? [] : [{ tekst: GJENTAKELSE.senere, stil: PRIMÆR, vedValg: () => lagreMed("senere") }]),
+        ]}
+        vedLukk={() => settVelger(false)}
       />
-    </Skjemaramme>
+    </>
   );
 }
 

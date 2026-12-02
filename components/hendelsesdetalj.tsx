@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Slettedialog } from "@/components/bekreftelsesdialog";
+import { Slettedialog, Valgdialog } from "@/components/bekreftelsesdialog";
 import { LåsIkon, PilVenstreIkon } from "@/components/ikoner";
 import { Felt } from "@/components/oppgavedetalj";
 import { FARE, SEKUNDÆR } from "@/components/knappestil";
 import { EndreHendelsesskjema } from "@/components/oppgaveskjema";
-import { visTid } from "@/kjerne/hendelser";
+import { iSerie, visTid, type Omfang } from "@/kjerne/hendelser";
 import type { Hendelse } from "@/kjerne/skjema";
 import { fristTekst } from "@/kjerne/smarte-lister";
-import { SLETT_HENDELSE } from "@/kjerne/tekster";
+import { GJENTAKELSE, SLETT_HENDELSE, gjentakelseTekst } from "@/kjerne/tekster";
 import { useButikk } from "@/lib/store";
 
 /**
@@ -18,6 +18,10 @@ import { useButikk } from "@/lib/store";
  * `key={id}`. *Endre* åpner «Endre hendelse» i samme flate, som lokal
  * tilstand. Esc lytter på dokumentet og lukker detaljen bare når verken
  * Endre eller en dialog er åpen.
+ *
+ * For en forekomst i en serie (5.7) viser detaljen «Gjentas», og *Slett*
+ * spør «Bare denne / Denne og alle senere». Detaljen eier valget, så det
+ * virker overalt der detaljen brukes (Oppgaver og Kalender).
  */
 export function Hendelsesdetalj({
   hendelse,
@@ -26,8 +30,8 @@ export function Hendelsesdetalj({
 }: {
   hendelse: Hendelse;
   vedLukk: () => void;
-  /** *Slett* bekreftet i dialogen: lukker detaljen og sletter hendelsen. */
-  vedSlett: (id: string) => void;
+  /** *Slett* bekreftet i dialogen: lukker detaljen og sletter hendelsen, med omfanget i en serie (5.7). */
+  vedSlett: (id: string, omfang: Omfang) => void;
 }) {
   const [endrer, settEndrer] = useState(false);
 
@@ -50,7 +54,7 @@ export function Hendelsesdetalj({
       hendelse={hendelse}
       vedLukk={vedLukk}
       vedEndre={() => settEndrer(true)}
-      vedSlett={() => vedSlett(hendelse.id)}
+      vedSlett={(omfang) => vedSlett(hendelse.id, omfang)}
     />
   );
 }
@@ -64,7 +68,7 @@ function Visning({
   hendelse: Hendelse;
   vedLukk: () => void;
   vedEndre: () => void;
-  vedSlett: () => void;
+  vedSlett: (omfang: Omfang) => void;
 }) {
   const nå = useButikk((s) => s.nå);
   const [bekrefter, settBekrefter] = useState(false);
@@ -104,6 +108,11 @@ function Visning({
       <dl className="mt-5 flex flex-col gap-4">
         <Felt navn="Dato">{nå ? fristTekst(hendelse.dato, nå) : hendelse.dato}</Felt>
         <Felt navn="Tid">{visTid(hendelse)}</Felt>
+        {iSerie(hendelse) && (
+          <Felt navn={GJENTAKELSE.gjentas}>
+            {nå ? gjentakelseTekst(hendelse.gjentakelse, nå) : hendelse.gjentakelse.sluttdato}
+          </Felt>
+        )}
       </dl>
 
       <div className="mt-6">
@@ -111,13 +120,26 @@ function Visning({
           Slett
         </button>
       </div>
-      <Slettedialog
-        åpen={bekrefter}
-        tittel={SLETT_HENDELSE.tittel}
-        tekst={SLETT_HENDELSE.tekst}
-        vedSlett={vedSlett}
-        vedLukk={() => settBekrefter(false)}
-      />
+      {iSerie(hendelse) ? (
+        <Valgdialog
+          åpen={bekrefter}
+          tittel={SLETT_HENDELSE.tittel}
+          tekst={SLETT_HENDELSE.tekst}
+          valg={[
+            { tekst: GJENTAKELSE.bareDenne, stil: FARE, vedValg: () => vedSlett("denne") },
+            { tekst: GJENTAKELSE.senere, stil: FARE, vedValg: () => vedSlett("senere") },
+          ]}
+          vedLukk={() => settBekrefter(false)}
+        />
+      ) : (
+        <Slettedialog
+          åpen={bekrefter}
+          tittel={SLETT_HENDELSE.tittel}
+          tekst={SLETT_HENDELSE.tekst}
+          vedSlett={() => vedSlett("denne")}
+          vedLukk={() => settBekrefter(false)}
+        />
+      )}
     </div>
   );
 }

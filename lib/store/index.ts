@@ -24,10 +24,11 @@ import {
   utkastFra,
   type Utkast,
 } from "@/kjerne/oppgave";
-import { validerHendelse } from "@/kjerne/hendelser";
+import { endreSerie, foldUt, slettSerie, validerGjentakelse, validerHendelse, type Omfang } from "@/kjerne/hendelser";
 import { endretØkt, nyØkt, validerØkt, type Øktutkast } from "@/kjerne/okt-utkast";
 import {
   endretHendelse,
+  hendelsesfelter,
   likeHendelsesutkast,
   nyHendelse,
   utkastFraHendelse,
@@ -136,23 +137,32 @@ export type Tilstand = {
   settHendelsesutkast(utkast: Hendelsesskjemautkast | null): void;
   /**
    * Lagrer en ny hendelse med trimmet tittel (FR-44, 5.3) og tømmer begge
-   * utkastene. Gir `id`, eller `null` ved ugyldig utkast, sperret skriving,
-   * før innlasting og uten `nå`. Da endres ingenting.
+   * utkastene. Med Gjenta ≠ Ingen (FR-46, 5.7) foldes serien ut til én rad
+   * per gang (`foldUt`) med `createdAt` = `nå`. Gir id-en til (første
+   * forekomst av) hendelsen, eller `null` ved ugyldig utkast eller
+   * gjentakelse, sperret skriving, før innlasting og uten `nå`. Hver rad
+   * sjekkes med `hendelseSkjema`, og alt lagres, eller ingenting.
    */
   opprettHendelse(utkast: Hendelsesskjemautkast): string | null;
   /**
    * Lagrer feltene fra «Endre hendelse» på hendelsen `id` (FR-64, 5.5) med
-   * trimmet tittel. `id`, `createdAt`, `seriesId` og `gjentakelse` beholdes.
-   * Gir `false` ved ukjent id, ugyldig utkast, sperret skriving og før
-   * innlasting, og `true` uten å skrive når ingenting er endret. Rører ikke
+   * trimmet tittel, etter reglene i `endreSerie` (FR-47, 5.7): en
+   * enkelthendelse beholder `id`, `createdAt`, `seriesId` og `gjentakelse`.
+   * I en serie løsner `"denne"` raden fra serien, og `"senere"` endrer
+   * tittel, tid og 🔒 på radene fra og med datoen. Gir `false` ved ukjent id,
+   * ugyldig utkast, ny dato med `"senere"`, sperret skriving og før
+   * innlasting, og `true` uten å skrive når ingenting er endret. Alle radene
+   * sjekkes med `hendelseSkjema` før lagring. Rører ikke
    * `visning.hendelsesutkast`.
    */
-  endreHendelse(id: string, utkast: Hendelsesskjemautkast): boolean;
+  endreHendelse(id: string, utkast: Hendelsesskjemautkast, omfang?: Omfang): boolean;
   /**
-   * Sletter hendelsen `id` (FR-64, 5.5). Gir `false` (og endrer ingenting)
-   * ved ukjent id, sperret skriving og før innlasting. Kan ikke angres.
+   * Sletter hendelsen `id` (FR-64, 5.5), eller med `"senere"` også de senere
+   * forekomstene i serien (FR-47, 5.7, `slettSerie`). Gir `false` (og endrer
+   * ingenting) ved ukjent id, sperret skriving og før innlasting. Kan ikke
+   * angres.
    */
-  slettHendelse(id: string): boolean;
+  slettHendelse(id: string, omfang?: Omfang): boolean;
   /**
    * Legger til en økt studenten har valgt selv (FR-51, 6.1) på den aktive
    * oppgaven `oppgaveId`, med `kilde: "manuell"`. Ingen grenser fra FR-49 og
@@ -529,32 +539,45 @@ export function lagButikk({
         const dokument = redigerbart();
         const { nå } = get();
         if (!dokument || !nå || !validerHendelse(utkast).gyldig) return null;
+        if (!validerGjentakelse(utkast.dato, utkast.gjenta, utkast.sluttdato).gyldig) return null;
         const hendelse = nyHendelse(utkast, crypto.randomUUID(), nå);
-        if (!hendelseSkjema.safeParse(hendelse).success) return null;
+        const nye =
+          utkast.gjenta === "ingen"
+            ? [hendelse]
+            : foldUt(hendelse, { hver: utkast.gjenta, sluttdato: utkast.sluttdato }, crypto.randomUUID(), () =>
+                crypto.randomUUID(),
+              );
+        // Alt eller ingenting: én ugyldig rad stopper hele serien.
+        if (nye.length === 0 || !nye.every((h) => hendelseSkjema.safeParse(h).success)) return null;
         set({
-          dokument: { ...dokument, hendelser: [...dokument.hendelser, hendelse] },
+          dokument: { ...dokument, hendelser: [...dokument.hendelser, ...nye] },
           visning: { ...get().visning, utkast: null, hendelsesutkast: null },
         });
-        return hendelse.id;
+        return nye[0].id;
       },
 
-      endreHendelse(id, utkast) {
+      endreHendelse(id, utkast, omfang = "denne") {
         const dokument = redigerbart();
         if (!dokument || !validerHendelse(utkast).gyldig) return false;
         const gammel = dokument.hendelser.find((h) => h.id === id);
         if (!gammel) return false;
-        const endret = endretHendelse(gammel, utkast);
-        if (!hendelseSkjema.safeParse(endret).success) return false;
-        // Ingenting endret: ingen skriving.
-        if (likeHendelsesutkast(utkastFraHendelse(gammel), utkastFraHendelse(endret))) return true;
-        set({ dokument: { ...dokument, hendelser: dokument.hendelser.map((h) => (h.id === id ? endret : h)) } });
+        // Ingenting endret: ingen skriving, og raden blir i serien.
+        if (likeHendelsesutkast(utkastFraHendelse(gammel), utkastFraHendelse(endretHendelse(gammel, utkast)))) {
+          return true;
+        }
+        const hendelser = endreSerie(dokument.hendelser, id, hendelsesfelter(utkast), omfang, () => crypto.randomUUID());
+        // Alt eller ingenting: alle radene sjekkes før lagring.
+        if (!hendelser || !hendelser.every((h) => hendelseSkjema.safeParse(h).success)) return false;
+        set({ dokument: { ...dokument, hendelser } });
         return true;
       },
 
-      slettHendelse(id) {
+      slettHendelse(id, omfang = "denne") {
         const dokument = redigerbart();
-        if (!dokument || !dokument.hendelser.some((h) => h.id === id)) return false;
-        set({ dokument: { ...dokument, hendelser: dokument.hendelser.filter((h) => h.id !== id) } });
+        if (!dokument) return false;
+        const hendelser = slettSerie(dokument.hendelser, id, omfang);
+        if (!hendelser) return false;
+        set({ dokument: { ...dokument, hendelser } });
         return true;
       },
 

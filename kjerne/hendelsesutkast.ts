@@ -1,4 +1,4 @@
-import type { Hendelsesutkast } from "./hendelser";
+import type { Gjenta, Hendelsesfelter, Hendelsesutkast } from "./hendelser";
 import type { Hendelse } from "./skjema";
 
 /**
@@ -9,6 +9,13 @@ import type { Hendelse } from "./skjema";
 export type Hendelsesskjemautkast = Hendelsesutkast & {
   /** «🔒 Skjul tittel for KI» (FR-38). Standard av. */
   skjulTittelForKi: boolean;
+  /** «Gjenta» (5.7): bare i Ny. Standard Ingen. */
+  gjenta: Gjenta;
+  /**
+   * «Til og med» (5.7): sluttdatoen i serien, `YYYY-MM-DD` eller `""`. Står
+   * igjen i utkastet når Gjenta settes tilbake til Ingen, men brukes da ikke.
+   */
+  sluttdato: string;
 };
 
 /** Et tomt hendelsesskjema. */
@@ -18,6 +25,8 @@ export const TOMT_HENDELSESUTKAST: Hendelsesskjemautkast = {
   start: "",
   slutt: "",
   skjulTittelForKi: false,
+  gjenta: "ingen",
+  sluttdato: "",
 };
 
 /** Om to hendelsesutkast har nøyaktig like felt. Mellomrom teller. */
@@ -27,13 +36,16 @@ export function likeHendelsesutkast(a: Hendelsesskjemautkast, b: Hendelsesskjema
     a.dato === b.dato &&
     a.start === b.start &&
     a.slutt === b.slutt &&
-    a.skjulTittelForKi === b.skjulTittelForKi
+    a.skjulTittelForKi === b.skjulTittelForKi &&
+    a.gjenta === b.gjenta &&
+    a.sluttdato === b.sluttdato
   );
 }
 
 /**
  * Gjør et utkast om til en ny enkelthendelse med trimmet tittel. Sjekk
- * utkastet med `validerHendelse` først. Gjentakelse kommer med 5.7.
+ * utkastet med `validerHendelse` først. Gjenta og «Til og med» brukes ikke
+ * her: en serie foldes ut fra denne hendelsen med `foldUt` (5.7).
  */
 export function nyHendelse(utkast: Hendelsesskjemautkast, id: string, nå: Date): Hendelse {
   return {
@@ -49,7 +61,11 @@ export function nyHendelse(utkast: Hendelsesskjemautkast, id: string, nå: Date)
   };
 }
 
-/** Skjemaverdiene for Endre (5.5): hendelsens felt slik de står i skjemaet. */
+/**
+ * Skjemaverdiene for Endre (5.5): hendelsens felt slik de står i skjemaet.
+ * Endre viser aldri Gjenta, så `gjenta` er alltid Ingen og `sluttdato` tom
+ * (5.7), og et uendret Lagre gir hverken «Forkaste endringene?» eller valget.
+ */
 export function utkastFraHendelse(hendelse: Hendelse): Hendelsesskjemautkast {
   return {
     tittel: hendelse.tittel,
@@ -57,6 +73,19 @@ export function utkastFraHendelse(hendelse: Hendelse): Hendelsesskjemautkast {
     start: hendelse.start,
     slutt: hendelse.slutt,
     skjulTittelForKi: hendelse.skjulTittelForKi,
+    gjenta: "ingen",
+    sluttdato: "",
+  };
+}
+
+/** Feltene fra Endre-skjemaet med trimmet tittel, uten Gjenta og «Til og med» (5.7). */
+export function hendelsesfelter(utkast: Hendelsesskjemautkast): Hendelsesfelter {
+  return {
+    tittel: utkast.tittel.trim(),
+    dato: utkast.dato,
+    start: utkast.start,
+    slutt: utkast.slutt,
+    skjulTittelForKi: utkast.skjulTittelForKi,
   };
 }
 
@@ -66,12 +95,5 @@ export function utkastFraHendelse(hendelse: Hendelse): Hendelsesskjemautkast {
  * `validerHendelse` først.
  */
 export function endretHendelse(hendelse: Hendelse, utkast: Hendelsesskjemautkast): Hendelse {
-  return {
-    ...hendelse,
-    tittel: utkast.tittel.trim(),
-    dato: utkast.dato,
-    start: utkast.start,
-    slutt: utkast.slutt,
-    skjulTittelForKi: utkast.skjulTittelForKi,
-  };
+  return { ...hendelse, ...hendelsesfelter(utkast) };
 }

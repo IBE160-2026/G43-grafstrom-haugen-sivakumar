@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import {
   dagensHendelser,
+  endreSerie,
   erOver,
+  ettÅrEtter,
+  foldUt,
+  type Hendelsesfelter,
   type Hendelsesutkast,
+  iSerie,
+  slettSerie,
   slutterNesteDag,
+  validerGjentakelse,
   validerHendelse,
   visTid,
 } from "@/kjerne/hendelser";
+import { hendelseSkjema, type Hendelse } from "@/kjerne/skjema";
 
 const GYLDIG: Hendelsesutkast = {
   tittel: "Vakt",
@@ -199,5 +207,281 @@ describe("dagensHendelser", () => {
     const liste = [tolv, ni];
     dagensHendelser(liste, tirsdag(8));
     expect(liste).toEqual([tolv, ni]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Gjentakende hendelser (5.7). Vitest kjører i Europe/Oslo (vitest.config.mts).
+// ---------------------------------------------------------------------------
+
+/** Id-er i rekkefølge: id-1, id-2, … */
+function teller(prefiks = "id") {
+  let n = 0;
+  return () => `${prefiks}-${++n}`;
+}
+
+const MAL = {
+  tittel: "Trening",
+  dato: "2026-12-03",
+  start: "18:00",
+  slutt: "20:00",
+  skjulTittelForKi: false,
+  createdAt: "2026-12-02T10:00:00.000Z",
+};
+
+/** Serie S: hver uke 3., 10., 17. og 24. des 2026, 18:00–20:00, sluttdato 24. des. */
+function serieS(): Hendelse[] {
+  return foldUt(MAL, { hver: "uke", sluttdato: "2026-12-24" }, "S", teller("s"));
+}
+
+const ENKEL: Hendelse = {
+  ...MAL,
+  id: "enkel",
+  tittel: "Kamp",
+  dato: "2026-12-10",
+  seriesId: null,
+  gjentakelse: null,
+};
+
+/** Feltene fra Endre for raden `h`, med endringene. */
+function felter(h: Hendelse, endring: Partial<Hendelsesfelter> = {}): Hendelsesfelter {
+  const { tittel, dato, start, slutt, skjulTittelForKi } = h;
+  return { tittel, dato, start, slutt, skjulTittelForKi, ...endring };
+}
+
+function rad(hendelser: readonly Hendelse[], dato: string): Hendelse {
+  return hendelser.find((h) => h.dato === dato)!;
+}
+
+describe("foldUt (5.7)", () => {
+  it("hver uke: 3., 10. og 17. des med felles seriesId og samme gjentakelse", () => {
+    const rader = foldUt(MAL, { hver: "uke", sluttdato: "2026-12-17" }, "serie", teller());
+    expect(rader.map((r) => r.dato)).toEqual(["2026-12-03", "2026-12-10", "2026-12-17"]);
+    expect(rader.map((r) => r.id)).toEqual(["id-1", "id-2", "id-3"]);
+    for (const r of rader) {
+      expect(r).toMatchObject({
+        tittel: "Trening",
+        start: "18:00",
+        slutt: "20:00",
+        createdAt: MAL.createdAt,
+        seriesId: "serie",
+        gjentakelse: { hver: "uke", sluttdato: "2026-12-17" },
+      });
+      expect(hendelseSkjema.safeParse(r).success).toBe(true);
+      expect(iSerie(r)).toBe(true);
+    }
+  });
+
+  it("tre uker fram gir 4 rader (akseptkriteriet)", () => {
+    expect(foldUt(MAL, { hver: "uke", sluttdato: "2026-12-24" }, "s", teller())).toHaveLength(4);
+  });
+
+  it("annenhver uke: 3. og 17. des til og med 30. des", () => {
+    const rader = foldUt(MAL, { hver: "annenhver-uke", sluttdato: "2026-12-30" }, "s", teller());
+    expect(rader.map((r) => r.dato)).toEqual(["2026-12-03", "2026-12-17"]);
+  });
+
+  it("sluttdato = dato gir 1 rad med seriesId", () => {
+    const rader = foldUt(MAL, { hver: "uke", sluttdato: "2026-12-03" }, "s", teller());
+    expect(rader).toHaveLength(1);
+    expect(rader[0].seriesId).toBe("s");
+  });
+
+  it("over sommertid: 25.3, 1.4 og 8.4 2027", () => {
+    const rader = foldUt({ ...MAL, dato: "2027-03-25" }, { hver: "uke", sluttdato: "2027-04-08" }, "s", teller());
+    expect(rader.map((r) => r.dato)).toEqual(["2027-03-25", "2027-04-01", "2027-04-08"]);
+  });
+
+  it("nattevakt i serie: hver rad vises med «(+1 dag)»", () => {
+    const rader = foldUt(
+      { ...MAL, start: "21:00", slutt: "07:30" },
+      { hver: "uke", sluttdato: "2026-12-17" },
+      "s",
+      teller(),
+    );
+    expect(rader.map(visTid)).toEqual(Array(3).fill("21:00 – 07:30 (+1 dag)"));
+  });
+
+  it("radene deler ikke gjentakelse-objektet", () => {
+    const [a, b] = foldUt(MAL, { hver: "uke", sluttdato: "2026-12-10" }, "s", teller());
+    expect(a.gjentakelse).not.toBe(b.gjentakelse);
+  });
+
+  it("stopper ved år 9999: rader til og med 29.12, og løkka ender", () => {
+    const rader = foldUt({ ...MAL, dato: "9999-12-01" }, { hver: "uke", sluttdato: "9999-12-31" }, "s", teller());
+    expect(rader.map((r) => r.dato)).toEqual(["9999-12-01", "9999-12-08", "9999-12-15", "9999-12-22", "9999-12-29"]);
+  });
+
+  it("ugyldig sluttdato ender også", () => {
+    expect(foldUt({ ...MAL, dato: "9999-12-20" }, { hver: "uke", sluttdato: "tull" }, "s", teller())).toHaveLength(2);
+  });
+
+  it("sluttdato før datoen gir ingen rader", () => {
+    expect(foldUt(MAL, { hver: "uke", sluttdato: "2026-12-02" }, "s", teller())).toEqual([]);
+  });
+});
+
+describe("iSerie (5.7)", () => {
+  it("bare når både seriesId og gjentakelse er satt", () => {
+    const g = { hver: "uke" as const, sluttdato: "2026-12-24" };
+    expect(iSerie({ seriesId: "s", gjentakelse: g })).toBe(true);
+    expect(iSerie({ seriesId: "s", gjentakelse: null })).toBe(false);
+    expect(iSerie({ seriesId: null, gjentakelse: g })).toBe(false);
+    expect(iSerie({ seriesId: null, gjentakelse: null })).toBe(false);
+  });
+});
+
+describe("validerGjentakelse og ettÅrEtter (5.7)", () => {
+  it("Gjenta Ingen: sluttdatoen valideres ikke", () => {
+    expect(validerGjentakelse("2026-12-03", "ingen", "")).toEqual({ gyldig: true });
+    expect(validerGjentakelse("2026-12-03", "ingen", "2026-12-01")).toEqual({ gyldig: true });
+    expect(validerGjentakelse("2026-12-03", "ingen", "tull")).toEqual({ gyldig: true });
+  });
+
+  it.each([
+    ["mangler", "", "påkrevd"],
+    ["ugyldig", "2026-02-30", "ugyldig"],
+    ["før datoen", "2026-12-02", "før-dato"],
+    ["over ett år", "2027-12-04", "for-langt"],
+  ] as const)("sluttdato %s gir %s", (_, sluttdato, feil) => {
+    expect(validerGjentakelse("2026-12-03", "uke", sluttdato)).toEqual({ gyldig: false, feil });
+    expect(validerGjentakelse("2026-12-03", "annenhver-uke", sluttdato)).toEqual({ gyldig: false, feil });
+  });
+
+  it("samme dag og nøyaktig ett år etter er lov", () => {
+    expect(validerGjentakelse("2026-12-03", "uke", "2026-12-03")).toEqual({ gyldig: true });
+    expect(validerGjentakelse("2026-12-03", "uke", "2027-12-03")).toEqual({ gyldig: true });
+  });
+
+  it("fra 29.2 er grensen 28.2 året etter", () => {
+    expect(ettÅrEtter("2028-02-29")).toBe("2029-02-28");
+    expect(validerGjentakelse("2028-02-29", "uke", "2029-02-28")).toEqual({ gyldig: true });
+    expect(validerGjentakelse("2028-02-29", "uke", "2029-03-01")).toEqual({ gyldig: false, feil: "for-langt" });
+  });
+
+  it("før-dato og for-langt sjekkes ikke når datoen er ugyldig", () => {
+    expect(validerGjentakelse("", "uke", "2026-01-01")).toEqual({ gyldig: true });
+    expect(validerGjentakelse("2026-02-30", "uke", "2030-01-01")).toEqual({ gyldig: true });
+    expect(validerGjentakelse("", "uke", "")).toEqual({ gyldig: false, feil: "påkrevd" });
+  });
+
+  it("ettÅrEtter går ikke over år 9999", () => {
+    expect(ettÅrEtter("9999-06-01")).toBe("9999-12-31");
+  });
+});
+
+describe("endreSerie (5.7)", () => {
+  it("Bare denne: bare 10. des endres og løsnes, resten av S uendret", () => {
+    const s = serieS();
+    const valgt = rad(s, "2026-12-10");
+    const ny = endreSerie([...s, ENKEL], valgt.id, felter(valgt, { start: "19:00" }), "denne", teller("ny"))!;
+    expect(ny).toEqual([
+      s[0],
+      { ...valgt, start: "19:00", seriesId: null, gjentakelse: null },
+      s[2],
+      s[3],
+      ENKEL,
+    ]);
+  });
+
+  it("Bare denne med ny dato: 11. des løsnet, resten uendret", () => {
+    const s = serieS();
+    const valgt = rad(s, "2026-12-10");
+    const ny = endreSerie(s, valgt.id, felter(valgt, { dato: "2026-12-11" }), "denne", teller("ny"))!;
+    expect(ny[1]).toEqual({ ...valgt, dato: "2026-12-11", seriesId: null, gjentakelse: null });
+    expect([ny[0], ny[2], ny[3]]).toEqual([s[0], s[2], s[3]]);
+  });
+
+  it("Senere: 3. og 10. uendret med sluttdato 16. des, 17. og 24. 19:00 med samme id-er og ny seriesId", () => {
+    const s = serieS();
+    const valgt = rad(s, "2026-12-17");
+    const ny = endreSerie([ENKEL, ...s], valgt.id, felter(valgt, { start: "19:00", tittel: "Kamp" }), "senere", () => "S2")!;
+    expect(ny).toEqual([
+      ENKEL,
+      { ...s[0], gjentakelse: { hver: "uke", sluttdato: "2026-12-16" } },
+      { ...s[1], gjentakelse: { hver: "uke", sluttdato: "2026-12-16" } },
+      { ...s[2], tittel: "Kamp", start: "19:00", seriesId: "S2" },
+      { ...s[3], tittel: "Kamp", start: "19:00", seriesId: "S2" },
+    ]);
+    // Dato, id, createdAt og gjentakelse beholdes på de senere radene.
+    expect(ny[3].gjentakelse).toEqual(s[2].gjentakelse);
+  });
+
+  it("Senere etter Bare denne-sletting: 10. og 24. endres, 17. kommer ikke tilbake", () => {
+    const s = serieS();
+    const utenSytten = slettSerie(s, rad(s, "2026-12-17").id, "denne")!;
+    const valgt = rad(utenSytten, "2026-12-10");
+    const ny = endreSerie(utenSytten, valgt.id, felter(valgt, { start: "19:00" }), "senere", () => "S2")!;
+    expect(ny.map((h) => [h.dato, h.start, h.seriesId])).toEqual([
+      ["2026-12-03", "18:00", "S"],
+      ["2026-12-10", "19:00", "S2"],
+      ["2026-12-24", "19:00", "S2"],
+    ]);
+  });
+
+  it("Senere på første: alle fire endres med ny seriesId", () => {
+    const s = serieS();
+    const ny = endreSerie(s, s[0].id, felter(s[0], { skjulTittelForKi: true }), "senere", () => "S2")!;
+    expect(ny).toEqual(s.map((h) => ({ ...h, skjulTittelForKi: true, seriesId: "S2" })));
+  });
+
+  it("Senere med ny dato gir null: en ny dato gjelder bare denne", () => {
+    const s = serieS();
+    expect(endreSerie(s, s[1].id, felter(s[1], { dato: "2026-12-11" }), "senere", teller())).toBeNull();
+  });
+
+  it("enkelthendelse: endres som før, uansett omfang", () => {
+    const halv: Hendelse = { ...ENKEL, id: "halv", seriesId: "x" };
+    for (const omfang of ["denne", "senere"] as const) {
+      expect(endreSerie([ENKEL, halv], "enkel", felter(ENKEL, { start: "19:00" }), omfang, teller())).toEqual([
+        { ...ENKEL, start: "19:00" },
+        halv,
+      ]);
+      expect(endreSerie([ENKEL, halv], "halv", felter(halv, { start: "19:00" }), omfang, teller())).toEqual([
+        ENKEL,
+        { ...halv, start: "19:00" },
+      ]);
+    }
+  });
+
+  it("ukjent id gir null", () => {
+    expect(endreSerie(serieS(), "finnes-ikke", felter(ENKEL), "denne", teller())).toBeNull();
+  });
+
+  it("andre serier røres ikke", () => {
+    const s = serieS();
+    const t = foldUt({ ...MAL, tittel: "Vakt" }, { hver: "uke", sluttdato: "2026-12-24" }, "T", teller("t"));
+    const ny = endreSerie([...s, ...t], s[2].id, felter(s[2], { start: "19:00" }), "senere", () => "S2")!;
+    expect(ny.slice(4)).toEqual(t);
+  });
+});
+
+describe("slettSerie (5.7)", () => {
+  it("Bare denne: bare raden slettes", () => {
+    const s = serieS();
+    expect(slettSerie([...s, ENKEL], s[1].id, "denne")).toEqual([s[0], s[2], s[3], ENKEL]);
+  });
+
+  it("Senere: 3. og 10. igjen med sluttdato 16. des", () => {
+    const s = serieS();
+    expect(slettSerie([...s, ENKEL], s[2].id, "senere")).toEqual([
+      { ...s[0], gjentakelse: { hver: "uke", sluttdato: "2026-12-16" } },
+      { ...s[1], gjentakelse: { hver: "uke", sluttdato: "2026-12-16" } },
+      ENKEL,
+    ]);
+  });
+
+  it("Senere på første: hele serien slettes", () => {
+    const s = serieS();
+    expect(slettSerie([ENKEL, ...s], s[0].id, "senere")).toEqual([ENKEL]);
+  });
+
+  it("enkelthendelse: bare raden slettes, også med Senere", () => {
+    const s = serieS();
+    expect(slettSerie([ENKEL, ...s], "enkel", "senere")).toEqual(s);
+  });
+
+  it("ukjent id gir null", () => {
+    expect(slettSerie(serieS(), "finnes-ikke", "denne")).toBeNull();
   });
 });
