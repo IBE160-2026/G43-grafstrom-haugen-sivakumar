@@ -73,4 +73,5 @@
 - [ ] 2026-12-01 [story-6-8-merker](963-2026-12-01-15-48-27-story-6-8-merker.md) — Abhira går gjennom 6.8 (og tester på mobil og PC) før den settes til `done`
 - [ ] 2026-12-01 [story-6-8-merker](963-2026-12-01-15-48-27-story-6-8-merker.md) — tastaturtesten for «…»-menyen i `tests/e2e/okter.spec.ts` feiler av og til under full last; ikke sjekket på koden fra før 6.8
 - [ ] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — si fra til Abhira at økter i Kalender del 1 er godkjent, og pek på de to punktene i `deferred-work.md` (frist bak «+n til», avkuttede økttitler på PC)
-- [ ] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — gå gjennom økter i Kalender del 2 (dagslista, commit 56a5f14)
+- [x] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — gå gjennom økter i Kalender del 2 (dagslista, commit 56a5f14) (løst 2026-12-02: godkjent av Lena sammen med rettingen f611272, commit a3f82c8)
+- [ ] 2026-12-02 [gjennomgang-okter-i-kalender-del-2](961-2026-12-02-05-42-14-gjennomgang-okter-i-kalender-del-2.md) — si fra til Abhira at økter i Kalender del 2 og rettingen etter del 1 er godkjent
