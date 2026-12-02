@@ -62,9 +62,10 @@
 - [ ] 2026-12-02 [gjennomgang-story-6-6](978-2026-12-02-10-07-19-gjennomgang-story-6-6.md) — si fra til Sabrina at 6.6 er godkjent, og at én test er lagt til (Godta alle uten nå og på fullført oppgave)
 - [x] 2026-12-02 [gjennomgang-story-6-6](978-2026-12-02-10-07-19-gjennomgang-story-6-6.md) — planlegg brukertest 6.7 nå som 6.6 er ferdig (løst 2026-12-02: testmanuset er klart, se testmanus-6-7)
 - [x] 2026-12-02 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — Sabrina godkjenner specen for 5.7 etter rettingen av punktene fra runde 2 (løst 2026-12-02: godkjent i runde 3)
-- [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena at testmanuset for 4.9 har fått del 3 (6.7), at økta blir ca. 30 min, og at hver testleder lager importfila med `node docs/brukertest/lag-testdata-6-7.mjs <testdag>`
+- [x] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena at testmanuset for 4.9 har fått del 3 (6.7), at økta blir ca. 30 min, og at hver testleder lager importfila med `node docs/brukertest/lag-testdata-6-7.mjs <testdag>` (løst 2026-12-02: Lena har gått gjennom del 3)
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — flytt datoen for vakten i del 3 hvis testen kjøres etter mandag 14. desember
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — etter testene: resultater for del 3 i `docs/brukertest/`, funn som egne oppgaver, og 6.7 til `done`
 - [ ] 2026-12-02 [retro-tiltak-filter-2-5](976-2026-12-02-11-01-33-retro-tiltak-filter-2-5.md) — si fra til Abhira at 2.5-delen av retro-tiltak 3 (Epic 2) er løst; tiltaket settes til `done` når 2.2-delen er løst
 - [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina går gjennom 5.7 (status `review`)
 - [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — skjult «Til og med» etter Gjenta = Ingen teller som endring («Forkaste endringene?»); ta det opp i brukertesten hvis det forvirrer
+- [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — Lenas valgfrie punkter i del 3: forelesningen i helga ved testdag 10./11.12, skjemafelt for om forslagene ble funnet, og *Gjenta*-feltet fra 5.7 i manuset
