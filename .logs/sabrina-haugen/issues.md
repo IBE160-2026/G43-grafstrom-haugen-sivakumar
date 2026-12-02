@@ -55,7 +55,8 @@
 - [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6: Godta alle / Godta på annen rad med Endre åpent forkaster endret tid (triage #4) — ta opp i brukertest 6.7
 - [x] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6 venter på Stines gjennomgang (løst 2026-12-02: godkjent av Stine, `9c867e0`)
 - [x] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — implementer 6.9 (spec ready-for-dev) i ny bmad-build-økt (løst 2026-12-02, `e81312c`)
-- [ ] 2026-12-02 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — gå gjennom implementeringen av 5.7 når Stine er ferdig
+- [x] 2026-12-02 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — gå gjennom implementeringen av 5.7 når Stine er ferdig (løst 2026-12-02: gjennomgang 1 gjort, ikke godkjent, se gjennomgang-story-5-7)
 - [ ] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — 6.9 venter på Stines gjennomgang (bmad-code-review, test på mobil og PC)
 - [ ] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — 5.7 og 6.9 endrer begge lib/store/index.ts og components/detaljpanel.tsx: den som pusher sist, må rebase og løse konfliktene
 - [ ] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — axe-testen på /kalender i lys modus (kalender.spec.ts:650) feilet én gang under last: følg med på om den er ustabil
+- [ ] 2026-12-02 [gjennomgang-story-5-7](981-2026-12-02-23-51-36-gjennomgang-story-5-7.md) — 5.7: Stine retter beslutning b og de tre rettingene i Review Findings, deretter gjennomgang 2 og godkjenning
