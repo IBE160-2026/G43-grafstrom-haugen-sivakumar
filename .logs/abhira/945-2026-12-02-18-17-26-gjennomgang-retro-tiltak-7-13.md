@@ -15,3 +15,17 @@ Gå gjennom Lenas commits `a7da4f1` (Slettedialog for prosjekter og «Forkaste e
 
 ### Åpne punkter
 - Si fra til Lena at tiltak 7 og 13 er gjennomgått, med de to rettingene og det utsatte punktet.
+
+## 2026-12-02 kl. 18:18 — Abhira
+
+### Oppgave
+Gi Lena beskjed om gjennomgangen.
+
+### Plan
+- Meldingen fra gjennomgangen.
+
+### Resultat
+- Abhira sa fra til Lena. Punktet i `issues.md` er lukket.
+
+### Åpne punkter
+- Ingen.
