@@ -15,9 +15,14 @@ import { butikk, useButikk } from "@/lib/store";
  * Hvor appen må sende studenten før siden kan vises (AD-15): til `/oppstart`
  * så lenge KI-valget ikke er besvart, unntatt fra personvernerklæringen, og
  * bort fra `/oppstart` når det er besvart. `null` betyr at siden kan vises.
+ * Er fornavnet alt lagret, går den rett til KI-valget (`?steg=2`), f.eks. når
+ * hun går videre fra erklæringen via menyen; ikke rett etter import, der
+ * steg 1 viser at importen gikk bra (3.7).
  */
-function omdirigering(stinavn: string, harSvart: boolean): string | null {
-  if (!harSvart && stinavn !== OPPSTART && stinavn !== PERSONVERNERKLÆRING) return OPPSTART;
+function omdirigering(stinavn: string, harSvart: boolean, tilSteg2: boolean): string | null {
+  if (!harSvart && stinavn !== OPPSTART && stinavn !== PERSONVERNERKLÆRING) {
+    return tilSteg2 ? `${OPPSTART}?steg=2` : OPPSTART;
+  }
   if (harSvart && stinavn === OPPSTART) return "/";
   return null;
 }
@@ -35,7 +40,8 @@ function Skjelett() {
 /**
  * Laster dokumentet, starter klokka og arkivryddingen, og lytter etter andre faner. Viser
  * skjelett under innlasting og mens appen omdirigerer, feilside når dataene
- * ikke kan leses, og lagringsbanneret øverst når lagringen feiler (AD-3,
+ * ikke kan leses (men erklæringen kan fortsatt leses, i rammen), og
+ * lagringsbanneret øverst når lagringen feiler (AD-3,
  * AD-5, AD-10, AD-15). Rammen med menyene ligger rundt sidene, under
  * banneret; førstegangsoppsettet er en helside uten ramme.
  */
@@ -45,6 +51,7 @@ export function AppTilstand({ children }: { children: ReactNode }) {
   const harNå = useButikk((s) => s.nå !== null);
   const lagringFeilet = useButikk((s) => s.lagringFeilet);
   const harSvart = useButikk((s) => s.dokument !== null && s.dokument.samtykke !== null);
+  const tilSteg2 = useButikk((s) => (s.dokument?.profil?.fornavn ?? "") !== "" && !s.visning.importert);
   const stinavn = usePathname();
   const router = useRouter();
 
@@ -64,7 +71,7 @@ export function AppTilstand({ children }: { children: ReactNode }) {
   }, []);
 
   const laster = status === "laster" || (status === "klar" && !harNå);
-  const mål = status === "klar" && !laster ? omdirigering(stinavn, harSvart) : null;
+  const mål = status === "klar" && !laster ? omdirigering(stinavn, harSvart, tilSteg2) : null;
 
   useEffect(() => {
     // Også når stien endres med samme mål (f.eks. tilbake midt i en omdirigering).
@@ -79,7 +86,8 @@ export function AppTilstand({ children }: { children: ReactNode }) {
       ) : (
         <>
           {lagringFeilet && <Lagringsbanner />}
-          {status !== "klar" ? (
+          {/* Erklæringen kan leses også når dataene ikke kan det (lenken står på feilsiden). */}
+          {status !== "klar" && stinavn !== PERSONVERNERKLÆRING ? (
             <Feilside type={status} rå={rå ?? ""} />
           ) : stinavn === OPPSTART ? (
             children

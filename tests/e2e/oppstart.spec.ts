@@ -242,6 +242,26 @@ test("steg 1 har personvernlenken nederst, og den går til erklæringen", async 
   await expect(steg1(page)).toBeVisible();
 });
 
+test("med lagret fornavn går omdirigeringen rett til steg 2, uten fornavn til steg 1", async ({ page }) => {
+  await page.goto("/oppstart");
+  await page.getByLabel("Fornavn").fill("Ida");
+  await knapp(page, "Fortsett").click();
+  await expect(steg2(page)).toBeVisible();
+  await page.getByRole("link", { name: SAMTYKKETEKST.lenke }).click();
+  await expect(page).toHaveURL(/\/personvernerklaering$/);
+
+  // Videre via menyen i stedet for Tilbake: tilbake til KI-valget, ikke fornavnet.
+  await page.getByRole("link", { name: "Oppgaver", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/oppstart\?steg=2$/);
+  await expect(steg2(page)).toBeVisible();
+
+  // Hopper hun over fornavnet, finnes det ikke noe å hoppe til: steg 1.
+  await page.evaluate((nøkkel) => localStorage.removeItem(nøkkel), NØKKEL);
+  await page.goto("/kalender");
+  await expect(page).toHaveURL(/\/oppstart$/);
+  await expect(steg1(page)).toBeVisible();
+});
+
 test("svarknappene står nederst på steg 2 også på en høy skjerm", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 2000 });
   await page.goto("/oppstart?steg=2");

@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-02-2026 12:02
+last_updated: 12-02-2026 13:07
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -190,7 +190,7 @@ action_items:
     action: "Lukk eller begrunn resten av åpne 3.x-punkter (kontrast på mobil, lenke
       fra feilsiden, steg 1 fra erklæringen, tekstsjekk for nye «…»-tekster)"
     owner: "Lena"
-    status: open
+    status: done
     ref: "docs/stories/epic-3-retro-2026-12-01.md"
   - id: "epic-3-retro-item-14-legg-til-gitattributes-text-auto-eol-lf"
     epic: 3

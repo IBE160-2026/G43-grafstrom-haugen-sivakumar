@@ -66,6 +66,23 @@ test("ødelagte data gir feilside og lar lageret stå", async ({ page }) => {
   expect(axe.violations).toEqual([]);
 });
 
+test("feilsiden har lenken til personvernerklæringen, og erklæringen kan leses uten å endre lageret", async ({
+  page,
+}) => {
+  await leggInnÉnGang(page, ØDELAGT);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Appen kan ikke lese dataene dine" })).toBeVisible();
+  await page.getByRole("link", { name: "Personvernerklæring" }).click();
+  await expect(page).toHaveURL(/\/personvernerklaering$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Personvernerklæring" })).toBeVisible();
+  expect(await lagret(page)).toBe(ØDELAGT);
+
+  // Tilbake viser feilsiden igjen.
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Appen kan ikke lese dataene dine" })).toBeVisible();
+  expect(await lagret(page)).toBe(ØDELAGT);
+});
+
 test("data fra nyere versjon gir egen feilside", async ({ page }) => {
   const rå = JSON.stringify({ ...fulltDokument(), schemaVersion: 2 });
   await leggInnÉnGang(page, rå);

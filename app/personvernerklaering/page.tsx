@@ -61,6 +61,10 @@ export default function Personvernerklaering() {
           samtykkevalget ditt. Gruppen får ingenting av dette.
         </p>
         <p>{LAGRING.tekst}</p>
+        <p>
+          Du kan slette alt appen har lagret, med <em>{PERSONVERN_VALG.slettAlleData}</em> i
+          Innstillinger → Personvern og data. Der kan du også eksportere dataene først.
+        </p>
       </Del>
 
       <Del tittel="Når KI er på">
