@@ -48,7 +48,7 @@
 - [ ] 2026-11-30 [story-5-3-implementering](986-2026-11-29-23-13-55-story-5-3-implementering.md) — spørsmål til gruppa: skal hjelpeteksten for 🔒 vise «(+1 dag)» ved nattevakt?
 - [ ] 2026-11-30 [gjennomgang-story-4-6](981-2026-11-30-13-52-08-gjennomgang-story-4-6.md) — si fra til Sabrina at 4.6 er godkjent, og hva som ble endret i `ki-boks.tsx` og testene
 - [ ] 2026-11-30 [gjennomgang-story-4-6](981-2026-11-30-13-52-08-gjennomgang-story-4-6.md) — si fra til Abhira at 4.6 er `done`, så hun kan starte på 4.7
-- [ ] 2026-11-30 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — implementer 5.7 i en ny økt når 5.5 er godkjent: `/bmad-build docs/stories/spec-5-7-gjentakende-hendelser.md`
+- [x] 2026-11-30 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — implementer 5.7 i en ny økt når 5.5 er godkjent: `/bmad-build docs/stories/spec-5-7-gjentakende-hendelser.md` (løst 2026-12-02: commit 7418b0e)
 - [ ] 2026-11-30 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — de nye tekstene i 5.7 (dialoger, «Til og med», feiltekstene for sluttdato) står ikke i EXPERIENCE.md: gi beskjed til gruppa, og før dem eventuelt inn
 - [ ] 2026-11-30 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — kjør kallet med ekte nøkkel og kreditt hvis gruppa får det, og strek begrensningen i spec-4-3 (står i deferred-work.md)
 - [ ] 2026-11-30 [gjennomgang-story-4-3](987-2026-11-29-22-16-08-gjennomgang-story-4-3.md) — si fra til Sabrina og Abhira at 4.3 er `done` med begrensningen, og at testen er utvidet
@@ -61,8 +61,10 @@
 - [ ] 2026-12-02 [gjennomgang-story-6-6](978-2026-12-02-10-07-19-gjennomgang-story-6-6.md) — test 6.6 i nettleseren på mobil og PC (Godta, Endre, Godta alle i KI-boksen)
 - [ ] 2026-12-02 [gjennomgang-story-6-6](978-2026-12-02-10-07-19-gjennomgang-story-6-6.md) — si fra til Sabrina at 6.6 er godkjent, og at én test er lagt til (Godta alle uten nå og på fullført oppgave)
 - [x] 2026-12-02 [gjennomgang-story-6-6](978-2026-12-02-10-07-19-gjennomgang-story-6-6.md) — planlegg brukertest 6.7 nå som 6.6 er ferdig (løst 2026-12-02: testmanuset er klart, se testmanus-6-7)
-- [ ] 2026-12-02 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — Sabrina godkjenner specen for 5.7 etter rettingen av punktene fra runde 2
+- [x] 2026-12-02 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — Sabrina godkjenner specen for 5.7 etter rettingen av punktene fra runde 2 (løst 2026-12-02: godkjent i runde 3)
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena at testmanuset for 4.9 har fått del 3 (6.7), at økta blir ca. 30 min, og at hver testleder lager importfila med `node docs/brukertest/lag-testdata-6-7.mjs <testdag>`
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — flytt datoen for vakten i del 3 hvis testen kjøres etter mandag 14. desember
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — etter testene: resultater for del 3 i `docs/brukertest/`, funn som egne oppgaver, og 6.7 til `done`
 - [ ] 2026-12-02 [retro-tiltak-filter-2-5](976-2026-12-02-11-01-33-retro-tiltak-filter-2-5.md) — si fra til Abhira at 2.5-delen av retro-tiltak 3 (Epic 2) er løst; tiltaket settes til `done` når 2.2-delen er løst
+- [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina går gjennom 5.7 (status `review`)
+- [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — skjult «Til og med» etter Gjenta = Ingen teller som endring («Forkaste endringene?»); ta det opp i brukertesten hvis det forvirrer
