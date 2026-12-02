@@ -75,3 +75,4 @@
 - [ ] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — si fra til Abhira at økter i Kalender del 1 er godkjent, og pek på de to punktene i `deferred-work.md` (frist bak «+n til», avkuttede økttitler på PC)
 - [x] 2026-12-01 [gjennomgang-okter-i-kalender-del-1](962-2026-12-01-16-27-00-gjennomgang-okter-i-kalender-del-1.md) — gå gjennom økter i Kalender del 2 (dagslista, commit 56a5f14) (løst 2026-12-02: godkjent av Lena sammen med rettingen f611272, commit a3f82c8)
 - [ ] 2026-12-02 [gjennomgang-okter-i-kalender-del-2](961-2026-12-02-05-42-14-gjennomgang-okter-i-kalender-del-2.md) — si fra til Abhira at økter i Kalender del 2 og rettingen etter del 1 er godkjent
+- [ ] 2026-12-02 [retro-tiltak-bekreftelsesdialog](959-2026-12-02-06-03-35-retro-tiltak-bekreftelsesdialog.md) — Abhira går gjennom a7da4f1 (Slettedialog i Innstillinger og Skjemaramme, fokusfelle i begge)
