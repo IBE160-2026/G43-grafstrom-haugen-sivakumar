@@ -19,7 +19,7 @@
 - [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — implementer story 2.5 i en ny økt: `/bmad-build docs/stories/spec-2-5-filtrere-og-sortere.md` (løst 2026-11-28)
 - [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — si fra til Sabrina at 3.1 er godkjent, så 4.1 kan implementeres (løst 2026-11-28)
 - [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — story 2.5 står på `review`: gruppa må gjennomgå og godkjenne den (løst 2026-11-30: 2.5 er godkjent av Lena og `done`)
-- [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — e2e for lukkeveier i filterarket/sorteringsmenyen utover Esc og fokus etter «Fjern filter» (utsatt i deferred-work.md)
+- [x] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — e2e for lukkeveier i filterarket/sorteringsmenyen utover Esc og fokus etter «Fjern filter» (utsatt i deferred-work.md) (løst 2026-12-02: nye tester i filter.spec.ts, se retro-tiltak-filter-2-5)
 - [ ] 2026-11-28 [story-2-5-spec](992-2026-11-28-16-43-52-story-2-5-spec.md) — `oppstart.spec.ts` «Flyt 3 med nei og Hopp over» er trolig ustabil på mobil (feilet én gang, 3/3 ved ny kjøring)
 - [x] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — implementer story 1.6 i en ny økt: `/bmad-build docs/stories/spec-1-6-opprette-en-oppgave.md` (løst 2026-11-28)
 - [ ] 2026-11-28 [story-1-6-spec](991-2026-11-28-17-32-25-story-1-6-spec.md) — si fra til den som har 1.7/4.6 at Lagre i 1.6 går tilbake til lista og trolig må endres til detaljen når KI-forslag kommer
@@ -65,3 +65,4 @@
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena at testmanuset for 4.9 har fått del 3 (6.7), at økta blir ca. 30 min, og at hver testleder lager importfila med `node docs/brukertest/lag-testdata-6-7.mjs <testdag>`
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — flytt datoen for vakten i del 3 hvis testen kjøres etter mandag 14. desember
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — etter testene: resultater for del 3 i `docs/brukertest/`, funn som egne oppgaver, og 6.7 til `done`
+- [ ] 2026-12-02 [retro-tiltak-filter-2-5](976-2026-12-02-11-01-33-retro-tiltak-filter-2-5.md) — si fra til Abhira at 2.5-delen av retro-tiltak 3 (Epic 2) er løst; tiltaket settes til `done` når 2.2-delen er løst
