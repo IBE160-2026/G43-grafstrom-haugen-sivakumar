@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-02-2026 05:50
+last_updated: 12-02-2026 06:15
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -149,7 +149,7 @@ action_items:
       filterlinje.tsx og oppgaveskjema.tsx der det passer, eller lukk 2.7-punktet
       med begrunnelse"
     owner: "Lena"
-    status: open
+    status: done
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-2-retro-item-8-lukk-eller-begrunn-de-åpne-testpunktene"
     epic: 2

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { HakeIkon } from "@/components/ikoner";
+import { SEKUNDÆR } from "@/components/knappestil";
 import { Søkefelt } from "@/components/sokefelt";
 import { SORTERINGER, type Etikett, type Filter, type Prioritet, type Sortering } from "@/kjerne/filter";
 import { LISTER } from "@/kjerne/smarte-lister";
@@ -290,7 +291,7 @@ function Filterark({
             <button
               type="button"
               onClick={() => lukk(true)}
-              className="min-h-11 rounded-full border border-border-input bg-surface-raised px-5 text-body font-medium text-text-primary"
+              className={SEKUNDÆR}
             >
               Ferdig
             </button>

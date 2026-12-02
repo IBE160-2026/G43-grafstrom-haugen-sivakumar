@@ -18,6 +18,10 @@ import { FARE, SEKUNDÆR } from "@/components/knappestil";
  * ingenting ble slettet, f.eks. ved sperret skriving). `vedLukk` kjøres når
  * dialogen er lukket, uansett hvordan, så forelderen kan sette `åpen` til
  * false. Blir `åpen` false mens dialogen står åpen, lukkes den.
+ *
+ * Brukes også til «Er du sikker?» før et prosjekt slettes i Innstillinger
+ * (2.7) og til «Forkaste endringene?» i skjemaene (`bekreft` «Forkast», uten
+ * `tekst`).
  */
 export function Slettedialog({
   åpen,
@@ -30,7 +34,8 @@ export function Slettedialog({
 }: {
   åpen: boolean;
   tittel: string;
-  tekst: string;
+  /** Brødteksten under tittelen. Uten tekst har dialogen bare tittel og knapper. */
+  tekst?: string;
   vedSlett: () => void;
   vedLukk: () => void;
   /** Teksten på bekreftknappen, f.eks. «Slett alt» (3.6). Standard «Slett». */
@@ -87,7 +92,7 @@ export function Slettedialog({
     <dialog
       ref={dialog}
       aria-labelledby={tittelId}
-      aria-describedby={tekstId}
+      aria-describedby={tekst ? tekstId : undefined}
       onKeyDown={vedTast}
       onClose={() => {
         const knapp = opphav.current;
@@ -101,9 +106,11 @@ export function Slettedialog({
       <h2 id={tittelId} className="text-title">
         {tittel}
       </h2>
-      <p id={tekstId} className="mt-2">
-        {tekst}
-      </p>
+      {tekst && (
+        <p id={tekstId} className="mt-2">
+          {tekst}
+        </p>
+      )}
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <button ref={avbryt} type="button" className={SEKUNDÆR} onClick={() => dialog.current?.close()}>
           Avbryt

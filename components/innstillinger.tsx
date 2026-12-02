@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
+import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { HakeIkon, LåsIkon, SøppelbøtteIkon } from "@/components/ikoner";
-import { FARE, SEKUNDÆR } from "@/components/knappestil";
 import { antallMedProsjekt, prosjektnavn } from "@/kjerne/prosjekter";
 import { innstillingerSkjema, type Innstillinger as InnstillingerData } from "@/kjerne/skjema";
 import { PERSONVERN } from "@/lib/ruter";
@@ -197,16 +197,6 @@ function Prosjekter() {
   const oppgaver = useButikk((s) => s.dokument?.oppgaver ?? null);
   const navn = useMemo(() => (oppgaver ? prosjektnavn(oppgaver) : []), [oppgaver]);
   const [valgt, settValgt] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const avbryt = useRef<HTMLButtonElement>(null);
-  const tittel = useId();
-  const beskrivelse = useId();
-
-  useEffect(() => {
-    if (valgt === null || dialog.current?.open) return;
-    dialog.current?.showModal();
-    avbryt.current?.focus();
-  }, [valgt]);
 
   // Raden som hadde fokus forsvinner ved sletting. Fokus flyttes da til
   // søppelbøtta på naborada, eller til lista når den blir tom.
@@ -223,17 +213,16 @@ function Prosjekter() {
     (knapp ?? liste.current)?.focus();
   }, [navn]);
 
+  /** Dialogen har alt gitt fokus til søppelbøtta; etter slettingen flytter effekten over det videre. */
   function slett() {
-    if (valgt !== null) {
-      const i = navn.indexOf(valgt);
-      const før = butikk.getState().dokument;
-      butikk.getState().slettProsjekt(valgt);
-      // Med sperret skriving endres ingenting, og fokus går tilbake til søppelbøtta.
-      if (butikk.getState().dokument !== før) {
-        fokusEtter.current = navn[i + 1] ?? navn[i - 1] ?? "";
-      }
+    if (valgt === null) return;
+    const i = navn.indexOf(valgt);
+    const før = butikk.getState().dokument;
+    butikk.getState().slettProsjekt(valgt);
+    // Med sperret skriving endres ingenting, og fokus blir stående på søppelbøtta.
+    if (butikk.getState().dokument !== før) {
+      fokusEtter.current = navn[i + 1] ?? navn[i - 1] ?? "";
     }
-    dialog.current?.close();
   }
 
   const antall = valgt !== null && oppgaver ? antallMedProsjekt(oppgaver, valgt) : 0;
@@ -269,34 +258,13 @@ function Prosjekter() {
         )}
       </div>
 
-      <dialog
-        ref={dialog}
-        aria-labelledby={tittel}
-        aria-describedby={beskrivelse}
-        onClose={() => settValgt(null)}
-        className="m-auto w-[calc(100%-2*var(--margin-mobile))] max-w-md rounded-xl bg-surface-raised p-6 text-text-primary shadow-dialog backdrop:bg-black/50"
-      >
-        <h2 id={tittel} className="text-title">
-          Er du sikker?
-        </h2>
-        <p id={beskrivelse} className="mt-2">
-          Prosjektet «{valgt}» fjernes fra {antall} {antall === 1 ? "oppgave" : "oppgaver"}.
-          Oppgavene beholdes.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <button
-            ref={avbryt}
-            type="button"
-            className={SEKUNDÆR}
-            onClick={() => dialog.current?.close()}
-          >
-            Avbryt
-          </button>
-          <button type="button" className={FARE} onClick={slett}>
-            Slett
-          </button>
-        </div>
-      </dialog>
+      <Slettedialog
+        åpen={valgt !== null}
+        tittel="Er du sikker?"
+        tekst={`Prosjektet «${valgt ?? ""}» fjernes fra ${antall} ${antall === 1 ? "oppgave" : "oppgaver"}. Oppgavene beholdes.`}
+        vedSlett={slett}
+        vedLukk={() => settValgt(null)}
+      />
     </>
   );
 }

@@ -13,11 +13,12 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { Slettedialog } from "@/components/bekreftelsesdialog";
 import { Bryter } from "@/components/bryter";
 import { Hendelsesfelt } from "@/components/hendelsesfelt";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
-import { FARE, PRIMÆR, SEKUNDÆR } from "@/components/knappestil";
+import { PRIMÆR } from "@/components/knappestil";
 import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
 import {
@@ -294,11 +295,8 @@ function Skjemaramme({
   velger?: ReactNode;
   children: ReactNode;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const avbryt = useRef<HTMLButtonElement>(null);
-  const id = useId();
-  const tittel = `${id}-tittel`;
-  const dialogTittel = `${id}-dialog`;
+  const [spør, settSpør] = useState(false);
+  const tittel = useId();
 
   /** Tilbakepil og Esc: spør først når noe er endret. */
   function beOmLukking() {
@@ -306,14 +304,11 @@ function Skjemaramme({
       vedLukk();
       return;
     }
-    if (dialog.current?.open) return;
-    dialog.current?.showModal();
-    avbryt.current?.focus();
+    settSpør(true);
   }
 
   function forkast() {
     vedForkast();
-    dialog.current?.close();
     vedLukk();
   }
 
@@ -323,7 +318,8 @@ function Skjemaramme({
   }
 
   function vedTast(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key !== "Escape" || dialog.current?.contains(e.target as Node)) return;
+    // Esc i dialogen er *Avbryt* der (`cancel`), ikke en ny lukking av skjemaet.
+    if (e.key !== "Escape" || (e.target instanceof Element && e.target.closest("dialog"))) return;
     e.preventDefault();
     beOmLukking();
   }
@@ -351,23 +347,13 @@ function Skjemaramme({
         {children}
       </form>
 
-      <dialog
-        ref={dialog}
-        aria-labelledby={dialogTittel}
-        className="m-auto w-[calc(100%-2*var(--margin-mobile))] max-w-md rounded-xl bg-surface-raised p-6 text-text-primary shadow-dialog backdrop:bg-black/50"
-      >
-        <h2 id={dialogTittel} className="text-title">
-          Forkaste endringene?
-        </h2>
-        <div className="mt-6 flex flex-wrap justify-end gap-3">
-          <button ref={avbryt} type="button" className={SEKUNDÆR} onClick={() => dialog.current?.close()}>
-            Avbryt
-          </button>
-          <button type="button" className={FARE} onClick={forkast}>
-            Forkast
-          </button>
-        </div>
-      </dialog>
+      <Slettedialog
+        åpen={spør}
+        tittel="Forkaste endringene?"
+        bekreft="Forkast"
+        vedSlett={forkast}
+        vedLukk={() => settSpør(false)}
+      />
     </div>
   );
 }
