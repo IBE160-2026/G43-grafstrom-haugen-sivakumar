@@ -44,3 +44,9 @@ Denne fila samler valgene fra UX-arbeidet ([DESIGN.md](DESIGN.md) og [EXPERIENCE
 | # | Endring | Berørt |
 |---|---|---|
 | 25 | **Foreslått økt-rad** (`suggested-session-row`) viser datoen i tillegg til ukedagen: «Man 7. des 08:00–10:00» i stedet for eksempelet «Man 08:00–10:00» i DESIGN.md og EXPERIENCE.md. Perioden for øktforslag er opptil 14 dager, så samme ukedag kan komme to ganger. Året vises bare når det er et annet år (spec 6.6, beslutning 3B, Sabrina 2026-12-02). | DESIGN.md, EXPERIENCE.md (UX-DR23). Ikke PRD-en |
+
+## Godtatte avvik fra PRD i det som er bygget
+
+| # | Avvik | Berørt i PRD |
+|---|---|---|
+| 26 | **Importerte oppgaver kan sende til KI før teksten endres.** FR-43 sier at importerte oppgaver ikke sender noe til KI før teksten endres. Etter 6.5 gir en endret frist et øktkall (`TABELL.frist` i `kjerne/ki-trigger.ts`), og appen skiller ikke importerte oppgaver fra andre. Det skjer bare etter at studenten har svart ja til KI på nytt etter importen (samtykket følger ikke med, `kjerne/import.ts`). Å rette det krever et merke på oppgaven og dermed ny skjemaversjon. Godtatt av Abhira 2026-12-02 etter retrospektiven for Epic 3 (`docs/stories/epic-3-retro-2026-12-01.md`); PRD-en revideres senere. | FR-43 |
