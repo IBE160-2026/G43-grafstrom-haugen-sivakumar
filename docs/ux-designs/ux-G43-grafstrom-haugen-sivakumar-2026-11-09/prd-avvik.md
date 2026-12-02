@@ -38,3 +38,9 @@ Denne fila samler valgene fra UX-arbeidet ([DESIGN.md](DESIGN.md) og [EXPERIENCE
 | 22 | **Personvernerklæringen** nevner planlegging som formål, ingen automatiske avgjørelser, at reserveløsningen ikke sender noe, aldersgrense 13 år og lokal lagring av fornavn, tema og samtykke | FR-41 |
 | 23 | Serveren logger heller ikke **hendelser og økter** | NFR-3 |
 | 24 | Mer data med mulig art. 9-innhold må tas med i overføringsvurderingen og en eventuell DPIA | Å-6 |
+
+## Avvik fra UX etter 2026-11-11
+
+| # | Endring | Berørt |
+|---|---|---|
+| 25 | **Foreslått økt-rad** (`suggested-session-row`) viser datoen i tillegg til ukedagen: «Man 7. des 08:00–10:00» i stedet for eksempelet «Man 08:00–10:00» i DESIGN.md og EXPERIENCE.md. Perioden for øktforslag er opptil 14 dager, så samme ukedag kan komme to ganger. Året vises bare når det er et annet år (spec 6.6, beslutning 3B, Sabrina 2026-12-02). | DESIGN.md, EXPERIENCE.md (UX-DR23). Ikke PRD-en |

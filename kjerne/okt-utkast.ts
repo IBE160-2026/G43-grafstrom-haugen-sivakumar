@@ -55,17 +55,17 @@ export function validerØkt(utkast: Øktutkast): Øktvalidering {
 }
 
 /**
- * Den nye økta med `kilde: "manuell"` og `avhuket: null`. Sjekk utkastet med
- * `validerØkt` først.
+ * Den nye økta med `avhuket: null` og `kilde` (standard `"manuell"`; et godtatt
+ * øktforslag får `"ki"`, 6.6). Sjekk utkastet med `validerØkt` først.
  */
-export function nyØkt(oppgaveId: string, utkast: Øktutkast, id: string, nå: Date): Økt {
+export function nyØkt(oppgaveId: string, utkast: Øktutkast, id: string, nå: Date, kilde: Økt["kilde"] = "manuell"): Økt {
   return {
     id,
     oppgaveId,
     dato: utkast.dato,
     start: utkast.start,
     slutt: utkast.slutt,
-    kilde: "manuell",
+    kilde,
     avhuket: null,
     createdAt: nå.toISOString(),
   };

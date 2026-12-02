@@ -14,9 +14,11 @@ import {
   SLETT_ØKT,
   ØKTER,
   endreForslagNavn,
+  endreØktforslagNavn,
   flereTil,
   fullførMedØkter,
   godtaForslagNavn,
+  godtaØktforslagNavn,
   hendelseLåsHjelpetekst,
   ingenFristOverskrift,
   kiForslagKlare,
@@ -401,9 +403,11 @@ describe("fastsatte tekster", () => {
         "SLETT_ØKT",
         "ØKTER",
         "endreForslagNavn",
+        "endreØktforslagNavn",
         "flereTil",
         "fullførMedØkter",
         "godtaForslagNavn",
+        "godtaØktforslagNavn",
         "hendelseLåsHjelpetekst",
         "ingenFristOverskrift",
         "kiForslagKlare",
@@ -620,6 +624,12 @@ describe("KI_BOKS (4.6)", () => {
     expect(EXPERIENCE).toContain(`«${godtaForslagNavn("etikett", "Skole")}»`);
     expect(EXPERIENCE).toContain(`«${kiForslagKlare(3)}»`);
     expect(endreForslagNavn("prioritet")).toBe("Endre foreslått prioritet");
+  });
+
+  it("«✦ Foreslåtte økter» står ordrett i EXPERIENCE.md, og knappenavnene på en øktrad (6.6)", () => {
+    expect(EXPERIENCE).toContain(`under «${KI_BOKS.foreslåtteØkter}»`);
+    expect(godtaØktforslagNavn("Man 7. des 08:00–10:00")).toBe("Godta foreslått økt: Man 7. des 08:00–10:00");
+    expect(endreØktforslagNavn("Man 7. des 08:00–10:00")).toBe("Endre foreslått økt: Man 7. des 08:00–10:00");
   });
 
   it("merket «regelbasert» og reservelinjen står ordrett i EXPERIENCE.md (4.7)", () => {

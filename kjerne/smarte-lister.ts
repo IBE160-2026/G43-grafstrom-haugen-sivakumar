@@ -133,7 +133,8 @@ export function smarteLister(
 }
 
 const UKEDAGER = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"] as const;
-const MÅNEDER = [
+/** Forkortede månedsnavn, som i fristmerkelappen («18. nov»). */
+export const MÅNEDER = [
   "jan", "feb", "mars", "apr", "mai", "juni",
   "juli", "aug", "sep", "okt", "nov", "des",
 ] as const;

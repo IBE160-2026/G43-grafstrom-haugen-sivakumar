@@ -42,7 +42,13 @@ import {
   utenØktforslagVedFristendring,
   ønskerVedLagring,
 } from "@/kjerne/ki-trigger";
-import { besvarFelt, godtaAlle, godtaFelt, utenForslagForEndredeFelt } from "@/kjerne/ki-forslag";
+import {
+  besvarFelt,
+  godtaAlle,
+  godtaFelt,
+  godtaØktforslag as godtattØktforslag,
+  utenForslagForEndredeFelt,
+} from "@/kjerne/ki-forslag";
 import type { Feltnavn } from "@/kjerne/reserve";
 import { spørKi as standardSpørKi } from "@/lib/ki/klient";
 import { tidsstempel } from "@/lib/klokke";
@@ -195,8 +201,21 @@ export type Tilstand = {
    * Starter ingen KI-kall.
    */
   godtaForslag(id: string, felt: Feltnavn): boolean;
-  /** *Godta alle* (4.6): som `godtaForslag` for alle feltforslagene på oppgaven. */
+  /**
+   * *Godta alle* (4.6, 6.6): som `godtaForslag` for alle feltforslagene, og
+   * som `godtaØktforslag` for alle øktforslagene som ikke har startet, i én
+   * skriving. Uten `nå` godtas bare feltene.
+   */
   godtaAlleForslag(id: string): boolean;
+  /**
+   * Godtar øktforslaget `forslagId` på oppgaven `oppgaveId` (FR-50, 6.6): en
+   * økt med `kilde: "ki"` legges i `økter` og forslaget fjernes, i én
+   * skriving. Med `utkast` (*Endre*, beslutning 1) får økta tiden derfra.
+   * Gir `false` (og endrer ingenting) ved ukjent oppgave eller forslag,
+   * fullført oppgave, forslag som har startet, ugyldig utkast, sperret
+   * skriving, før innlasting og uten `nå`. Starter ingen KI-kall.
+   */
+  godtaØktforslag(oppgaveId: string, forslagId: string, utkast?: Øktutkast): boolean;
   /**
    * Fjerner KI-forslaget til `felt` uten å sette verdien (4.6, beslutning 1:
    * *Endre* lagret). Gir `false` som `godtaForslag`. Starter ingen KI-kall.
@@ -616,7 +635,16 @@ export function lagButikk({
       },
 
       godtaAlleForslag(id) {
-        return svarPåForslag((dokument) => godtaAlle(dokument, id));
+        const { nå } = get();
+        return svarPåForslag((dokument) => godtaAlle(dokument, id, nå, () => crypto.randomUUID()));
+      },
+
+      godtaØktforslag(oppgaveId, forslagId, utkast) {
+        const { nå } = get();
+        if (!nå) return false;
+        return svarPåForslag((dokument) =>
+          godtattØktforslag(dokument, oppgaveId, forslagId, nå, crypto.randomUUID(), utkast),
+        );
       },
 
       besvarForslag(id, felt) {

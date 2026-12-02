@@ -90,8 +90,8 @@ export function Oppgavekort({
 }) {
   const fullført = status === "Fullført";
   const fylt = useButikk((s) => s.visning.avhukes.includes(oppgave.id));
-  const samtykke = useButikk((s) => s.dokument?.samtykke ?? null);
-  const prikk = visPrikk(oppgave, { samtykke });
+  // Bare boolen abonneres på, så kortet ikke rendres på nytt hvert minutt når `nå` endres.
+  const prikk = useButikk((s) => visPrikk(oppgave, { samtykke: s.dokument?.samtykke ?? null }, s.nå));
   const [kollapser, settKollapser] = useState(false);
   /**
    * Dialogen før avhuking (6.3): antall uferdige økter og et løpenummer, eller

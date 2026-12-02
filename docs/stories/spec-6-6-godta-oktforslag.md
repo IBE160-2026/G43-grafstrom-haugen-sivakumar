@@ -2,7 +2,8 @@
 title: 'Story 6.6: Godta øktforslag'
 type: 'feature'
 created: '2026-12-01'
-status: 'ready-for-dev'
+status: 'in-review'
+baseline_commit: '3ec660287d63e12ad0a129cdf9fa33cbb986790f'
 route: 'dispatch'
 story_key: '6-6-godta-øktforslag'
 review_loop_iteration: 0
@@ -83,13 +84,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `kjerne/okt-utkast.ts` -- `kilde` som parameter i `nyØkt`.
-- [ ] `kjerne/ki-forslag.ts` -- øktrader i `kiBoks` og `visPrikk` (uten passerte), `godtaØktforslag(dokument, oppgaveId, forslagId, nå, nyId, utkast?)`, økter i `godtaAlle`, og formateringen av raden (beslutning 3).
-- [ ] `lib/store/index.ts` -- `godtaØktforslag` og `godtaAlleForslag` med øktene, én skriving.
-- [ ] `kjerne/tekster.ts`, `components/ki-boks.tsx`, `components/oppgavedetalj.tsx` -- øktdelen, *Godta*, *Endre* med `Oktskjema` (beslutning 1) og fokus.
-- [ ] `tests/kjerne/ki-forslag.test.ts`, `tests/lib/butikk.test.ts` -- hver rad i matrisen som ikke er UI. Rett :81 og :165.
-- [ ] `docs/stories/deferred-work.md`, `prd-avvik.md` -- marker de tre punktene fra 6.5 som løst, og før avviket for datoen på raden (Design Notes).
-- [ ] `tests/e2e/ki-forslag.spec.ts` (eller ny `okt-forslag.spec.ts`) -- Flyt 1 med `x-ki-mock: okter-gyldig` og klokka låst til «nå» i case 1, KI av og 🔒, ikke i lister og Kalender før godtak, og axe.
+- [x] `kjerne/okt-utkast.ts` -- `kilde` som parameter i `nyØkt`.
+- [x] `kjerne/ki-forslag.ts` -- øktrader i `kiBoks` og `visPrikk` (uten passerte), `godtaØktforslag(dokument, oppgaveId, forslagId, nå, nyId, utkast?)`, økter i `godtaAlle`, og formateringen av raden (beslutning 3).
+- [x] `lib/store/index.ts` -- `godtaØktforslag` og `godtaAlleForslag` med øktene, én skriving.
+- [x] `kjerne/tekster.ts`, `components/ki-boks.tsx`, `components/oppgavedetalj.tsx` -- øktdelen, *Godta*, *Endre* med `Oktskjema` (beslutning 1) og fokus.
+- [x] `tests/kjerne/ki-forslag.test.ts`, `tests/lib/butikk.test.ts` -- hver rad i matrisen som ikke er UI. Rett :81 og :165.
+- [x] `docs/stories/deferred-work.md`, `prd-avvik.md` -- marker de tre punktene fra 6.5 som løst, og før avviket for datoen på raden (Design Notes).
+- [x] `tests/e2e/ki-forslag.spec.ts` (eller ny `okt-forslag.spec.ts`) -- Flyt 1 med `x-ki-mock: okter-gyldig` og klokka låst til «nå» i case 1, KI av og 🔒, ikke i lister og Kalender før godtak, og axe.
 
 **Acceptance Criteria:**
 - Given øktforslag på en oppgave, when KI-boksen vises, then står de under «✦ Foreslåtte økter» som rader med dag og tid og *Godta* og *Endre*, og prikken vises til alle forslag er besvart.
@@ -104,9 +105,39 @@ context:
 
 ## Implementation Notes
 
+- **Kjernen (`kjerne/ki-forslag.ts`):** `øktforslagsrader(oppgave, nå)` gir forslagene som kan godtas (uten passerte, sortert etter dato og start). `kiBoks` og `visPrikk` tar `nå` som tredje parameter, og `KiBoksVisning` har fått `økter`. `godtaØktforslag(dokument, oppgaveId, forslagId, nå, nyId, utkast?)` og `godtaAlle(dokument, id, nå, nyId)` legger til økter med `kilde: "ki"` via `nyØkt(…, "ki")`. `øktradtekst` gir «Man 7. des 08:00–10:00» med `UKEDAGER_KORT` (kalender) og `MÅNEDER` (smarte-lister, nå eksportert).
+- **Fullført oppgave:** øktforslag vises ikke og kan ikke godtas på en fullført oppgave, som `leggTilØkt` (6.1). Specen sier ikke dette uttrykkelig.
+- **Endre-skjemaet** åpnes på raden inne i `KiBoks` (`components/ki-boks.tsx`), ikke i `Oktliste`, så `oppgavedetalj.tsx` er ikke endret. Skjemaet heter «Endre foreslått økt». *Lagre* gir fokus til neste *Godta* (som *Godta*), *Avbryt* til *Endre* på raden.
+- **Fristlinjen** «Frist: ingen foreslått – legg til selv» står bare når det finnes feltrader, så boksen med bare øktforslag viser bare «✦ Foreslåtte økter» (matrisen, rad 1).
+- **Uten `nå`** (før klokka er satt) vises ingen øktrader, og `godtaAlleForslag` godtar bare feltene.
+- **E2e:** ny fil `tests/e2e/okt-forslag.spec.ts` (Flyt 1 med `okter-gyldig`, klokka låst til case 1, KI av, 🔒 og passert forslag, axe).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Runde 1 (2026-12-02): Blind Hunter (BH), Edge Case Hunter (EC), Verification Gap (VG).
+
+| # | Kilde | Funn | Vurdering | Utfall |
+|---|---|---|---|---|
+| 1 | EC, BH | *Lagre* i *Endre* gir ingen melding når godtak nektes (sperret, forslaget har startet) | low. `Oktskjema` ignorerer `false` på samme måte som `leggTilØkt` og `endreØktTid` i 6.1/6.8, og sperret skriving har banneret | Avvist: samme mønster som før, sjelden |
+| 2 | EC | Endret tid nektes fordi det opprinnelige forslaget har startet | low. Krever at skjemaet står åpent over forslagets startminutt. Raden forsvinner da uansett ved neste tikk | Avvist: sjelden, gruppert med #3 |
+| 3 | EC | Klokketikk eller `vedlikehold` fjerner forslaget mens *Endre* er åpent: skjemaet forsvinner, fokus faller til body | low. Samme sjeldne forutsetning som #2. Retting krever ny effekt og fokusregel | Avvist: sjelden, retting gir ny kompleksitet |
+| 4 | EC, BH | *Godta* på en annen rad eller *Godta alle* mens *Endre* er åpent lukker skjemaet, og endret tid går tapt (*Godta alle* godtar med opprinnelig tid) | low. Økta lages, og tiden kan endres med «Endre tid» (6.8). Retting (skjule eller sperre knappene) er et UX-valg specen ikke tar | Avvist: tas opp i brukertesten (6.7) |
+| 5 | EC, BH | `godtaAlle` filtrerer med `øktSkjema` uten `validerØkt` og forkaster forslag som feiler | false. Forslag er kontrollert av serveren (FR-49, slutt etter start) og av `øktForslagSkjema` ved innlasting, så ingen lagret forslag feiler | Avvist |
+| 6 | EC | Fullført oppgave eller `nå = null`: *Godta alle* lar øktforslagene ligge, så `forslag` ikke blir `null` | low. Usynlig tilstand: `øktforslagsrader` gir ingen rader, og `vedlikehold` fjerner dem når de passerer | Avvist |
+| 7 | EC | Ugyldig tid i *Endre* skal gi feil i skjemaet | false. `Oktskjema.lagre` viser feilene fra `validerØkt` før `vedLagre` kalles | Avvist |
+| 8 | BH | Endret tid sjekkes ikke mot fortid eller FR-49 | false. Manuelle økter har ingen FR-49-grenser (`okt-utkast.ts:11`), og beslutning 1A sier at *Lagre* godtar med tiden fra skjemaet | Avvist |
+| 9 | BH | `Oppgavekort` abonnerer på `nå`, så alle kort tegnes på nytt hvert minutt | low, men alle brukere møter det. Direkte retting: velg boolsk verdi i selektoren | Rettet (patch) |
+| 10 | BH | Tom `<ul className="hidden">` uten feltrader | low. Direkte retting | Rettet (patch) |
+| 11 | VG, BH | Ingen e2e for boks med bare øktforslag, ✦-prikk ved bare øktforslag, live-tellingen med økter og fokus etter *Endre → Lagre* | Testhull (VG, forhåndsverifisert) | Rettet (patch): nye e2e-sjekker |
+| 12 | BH | Status ulik i spec og sprint-status, og `oppgavedetalj.tsx` krysset av uten endring | Retting er å endre specen eller statusen, som step 5 gjør | Avvist |
+| 13 | BH | Regelen om fullført oppgave og fristlinjen bare med feltrader står ikke i specen | Retting er å endre specen. Står i Implementation Notes | Avvist |
+| 14 | BH | DESIGN.md og EXPERIENCE.md viser fortsatt «Man 08:00–10:00» | low. Avviket er ført i `prd-avvik.md` (#25), som gruppa bruker for avvik | Avvist |
+| 15 | BH | Kollisjonspunktet i `deferred-work.md` er bare delvis løst (forslag på andre oppgaver) | false. Punktet sier at overlapp med en annen økt ikke gir merke (beslutning 4A), og et godtatt forslag er en økt | Avvist |
+| 16 | BH | `&& nå` er overflødig i `ki-boks.tsx` | false. Trengs for at TypeScript skal vite at `nå` ikke er `null` i `øktradtekst` | Avvist |
+| 17 | BH | Aliaset `godtattØktforslag` i butikken er lett å lese feil | low, navngiving | Avvist |
+| 18 | BH | `teller` i testene er felles for hele fila | low. Ingen test sjekker id-er | Avvist |
 
 ## Design Notes
 

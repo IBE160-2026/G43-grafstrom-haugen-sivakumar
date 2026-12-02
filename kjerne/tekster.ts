@@ -347,6 +347,10 @@ export const KI_BOKS = {
   reservelinje: "Forslag basert på nøkkelord – KI var ikke tilgjengelig",
   /** Tilgjengelig navn for ✦-prikken på kortet. */
   ubesvarte: "Ubesvarte KI-forslag",
+  /** Overskriften over øktforslagene i boksen (`suggested-session-row`, 6.6). */
+  foreslåtteØkter: "✦ Foreslåtte økter",
+  /** Navnet på øktskjemaet når *Endre* er åpent på et øktforslag (6.6, beslutning 1). */
+  endreØktforslag: "Endre foreslått økt",
 } as const;
 
 type KiFelt = keyof typeof KI_BOKS.felt;
@@ -359,6 +363,16 @@ export function godtaForslagNavn(felt: KiFelt, verdi: string): string {
 /** Tilgjengelig navn på *Endre* i KI-boksen, for eksempel «Endre foreslått etikett». */
 export function endreForslagNavn(felt: KiFelt): string {
   return `Endre foreslått ${felt}`;
+}
+
+/** Tilgjengelig navn på *Godta* på et øktforslag (6.6), for eksempel «Godta foreslått økt: Man 7. des 08:00–10:00». */
+export function godtaØktforslagNavn(tid: string): string {
+  return `Godta foreslått økt: ${tid}`;
+}
+
+/** Tilgjengelig navn på *Endre* på et øktforslag (6.6), for eksempel «Endre foreslått økt: Man 7. des 08:00–10:00». */
+export function endreØktforslagNavn(tid: string): string {
+  return `${KI_BOKS.endreØktforslag}: ${tid}`;
 }
 
 /** Annonseres med `aria-live="polite"` når forslagene kommer, for eksempel «3 KI-forslag klare». */

@@ -1,18 +1,24 @@
 import type { z } from "zod";
+import { UKEDAGER_KORT } from "./kalender";
 import { FELTNAVN } from "./ki-kontrakt";
+import { nyØkt, validerØkt, type Øktutkast } from "./okt-utkast";
 import type { Feltnavn } from "./reserve";
 import { kanSendes } from "./samtykke";
-import type { Dokument, forslagskildeSkjema, Oppgave } from "./skjema";
+import { øktSkjema, type Dokument, type forslagskildeSkjema, type Oppgave, type ØktForslag } from "./skjema";
+import { MÅNEDER } from "./smarte-lister";
 import { KI_BOKS, kiForslagKlare } from "./tekster";
+import { lokalDato, lokaltKlokkeslett, tilMinutter, ukedag } from "./tid";
 
 /**
- * KI-boksen og svarene på feltforslag (FR-9–FR-13, AD-12, UX-DR14, 4.6).
- * Avgjør hva boksen, skeletonen og ✦-prikken på kortet viser, og gir det
- * nye dokumentet når et feltforslag godtas eller besvares.
+ * KI-boksen og svarene på felt- og øktforslag (FR-9–FR-13, FR-50, AD-12,
+ * UX-DR14, UX-DR23, 4.6 og 6.6). Avgjør hva boksen, skeletonen og ✦-prikken
+ * på kortet viser, og gir det nye dokumentet når et forslag godtas eller
+ * besvares.
  *
  * Ren TypeScript: ingen klokke, ingen KI-kall og ingen import fra React,
- * Next eller `lib/`. Synligheten avgjøres bare av `kanSendes` (AD-12), så
- * med KI av eller 🔒 vises ingenting, men `forslag` blir liggende.
+ * Next eller `lib/`. «Nå» og nye id-er kommer inn som parametre. Synligheten
+ * avgjøres av `kanSendes` (AD-12), så med KI av eller 🔒 vises ingenting,
+ * men `forslag` blir liggende.
  */
 
 /**
@@ -24,10 +30,16 @@ export type Forslagsrad = { felt: Feltnavn; verdi: string; nå: string | null; k
 /** Hvor et feltforslag kommer fra: KI eller reserveløsningen. */
 export type Kilde = z.infer<typeof forslagskildeSkjema>;
 
-/** Det boksen viser: skeleton mens forslag hentes, og radene i fast rekkefølge. */
-export type KiBoksVisning = { skeleton: boolean; rader: Forslagsrad[] };
+/**
+ * Det boksen viser: skeleton mens forslag hentes, feltradene i fast
+ * rekkefølge og øktforslagene som kan godtas, sortert etter dato og start.
+ */
+export type KiBoksVisning = { skeleton: boolean; rader: Forslagsrad[]; økter: ØktForslag[] };
 
-type Visbar = Pick<Oppgave, "skjultForKi" | "etikett" | "prioritet" | "sammendrag" | "forslag" | "ventendeKall">;
+type Visbar = Pick<
+  Oppgave,
+  "skjultForKi" | "etikett" | "prioritet" | "sammendrag" | "forslag" | "ventendeKall" | "fullført"
+>;
 
 /**
  * Nåværende verdi når den skal vises som «(nå: …)» (beslutning 2, spec 4.6):
@@ -56,17 +68,67 @@ export function forslagsrader(oppgave: Visbar): Forslagsrad[] {
 }
 
 /**
- * Det KI-boksen viser for oppgaven. Med KI av eller 🔒 vises verken skeleton
- * eller rader (FR-19, FR-38). Skeletonen vises mens et forslagskall venter.
+ * Om øktforslaget har startet ved `nå`. Et forslag som starter akkurat ved
+ * `nå`, har ikke startet (samme grense som `utenPasserteØktforslag` i 6.5).
  */
-export function kiBoks(oppgave: Visbar, dokument: Pick<Dokument, "samtykke">): KiBoksVisning {
-  if (!kanSendes(oppgave, dokument)) return { skeleton: false, rader: [] };
-  return { skeleton: oppgave.ventendeKall?.type === "forslag", rader: forslagsrader(oppgave) };
+function harStartet(forslag: ØktForslag, nå: Date): boolean {
+  return tilMinutter(forslag.dato, forslag.start) < tilMinutter(lokalDato(nå), lokaltKlokkeslett(nå));
 }
 
-/** Om kortet skal ha ✦-prikken: ubesvarte feltforslag, og `kanSendes` er sann. */
-export function visPrikk(oppgave: Visbar, dokument: Pick<Dokument, "samtykke">): boolean {
-  return kanSendes(oppgave, dokument) && forslagsrader(oppgave).length > 0;
+/** Rekkefølgen på øktforslagene: dato, så start (`YYYY-MM-DD` og `HH:mm` sammenlignes riktig som tekst). */
+function etterTid(a: ØktForslag, b: ØktForslag): number {
+  const x = `${a.dato} ${a.start}`;
+  const y = `${b.dato} ${b.start}`;
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+/**
+ * Øktforslagene på oppgaven som kan godtas ved `nå`, sortert etter dato og
+ * start (6.6). Forslag som har startet, ligger til `vedlikehold` fjerner dem,
+ * men vises ikke og kan ikke godtas. En fullført oppgave får ingen nye økter,
+ * og uten `nå` kan ingenting sjekkes: begge gir ingen. Uavhengig av samtykke:
+ * bruk `kiBoks` for det som skal vises.
+ */
+export function øktforslagsrader(oppgave: Pick<Oppgave, "forslag" | "fullført">, nå: Date | null): ØktForslag[] {
+  const økter = oppgave.forslag?.økter;
+  if (!økter || !nå || oppgave.fullført !== null) return [];
+  return økter.filter((ø) => !harStartet(ø, nå)).sort(etterTid);
+}
+
+/**
+ * Det KI-boksen viser for oppgaven. Med KI av eller 🔒 vises verken skeleton
+ * eller rader (FR-19, FR-38, FR-54). Skeletonen vises mens et forslagskall
+ * venter. Boksen vises når `rader` eller `økter` ikke er tomme.
+ */
+export function kiBoks(oppgave: Visbar, dokument: Pick<Dokument, "samtykke">, nå: Date | null): KiBoksVisning {
+  if (!kanSendes(oppgave, dokument)) return { skeleton: false, rader: [], økter: [] };
+  return {
+    skeleton: oppgave.ventendeKall?.type === "forslag",
+    rader: forslagsrader(oppgave),
+    økter: øktforslagsrader(oppgave, nå),
+  };
+}
+
+/**
+ * Om kortet skal ha ✦-prikken: ubesvarte felt- eller øktforslag (uten de som
+ * har startet), og `kanSendes` er sann.
+ */
+export function visPrikk(oppgave: Visbar, dokument: Pick<Dokument, "samtykke">, nå: Date | null): boolean {
+  if (!kanSendes(oppgave, dokument)) return false;
+  return forslagsrader(oppgave).length > 0 || øktforslagsrader(oppgave, nå).length > 0;
+}
+
+/**
+ * Teksten i en øktrad (6.6, beslutning 3), for eksempel «Man 7. des
+ * 08:00–10:00»: kort ukedag med stor forbokstav, dag og forkortet måned, og
+ * tiden med tankestrek uten mellomrom. Året står bare når det ikke er det
+ * samme som i `nå`.
+ */
+export function øktradtekst(forslag: Pick<ØktForslag, "dato" | "start" | "slutt">, nå: Date): string {
+  const [år, måned, dag] = forslag.dato.split("-").map(Number);
+  const kort = UKEDAGER_KORT[ukedag(forslag.dato)];
+  const dato = `${kort[0].toUpperCase()}${kort.slice(1)} ${dag}. ${MÅNEDER[måned - 1]}`;
+  return `${år === nå.getFullYear() ? dato : `${dato} ${år}`} ${forslag.start}–${forslag.slutt}`;
 }
 
 /**
@@ -122,9 +184,69 @@ export function godtaFelt(dokument: Dokument, id: string, felt: Feltnavn): Dokum
   return besvar(dokument, id, [felt], true);
 }
 
-/** Godtar alle feltforslagene på oppgaven (*Godta alle*). Øktforslag røres ikke. */
-export function godtaAlle(dokument: Dokument, id: string): Dokument {
-  return besvar(dokument, id, FELTNAVN, true);
+/** `forslag` med `økter`, eller `null` når heller ingen feltforslag står igjen (AD-13). */
+function medØkter(forslag: NonNullable<Oppgave["forslag"]>, økter: ØktForslag[]): Oppgave["forslag"] {
+  return Object.keys(forslag.felt).length === 0 && økter.length === 0 ? null : { ...forslag, økter };
+}
+
+/**
+ * *Godta alle* (4.6, 6.6): alle feltforslagene og alle øktforslagene som kan
+ * godtas ved `nå` (`øktforslagsrader`), i ett nytt dokument. Hver økt får
+ * `kilde: "ki"` og id fra `nyId`. Forslag som har startet, tas ikke med og
+ * forkastes. Uten `nå` eller på en fullført oppgave røres ikke øktforslagene.
+ * Gir samme dokument når det ikke finnes noe å godta.
+ */
+export function godtaAlle(dokument: Dokument, id: string, nå: Date | null, nyId: () => string): Dokument {
+  const medFelt = besvar(dokument, id, FELTNAVN, true);
+  const oppgave = medFelt.oppgaver.find((o) => o.id === id);
+  const forslag = oppgave?.forslag;
+  if (!oppgave || !forslag || !nå || oppgave.fullført !== null || forslag.økter.length === 0) return medFelt;
+  const nye = øktforslagsrader(oppgave, nå)
+    .map((ø) => nyØkt(id, { dato: ø.dato, start: ø.start, slutt: ø.slutt }, nyId(), nå, "ki"))
+    .filter((økt) => øktSkjema.safeParse(økt).success);
+  const ny: Oppgave = { ...oppgave, forslag: medØkter(forslag, []) };
+  return {
+    ...medFelt,
+    oppgaver: medFelt.oppgaver.map((o) => (o.id === id ? ny : o)),
+    økter: [...medFelt.økter, ...nye],
+  };
+}
+
+/**
+ * Godtar øktforslaget `forslagId` på oppgaven `oppgaveId` (6.6, FR-50): en
+ * økt med forslagets dato og tid, eller tiden fra `utkast` (*Endre*,
+ * beslutning 1), `kilde: "ki"`, `avhuket: null`, `createdAt` = `nå` og id
+ * `nyId`, legges i `økter`, og forslaget fjernes. De andre forslagene står
+ * (beslutning 2). Kollisjon hindrer ikke godtak: merket regnes ut ved
+ * visning (6.8).
+ *
+ * Gir samme dokument ved ukjent oppgave eller forslag, fullført oppgave, et
+ * forslag som har startet ved `nå`, og ugyldig utkast.
+ */
+export function godtaØktforslag(
+  dokument: Dokument,
+  oppgaveId: string,
+  forslagId: string,
+  nå: Date,
+  nyId: string,
+  utkast?: Øktutkast,
+): Dokument {
+  const oppgave = dokument.oppgaver.find((o) => o.id === oppgaveId);
+  const forslag = oppgave?.forslag;
+  if (!oppgave || !forslag || oppgave.fullført !== null) return dokument;
+  const valgt = forslag.økter.find((ø) => ø.id === forslagId);
+  if (!valgt || harStartet(valgt, nå)) return dokument;
+  const tid = utkast ?? { dato: valgt.dato, start: valgt.start, slutt: valgt.slutt };
+  if (!validerØkt(tid).gyldig) return dokument;
+  const økt = nyØkt(oppgaveId, tid, nyId, nå, "ki");
+  if (!øktSkjema.safeParse(økt).success) return dokument;
+  const andre = forslag.økter.filter((ø) => ø.id !== forslagId);
+  const ny: Oppgave = { ...oppgave, forslag: medØkter(forslag, andre) };
+  return {
+    ...dokument,
+    oppgaver: dokument.oppgaver.map((o) => (o.id === oppgaveId ? ny : o)),
+    økter: [...dokument.økter, økt],
+  };
 }
 
 /**

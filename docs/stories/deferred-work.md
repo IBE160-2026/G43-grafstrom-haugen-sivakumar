@@ -198,19 +198,19 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: 6.6 må avgjøre om ubesvarte øktforslag skal fjernes når en økt legges til eller godtas på oppgaven (`leggTilØkt`). I dag står de, og regelen i 6.5 hindrer bare nye forslag.
-  evidence: Triage #2. Godtak av ett forslag i 6.6 må ikke fjerne de andre, så regelen hører hjemme der.
+  evidence: Triage #2. Godtak av ett forslag i 6.6 må ikke fjerne de andre, så regelen hører hjemme der. **Løst 2026-12-02** i `docs/stories/spec-6-6-godta-oktforslag.md` (beslutning 2A): ubesvarte øktforslag står når hun legger til en økt selv, og *Godta* på ett forslag fjerner ikke de andre. Testet i `tests/kjerne/ki-forslag.test.ts` og `tests/lib/butikk.test.ts`.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Øktforslag kontrolleres mot kalenderen slik den var da kallet startet. En hendelse eller en annen økt som legges til mens kallet pågår, kan derfor overlappe et lagret forslag. Det samme gjelder ubesvarte forslag på andre oppgaver, som ikke regnes som opptatt. 6.6 må sjekke kollisjon på nytt ved godtak.
-  evidence: Triage #3 og #5. Medium, uverifisert i praksis. `mottaKiSvar` sjekker bare fristen, og `utdrag.opptatt` har bare godtatte økter. Epic-6-konteksten sier at kollisjon sjekkes ved godtak.
+  evidence: Triage #3 og #5. Medium, uverifisert i praksis. `mottaKiSvar` sjekker bare fristen, og `utdrag.opptatt` har bare godtatte økter. Epic-6-konteksten sier at kollisjon sjekkes ved godtak. **Løst 2026-12-02** i `docs/stories/spec-6-6-godta-oktforslag.md` (Design Notes, beslutning 4A): forslaget godtas også når det kolliderer (FR-50), og merket «⚠ Kolliderer med <tittel>» regnes ut ved visning av `øktmerker` (6.8) mot dagens hendelser. Overlapp med en annen økt gir ikke merke.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Et øktforslag som har startet, ligger i `forslag.økter` til neste `vedlikehold` (oppstart eller hver time), også når svaret kom sent. 6.6 må skjule eller sjekke passerte forslag på nytt når de vises og godtas.
-  evidence: Triage #4. `utenPasserteØktforslag` kalles bare fra `vedlikehold`.
+  evidence: Triage #4. `utenPasserteØktforslag` kalles bare fra `vedlikehold`. **Løst 2026-12-02** i `docs/stories/spec-6-6-godta-oktforslag.md`: `øktforslagsrader` i `kjerne/ki-forslag.ts` skjuler forslag som har startet, og `godtaØktforslag` og `godtaAlle` godtar dem ikke.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Serverkontrollen (FR-49 mot utdraget) gjelder allerede `nyTid`, med `utdrag.opptatt` uten økta som flyttes. 6.9 bygger på dette. Fortsatt åpent for 6.9: prompten sier ikke at `økter` skal være `[]` når `utdrag.periode` mangler (fra 4.1 og 4.3).
   evidence: Triage #9 og #13. `innenforGrensene` i `kjerne/ki-kontroll.ts` kjøres for begge kalltypene. Punktene fra 4.1 og 4.3 ble avklart bare for forslagskall.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Mockvalgene `okter-gyldig` og `okter-bryter-fr49` har faste datoer i november 2026. En e2e-test i 6.6 som bruker dem, må låse klokka til «nå» fra casen og bruke fristen og kalenderen fra casen. Ellers forkaster kontrollen alle øktene.
-  evidence: Triage #15 (Verification Gap). Kontrollen bruker `utdrag.nå` og `oppgave.frist`.
+  evidence: Triage #15 (Verification Gap). Kontrollen bruker `utdrag.nå` og `oppgave.frist`. **Løst 2026-12-02** i `docs/stories/spec-6-6-godta-oktforslag.md`: `tests/e2e/okt-forslag.spec.ts` låser klokka til «nå» i case 1 og bruker fristen og hendelsene fra casen.
 
 ## Sjekket 2026-12-01: forslag etter Endre utenfor KI-boksen (Abhira)
 

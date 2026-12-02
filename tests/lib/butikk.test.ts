@@ -2016,6 +2016,127 @@ describe("godtaForslag, godtaAlleForslag og besvarForslag (4.6)", () => {
   });
 });
 
+describe("godtaØktforslag og godtaAlleForslag med økter (6.6)", () => {
+  const SAMTYKKE = { svar: "ja" as const, tidspunkt: "2026-11-01T10:00:00.000Z", tekstversjon: GJELDENDE_SAMTYKKEVERSJON };
+  // Tirsdag 3. november 2026 kl. 09:00.
+  const NÅ = new Date(2026, 10, 3, 9, 0);
+  const F1 = { id: "f1", dato: "2026-11-04", start: "08:00", slutt: "10:00" };
+  const F2 = { id: "f2", dato: "2026-11-05", start: "10:00", slutt: "12:00" };
+  const PASSERT = { id: "p", dato: "2026-11-03", start: "08:00", slutt: "10:00" };
+  const A: Oppgave = {
+    id: "a",
+    tekst: "Lever rapport",
+    frist: "2026-11-10",
+    prosjekt: null,
+    etikett: null,
+    prioritet: "Middels",
+    sammendrag: null,
+    notater: null,
+    skjultForKi: false,
+    createdAt: "2026-11-01T10:00:00.000Z",
+    fullført: null,
+    forslag: { felt: { etikett: { verdi: "Skole", kilde: "ki" } }, økter: [F1, F2] },
+    ventendeKall: null,
+  };
+
+  function klar(oppgave: Oppgave = A) {
+    const start: Dokument = { ...nyttDokument(), samtykke: SAMTYKKE, oppgaver: [oppgave] };
+    const s = falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) });
+    const spørKi = vi.fn(() => new Promise<KiSvar>(() => {}));
+    const butikk = lagButikk({ lagring: lagLagring(() => s), spørKi });
+    butikk.getState().lastInn();
+    butikk.getState().settNå(NÅ);
+    return { s, butikk, spørKi };
+  }
+
+  const dok = (butikk: ReturnType<typeof lagButikk>) => butikk.getState().dokument!;
+
+  it("godta én: økt med kilde ki lagres i én skriving, forslaget borte, de andre står, uten KI-kall", () => {
+    const { s, butikk, spørKi } = klar();
+    const skrivinger = s.skrivinger.length;
+    expect(butikk.getState().godtaØktforslag("a", "f1")).toBe(true);
+    expect(dok(butikk).økter).toEqual([
+      expect.objectContaining({
+        oppgaveId: "a",
+        dato: "2026-11-04",
+        start: "08:00",
+        slutt: "10:00",
+        kilde: "ki",
+        avhuket: null,
+        createdAt: NÅ.toISOString(),
+      }),
+    ]);
+    expect(dok(butikk).oppgaver[0].forslag).toEqual({ felt: A.forslag!.felt, økter: [F2] });
+    expect(s.skrivinger).toHaveLength(skrivinger + 1);
+    expect(JSON.parse(s.data.get(LAGRINGSNØKKEL)!).økter).toEqual(dok(butikk).økter);
+    expect(spørKi).not.toHaveBeenCalled();
+  });
+
+  it("Endre, Lagre: økta får tiden fra utkastet, og ugyldig utkast endrer ingenting", () => {
+    const { butikk } = klar();
+    const før = dok(butikk);
+    const ugyldig = { dato: "2026-11-04", start: "10:00", slutt: "09:00" };
+    expect(butikk.getState().godtaØktforslag("a", "f1", ugyldig)).toBe(false);
+    expect(dok(butikk)).toBe(før);
+    expect(butikk.getState().godtaØktforslag("a", "f1", { dato: "2026-11-04", start: "09:00", slutt: "11:00" })).toBe(true);
+    expect(dok(butikk).økter).toMatchObject([{ start: "09:00", slutt: "11:00", kilde: "ki" }]);
+  });
+
+  it("godtaAlleForslag: felt og alle økter i én skriving, forslag null", () => {
+    const { s, butikk } = klar();
+    const skrivinger = s.skrivinger.length;
+    expect(butikk.getState().godtaAlleForslag("a")).toBe(true);
+    expect(dok(butikk).oppgaver[0]).toMatchObject({ etikett: "Skole", forslag: null });
+    expect(dok(butikk).økter.map((ø) => [ø.dato, ø.kilde])).toEqual([
+      ["2026-11-04", "ki"],
+      ["2026-11-05", "ki"],
+    ]);
+    expect(s.skrivinger).toHaveLength(skrivinger + 1);
+  });
+
+  it("passert forslag: kan ikke godtas, og godtaAlleForslag tar det ikke med", () => {
+    const { butikk } = klar({ ...A, forslag: { felt: {}, økter: [PASSERT, F1] } });
+    expect(butikk.getState().godtaØktforslag("a", "p")).toBe(false);
+    expect(butikk.getState().godtaAlleForslag("a")).toBe(true);
+    expect(dok(butikk).økter.map((ø) => ø.dato)).toEqual(["2026-11-04"]);
+    expect(dok(butikk).oppgaver[0].forslag).toBeNull();
+  });
+
+  it("en manuell økt fjerner ikke ubesvarte øktforslag (beslutning 2)", () => {
+    const { butikk } = klar();
+    expect(butikk.getState().leggTilØkt("a", { dato: "2026-11-04", start: "13:00", slutt: "14:00" })).toBe(true);
+    expect(dok(butikk).oppgaver[0].forslag?.økter).toEqual([F1, F2]);
+  });
+
+  it("ukjent forslag, fullført oppgave, sperret skriving, uten nå og før innlasting: false og ingenting endres", () => {
+    const { butikk } = klar();
+    const før = dok(butikk);
+    expect(butikk.getState().godtaØktforslag("a", "finnes-ikke")).toBe(false);
+    expect(butikk.getState().godtaØktforslag("finnes-ikke", "f1")).toBe(false);
+    expect(dok(butikk)).toBe(før);
+
+    const fullført = klar({ ...A, fullført: "2026-11-02T10:00:00.000Z" });
+    expect(fullført.butikk.getState().godtaØktforslag("a", "f1")).toBe(false);
+
+    const sperret = klar();
+    sperret.s.kastVedLes = true;
+    sperret.butikk.getState().lastPåNytt();
+    expect(sperret.butikk.getState().skrivingSperret).toBe(true);
+    const førSperret = dok(sperret.butikk);
+    expect(sperret.butikk.getState().godtaØktforslag("a", "f1")).toBe(false);
+    expect(sperret.butikk.getState().godtaAlleForslag("a")).toBe(false);
+    expect(dok(sperret.butikk)).toBe(førSperret);
+
+    const start: Dokument = { ...nyttDokument(), samtykke: SAMTYKKE, oppgaver: [A] };
+    const utenNå = lagButikk({ lagring: lagLagring(() => falskStorage({ [LAGRINGSNØKKEL]: JSON.stringify(start) })) });
+    utenNå.getState().lastInn();
+    expect(utenNå.getState().godtaØktforslag("a", "f1")).toBe(false);
+
+    const ny = lagButikk({ lagring: lagLagring(() => falskStorage()) });
+    expect(ny.getState().godtaØktforslag("a", "f1")).toBe(false);
+  });
+});
+
 describe("leggTilØkt (6.1)", () => {
   const NÅ = new Date("2026-12-03T11:00:00.000Z");
   const OPPGAVE: Oppgave = {

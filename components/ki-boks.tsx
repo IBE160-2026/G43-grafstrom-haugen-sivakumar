@@ -1,11 +1,19 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { PRIMÆR_LITEN, SEKUNDÆR_LITEN } from "@/components/knappestil";
-import { annonsering, kiBoks, radtekst, visReservelinje } from "@/kjerne/ki-forslag";
+import { Oktskjema } from "@/components/oktskjema";
+import { annonsering, kiBoks, radtekst, visReservelinje, øktradtekst } from "@/kjerne/ki-forslag";
 import type { Feltnavn } from "@/kjerne/reserve";
+import type { Øktutkast } from "@/kjerne/okt-utkast";
 import type { Oppgave } from "@/kjerne/skjema";
-import { KI_BOKS, endreForslagNavn, godtaForslagNavn } from "@/kjerne/tekster";
+import {
+  KI_BOKS,
+  endreForslagNavn,
+  endreØktforslagNavn,
+  godtaForslagNavn,
+  godtaØktforslagNavn,
+} from "@/kjerne/tekster";
 import { butikk, useButikk } from "@/lib/store";
 
 /**
@@ -16,6 +24,13 @@ import { butikk, useButikk } from "@/lib/store";
  * kjernen, så med KI av eller 🔒 vises ingenting. Rader fra reserveløsningen
  * har merket «regelbasert» (`fallback-badge`), og når alle radene er
  * regelbaserte, står reservelinjen under overskriften (4.7, beslutning B).
+ *
+ * 6.6: øktforslagene står under «✦ Foreslåtte økter» etter feltradene
+ * (`suggested-session-row`), med dag, dato og tid og *Godta* / *Endre*.
+ * *Endre* åpner øktskjemaet på raden, utfylt med forslaget (beslutning 1):
+ * *Lagre* godtar forslaget med tiden fra skjemaet, og *Avbryt* lar det stå
+ * og gir fokus tilbake til *Endre*. Forslag som har startet, vises ikke.
+ * Boksen vises når det finnes felt- eller øktforslag.
  *
  * Live-regionen står alltid i DOM-en, så «N KI-forslag klare» leses opp når
  * skeletonen blir til en boks mens detaljen er åpen, og tømmes etter et svar.
@@ -33,8 +48,13 @@ export function KiBoks({
   vedTom: () => void;
 }) {
   const samtykke = useButikk((s) => s.dokument?.samtykke ?? null);
-  const { skeleton, rader } = kiBoks(oppgave, { samtykke });
+  const nå = useButikk((s) => s.nå);
+  const { skeleton, rader, økter } = kiBoks(oppgave, { samtykke }, nå);
+  const antall = rader.length + økter.length;
   const boks = useRef<HTMLDivElement>(null);
+  const øktOverskrift = useId();
+  /** Øktforslaget som har *Endre*-skjemaet åpent, eller `null`. */
+  const [endrerØkt, settEndrerØkt] = useState<string | null>(null);
 
   // Annonseringen settes når skeletonen blir til rader (justert under rendring).
   const [forrigeSkeleton, settForrigeSkeleton] = useState(skeleton);
@@ -42,7 +62,7 @@ export function KiBoks({
   if (forrigeSkeleton !== skeleton) {
     settForrigeSkeleton(skeleton);
     // Tømmes når skeletonen kommer, så samme tekst leses opp igjen neste gang.
-    settMelding(!skeleton && rader.length > 0 ? annonsering(rader.length) : "");
+    settMelding(!skeleton && antall > 0 ? annonsering(antall) : "");
   }
 
   /**
@@ -64,7 +84,28 @@ export function KiBoks({
   }
 
   function godtaAlle() {
-    if (butikk.getState().godtaAlleForslag(oppgave.id)) etterSvar(0);
+    if (butikk.getState().godtaAlleForslag(oppgave.id)) {
+      settEndrerØkt(null);
+      etterSvar(0);
+    }
+  }
+
+  /** *Godta* på øktforslaget `id`, eller *Lagre* i skjemaet med `utkast`. Indeksen teller alle *Godta*-knappene. */
+  function godtaØkt(id: string, indeks: number, utkast?: Øktutkast): boolean {
+    const ok = butikk.getState().godtaØktforslag(oppgave.id, id, utkast);
+    if (ok) {
+      settEndrerØkt(null);
+      etterSvar(indeks);
+    }
+    return ok;
+  }
+
+  /** *Avbryt* i skjemaet: forslaget står, og fokus går tilbake til *Endre* på raden. */
+  function avbrytØkt(id: string) {
+    settEndrerØkt(null);
+    requestAnimationFrame(() => {
+      boks.current?.querySelector<HTMLElement>(`[data-ki-endre-okt="${CSS.escape(id)}"]`)?.focus();
+    });
   }
 
   return (
@@ -86,7 +127,7 @@ export function KiBoks({
           </div>
         </div>
       ) : (
-        rader.length > 0 && (
+        antall > 0 && (
           <div ref={boks} data-ki-boks className="ki-boks mt-5 rounded-lg p-4">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-meta font-semibold text-accent-ink">{KI_BOKS.tittel}</h2>
@@ -99,50 +140,108 @@ export function KiBoks({
                 {KI_BOKS.reservelinje}
               </p>
             )}
-            <ul className="mt-2 flex flex-col">
-              {rader.map((rad, indeks) => (
-                <li
-                  key={rad.felt}
-                  data-ki-rad={rad.felt}
-                  className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border-hairline py-2 first:border-t-0"
-                >
-                  <p className="min-w-0 flex-1 basis-40 text-meta break-words text-text-primary">
-                    {radtekst(rad)}
-                    {rad.kilde === "regelbasert" && (
-                      <>
-                        {" "}
-                        <span
-                          data-ki-regelbasert
-                          className="ml-1 inline-block rounded-sm bg-surface-raised px-1.5 py-px align-[1px] text-tag text-text-muted"
-                        >
-                          {KI_BOKS.regelbasert}
-                        </span>
-                      </>
-                    )}
-                  </p>
-                  <div className="flex shrink-0 gap-2">
-                    <button
-                      type="button"
-                      data-ki-godta
-                      aria-label={godtaForslagNavn(rad.felt, rad.verdi)}
-                      onClick={() => godta(rad.felt, indeks)}
-                      className={PRIMÆR_LITEN}
-                    >
-                      {KI_BOKS.godta}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={endreForslagNavn(rad.felt)}
-                      onClick={() => vedEndre(rad.felt)}
-                      className={SEKUNDÆR_LITEN}
-                    >
-                      {KI_BOKS.endre}
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-meta text-text-primary">{KI_BOKS.ingenFrist}</p>
+            {rader.length > 0 && (
+              <ul className="mt-2 flex flex-col">
+                {rader.map((rad, indeks) => (
+                  <li
+                    key={rad.felt}
+                    data-ki-rad={rad.felt}
+                    className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border-hairline py-2 first:border-t-0"
+                  >
+                    <p className="min-w-0 flex-1 basis-40 text-meta break-words text-text-primary">
+                      {radtekst(rad)}
+                      {rad.kilde === "regelbasert" && (
+                        <>
+                          {" "}
+                          <span
+                            data-ki-regelbasert
+                            className="ml-1 inline-block rounded-sm bg-surface-raised px-1.5 py-px align-[1px] text-tag text-text-muted"
+                          >
+                            {KI_BOKS.regelbasert}
+                          </span>
+                        </>
+                      )}
+                    </p>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        data-ki-godta
+                        aria-label={godtaForslagNavn(rad.felt, rad.verdi)}
+                        onClick={() => godta(rad.felt, indeks)}
+                        className={PRIMÆR_LITEN}
+                      >
+                        {KI_BOKS.godta}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={endreForslagNavn(rad.felt)}
+                        onClick={() => vedEndre(rad.felt)}
+                        className={SEKUNDÆR_LITEN}
+                      >
+                        {KI_BOKS.endre}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {rader.length > 0 && <p className="mt-2 text-meta text-text-primary">{KI_BOKS.ingenFrist}</p>}
+            {økter.length > 0 && nå && (
+              <section aria-labelledby={øktOverskrift} data-ki-okter className="mt-3">
+                <h3 id={øktOverskrift} className="text-meta font-semibold text-accent-ink">
+                  {KI_BOKS.foreslåtteØkter}
+                </h3>
+                <ul className="mt-2 flex flex-col gap-2">
+                  {økter.map((forslag, i) => {
+                    const tid = øktradtekst(forslag, nå);
+                    const indeks = rader.length + i;
+                    return (
+                      <li
+                        key={forslag.id}
+                        data-ki-okt={forslag.id}
+                        className="rounded-md bg-surface-raised px-3 py-2 text-meta text-text-primary"
+                      >
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <p data-ki-okt-tid className="min-w-0 flex-1 basis-40 break-words">
+                            {tid}
+                          </p>
+                          {endrerØkt !== forslag.id && (
+                            <div className="flex shrink-0 gap-2">
+                              <button
+                                type="button"
+                                data-ki-godta
+                                aria-label={godtaØktforslagNavn(tid)}
+                                onClick={() => godtaØkt(forslag.id, indeks)}
+                                className={PRIMÆR_LITEN}
+                              >
+                                {KI_BOKS.godta}
+                              </button>
+                              <button
+                                type="button"
+                                data-ki-endre-okt={forslag.id}
+                                aria-label={endreØktforslagNavn(tid)}
+                                onClick={() => settEndrerØkt(forslag.id)}
+                                className={SEKUNDÆR_LITEN}
+                              >
+                                {KI_BOKS.endre}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                        {endrerØkt === forslag.id && (
+                          <Oktskjema
+                            start={{ dato: forslag.dato, start: forslag.start, slutt: forslag.slutt }}
+                            navn={KI_BOKS.endreØktforslag}
+                            vedLagre={(utkast) => godtaØkt(forslag.id, indeks, utkast)}
+                            vedAvbryt={() => avbrytØkt(forslag.id)}
+                          />
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
           </div>
         )
       )}
