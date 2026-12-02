@@ -1,6 +1,6 @@
-# Testmanus: brukertest 4.9 (oppgaver, KI-forslag og samtykke)
+# Testmanus: brukertest 4.9 og 6.7 (oppgaver, KI-forslag, samtykke og planlegging)
 
-Brukes i story 4.9, 10.–12.12. Fem testbrukere, én om gangen, ca. 20 minutter hver.
+Brukes i story 4.9 og 6.7, 10.–12.12. Fem testbrukere, én om gangen, ca. 30 minutter hver. Del 1 og 2 er brukertesten fra 4.9. Del 3 er planleggingen fra 6.7, som kjøres i samme økt med de samme testbrukerne (avgjort av Stine 2026-12-02).
 
 ## Hva vi måler
 
@@ -10,6 +10,7 @@ Fra suksesskriteriene og motmålet i PRD-en:
 |---|---|---|
 | Brukervennlighet | Testbrukeren oppretter en oppgave og endrer et KI-forslag **uten veiledning**, det vil si uten hjelp fra gruppen i løpet av 5 minutter | Minst 4 av 5 |
 | Samtykket forstås | Etter samtykkedialogen svarer testbrukeren riktig på «Hva sendes til KI?» **og** «Kan det som er sendt, slettes fra appen?» | Minst 4 av 5 riktige på begge |
+| Planleggingen er lett å bruke (6.7) | Testbrukeren legger inn en hendelse og godtar en økt **uten veiledning**, det vil si uten hjelp fra gruppen i løpet av 5 minutter | Minst 4 av 5 |
 
 ## Før testen
 
@@ -17,6 +18,7 @@ Fra suksesskriteriene og motmålet i PRD-en:
 - 3.3 (førstegangsoppsettet), 3.4 (Personvern og data) og 4.7 (regelbaserte forslag) er ferdige. En testbruker som sier nei til KI, kan slå det på selv (se «Hvis testbrukeren sier nei til KI» under).
 - **Ingen ekte KI:** gruppa betaler ikke for API-kall (faglærer 2026-11-30). Testbrukerne ser derfor de **regelbaserte forslagene** fra 4.7, med merket «regelbasert». Ingen må ha `KI_MOCK=1` i `.env.local`: da viser appen faste mock-svar som ser ut som KI. Sjekk samme dag at en ny oppgave får regelbaserte forslag.
 - **Ingen API-nøkkel under testen.** Den som har `ANTHROPIC_API_KEY` i `.env.local`, kommenterer den ut og starter `npm run dev` på nytt før testen. Med nøkkel, men uten kreditt, sender appen oppgaveteksten til Anthropic, får en feil tilbake og viser de regelbaserte forslagene etter en liten forsinkelse. Uten nøkkel forlater ingenting PC-en, forslagene kommer med en gang, og testen blir lik for alle fem.
+- **Del 3 (6.7):** 5.3 (legge inn en hendelse) og 6.6 (godta øktforslag) er ferdige i commiten som testes.
 - **Samme versjon hos alle:** gruppa avtaler én commit på `main`. Hver testleder kjører `git pull`, `npm install` og `npm run dev` på den før testen.
 - Hver testbruker starter i et **nytt inkognitovindu**, så appen starter med førstegangsoppsettet og ingen data fra forrige test.
 - **PC for alle fem.** Appen kjører bare lokalt på `127.0.0.1` (NFR-1), så den kan ikke åpnes på testbrukerens mobil.
@@ -30,6 +32,17 @@ Uten KI viser appen alltid reserveløsningen. Testlederen bør vite dette på fo
 - **Sammendrag** foreslås aldri.
 
 Oppgaven i del 2 kan altså alltid løses, fordi det alltid finnes et prioritetsforslag å endre.
+
+**Øktforslag i del 3**
+
+Reserveløsningen gir aldri øktforslag, så uten ekte KI ville testbrukeren ikke hatt noen økt å godta. Øktforslagene i del 3 kommer derfor fra en **forberedt importfil** (avgjort av Stine 2026-12-02):
+- Fila har tre fiktive oppgaver og en forelesning. Oppgaven «Les til eksamen i statistikk» har tre øktforslag i dagene etter testdagen, og ingen av dem kolliderer med vakten testbrukeren skal legge inn.
+- Datoene regnes fra testdagen, så fila lages **på testdagen** (eller dagen før, med testdagens dato):
+  ```sh
+  node docs/brukertest/lag-testdata-6-7.mjs 2026-12-10
+  ```
+  Skriptet skriver `docs/brukertest/testdata-6-7.json`. Fila skal ikke committes (den står i `.gitignore`).
+- `tests/kjerne/brukertest-testdata.test.ts` sjekker at fila kan importeres og gir tre øktforslag. Er den grønn på commiten som testes, virker fila.
 
 **Roller**
 - **Testleder** leser manuset, gir oppgavene og hjelper bare når reglene under sier det.
@@ -119,12 +132,46 @@ Uten KI viser appen alltid de regelbaserte forslagene (se «Hva testbrukeren ser
 - Står testbrukeren fast i mer enn ca. 1 minutt og ber om hjelp, eller går det 5 minutter: noter **ikke klart uten hjelp**, hjelp videre, og fullfør oppgaven så vi ser resten.
 - Notatskriver skriver ned **hvor** testbrukeren ble stående fast. Det er det viktigste funnet.
 
-## Del 3: Avslutning (ca. 3 minutter)
+## Del 3: Legg inn en hendelse og godta en økt (6.7, 5 minutter)
+
+### Forberedelse (testlederen, ikke på tid)
+
+Testlederen gjør dette selv mens testbrukeren ser bort eller tar en pause:
+1. Gå til **Personvern og data → Importer**, velg `testdata-6-7.json` og trykk **Importer** i dialogen.
+2. Appen går til førstegangsoppsettet med «Importen er fullført.». Skriv det samme fiktive fornavnet som testbrukeren brukte i del 1, og trykk **Fortsett**.
+3. Trykk **Ja, bruk KI**. Øktforslagene vises bare med KI på, og testbrukeren har allerede slått det på i del 1.
+4. Sjekk at lista viser «Les til eksamen i statistikk» med ✦-prikken.
+
+### Oppgaven
+
+Notatskriver starter tiden når testleder er ferdig med å lese oppgaven.
+
+**Les høyt, og gi testbrukeren lappen med teksten:**
+> Nå har vi lagt inn noen oppgaver for en tenkt student. Du har fått en vakt på kafeen mandag 14. desember fra klokka 10 til 16. Legg den inn i appen. Appen har også foreslått tider du kan lese til eksamen i statistikk. Velg en tid som passer deg, og legg den inn i planen din.
+
+**Testbrukeren har klart oppgaven når**
+1. vakten er lagret som en **hendelse** mandag 14. desember, 10:00–16:00 (tittelen kan være hva som helst), og
+2. minst ett øktforslag er **godtatt** fra KI-boksen på oppgaven, med *Godta*, med *Endre* og *Lagre*, eller med *Godta alle*.
+
+Dette er **ikke** nok:
+- Vakten er lagt inn som en oppgave i stedet for en hendelse.
+- Økta er lagt inn med «+ Legg til økt» i stedet for å godta et forslag. Noter det, for det sier noe om KI-boksen.
+
+Reglene for hjelp er de samme som i del 2.
+
+**Notatskriver ser etter**
+- Finner testbrukeren ut hvordan en hendelse legges inn (velgeren i «Ny»)?
+- Finner testbrukeren øktforslagene: ✦-prikken på kortet, KI-boksen og «✦ Foreslåtte økter»?
+- Hvilken tid velger testbrukeren, og bruker hen *Godta*, *Endre* eller *Godta alle*?
+- Leter testbrukeren etter økta i lista etterpå?
+
+## Del 4: Avslutning (ca. 3 minutter)
 
 Spør, og noter svarene med testbrukerens egne ord:
 1. Hva var lettest?
 2. Var det noe som var forvirrende eller vanskelig å finne?
 3. Ville du brukt forslagene appen ga, hvis du brukte appen selv? Hvorfor eller hvorfor ikke?
+4. Var det lett å se hvilke tider appen foreslo for å lese til eksamen?
 > Takk for hjelpen! Det du har gjort, gjør appen bedre.
 
 Lukk inkognitovinduet, så dataene forsvinner.
@@ -149,20 +196,27 @@ Lukk inkognitovinduet, så dataene forsvinner.
 | Del 2: hvordan ble forslaget endret? | KI-boksen / feltet selv / ikke |
 | Fikk testbrukeren etikettforslag? | ja / nei (bare prioritet) |
 | Hvor ble testbrukeren stående fast? | |
-| Avslutning: svar 1–3 | |
+| Del 3: tid | ___ min ___ s |
+| Del 3: klarte uten hjelp innen 5 min? | ja / nei |
+| Del 3: hendelsen lagret riktig? | ja / nei (oppgave i stedet / feil dato eller tid) |
+| Del 3: hvordan ble økta lagt inn? | Godta / Endre og Lagre / Godta alle / «+ Legg til økt» / ikke |
+| Del 3: hvor ble testbrukeren stående fast? | |
+| Avslutning: svar 1–4 | |
 | Andre funn | |
 
 ## Etter alle fem
 
 Skriv resultatene i `docs/brukertest/resultater-4-9.md`:
-- **Tabell** med T1–T5: del 2 klart (ja/nei), spørsmål 1 og 2 riktig (ja/nei).
+- **Tabell** med T1–T5: del 2 klart (ja/nei), spørsmål 1 og 2 riktig (ja/nei), del 3 klart (ja/nei).
 - **Resultat mot målene**: «x av 5» for hvert mål, og om målet er nådd.
 - **Funn**: hvor folk stoppet opp, hva som var uklart, sitater (uten navn).
 - **Begrensning**: testbrukerne så regelbaserte forslag, ikke ekte KI-forslag (faglærer 2026-11-30). Det må stå i rapporten.
+- **Begrensning for del 3**: øktforslagene var forberedt i en importfil, ikke laget av KI under testen. Testen måler om forslagene er lette å finne og godta, ikke om tidene er gode. Det må også stå i rapporten.
 - **Tiltak**: hvert funn som må rettes, blir en egen oppgave (sprint-status eller `deferred-work.md`), med lenke tilbake hit.
 
 ## Må avklares i gruppa før testen
 
-- Hvilken commit testes? Avtales før 10.12.
+- Hvilken commit testes? Avtales før 10.12. Del 3 krever at 5.3 og 6.6 er med (begge er `done`).
+- Testes det etter mandag 14. desember, må datoen for vakten i del 3 flyttes til en dag etter testdagen, både på lappen og i skjemaet.
 
 Avklart: én rekrutterer hver, Abhira to (2026-11-30). Lena har bestemt (2026-12-01): én person per testbruker, PC for alle fem og ingen API-nøkkel under testen (se «Før testen» og «Roller»).

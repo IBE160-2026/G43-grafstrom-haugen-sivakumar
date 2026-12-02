@@ -73,3 +73,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Importfila til brukertest 6.7 lages på testdagen (docs/brukertest/lag-testdata-6-7.mjs)
+docs/brukertest/testdata-6-7.json
