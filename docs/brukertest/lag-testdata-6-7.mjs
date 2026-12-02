@@ -21,6 +21,15 @@ function etter(testdag, dager) {
   return `${d.getFullYear()}-${to(d.getMonth() + 1)}-${to(d.getDate())}`;
 }
 
+/** Første dag mandag–fredag etter `testdag`, så forelesningen ikke havner i helga. */
+function nesteUkedag(testdag) {
+  for (let dager = 1; ; dager++) {
+    const dato = etter(testdag, dager);
+    const ukedag = new Date(`${dato}T12:00:00`).getDay();
+    if (ukedag !== 0 && ukedag !== 6) return dato;
+  }
+}
+
 /** Dokumentet som importeres, med datoene regnet fra `testdag` (`YYYY-MM-DD`). */
 export function testdata(testdag, nå = new Date()) {
   const opprettet = nå.toISOString();
@@ -70,7 +79,7 @@ export function testdata(testdag, nå = new Date()) {
       oppgave("test-gave", "Kjøp bursdagsgave til Ola", etter(testdag, 3), { etikett: "Privat", prioritet: "Lav" }),
     ],
     økter: [],
-    hendelser: [hendelse("test-forelesning", "Forelesning statistikk", etter(testdag, 2), "08:15", "10:00")],
+    hendelser: [hendelse("test-forelesning", "Forelesning statistikk", nesteUkedag(testdag), "08:15", "10:00")],
     innstillinger: { modus: "system", tema: "blå", sendAldriNotater: false, sendHendelsestitler: true },
     profil: null,
     samtykke: null,

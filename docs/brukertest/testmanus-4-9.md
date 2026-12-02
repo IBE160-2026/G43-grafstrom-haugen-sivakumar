@@ -153,6 +153,8 @@ Notatskriver starter tiden når testleder er ferdig med å lese oppgaven.
 1. vakten er lagret som en **hendelse** mandag 14. desember, 10:00–16:00 (tittelen kan være hva som helst), og
 2. minst ett øktforslag er **godtatt** fra KI-boksen på oppgaven, med *Godta*, med *Endre* og *Lagre*, eller med *Godta alle*.
 
+Skjemaet for hendelser har feltet *Gjenta* (5.7), som står på «Ingen». Velger testbrukeren å gjenta vakten, teller oppgaven likevel som klart så lenge 14. desember 10:00–16:00 er med. Noter det.
+
 Dette er **ikke** nok:
 - Vakten er lagt inn som en oppgave i stedet for en hendelse.
 - Økta er lagt inn med «+ Legg til økt» i stedet for å godta et forslag. Noter det, for det sier noe om KI-boksen.
@@ -163,7 +165,8 @@ Reglene for hjelp er de samme som i del 2.
 - Finner testbrukeren ut hvordan en hendelse legges inn (velgeren i «Ny»)?
 - Finner testbrukeren øktforslagene: ✦-prikken på kortet, KI-boksen og «✦ Foreslåtte økter»?
 - Hvilken tid velger testbrukeren, og bruker hen *Godta*, *Endre* eller *Godta alle*?
-- Leter testbrukeren etter økta i lista etterpå?
+- Leter testbrukeren etter økta etterpå, og finner hen den (i lista, i detaljen eller i Kalender)?
+- Rører testbrukeren *Gjenta*?
 
 ## Del 4: Avslutning (ca. 3 minutter)
 
@@ -199,7 +202,10 @@ Lukk inkognitovinduet, så dataene forsvinner.
 | Del 3: tid | ___ min ___ s |
 | Del 3: klarte uten hjelp innen 5 min? | ja / nei |
 | Del 3: hendelsen lagret riktig? | ja / nei (oppgave i stedet / feil dato eller tid) |
+| Del 3: fant testbrukeren øktforslagene? | ja, selv / ja, med hjelp / nei · via ✦-prikken / KI-boksen / annet |
 | Del 3: hvordan ble økta lagt inn? | Godta / Endre og Lagre / Godta alle / «+ Legg til økt» / ikke |
+| Del 3: lette etter økta etterpå? | nei / ja, fant den (hvor: ___) / ja, fant den ikke |
+| Del 3: endret testbrukeren *Gjenta*? | nei / ja (til: ___) |
 | Del 3: hvor ble testbrukeren stående fast? | |
 | Avslutning: svar 1–4 | |
 | Andre funn | |

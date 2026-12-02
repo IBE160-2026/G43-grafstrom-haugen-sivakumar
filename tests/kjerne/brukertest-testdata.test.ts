@@ -10,10 +10,10 @@ import { intervall, overlapper } from "@/kjerne/okter";
  * med dagens skjema, og at testbrukeren ser tre øktforslag å godta.
  */
 describe.each([
-  ["2026-12-10", 10, ["2026-12-11", "2026-12-12", "2026-12-14"]],
-  ["2026-12-11", 11, ["2026-12-12", "2026-12-13", "2026-12-15"]],
-  ["2026-12-12", 12, ["2026-12-13", "2026-12-14", "2026-12-16"]],
-] as const)("testdata for brukertest 6.7, testdag %s", (testdag, dag, datoer) => {
+  ["2026-12-10", 10, ["2026-12-11", "2026-12-12", "2026-12-14"], "2026-12-11"],
+  ["2026-12-11", 11, ["2026-12-12", "2026-12-13", "2026-12-15"], "2026-12-14"],
+  ["2026-12-12", 12, ["2026-12-13", "2026-12-14", "2026-12-16"], "2026-12-14"],
+] as const)("testdata for brukertest 6.7, testdag %s", (testdag, dag, datoer, forelesning) => {
   // Testen starter tidligst kl. 08:00 og senest kl. 22:00 på testdagen.
   const MORGEN = new Date(2026, 11, dag, 8, 0);
   const KVELD = new Date(2026, 11, dag, 22, 0);
@@ -34,6 +34,11 @@ describe.each([
     expect(kiBoks(eksamen, dokument, nå).økter.map((ø) => ø.dato)).toEqual(datoer);
     expect(visPrikk(eksamen, dokument, nå)).toBe(true);
     expect(dokument.oppgaver.filter((o) => visPrikk(o, dokument, nå))).toHaveLength(1);
+  });
+
+  it("forelesningen er første hverdag etter testdagen", () => {
+    const dokument = importert(JSON.stringify(testdata(testdag, MORGEN)))!;
+    expect(dokument.hendelser.map((h) => h.dato)).toEqual([forelesning]);
   });
 
   it("forslagene kolliderer ikke med forelesningen eller vakten fra oppgaven (mandag 14. des 10:00–16:00)", () => {
