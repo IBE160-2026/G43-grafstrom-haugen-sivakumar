@@ -50,5 +50,7 @@
 - [x] 2026-12-01 [gjennomgang-story-5-4-og-5-5](985-2026-12-01-13-23-33-gjennomgang-story-5-4-og-5-5.md) — 5.5: Stine retter funn 1–3, deretter gjennomgang 2 av Sabrina (løst 2026-12-01, godkjent)
 - [x] 2026-12-01 [gjennomgang-story-5-4-og-5-5](985-2026-12-01-13-23-33-gjennomgang-story-5-4-og-5-5.md) — spec 5.7: se over Stines svar (beslutning 4–6) før implementering (løst 2026-12-01: runde 2, to nye punkter)
 - [ ] 2026-12-01 [spec-gjennomgang-5-7](988-2026-12-01-07-09-36-spec-gjennomgang-5-7.md) — spec 5.7: Stine retter datoformatet i beslutning 6 og Code Map etter 5.6, deretter godkjenner Sabrina
-- [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — implementer 6.6 (spec ready-for-dev) i ny bmad-build-økt
+- [x] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — implementer 6.6 (spec ready-for-dev) i ny bmad-build-økt (løst 2026-12-02, `1a2987b`)
 - [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — FR-43 (retro-tiltak 11): avgjør med gruppa om importerte oppgaver skal sende øktkall ved fristendring
+- [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6: Godta alle / Godta på annen rad med Endre åpent forkaster endret tid (triage #4) — ta opp i brukertest 6.7
+- [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6 venter på Stines gjennomgang
