@@ -238,3 +238,9 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: AD-14 i `docs/epics.md:146`, `docs/stories/epic-4-context.md:42` og arkitekturen viser bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`. `MOCKVALG` har nå også `okter-gyldig` og `okter-bryter-fr49`.
   evidence: Gjennomgang av 6.5 (Blind Hunter). 6.6 trenger valgene når e2e for øktforslag skrives.
+
+## Deferred from: code review of a7da4f1 og 6dfed33 (2026-12-02)
+
+- source_spec: none (retro-tiltak 7 og 13, commits `a7da4f1` og `6dfed33`)
+  summary: Personvernlenken på mobil kan havne inne i gløden når skjermen er lav (for eksempel liggende telefon, ca. 360 px høy), og kontrasten kan da falle under 4,5:1. Uverifisert, medium hvis det stemmer.
+  evidence: Lenken står med `mt-auto` nederst i kolonnen med `.glod` (`components/ramme.tsx:203`), og kontrasttesten i `tests/e2e/personvernerklaering.spec.ts` antar at toppen er over 238 px (70 % av 340 px-gløden i `app/globals.css`) i en vanlig mobilvisning. Avgjøres ved å måle plassering og kontrast med en lav visning (for eksempel 640 × 360) på en side med lite innhold.
