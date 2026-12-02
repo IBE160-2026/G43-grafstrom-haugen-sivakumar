@@ -53,4 +53,5 @@
 - [x] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — implementer 6.6 (spec ready-for-dev) i ny bmad-build-økt (løst 2026-12-02, `1a2987b`)
 - [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — FR-43 (retro-tiltak 11): avgjør med gruppa om importerte oppgaver skal sende øktkall ved fristendring
 - [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6: Godta alle / Godta på annen rad med Endre åpent forkaster endret tid (triage #4) — ta opp i brukertest 6.7
-- [ ] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6 venter på Stines gjennomgang
+- [x] 2026-12-02 [spec-story-6-6](984-2026-12-02-08-50-55-spec-story-6-6.md) — 6.6 venter på Stines gjennomgang (løst 2026-12-02: godkjent av Stine, `9c867e0`)
+- [ ] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — implementer 6.9 (spec ready-for-dev) i ny bmad-build-økt
