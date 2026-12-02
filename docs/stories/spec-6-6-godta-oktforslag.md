@@ -2,7 +2,7 @@
 title: 'Story 6.6: Godta øktforslag'
 type: 'feature'
 created: '2026-12-01'
-status: 'in-review'
+status: 'done'
 baseline_commit: '3ec660287d63e12ad0a129cdf9fa33cbb986790f'
 route: 'dispatch'
 story_key: '6-6-godta-øktforslag'
@@ -102,6 +102,38 @@ context:
 - Given et forslag som har startet, when boksen vises, then er raden borte. Står ingen forslag igjen, vises bare «+ Legg til økt».
 - Given KI av eller 🔒, when detaljen vises, then vises ingen øktforslag.
 - Given `npm test`, lint, typecheck og `npx playwright test`, when de kjøres, then går de uten feil, med Flyt 1 med mock-KI.
+
+### Review Findings
+
+Kodegjennomgang 2026-12-02 av Stine (`bmad-code-review` av `1a2987b` mot `3ec6602`, med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor).
+- **Akseptkriteriene:** oppfylt. Acceptance Auditor fant ingen blokkerende avvik. Visningen, godtaket med `kilde: "ki"` i én skriving, *Endre* med `Oktskjema`, datoen på raden, passerte forslag, KI av og 🔒 og FR-50 stemmer med specen. Filene specen sier ikke skal endres, er urørt.
+- **Verification Gap:** ett hull, se funnet under. Resten av endringene har tester som feiler om de brytes.
+- **Etter rettingen:** `npm test` 1181/1181, lint og typesjekk uten feil, e2e for `okt-forslag`, `ki-forslag`, `okter` og `kalender` 153 grønne og 8 hoppet over. 6.6 er godkjent.
+
+- [x] [Review][Patch] **Ingen test for *Godta alle* uten `nå` eller på en fullført oppgave** [kjerne/ki-forslag.ts:203] — kommentaren og butikken lover at øktforslagene ikke røres da («Uten `nå` godtas bare feltene»). Det er bare vakten `!nå || oppgave.fullført !== null` som sørger for det. Fjernes den, gir `øktforslagsrader` `[]`, `medØkter(forslag, [])` setter `forslag` til `null`, og ubesvarte øktforslag forsvinner uten at noen test blir rød. Rett slik: test `godtaAlle` med felt- og øktforslag både med `nå = null` og på en fullført oppgave. Feltene skal være satt, `forslag.økter` uendret og `dokument.økter` tom. Funnet av to lag (V, B). **Rettet av Stine 2026-12-02:** ny test «godta alle uten nå / på en fullført oppgave» i `tests/kjerne/ki-forslag.test.ts`. Uten `!nå` eller uten `oppgave.fullført !== null` i vakten blir den rød.
+
+**Avvist:**
+- Gammel `endrerØkt` når raden forsvinner og kommer tilbake (E, B) — low: krever at KI slås av og på eller 🔒 veksles mens *Endre* er åpent. Id-ene er nye UUID-er per svar (`nyeØktforslag`), så et nytt forslag får ikke samme id. Retting krever ny tilstandsregel.
+- Skeletonen fjerner et åpent *Endre*-skjema (E) — low: krever at et nytt forslagskall starter mens skjemaet i boksen er åpent. Sjelden, og retting endrer hele oppsettet i boksen.
+- Annonseringen teller ikke økter når `nå` er `null` (E) — false: `nå` settes av klokka ved oppstart (`lib/klokke.ts`) før et forslagskall kan bli ferdig.
+- *Endre* godtar en tid som allerede er passert (E) — false: manuelle økter har ingen FR-49-grenser, og beslutning 1A sier at *Lagre* godtar med tiden fra skjemaet (som triage #8).
+- Butikken sjekker ikke `kanSendes` ved godtak (E, A) — low: boksen vises ikke med KI av eller 🔒, så ingen knapp kan nås. Samme som feltforslagene i 4.6.
+- `harStartet` kopierer regelen i `utenPasserteØktforslag` (B) — low: begge har en kommentar om samme grense. Én felles hjelper krever endring i `kjerne/ki-trigger.ts`, som specen sier ikke skal endres.
+- `medØkter` gjentar `medForslag` i `ki-trigger.ts` (B) — low: samme grunn.
+- Filteret med `øktSkjema` i `godtaAlle` er dødt eller mister forslag (B) — low: allerede avvist i triage #5.
+- `deferred-work.md` kaller kollisjonspunktet løst uten ny sjekk ved godtak (B) — false: punktet sier at forslaget godtas (FR-50) og at 6.8 gir merket ved visning, som er beslutning 4A.
+- Feil testhenvisning i punkt 1 i `deferred-work.md` (B) — false: `ki-forslag.test.ts` har «godta én: … de to andre står», og `butikk.test.ts` har testen for manuell økt.
+- Ingen enhetstest for *Endre* når det opprinnelige forslaget har startet (B) — low: sjelden (triage #2), og `harStartet` er testet for *Godta*.
+- `<section>` med navn gir et ekstra landemerke (B) — low: et navngitt område er tillatt i ARIA, og axe gir ingen brudd.
+- `oppgavedetalj.tsx` krysset av uten endring, og ulik status i spec og sprint-status (B, A) — retting betyr å endre specen. Står i Implementation Notes (triage #12).
+- DESIGN.md og EXPERIENCE.md viser fortsatt «Man 08:00–10:00» (B) — avviket står i `prd-avvik.md` (#25), som er gruppas sted for avvik (triage #14).
+- Ingen e2e for prikken med bare øktforslag på mobil (B) — low: kortet og detaljen står ikke side om side på mobil, og kjernetestene dekker prikken.
+- Testen «ugyldig utkast endrer ingenting» sjekker ikke `skrivinger` (B) — false: samme dokument betyr at `set` ikke ble kalt, og lagring skjer bare ved `set`.
+- `crypto.randomUUID()` lages før vi vet om godtaket går (B) — low: ingen skade.
+- Øktforslag på en fullført oppgave står ikke i den frosne specen (A) — retting betyr å endre specen. Står i Implementation Notes og følger `leggTilØkt` (6.1).
+- *Godta alle* mens *Endre* er åpent bruker den opprinnelige tiden (A) — allerede avvist i triage #4, tas opp i brukertesten (6.7).
+- *Godta alle* fjerner passerte forslag i stedet for `vedlikehold` (A) — false: matrisen sier at *Godta alle* ikke tar dem med, og AD-13 gir `forslag: null`.
+- E2e åpner ikke Oppgaver-lista eller rutenettet i Kalender, kollisjon bare i enhetstest, axe bare i Flyt 1 (A) — low: specen ber om enhetstester for radene uten UI, og kjernetesten dekker FR-50.
 
 ## Implementation Notes
 

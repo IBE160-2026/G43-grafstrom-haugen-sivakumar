@@ -494,6 +494,16 @@ describe("øktforslag i KI-boksen (6.6)", () => {
     expect(godtaØktforslag(fullført, "o1", "f1", NÅ, "ny")).toBe(fullført);
   });
 
+  it.each([
+    ["uten nå", {}, null],
+    ["på en fullført oppgave", { fullført: "2026-11-02T10:00:00.000Z" }, NÅ],
+  ] as const)("godta alle %s: feltene godtas, øktforslagene står og ingen økter legges til", (_, endring, nå) => {
+    const d = godtaAlle(med({ ...TRE, økter: [ø1] }, endring), "o1", nå, nyId);
+    expect(første(d)).toMatchObject({ etikett: "Skole", prioritet: "Høy", sammendrag: "Les kapittel 3" });
+    expect(første(d).forslag).toEqual({ felt: {}, økter: [ø1] });
+    expect(d.økter).toEqual([]);
+  });
+
   it("Endre, Lagre: økta får tiden fra skjemaet og kilde ki, og forslaget er borte", () => {
     const utkast = { dato: "2026-11-05", start: "09:00", slutt: "11:00" };
     const d = godtaØktforslag(med(BARE_ØKTER), "o1", "f1", NÅ, "ny", utkast);
