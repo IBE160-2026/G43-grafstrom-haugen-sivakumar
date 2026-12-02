@@ -91,7 +91,7 @@
 
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: Story 5.7 må utvide gjentatte hendelser i `lagUtdrag` (`kjerne/utdrag.ts`). I dag regnes bare den lagrede raden som opptatt, ikke de senere forekomstene i perioden.
-  evidence: Ingen del av appen lager hendelser med `gjentakelse` ennå. Uten utvidelse kan KI foreslå økter oppå ukentlige forelesninger.
+  evidence: Ingen del av appen lager hendelser med `gjentakelse` ennå. Uten utvidelse kan KI foreslå økter oppå ukentlige forelesninger. **Avklart 2026-12-02** i `docs/stories/spec-5-7-gjentakende-hendelser.md`: serien foldes ut ved lagring, så hver forekomst er en vanlig rad i `hendelser`, og `lagUtdrag` trenger ingen endring. 5.7 legger til en test i `tests/kjerne/utdrag.test.ts`.
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: (Avklart i story 6.5: `kanSpørreOmØkter` i `ønskerVedLagring` gir `økter: false` når fristen er passert, så forslag med økter sendes ikke da. `nyTid` hører til 6.9.) Story 4.5 må avgjøre om `nyTid` og forslag med økter skal sendes når fristen er passert. `lagUtdrag` gir da ingen periode og tomme `hendelser` og `opptatt`.
   evidence: Triage #11 i spec 4.1 overlot dette til 4.5 uten at det ble ført opp her.

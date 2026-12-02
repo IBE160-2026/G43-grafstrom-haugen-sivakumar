@@ -73,7 +73,7 @@ Serie S: hver uke 3., 10., 17. og 24. des 2026, 18:00–20:00, sluttdato 24. des
 **Beslutninger (Stine 2026-12-01, etter spec-gjennomgangen til Sabrina):**
 4. Forslaget fra Sabrina er godtatt: «Denne og alle senere» endrer bare tittel, tid og 🔒, flytter aldri datoer, og radene beholder id-ene sine. Den åpne detaljen blir derfor stående etter lagring.
 5. Er datoen endret i Endre, viser valget bare Avbryt / Bare denne, med teksten «En ny dato gjelder bare denne hendelsen.»
-6. Detaljen viser feltet «Gjentas» med «Hver uke til og med torsdag 17. desember» eller «Annenhver uke til og med …». Datoen er formatert som `fristTekst`, men med liten forbokstav, og året står bare når det er et annet år.
+6. Detaljen viser feltet «Gjentas» med «Hver uke til og med torsdag 17. des» eller «Annenhver uke til og med …». Datoen er formatert som `fristTekst`, men med liten forbokstav, og året står bare når det er et annet år (rettet 2026-12-02, se Spec Change Log).
 
 </frozen-after-approval>
 
@@ -90,9 +90,9 @@ Bruk funksjonsnavnene. Linjenumrene endrer seg etter 5.5.
 - `components/oppgaveskjema.tsx` (`EndreHendelsesskjema`, `Skjemaramme`) -- `vedLagre` er synkron og lukker ved `true`. For serier må Lagre åpne valget først, så `Skjemaramme` må kunne la være å lukke og lukke senere.
 - `components/bekreftelsesdialog.tsx` (`Slettedialog`) -- har to knapper. Lag en valgdialog med tre knapper, eller utvid `Slettedialog`, uten å endre bruken i dag.
 - `components/hendelsesdetalj.tsx` -- feltet «Gjentas» og valget ved Slett. Detaljen eier valgdialogen og kaller `vedSlett(id, omfang)`, så valget virker overalt der detaljen brukes.
-- `components/oppgaver.tsx` (`slettHendelseFraDetalj`) -- sender omfanget videre. Kalender (5.6) kobles likt av den storyen som blir ferdig sist.
+- `components/detaljpanel.tsx` (`useDetaljpanel`, `slettHendelseFraDetalj`) -- sender omfanget videre til `slettHendelse`. Både `oppgaver.tsx` og `kalender.tsx` bruker `useDetaljpanel` (5.6), så omfanget kobles bare her, og valget virker i begge.
 - `kjerne/tekster.ts` (`SKJEMAFEIL`, `SLETT_HENDELSE`) -- de nye tekstene og funksjonen for «Gjentas».
-- `tests/kjerne/hendelser.test.ts`, `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts`, `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts` -- utvides.
+- `tests/kjerne/hendelser.test.ts`, `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts`, `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts`, `tests/e2e/kalender.spec.ts` -- utvides.
 
 ## Tasks & Acceptance
 
@@ -106,10 +106,10 @@ Bruk funksjonsnavnene. Linjenumrene endrer seg etter 5.5.
 - [ ] `kjerne/hendelsesutkast.ts` -- `gjenta` og `sluttdato` i utkastet, i likhetssjekken og i konverteringen -- skjemaet trenger dem.
 - [ ] `lib/store/index.ts` -- `opprettHendelse` folder ut ved gjentakelse, gir alle radene `createdAt` = `nå` og returnerer id-en til første forekomst. `endreHendelse(id, utkast, omfang = "denne")` og `slettHendelse(id, omfang = "denne")` -- én skrivevei.
 - [ ] `components/hendelsesfelt.tsx`, `components/oppgaveskjema.tsx` -- Gjenta og «Til og med» i Ny. Er Gjenta Ingen, valideres ikke sluttdatoen, den lagres ikke og teller ikke i `ufullstendig()`. Lagre i Endre går i denne rekkefølgen: valider, sjekk om noe er endret, vis valget for serier (bare Bare denne ved ny dato), lagre. Gir butikken `false`, lukkes dialogen og Endre blir stående -- UI.
-- [ ] `components/bekreftelsesdialog.tsx`, `components/hendelsesdetalj.tsx`, `components/oppgaver.tsx` -- valgdialogen, «Gjentas» i detaljen (bare når raden hører til en serie) og valget ved Slett -- UI.
+- [ ] `components/bekreftelsesdialog.tsx`, `components/hendelsesdetalj.tsx`, `components/detaljpanel.tsx` -- valgdialogen, «Gjentas» i detaljen (bare når raden hører til en serie) og valget ved Slett -- UI.
 - [ ] `tests/kjerne/hendelser.test.ts` -- hele I/O-matrisen, med fast dato og Europe/Oslo -- akseptkriteriet fra epics.
 - [ ] `tests/kjerne/utdrag.test.ts`, `tests/lib/butikk.test.ts` -- utdraget har alle forekomstene i perioden som opptatt. Butikkommandoene med omfang, og alt-eller-ingenting ved en ugyldig rad.
-- [ ] `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts` -- opprett en serie og se forekomsten neste uke i «I dag» (`page.clock`). Endre og slett med begge valgene. Ny dato gir bare Bare denne. Esc i valget endrer ingenting. axe uten brudd.
+- [ ] `tests/e2e/ny-hendelse.spec.ts`, `tests/e2e/hendelsesdetalj.spec.ts`, `tests/e2e/kalender.spec.ts` -- opprett en serie og se forekomsten neste uke i «I dag» (`page.clock`). Endre og slett med begge valgene. Ny dato gir bare Bare denne. Esc i valget endrer ingenting. Slett med Denne og alle senere fra detaljen i Kalender. axe uten brudd.
 
 **Acceptance Criteria:**
 - Given skjemaet Ny hendelse med Gjenta: Hver uke og «Til og med» tre uker fram, when studenten lagrer, then finnes det 4 rader, én per uke, med felles `seriesId` og samme `gjentakelse`.
@@ -214,14 +214,16 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
 
 **Runde 2 (2026-12-01, Sabrina): svarene på funnene over.** Alle 17 funnene er tilstrekkelig besvart. Beslutning 4–6 løser de fire blokkerende funnene, akseptkriteriene dekker nå kjernen, og endringen i den frosne delen er ført i Spec Change Log. Specen er fortsatt **ikke godkjent**. To nye punkter må rettes først:
 
-- [ ] [Review][Blokkerende] **Beslutning 6 sier to ting om datoformatet i «Gjentas»** [beslutning 6, `kjerne/smarte-lister.ts:136`]
+- [x] [Review][Blokkerende] **Beslutning 6 sier to ting om datoformatet i «Gjentas»** [beslutning 6, `kjerne/smarte-lister.ts:136`]
   - Eksempelet sier «Hver uke til og med torsdag 17. **desember**», men samme beslutning sier at datoen formateres «som `fristTekst`, men med liten forbokstav». `fristTekst` bruker forkortede månedsnavn (`MÅNEDER`: `"des"`), så det gir «torsdag 17. des».
   - Feilen kom fra funnet «Teksten «Gjentas» er ikke fastsatt» over, som feilaktig sa at `fristTekst` gir «desember».
   - Testene skal sjekke teksten nøyaktig, så velg én: «17. des» (som ellers i appen, og eksempelet rettes) eller fullt månedsnavn (egen formatering, og henvisningen til `fristTekst` fjernes). Det er en endring i den frosne delen, så den føres i Spec Change Log.
-- [ ] [Review][Forbedring] **Code Map stemmer ikke etter 5.6** [Code Map `components/oppgaver.tsx`, Design Notes «Kalender (5.6)»]
+  - **Svar (Stine 2026-12-02):** «17. des», som `fristTekst` og ellers i appen. Eksempelet i beslutning 6 og i Design Notes er rettet, og endringen står i Spec Change Log.
+- [x] [Review][Forbedring] **Code Map stemmer ikke etter 5.6** [Code Map `components/oppgaver.tsx`, Design Notes «Kalender (5.6)»]
   - 5.6 flyttet `slettHendelseFraDetalj` til `useDetaljpanel` i `components/detaljpanel.tsx`, som både `oppgaver.tsx` og `kalender.tsx` bruker. Omfanget kobles derfor på ett sted, og valget virker også i Kalender.
   - 5.6 er `done`, så det er 5.7 som blir ferdig sist. Design Notes bør si at 5.7 kobler `vedSlett(id, omfang)` og eier e2e-testen for en serie i Kalender.
   - Når dette rettes: marker punktet fra 4.1 i `deferred-work.md` («Story 5.7 må utvide gjentatte hendelser i `lagUtdrag`») som avklart. Radene foldes ut ved lagring, og utdraget trenger ingen endring.
+  - **Svar (Stine 2026-12-02):** Code Map viser nå til `useDetaljpanel` og `slettHendelseFraDetalj` i `components/detaljpanel.tsx`, ikke `oppgaver.tsx`. Design Notes sier at 5.7 kobler `vedSlett(id, omfang)` og eier e2e-testen for en serie i Kalender, og `tests/e2e/kalender.spec.ts` står i oppgavene. Punktet fra 4.1 er markert som avklart i `deferred-work.md`.
 
 ## Spec Change Log
 
@@ -230,6 +232,11 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
   - *Endret:* den frosne delen har fått beslutning 4–6. «Denne og alle senere» endrer bare tittel, tid og 🔒, flytter ingen datoer og beholder id-ene. En ny dato gir bare Bare denne. Matrisen, akseptkriteriene, Code Map og Design Notes er skrevet om etter dette.
   - *Unngår:* at utfoldingen ved endring henter tilbake slettede forekomster, lager dobbelte rader eller lukker detaljen.
   - *KEEP:* at serien foldes ut ved lagring (AD-4), beslutning 1–3 og at Gjenta bare vises i Ny.
+- **2026-12-02 (Stine, etter runde 2 av spec-gjennomgangen til Sabrina):**
+  - *Funnet:* beslutning 6 sa både «17. desember» og «formatert som `fristTekst`», som gir «17. des».
+  - *Endret:* eksempelet i beslutning 6 er rettet til «Hver uke til og med torsdag 17. des». Formatet er `fristTekst` med liten forbokstav.
+  - *Unngår:* at testene og koden sjekker to ulike tekster, og at appen får to datoformater.
+  - *KEEP:* beslutning 1–5 og resten av beslutning 6 (liten forbokstav, året bare når det er et annet år).
 
 ## Review Triage Log
 
@@ -237,9 +244,9 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
 
 - **Gjenta vises bare i Ny.** En regelendring i Endre ville gjort «Bare denne» meningsløst, og den ville krevd regler for hvilke datoer som skal legges til eller fjernes. Vil studenten forlenge en serie, lager hun en ny fra neste dato. Slik holdes en Bør-story liten.
 - **Ingen utfolding ved endring (beslutning 4).** «Denne og alle senere» endrer feltene på de radene som allerede finnes. Rader som er slettet med «Bare denne», forblir slettet, og det blir ingen overlapp. Vil studenten flytte én vakt, bruker hun Bare denne. Vil hun flytte hele rytmen, sletter hun resten og lager en ny serie.
-- **Sluttdatoen etter «Bare denne»-sletting av siste forekomst** blir ikke justert. «Gjentas» kan da vise «til og med 24. desember» selv om 24. er slettet. Det er godtatt, fordi regelen fortsatt er sann og en justering ville krevd en egen regel.
+- **Sluttdatoen etter «Bare denne»-sletting av siste forekomst** blir ikke justert. «Gjentas» kan da vise «til og med torsdag 24. des» selv om 24. er slettet. Det er godtatt, fordi regelen fortsatt er sann og en justering ville krevd en egen regel.
 - **Ettårsgrensen** legges til som år + 1 med samme måned og dag. Finnes ikke dagen (29.2), brukes siste dag i måneden. `leggTilDager` regner ikke med år, så grensen lages med `new Date(år + 1, måned − 1, 1)` og siste gyldige dag.
-- **Kalender (5.6):** detaljen eier valgdialogen, så det er bare `vedSlett(id, omfang)` som må kobles i Kalender. Den storyen som blir ferdig sist av 5.6 og 5.7, kobler den og legger til en e2e-test for en serie i Kalender.
+- **Kalender (5.6):** detaljen eier valgdialogen, og 5.6 la slettingen fra detaljen i `useDetaljpanel` (`components/detaljpanel.tsx`), som Oppgaver og Kalender deler. 5.6 er `done`, så 5.7 kobler `vedSlett(id, omfang)` der og eier e2e-testen for en serie i Kalender.
 
 ## Verification
 
