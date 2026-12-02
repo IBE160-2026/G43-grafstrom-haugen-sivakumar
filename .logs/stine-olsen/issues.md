@@ -68,4 +68,4 @@
 - [ ] 2026-12-02 [retro-tiltak-filter-2-5](976-2026-12-02-11-01-33-retro-tiltak-filter-2-5.md) — si fra til Abhira at 2.5-delen av retro-tiltak 3 (Epic 2) er løst; tiltaket settes til `done` når 2.2-delen er løst
 - [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina går gjennom 5.7 (status `review`)
 - [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — skjult «Til og med» etter Gjenta = Ingen teller som endring («Forkaste endringene?»); ta det opp i brukertesten hvis det forvirrer
-- [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — Lenas valgfrie punkter i del 3: forelesningen i helga ved testdag 10./11.12, skjemafelt for om forslagene ble funnet, og *Gjenta*-feltet fra 5.7 i manuset
+- [x] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — Lenas valgfrie punkter i del 3: forelesningen i helga ved testdag 10./11.12, skjemafelt for om forslagene ble funnet, og *Gjenta*-feltet fra 5.7 i manuset (løst 2026-12-02)
