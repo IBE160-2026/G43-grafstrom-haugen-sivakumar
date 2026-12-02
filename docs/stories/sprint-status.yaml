@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-02-2026 06:25
+last_updated: 12-02-2026 08:50
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -96,7 +96,7 @@ development_status:
   6-3-fullføre-og-slette-oppgaver-med-økter: done  # godkjent av Lena 2026-11-30 (bmad-walkthrough + manuell sjekk: dialog fra ringen og fra Fullfør i entall og flertall, Avbryt og Esc, Gjenopprett gir øktene tilbake og passert uferdig i Forfalt, fokus med tastatur, uten dialog når ingen uferdige); implementert 2026-11-30 (antallUferdigeØkter, dialog før fullføring fra ringen og Fullfør), gjennomgått i bmad-build (4 funn rettet, 10 avvist), full e2e grønn (745 grønne, 38 hoppet over); spec godkjent av Abhira 2026-11-30 (spec-6-3-…): dialog før fullføring med uferdige økter fra ringen og Fullfør, resten virker fra før; implementering når 6.2 er done; Abhira tar 6.3 (avklart med gruppa 2026-11-29)
   6-4-øktgrenser-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang), se punkt a før 6.6
   6-5-ki-foreslår-økter: done  # godkjent av Stine 2026-12-01 (bmad-code-review, 2 små rettinger gjort: økter etter periode.til forkastes i serverkontrollen, testtilfelle med ny frist og ny tekst i butikken; 2 utsatt til 6.9/6.6, 12 avvist; 1146/1146, e2e grønn), se Review Findings i specen; implementert 2026-12-01 (kjerne/ki-trigger.ts, ki-kontroll.ts, okter.ts, tid.ts, lib/store/index.ts, server/mock.ts) etter beslutning 1A–4A i specen; gjennomgått i bmad-build (2 funn rettet, 5 utsatt til 6.6/6.9, 8 avvist); Vitest 1058/1058, full e2e 747 grønne + 2 mobil-tidsavbrudd under last, grønne ved omkjøring; venter på gjennomgang fra Stine
-  6-6-godta-øktforslag: backlog  # Sabrina tar 6.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.5 og 6.1
+  6-6-godta-øktforslag: ready-for-dev  # spec godkjent av Sabrina 2026-12-02 (spec-6-6-…): Endre åpner øktskjemaet utfylt og Lagre godtar (1A), ubesvarte forslag står ved manuell økt (2A), raden viser «Man 7. des 08:00–10:00» (3B, avvik fra UX), overlapp med annen økt gir ikke merke som i 6.8 (4A); epic-6-context.md laget på nytt; implementeres i ny bmad-build-økt; Sabrina tar 6.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   6-7-brukertest-av-planlegging: backlog  # Stine har ansvaret for 6.7, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
   6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: done  # godkjent av Abhira 2026-12-01 (bmad-walkthrough: flyten for Endre tid med engangsbestilling og rydding av endreOkt lest grundig uten funn; Tilbake etter Endre tid er ikke dekket av e2e og ble anbefalt sjekket manuelt; merkene vises på øktkortene i lister og dagslista i Kalender, ikke i rutenettet); implementert 2026-12-01 (kjerne/okt-merker.ts, components/oktmerke.tsx, oktkort.tsx, oppgavedetalj.tsx, detaljpanel.tsx, nymodus.ts) etter beslutning 1A og 2A i specen; gjennomgått i bmad-build: runde 1 ga bad_spec (endreOkt ble stående i adressen og i key), specen rettet og koden laget på nytt; runde 2: 5 testhull rettet, 10 funn avvist, ingenting utsatt; Vitest 1134/1134, full e2e 818 grønne; Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   6-9-bør-foreslå-ny-tid: backlog  # Sabrina tar 6.9 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.8
