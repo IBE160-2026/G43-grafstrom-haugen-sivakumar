@@ -35,10 +35,10 @@ Kontrasten måtte også lukkes, og den ble avgjort ut fra måling.
   - Vitest: 1152/1152.
   - Full e2e var grønn utenom `okt-merker.spec.ts:142` og `okter.spec.ts:432` på PC. Begge besto 3/3 når de ble kjørt alene, så de feiler bare under full last.
 - Tiltak 13 er satt til `done`, og alle fem punktene er merket i `deferred-work.md`. Lenas retro-tiltak er dermed ferdige.
-- Commit `7fa83df`.
+- Commit `6dfed33`.
 - Punktet fra forrige økt om at erklæringen ikke sa hvor data slettes, er lukket.
 
 ### Åpne punkter
-- Abhira bør gå gjennom `7fa83df`. Omdirigeringen i `AppTilstand` er endret (steg 2, unntak ved import og erklæringen ved feildata), og ny tekst er lagt til i personvernerklæringen.
+- Abhira bør gå gjennom `6dfed33`. Omdirigeringen i `AppTilstand` er endret (steg 2, unntak ved import og erklæringen ved feildata), og ny tekst er lagt til i personvernerklæringen.
 - `okt-merker.spec.ts:142` («PC med detaljen åpen: Endre tid …») feiler også av og til under full last, i tillegg til den kjente tastaturtesten i `okter.spec.ts`.
-- `last_updated` i `sprint-status.yaml` ble satt til 07:05, men klokka var 13:07. Det er bare kosmetisk.
+- (Rettet under rebasen: `last_updated` i `sprint-status.yaml` står nå på 13:07.)
