@@ -365,6 +365,26 @@ test("Esc med endringer spør «Forkaste endringene?», og Forkast tømmer utkas
   await expect(dato(page)).toHaveValue("");
 });
 
+test("Esc etter bare Gjenta: Hver uke spør «Forkaste endringene?»", async ({ page }) => {
+  await start(page);
+  await åpneIApp(page);
+  await gjenta(page, "Hver uke").click();
+  await page.keyboard.press("Escape");
+  await expect(forkastDialog(page)).toBeVisible();
+});
+
+test("Esc etter Hver uke, Til og med og så Ingen lukker uten å spørre", async ({ page }) => {
+  await start(page);
+  await åpneIApp(page);
+  await gjenta(page, "Hver uke").click();
+  await tilOgMed(page).fill("2026-12-31");
+  await gjenta(page, "Ingen").click();
+  await expect(tilOgMed(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(forkastDialog(page)).toBeHidden();
+});
+
 test("tomt hendelsesskjema: tilbakepil lukker uten å spørre", async ({ page }) => {
   await start(page);
   await nyHendelse(page);

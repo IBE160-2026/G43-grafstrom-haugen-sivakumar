@@ -24,6 +24,7 @@ import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
 import {
   TOMT_HENDELSESUTKAST,
+  endretHendelse,
   likeHendelsesutkast,
   utkastFraHendelse,
   type Hendelsesskjemautkast,
@@ -266,7 +267,8 @@ export function EndreHendelsesskjema({ hendelse, vedLukk }: { hendelse: Hendelse
 
   function lagre(): boolean {
     if (!(felt.current?.valider() ?? false)) return false;
-    if (likeHendelsesutkast(verdi, start)) return true;
+    // Som butikken: tittelen trimmes, så et mellomrom bakerst gir ikke valget.
+    if (likeHendelsesutkast(utkastFraHendelse(endretHendelse(hendelse, verdi)), start)) return true;
     if (iSerie(hendelse)) {
       settVelger(true);
       return false;

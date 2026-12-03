@@ -460,6 +460,15 @@ test("serie: uendret Lagre lukker Endre uten valg", async ({ page }) => {
   expect((await lagret(page)).hendelser).toEqual([...S, KAMP]);
 });
 
+test("serie: bare et mellomrom bakerst i tittelen lukker Endre uten valg og uten skriving", async ({ page }) => {
+  await endreISerie(page, "s2");
+  await felt(page, "Tittel").fill("Trening ");
+  await lagreKnapp(page).click();
+  await expect(valgDialog(page)).toHaveCount(0);
+  await expect(detaljtittel(page)).toBeFocused();
+  expect((await lagret(page)).hendelser).toEqual([...S, KAMP]);
+});
+
 test("serie: Endre → Bare denne endrer og løsner bare raden, og detaljen står", async ({ page }) => {
   await endreISerie(page, "s2");
   await felt(page, "Start").fill("19:00");

@@ -151,7 +151,7 @@
 
 - source_spec: `docs/stories/spec-5-5-endre-og-slette-en-hendelse.md`
   summary: `endreHendelse` og `slettHendelse` behandler en hendelse med `seriesId`/`gjentakelse` som en enkelthendelse. 5.7 må bestemme hva Endre og Slett gjør med serier («Bare denne / Denne og alle senere»).
-  evidence: Gjennomgang av 5.5 (funn B4/E4). Ubekreftet som feil i dag, fordi ingen kode lager serier ennå (`nyHendelse` setter `seriesId: null`). Butikktesten viser at feltene på en seriehendelse kan endres.
+  evidence: Gjennomgang av 5.5 (funn B4/E4). Ubekreftet som feil i dag, fordi ingen kode lager serier ennå (`nyHendelse` setter `seriesId: null`). Butikktesten viser at feltene på en seriehendelse kan endres. **Løst 2026-12-02** i `docs/stories/spec-5-7-gjentakende-hendelser.md`: `endreHendelse` og `slettHendelse` tar et omfang («Bare denne» / «Denne og alle senere») og bruker `endreSerie` og `slettSerie` i `kjerne/hendelser.ts`, og detaljen viser valget for en forekomst i en serie (`tests/kjerne/hendelser.test.ts`, `tests/e2e/hendelsesdetalj.spec.ts`).
 - source_spec: `docs/stories/spec-5-5-endre-og-slette-en-hendelse.md`
   summary: Dobbel Esc eller dobbeltklikk på Tilbake før detaljen er borte kan kalle `router.back()` to ganger i `lukkDetalj` (`components/oppgaver.tsx`). Det gjelder både oppgave- og hendelsesdetaljen.
   evidence: Gjennomgang av 5.5 (funn E1). Ubekreftet: det må prøves i nettleseren om to raske kall faktisk går to steg tilbake. En sperre i `lukkDetalj` ville rette begge detaljene.

@@ -29,7 +29,11 @@ export const TOMT_HENDELSESUTKAST: Hendelsesskjemautkast = {
   sluttdato: "",
 };
 
-/** Om to hendelsesutkast har nøyaktig like felt. Mellomrom teller. */
+/**
+ * Om to hendelsesutkast har nøyaktig like felt. Mellomrom teller. «Til og
+ * med» teller bare når Gjenta ikke er Ingen, for da er feltet skjult og
+ * brukes ikke (5.7, beslutning b i kodegjennomgangen).
+ */
 export function likeHendelsesutkast(a: Hendelsesskjemautkast, b: Hendelsesskjemautkast): boolean {
   return (
     a.tittel === b.tittel &&
@@ -38,7 +42,7 @@ export function likeHendelsesutkast(a: Hendelsesskjemautkast, b: Hendelsesskjema
     a.slutt === b.slutt &&
     a.skjulTittelForKi === b.skjulTittelForKi &&
     a.gjenta === b.gjenta &&
-    a.sluttdato === b.sluttdato
+    (a.gjenta === "ingen" || a.sluttdato === b.sluttdato)
   );
 }
 
