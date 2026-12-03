@@ -72,3 +72,4 @@
 - [ ] 2026-12-03 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina gjør gjennomgang 2 av 5.7 (rettingene i `9502c1f`); si fra til henne
 - [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — si fra til Sabrina at 6.9 er godkjent, og hva som ble endret (statusområdet, prompten, tre e2e)
 - [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — test 6.9 i nettleseren på mobil og PC (Foreslå ny tid i detaljen og fra kortet, Godta, Endre)
+- [ ] 2026-12-03 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena og Abhira at forslagene til del 3 er tatt inn (`aee29c0`); Lena ser over
