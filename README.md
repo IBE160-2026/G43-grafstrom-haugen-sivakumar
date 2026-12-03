@@ -16,6 +16,14 @@ dueNext er laget for studenter som har skole, jobb og privatliv på samme liste.
 - **Personvern:** samtykke før noe sendes til KI, 🔒 på oppgaver som ikke skal sendes, maskering av telefonnumre og e-post, personvernerklæring, eksport, import og «Slett alle data».
 - **Utseende:** lys og mørk modus, seks fargetemaer, og tilpasset mobil og PC.
 
+![Oppgaver på PC: smarte lister med forfalt oppgave, dagens forelesning, KI-sammendrag og en økt](docs/bilder/oppgaver-pc.png)
+
+![Kalender på PC: månedsvisning med frister, hendelser og økter, og dagslista for valgt dag](docs/bilder/kalender-pc.png)
+
+<img src="docs/bilder/oppgaver-mobil.png" alt="Oppgaver på mobil med bunnmeny og flytende knapp for ny oppgave" width="300">
+
+*Skjermbildene viser fiktive data.*
+
 Alt lagres bare i nettleseren. Det finnes ingen innlogging, og appen kan bare nås fra din egen maskin. Bruk bare test- eller fiktive data.
 
 **Begrensning:** KI-delen er bygget for Claude API, men gruppa har ikke kjørt den med ekte kall (faglærers beslutning 2026-11-30: ingen betalte kall). Uten nøkkel viser appen den regelbaserte reserveløsningen, og testene bruker falsk KI. Se [spec 4.3](docs/stories/spec-4-3-claude-kallet.md) og [KI-testsettet](tests/ki-testsett/README.md).
