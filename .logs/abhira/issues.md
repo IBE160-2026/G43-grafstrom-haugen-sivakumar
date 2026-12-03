@@ -18,7 +18,7 @@
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — bestem hvem i gruppen som er behandlingsansvarlig i personvernerklæringen (Å-3) — venter på svar fra faglærer (spurt 2026-11-11) (løst 2026-11-26: ikke relevant for v1 med fiktive data, se NFR-11)
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — avgjør om gruppen skal skrive en overføringsvurdering (TIA) for Anthropic (Å-6) — venter på svar fra faglærer (spurt 2026-11-11) (løst 2026-11-26: ikke relevant for v1 med fiktive data, se NFR-11)
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — gå gjennom forventede svar i det oppdaterte KI-testsettet (løst 2026-11-30: gjort i 4.8; gruppas avgjørelse følges opp i eget punkt)
-- [ ] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — sjekk tallene i forskningsnotatet mot fulltekst før de siteres
+- [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — sjekk tallene i forskningsnotatet mot fulltekst før de siteres (løst 2026-12-03: tallene i kilde 1, 2, 4, 6, 10, 11 og 12 stemmer; kilde 4 og 10 presisert)
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — lagre promptene fra PRD-økta som dokumentasjon av KI-styringen (løst 2026-11-02)
 - [x] 2026-11-02 [prd](988-2026-11-02-19-34-52-prd.md) — lag arkitektur med `bmad-architecture` (lagring, Sonnet-versjon, navnemaskering, nøkkelord) (løst 2026-11-26)
 - [x] 2026-11-09 [ux-design](987-2026-11-09-21-35-13-ux-design.md) — svar på spørsmålene om økters livssyklus (smartliste, passert økt, ny frist, fullfør/gjenopprett, sletting, «opptatt» til KI, når «Foreslå ny tid» skjules) (løst 2026-11-11)
