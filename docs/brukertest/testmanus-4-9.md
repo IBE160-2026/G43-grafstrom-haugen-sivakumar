@@ -147,15 +147,10 @@ Testlederen gjør dette selv mens testbrukeren ser bort eller tar en pause:
 Notatskriver starter tiden når testleder er ferdig med å lese oppgaven.
 
 **Les høyt, og gi testbrukeren lappen med teksten:**
-> Nå har vi lagt inn noen oppgaver for en tenkt student. Du har fått en vakt på kafeen mandag 14. desember fra klokka 10 til 16. Legg den inn i appen. Appen har også foreslått tider du kan lese til eksamen i statistikk. Velg en tid som passer deg, og legg den inn i planen din.
+> 1. Nå har vi lagt inn noen oppgaver for en tenkt student. Du har fått en vakt på kafeen mandag 14. desember fra klokka 10 til 16. Legg den inn i appen.
+> 2. Appen har også foreslått tider du kan lese til eksamen i statistikk. Velg en tid som passer deg, og legg den inn i planen din.
 
-**Forslag fra prøvekjøring (Abhira 2026-12-03, til Lena og Stine):**
-- **Del lappen i to nummererte steg.** I prøvekjøringen ble vakten lagt inn som hendelse, men øktforslagene ble først funnet etter hjelp. Forslagene står i KI-boksen på oppgaven, ikke i Kalender der vakten havner. To handlinger i én setning gjør det lett å gå glipp av den andre. Forslag til lappen:
-  > 1. Nå har vi lagt inn noen oppgaver for en tenkt student. Du har fått en vakt på kafeen mandag 14. desember fra klokka 10 til 16. Legg den inn i appen.
-  > 2. Appen har også foreslått tider du kan lese til eksamen i statistikk. Velg en tid som passer deg, og legg den inn i planen din.
-
-  Ordlyden «legg den inn i planen din» er beholdt, så oppgaven fortsatt ikke sier hvor forslagene står.
-- **Noter hvis testbrukeren leter etter vakten i Oppgaver.** En hendelse en annen dag vises bare i Kalender. I «I dag» står den først på selve dagen (EXPERIENCE.md). Det er riktig oppførsel, men det kan se ut som om lagringen ikke virket.
+Lappen har to nummererte steg, fordi to handlinger i én setning gjorde det lett å gå glipp av den andre i prøvekjøringen (Abhira 2026-12-03, tatt inn av Stine samme dag). Lappen sier fortsatt ikke hvor forslagene står, så testen måler om testbrukeren finner dem.
 
 **Testbrukeren har klart oppgaven når**
 1. vakten er lagret som en **hendelse** mandag 14. desember, 10:00–16:00 (tittelen kan være hva som helst), og
@@ -175,6 +170,7 @@ Reglene for hjelp er de samme som i del 2.
 - Hvilken tid velger testbrukeren, og bruker hen *Godta*, *Endre* eller *Godta alle*?
 - Leter testbrukeren etter økta etterpå, og finner hen den (i lista, i detaljen eller i Kalender)?
 - Rører testbrukeren *Gjenta*?
+- Leter testbrukeren etter vakten i Oppgaver? En hendelse en annen dag vises bare i Kalender, og i «I dag» først på selve dagen (EXPERIENCE.md). Det er riktig oppførsel, men det kan se ut som om lagringen ikke virket.
 
 ## Del 4: Avslutning (ca. 3 minutter)
 
@@ -214,6 +210,7 @@ Lukk inkognitovinduet, så dataene forsvinner.
 | Del 3: hvordan ble økta lagt inn? | Godta / Endre og Lagre / Godta alle / «+ Legg til økt» / ikke |
 | Del 3: lette etter økta etterpå? | nei / ja, fant den (hvor: ___) / ja, fant den ikke |
 | Del 3: endret testbrukeren *Gjenta*? | nei / ja (til: ___) |
+| Del 3: lette etter vakten i Oppgaver? | nei / ja, fant den i Kalender / ja, fant den ikke |
 | Del 3: hvor ble testbrukeren stående fast? | |
 | Avslutning: svar 1–4 | |
 | Andre funn | |
