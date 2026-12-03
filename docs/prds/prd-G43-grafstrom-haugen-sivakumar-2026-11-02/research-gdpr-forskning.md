@@ -12,7 +12,7 @@ Metode: Søk på nettet (arXiv, ACM DL, USENIX, ACL Anthology, Springer og forfa
 ### 1. Mireshghallah mfl. (2024): Trust No Bot
 **Referanse:** Mireshghallah, N., Antoniak, M., More, Y., Choi, Y. & Farnadi, G. (2024). *Trust No Bot: Discovering Personal Disclosures in Human-LLM Conversations in the Wild.* Conference on Language Modeling (COLM 2024). arXiv:2407.11438. https://arxiv.org/abs/2407.11438
 
-**Hovedfunn:** Forfatterne analyserte ekte samtaler mellom brukere og GPT-modeller fra WildChat-datasettet. Personopplysninger (PII) dukker opp i oppgaver der man ikke venter dem, blant annet i 48 % av oversettelsene og 16 % av kodeoppgavene som ble undersøkt. Automatisk PII-deteksjon fant ikke sensitive temaer som helse, seksualitet og rusvaner. Forfatterne anbefaler «nudging» som hjelper brukerne å moderere det de deler, og mer åpenhet fra leverandørene.
+**Hovedfunn:** Forfatterne analyserte ekte samtaler mellom brukere og GPT-modeller fra WildChat-datasettet. Personopplysninger (PII) dukker opp i oppgaver der man ikke venter dem, blant annet i 48 % av oversettelsene og 16 % av forespørslene om kodeendring som ble undersøkt. Automatisk PII-deteksjon fant ikke sensitive temaer som helse, seksualitet og rusvaner. Forfatterne anbefaler «nudging» som hjelper brukerne å moderere det de deler, og mer åpenhet fra leverandørene.
 
 **Betydning for dueNext:** Studenter kommer til å skrive ting som «ring legen om depresjonsmedisin» eller «betal husleie til Ola, kontonr …» i oppgavene sine, selv om appen er et enkelt gjøremålsverktøy. Kravet er at dueNext skal anta at fritekst kan inneholde sensitive opplysninger, og vise en kort påminnelse i skrivefeltet (for eksempel «Teksten sendes til Claude, så unngå helseopplysninger og passord»). Maskering basert på regler (se tema 4) er ikke nok alene.
 
@@ -33,7 +33,7 @@ Metode: Søk på nettet (arXiv, ACM DL, USENIX, ACL Anthology, Springer og forfa
 ### 4. Mireshghallah mfl. (2024): Can LLMs Keep a Secret?
 **Referanse:** Mireshghallah, N., Kim, H., Zhou, X., Tsvetkov, Y., Sap, M., Shokri, R. & Choi, Y. (2024). *Can LLMs Keep a Secret? Testing Privacy Implications of Language Models via Contextual Integrity Theory.* ICLR 2024 (Spotlight). https://arxiv.org/abs/2310.17884
 
-**Hovedfunn:** Referansetesten ConfAIde bygger på teorien om kontekstuell integritet. Den viser at selv GPT-4 og ChatGPT avslører privat informasjon i sammenhenger der mennesker ikke ville gjort det, i henholdsvis 39 % og 57 % av tilfellene. Lekkasjen fortsetter selv med personvernfremmende instruksjoner og «chain-of-thought».
+**Hovedfunn:** Referansetesten ConfAIde bygger på teorien om kontekstuell integritet. Den viser at selv GPT-4 og ChatGPT avslører privat informasjon i sammenhenger der mennesker ikke ville gjort det. I det vanskeligste nivået (nivå 4) gir de informasjon til feil mottaker i henholdsvis 39 % og 57 % av tilfellene, selv om de er bedt om å verne om personvernet. Lekkasjen fortsetter selv med personvernfremmende instruksjoner og «chain-of-thought».
 
 **Betydning for dueNext:** Vi kan ikke stole på at en instruks i systemprompten som «ikke gjenta personopplysninger» beskytter brukeren. KI-sammendraget kan gjengi sensitive detaljer. Kravet er at personvern håndheves i koden før sending (minimering) og ikke bare i prompten. Brukeren skal også alltid kunne se og redigere sammendraget før det lagres.
 
@@ -83,7 +83,7 @@ Metode: Søk på nettet (arXiv, ACM DL, USENIX, ACL Anthology, Springer og forfa
 ### 10. Nouwens mfl. (2020): Dark Patterns after the GDPR
 **Referanse:** Nouwens, M., Liccardi, I., Veale, M., Karger, D. & Kagal, L. (2020). *Dark Patterns after the GDPR: Scraping Consent Pop-ups and Demonstrating their Influence.* Proceedings of CHI '20. DOI: 10.1145/3313831.3376321
 
-**Hovedfunn:** Bare 11,8 % av samtykkeløsningene på de 10 000 største britiske nettstedene oppfylte minimumskravene i europeisk lov. Når «avslå»-knappen ble fjernet fra første nivå, økte samtykket med 22–23 prosentpoeng. Det viser hvor mye designet styrer valget.
+**Hovedfunn:** Blant de 10 000 største britiske nettstedene undersøkte forfatterne de 680 som brukte de fem vanligste samtykkeløsningene. Bare 11,8 % av dem oppfylte minimumskravene i europeisk lov. I et forsøk med 40 deltakere økte samtykket med 22–23 prosentpoeng når «avslå»-knappen ble fjernet fra første nivå. Det viser hvor mye designet styrer valget.
 
 **Betydning for dueNext:** Hvis appen ber om samtykke eller aksept for KI-behandling, skal «Ja, bruk KI» og «Nei, uten KI» vises like synlig på samme nivå. Det skal ikke være forhåndsavkrysset, og brukeren skal ikke måtte gjennom flere klikk for å avslå. Appen må fortsatt fungere når brukeren avslår.
 
@@ -136,6 +136,7 @@ Metode: Søk på nettet (arXiv, ACM DL, USENIX, ACL Anthology, Springer og forfa
 
 ## Begrensninger
 - Hovedfunnene er hentet fra sammendrag og konferanse- og forlagssider, ikke fra full lesing av hver artikkel. Kontroller tallene i PDF-en før de siteres.
+- **Kontrollert 2026-12-03 (Abhira):** tallene i kilde 1, 2, 4, 6, 10, 11 og 12 er sjekket mot sammendrag, arXiv og forfatternes PDF-er. De stemmer. Grunnlaget i kilde 4 og 10 er presisert (nivå 4 i ConfAIde; 680 nettsteder og et forsøk med 40 deltakere hos Nouwens). Kilde 7 og 14 er ikke sjekket på nytt.
 - Kilde 14 (Casper) er en preprint uten fagfellevurdering.
 - Ingen av kildene studerer akkurat oppgaveapper for studenter. Overføringen til dueNext er gruppens egen tolkning.
 - Anthropics gjeldende vilkår for lagring av data og bruk til trening er ikke undersøkt her og må sjekkes separat (se eventuelt egen GDPR- og juss-research).
