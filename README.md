@@ -109,6 +109,13 @@ npm run test:e2e
 
 Playwright starter selv en egen utviklingsserver på port 3001 med falsk KI (`KI_MOCK=1`), så testene bruker aldri ekte Claude.
 
+- **Stopp `npm run dev` først.** Next.js tillater bare én utviklingsserver per prosjektmappe. Kjører appen allerede, stopper testene med «Another next dev server is already running».
+- **Hele suiten tar 15–20 minutter** og kjøres både på mobil og PC. Den kan bruke mye minne. Én fil om gangen går raskt:
+
+  ```bash
+  npx playwright test tests/e2e/ny-oppgave.spec.ts
+  ```
+
 ## Struktur
 
 | Mappe | Innhold |
