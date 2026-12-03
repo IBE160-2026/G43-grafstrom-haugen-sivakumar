@@ -141,3 +141,4 @@
 - [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — noen i gruppa tester README fra en ren klone (ny mappe, npm install, npm run dev, npm test) før innleveringen (løst 2026-12-03: alt virket; README utfylt om e2e)
 
 - [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — kjør npm audit fix (kritisk sårbarhet i cross-spawn via ESLint) og sjekk lint og tester (løst 2026-12-03)
+- [ ] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — lagre prompts fra KI-øktene for alle fire (Abhira har bedt gruppa; venter på svar). Abhiras egne kan hentes ut med Claude
