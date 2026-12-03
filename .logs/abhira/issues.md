@@ -138,3 +138,4 @@
 - [x] 2026-12-02 [gjennomgang-retro-tiltak-7-13](945-2026-12-02-18-17-26-gjennomgang-retro-tiltak-7-13.md) — si fra til Lena at tiltak 7 og 13 er gjennomgått (2b1730c rettet to småting, ett punkt utsatt i deferred-work.md) (løst 2026-12-02)
 - [ ] 2026-12-02 [openrouter-proof-of-concept](944-2026-12-02-18-34-44-openrouter-proof-of-concept.md) — venter på svar fra Sabrina og Lena om OpenRouter som proof-of-concept (gratismodell, egen miljøvariabel, bare fiktive data)
 - [x] 2026-12-02 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena og Stine godtar eller avviser forslaget om npm run build + npm start i brukertesten (39d9d2a) (avvist 2026-12-02: gruppa kjører fortsatt npm run dev; forslaget er fjernet fra testmanuset)
+- [ ] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — noen i gruppa tester README fra en ren klone (ny mappe, npm install, npm run dev, npm test) før innleveringen
