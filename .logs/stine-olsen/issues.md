@@ -70,3 +70,5 @@
 - [x] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — skjult «Til og med» etter Gjenta = Ingen teller som endring («Forkaste endringene?»); ta det opp i brukertesten hvis det forvirrer (løst 2026-12-03: beslutning b, teller ikke lenger)
 - [x] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — Lenas valgfrie punkter i del 3: forelesningen i helga ved testdag 10./11.12, skjemafelt for om forslagene ble funnet, og *Gjenta*-feltet fra 5.7 i manuset (løst 2026-12-02)
 - [ ] 2026-12-03 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina gjør gjennomgang 2 av 5.7 (rettingene i `9502c1f`); si fra til henne
+- [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — si fra til Sabrina at 6.9 er godkjent, og hva som ble endret (statusområdet, prompten, tre e2e)
+- [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — test 6.9 i nettleseren på mobil og PC (Foreslå ny tid i detaljen og fra kortet, Godta, Endre)
