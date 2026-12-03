@@ -1,6 +1,6 @@
-# G43 — AI’ll Be Back
+# dueNext
 
-Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
+Gruppeprosjekt for gruppe G43 i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten 2026 (15 studiepoeng).
 
 Repoet inneholder gruppens applikasjon, dueNext, og dokumentasjon av utvikling, testing og kvalitetssikring med KI. dueNext er en norsk oppgaveapp for studenter der KI foreslår etikett, prioritet og sammendrag. Se [product brief](docs/product-brief.md).
 
