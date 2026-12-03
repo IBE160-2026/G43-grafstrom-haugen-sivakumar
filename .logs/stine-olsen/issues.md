@@ -66,6 +66,7 @@
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — flytt datoen for vakten i del 3 hvis testen kjøres etter mandag 14. desember
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — etter testene: resultater for del 3 i `docs/brukertest/`, funn som egne oppgaver, og 6.7 til `done`
 - [ ] 2026-12-02 [retro-tiltak-filter-2-5](976-2026-12-02-11-01-33-retro-tiltak-filter-2-5.md) — si fra til Abhira at 2.5-delen av retro-tiltak 3 (Epic 2) er løst; tiltaket settes til `done` når 2.2-delen er løst
-- [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina går gjennom 5.7 (status `review`)
-- [ ] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — skjult «Til og med» etter Gjenta = Ingen teller som endring («Forkaste endringene?»); ta det opp i brukertesten hvis det forvirrer
+- [x] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina går gjennom 5.7 (status `review`) (løst 2026-12-03: runde 1 gjort, ikke godkjent, rettet i 9502c1f)
+- [x] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — skjult «Til og med» etter Gjenta = Ingen teller som endring («Forkaste endringene?»); ta det opp i brukertesten hvis det forvirrer (løst 2026-12-03: beslutning b, teller ikke lenger)
 - [x] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — Lenas valgfrie punkter i del 3: forelesningen i helga ved testdag 10./11.12, skjemafelt for om forslagene ble funnet, og *Gjenta*-feltet fra 5.7 i manuset (løst 2026-12-02)
+- [ ] 2026-12-03 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina gjør gjennomgang 2 av 5.7 (rettingene i `9502c1f`); si fra til henne
