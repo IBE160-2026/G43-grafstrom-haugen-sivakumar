@@ -140,4 +140,4 @@
 - [x] 2026-12-02 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena og Stine godtar eller avviser forslaget om npm run build + npm start i brukertesten (39d9d2a) (avvist 2026-12-02: gruppa kjører fortsatt npm run dev; forslaget er fjernet fra testmanuset)
 - [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — noen i gruppa tester README fra en ren klone (ny mappe, npm install, npm run dev, npm test) før innleveringen (løst 2026-12-03: alt virket; README utfylt om e2e)
 
-- [ ] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — kjør npm audit fix (kritisk sårbarhet i cross-spawn via ESLint) og sjekk lint og tester
+- [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — kjør npm audit fix (kritisk sårbarhet i cross-spawn via ESLint) og sjekk lint og tester (løst 2026-12-03)
