@@ -250,3 +250,15 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-6-9-foresla-ny-tid.md`
   summary: AD-14 i `docs/stories/epic-4-context.md` og i arkitekturen viser fortsatt bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`, uten `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`.
   evidence: Triage #8 i spec 6.9 (Blind Hunter). `docs/epics.md` og `tests/ki-testsett/README.md` er oppdatert i 6.9, men punktet over fra 6.5 er merket løst uten de to andre filene.
+
+## Ideer til videre arbeid (fra Abhiras åpne punkter, 2026-12-03)
+
+- source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`
+  summary: Oppfordre til eksport før import, siden importen erstatter alle data uten sikkerhetskopi.
+  evidence: Idé fra gjennomgangen av 3.4–3.7 (`.logs/abhira/966-…`). UX-en i `EXPERIENCE.md` sier at import erstatter alt etter en bekreftelse, så dette er en forbedring, ikke en feil.
+- source_spec: `docs/stories/spec-1-6-opprette-en-oppgave.md`
+  summary: Egen feilmelding når fristen er en ekte dato før 2000-01-01, i stedet for den generelle «Skriv inn en gyldig dato».
+  evidence: Fra økta om nedre grense for frist (`.logs/abhira/964-…`). Krever en ny tekst i `kjerne/tekster.ts` og i `EXPERIENCE.md`.
+- source_spec: `docs/stories/spec-6-8-merker-pa-okter-som-kolliderer-eller-ligger-etter-fristen.md`
+  summary: Vise kollisjonsmerket («⚠ Kolliderer med …») også i Kalender-rutenettet, ikke bare på øktkortene.
+  evidence: Fra Abhiras gjennomgang av 6.8 (`.logs/abhira/947-…`). I dag viser rutenettet bare forfalte økter i varselfarge.
