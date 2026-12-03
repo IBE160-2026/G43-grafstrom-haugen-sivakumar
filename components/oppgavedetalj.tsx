@@ -342,7 +342,8 @@ const INGEN_HENDELSER: readonly Hendelse[] = [];
  * Trykket sender kallet (`foreslåNyTid`), og mens det venter, står
  * «✦ Lager forslag …» i stedet for knappen (med fokus). Svaret står under
  * merket: «Ny tid: …» med *Godta* og *Endre*, eller «KI svarte ikke. Flytt
- * økta selv med Endre tid.» (`role="status"`). Kommer svaret mens fokus er
+ * økta selv med Endre tid.». Begge leses opp fra statusområdet
+ * (`role="status"`), også når kallet kom fra kortet. Kommer svaret mens fokus er
  * borte (ventelinjen forsvant), går fokus til *Godta*, ellers til *Endre tid*.
  * *Godta* flytter økta (`godtaNyTid`), og fokus går til «…»-knappen. *Endre*
  * åpner skjemaet utfylt med forslaget: *Lagre* flytter økta, *Avbryt* lar
@@ -496,7 +497,6 @@ function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Besti
                       ? (beskrivelse) =>
                           tilstand?.type === "venter" ? (
                             <p
-                              role="status"
                               tabIndex={-1}
                               data-ny-tid-venter={økt.id}
                               className="flex min-h-11 items-center text-meta font-medium text-accent-ink outline-none"
@@ -545,14 +545,22 @@ function Oktliste({ oppgave, bestilling }: { oppgave: Oppgave; bestilling: Besti
                       </div>
                     </div>
                   )}
-                  {/* Statusområdet står alltid, så meldingen leses opp når teksten kommer. */}
+                  {/*
+                   * Statusområdet står mens knappen kan vises, så svaret leses opp når
+                   * teksten kommer, også når kallet kom fra lenken på kortet og fokus
+                   * står der. «Ny tid: …» er bare for skjermlesere, for raden over viser den.
+                   */}
                   {kanForeslå && åpent === null && (
                     <p
                       role="status"
-                      data-ny-tid-ingen={økt.id}
+                      data-ny-tid-status={økt.id}
                       className={tilstand?.type === "ingen" ? "mt-1.5 text-meta text-text-primary" : undefined}
                     >
-                      {tilstand?.type === "ingen" ? NY_TID.ingenSvar : null}
+                      {tilstand?.type === "ingen" ? (
+                        NY_TID.ingenSvar
+                      ) : forslag ? (
+                        <span className="sr-only">{nyTidTekst(forslag.tekst)}</span>
+                      ) : null}
                     </p>
                   )}
                 </Oktmerke>

@@ -29,4 +29,4 @@ Fyll bare ut feltene som står i ønsker.felt, og utelat de andre:
 - prioritet: nøyaktig én av Lav, Middels eller Høy, ut fra hvor nær fristen er i forhold til nå og hvor stor oppgaven virker. Uten frist vurderes prioriteten bare ut fra hvor stor og viktig oppgaven virker, og Middels er standard når det er uklart.
 - sammendrag: én kort setning på norsk som sier hva oppgaven går ut på.
 
-Økter: ved øktId gir du felt {} og høyst én økt, med samme varighet som varighet; ellers er økter [] når ønsker.økter er usann, og når den er sann, foreslår du økter med dato (YYYY-MM-DD), start og slutt (HH:mm) i perioden uten å overlappe hendelser eller opptatt tid.`;
+Økter: ved øktId gir du felt {} og høyst én økt med dato (YYYY-MM-DD), start og slutt (HH:mm) i perioden uten å overlappe hendelser eller opptatt tid, med samme varighet som varighet når den finnes; ellers er økter [] når ønsker.økter er usann, og når den er sann, foreslår du økter med dato (YYYY-MM-DD), start og slutt (HH:mm) i perioden uten å overlappe hendelser eller opptatt tid.`;

@@ -114,6 +114,43 @@ context:
 - **Fokus:** *Foreslå ny tid* → ventelinjen (`role="status"`, `tabIndex=-1`). Kommer svaret mens fokus er borte, går det til *Godta*, eller til *Endre tid* ved meldingen. *Godta* → «…»-knappen. *Endre* → *Avbryt* → tilbake til *Endre*.
 - **Mock:** `ny-tid.json` har også `beskrivelse`, så den har egen formsjekk i `tests/ki-testsett/planleggingscaser.test.ts`. E2e bruker en økt onsdag 4. nov 09:00–11:00 og Legetime 09:30–10:00, fordi forelesningen i case 1 (man. 10:15–12:00) ellers ville gitt merket først.
 
+## Review Findings
+
+**Kodegjennomgang 2026-12-03 av Stine** (`bmad-code-review` av `e81312c`, med Blind Hunter, Edge Case Hunter, Verification Gap og Acceptance Auditor).
+
+- **Akseptkriteriene:** Acceptance Auditor fant ingen brudd på akseptkriteriene eller Always/Never. Avvikene den fant, er beskrevet i Implementation Notes eller avvist i runde 1.
+- **Tester på `main` (med 5.7-rettingene):** `npm test` 1325/1325. E2e for `ny-tid`, `okt-merker`, `okt-forslag` og `okter`: 109 grønne og 4 hoppet over.
+- **Resultat:** 32 funn. 1 beslutning (avgjort av Stine: 1), 5 retting, ingen utsatt, 23 avvist. Alt er rettet av Stine 2026-12-03, og 6.9 er **godkjent**.
+- **Etter rettingene:** typesjekk og lint uten feil, `npm test` 1325/1325. E2e for `ny-tid`, `okt-merker`, `okt-forslag`, `okter` og `kalender`: 184 grønne og 11 hoppet over.
+
+- [x] [Review][Decision] **Svaret etter lenken på kortet blir ikke lest opp på PC** [components/oppgavedetalj.tsx:378–395, :495–556] — Når kallet starter fra `?nyTid=` på kortet, står fokus igjen på lenken på kortet ved `lg`. Fokusregelen gjør da ingenting (`aktivt !== document.body`). Ventelinjen «✦ Lager forslag …» settes inn sammen med `role="status"` og leses ofte ikke opp. Raden «Ny tid: …» har ingen live-region. En skjermleserbruker får derfor ikke vite at forslaget kom. I tillegg er kommentaren «Statusområdet står alltid» ikke riktig, fordi området bare vises når `kanForeslå && åpent === null`. Funnet av Blind Hunter. **Beslutning (Stine 2026-12-03): 1.** Statusområdet (`data-ny-tid-status`) melder både «KI svarte ikke …» og «Ny tid: …», og «Ny tid» er bare for skjermlesere. Ventelinjen har ikke lenger `role="status"`, fordi den får fokus når hun trykker i detaljen. Kommentarene er rettet. Testen «PC med detaljen åpen …» sjekker meldingen og blir rød uten den.
+- [x] [Review][Patch] **Systemprompten gir ingen regler for hvor en ny tid kan ligge** [server/systemprompt.ts:31] — «i perioden uten å overlappe hendelser eller opptatt tid» hører bare til `ellers`-delen. For `øktId` får modellen ikke vite om perioden, hendelsene eller `opptatt`, og heller ikke hva den skal gjøre når `varighet` mangler. Serverkontrollen (FR-49) forkaster da gale svar, og studenten ser «KI svarte ikke …» oftere enn nødvendig. Rett slik: «ved øktId gir du felt {} og høyst én økt, i perioden uten å overlappe hendelser eller opptatt tid, og med samme varighet som varighet når den finnes». `PROMPTVERSJON` står på 2, fordi 2 ikke er tatt i bruk ennå. Funnet av Blind Hunter. **Rettet (Stine 2026-12-03)** slik.
+- [x] [Review][Patch] **Prompttesten sjekker ikke instruksen for `nyTid`** [tests/server/claude.test.ts:340] — `toContain("varighet")` er sann allerede på grunn av feltlista («- varighet: lengden …»), så testen står grønn selv om setningen for `øktId` fjernes. Rett slik: sjekk selve setningen for `øktId`. Funnet av Blind Hunter. **Rettet (Stine 2026-12-03):** testen henter setningen for `øktId` og sjekker perioden, hendelsene, `opptatt` og varigheten. Den blir rød med den gamle prompten.
+- [x] [Review][Patch] **Ingen test for *Foreslå ny tid* på kortet mens detaljen står åpen (PC)** [components/oppgavedetalj.tsx:105–113] — Alle testene når `nyTid` ved en ny montering. Blokken som tar imot en ny `nyTid`-prop, kan fjernes uten at noen test blir rød. Rett slik: en PC-test som i `okt-merker.spec.ts:142` («PC med detaljen åpen …»). Start på `/kalender?dag=2026-11-04&oppgave=a` med `x-ki-mock: ny-tid` og klikk lenken på kortet: ett kall og raden vises. Godta eller Endre tid, klikk igjen: to kall. Funnet av Verification Gap. **Rettet (Stine 2026-12-03):** testen går på `/?oppgave=a`, fordi Kalender ikke viser dagslista ved siden av detaljen. Den blir rød når blokken fjernes.
+- [x] [Review][Patch] **Rettingen fra runde 1 (#3, fokus bare når svaret er kommet) har ingen test** [components/oppgavedetalj.tsx:389] — Fjernes `nå === undefined ||`, blir ingen test rød. Rett slik: hold `/api/ki` igjen med `page.route`, trykk *Foreslå ny tid*, gå Tilbake og åpne oppgaven igjen i appen. Overskriften i detaljen skal ha fokus, ikke *Endre tid*. Slipp svaret og sjekk at ingen rad vises. Funnet av Verification Gap. **Rettet (Stine 2026-12-03)** med testen «detaljen åpnes igjen mens kallet venter …». Merk: den blir ikke rød når `nå === undefined ||` fjernes. Overskriften har alt fokus når forslaget glemmes, så regelen hopper over før vakten. Vakten slår bare til når fokus står på `body`, og jeg fant ingen vei dit i appen. Testen sjekker det brukeren ser: fokus på overskriften og ingen rad.
+- [x] [Review][Patch] **Ingen e2e for lenken på kortet i Oppgaver** [app/page.tsx, components/oppgaver.tsx] — Bare lenken fra Kalender er testet. At `/` sender `nyTid` videre og rydder adressen, er ikke sjekket. Rett slik: en kort test fra kortet i «I dag» med ett kall og ren adresse etterpå. Funnet av Blind Hunter. **Rettet (Stine 2026-12-03):** «fra kortet i Oppgaver …».
+
+**Avvist:**
+- Kortet viser *Foreslå ny tid* og ikke «✦ Lager forslag …» mens kallet venter (AA, BH). Low: et nytt trykk sender ikke (`foreslåNyTid` gir `false`). Rettingen ville gi kortet et nytt abonnement på `visning.nyTid`.
+- Forslaget glemmes når neste detalj åpnes, ikke når detaljen lukkes (AA). False for brukeren: ingenting vises i mellomtiden (Implementation Notes).
+- Svaret forkastes i flere tilfeller enn specen nevner (AA). Bevisst, samme regel som `mottaKiSvar` (Implementation Notes).
+- Forslaget blir stående i `visning.nyTid` ved avhuking, sletting, KI av og tap av merket, og kan komme tilbake (AA, EC ×2). Low, samme vurdering som #9 i runde 1.
+- E2e bruker en annen økt enn matrisen (AA). Begrunnet i Implementation Notes. Flyt 2 er dekket.
+- Knappen vises ved sperret skriving (AA). Low, samme vurdering som #12 i runde 1.
+- *Godta* og svaret sjekkes ikke mot nye hendelser eller økter (EC, BH). Low: krever en ny hendelse i løpet av sekundene kallet tar, og merket fra 6.8 vises etter godtak (som #10 i runde 1).
+- Fristen endres mens forslaget står (EC). Low og sjelden: merket «Etter fristen» vises etter godtak. Rettingen gir en ny vakt.
+- Forslaget har passert når hun trykker *Godta* (EC). Samme vurdering som #10 i runde 1.
+- `godtaNyTid` godtar når KI er av eller oppgaven har 🔒 (EC). False: UI-en skjuler raden, og det finnes ingen annen vei til kommandoen.
+- KI foreslår samme tid som økta har (EC). Low: modellen blir bedt om en ny tid, og rettingen gir en ny regel.
+- Varigheten i svaret sjekkes ikke (EC). Beslutning 3A: serveren krever ikke lik varighet.
+- Navnet på skjemaet skifter hvis forslaget forsvinner mens *Endre* står åpent (EC). Low: `Oktskjema` tar startverdien bare én gang, og *Avbryt* faller tilbake til «…»-knappen.
+- `?nyTid=` før dokumentet er lest (EC). False: `AppTilstand` viser sidene bare når status er `klar`.
+- `Oktmerke` viser ikke `children` uten merker (BH). False for brukeren: uten merke er `kanForeslå` usann, så raden ville uansett ikke vist.
+- Statusen er `done` i specen og `review` i sprint-status (BH). Low, prosess. Ryddes ved godkjenning.
+- Hvert kort regnes ut på nytt hvert minutt (BH). Low: klokka tikker hvert 60. sekund (`TAKT_MS`).
+- Ingen test for `ok` med flere økter (BH). False: serverkontrollen gir høyst én økt for `nyTid` (`slice(0, 1)`).
+- Grensene 1–1440 står to steder (BH). Low: rettingen er en omskriving, og en glipp gir bare et kall uten `varighet`, som er gyldig.
+
 ## Spec Change Log
 
 ## Review Triage Log

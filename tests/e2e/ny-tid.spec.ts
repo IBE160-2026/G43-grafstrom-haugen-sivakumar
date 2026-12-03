@@ -112,6 +112,7 @@ function tellKall(page: Page): { forespørsler: unknown[] } {
 /** Første kall kompilerer `/api/ki` i `next dev`, så det kan ta noen sekunder. */
 const VENT = { timeout: 20_000 };
 
+const erMobil = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;
 const detalj = (page: Page) => page.getByRole("region", { name: "Oppgave", exact: true });
 const detaljøkt = (page: Page) => detalj(page).locator('li[data-okt-id="x1"]');
 const øktkort = (page: Page) => page.locator('div[data-okt-id="x1"]');
@@ -294,6 +295,70 @@ test("?nyTid= på en ukjent, avhuket eller umerket økt: detaljen åpnes uten ka
   }
   await expect(foreslå(detaljøkt(page))).toBeVisible();
   expect(logg.forespørsler).toHaveLength(0);
+});
+
+test("fra kortet i Oppgaver: detaljen åpnes, kallet sendes én gang, og adressen ryddes", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-ki-mock": "ny-tid" });
+  const logg = tellKall(page);
+  await start(page, {}, "/");
+  await øktkort(page).getByRole("link", { name: "Foreslå ny tid" }).click();
+  await expect(detalj(page)).toBeVisible();
+  await expect(rad(page)).toContainText(RAD, VENT);
+  await expect(page).toHaveURL(/\/\?oppgave=a$/);
+  expect(logg.forespørsler).toHaveLength(1);
+});
+
+test("PC med detaljen åpen: Foreslå ny tid på kortet sender kallet hver gang, og svaret leses opp", async ({ page }) => {
+  test.skip(erMobil(page), "lista står bare ved siden av detaljen fra lg");
+  await page.setExtraHTTPHeaders({ "x-ki-mock": "ny-tid" });
+  const logg = tellKall(page);
+  await start(page, {}, "/?oppgave=a");
+  await expect(detaljøkt(page)).toBeVisible();
+  const lenke = øktkort(page).getByRole("link", { name: "Foreslå ny tid" });
+
+  await lenke.click();
+  await expect(rad(page)).toContainText(RAD, VENT);
+  // Fokus står på lenken på kortet, så statusområdet melder forslaget.
+  await expect(detaljøkt(page).getByRole("status").filter({ hasText: RAD })).toHaveCount(1);
+  await expect(page).toHaveURL(/\/\?oppgave=a$/);
+  expect(logg.forespørsler).toHaveLength(1);
+
+  // Endre tid glemmer forslaget; samme lenke en gang til sender et nytt kall.
+  await endreTid(detaljøkt(page)).click();
+  await page.getByRole("form", { name: "Endre økt" }).getByRole("button", { name: "Avbryt" }).click();
+  await expect(rad(page)).toHaveCount(0);
+  await lenke.click();
+  await expect(rad(page)).toContainText(RAD, VENT);
+  expect(logg.forespørsler).toHaveLength(2);
+});
+
+test("detaljen åpnes igjen mens kallet venter: fokus på overskriften, og svaret vises ikke", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ "x-ki-mock": "ny-tid" });
+  let slipp!: () => void;
+  const port = new Promise<void>((r) => (slipp = r));
+  let ferdig!: () => void;
+  const besvart = new Promise<void>((r) => (ferdig = r));
+  await page.route("**/api/ki", async (route) => {
+    await port;
+    await route.continue();
+    ferdig();
+  });
+  await start(page, {});
+  await foreslå(detaljøkt(page)).click();
+  await expect(detaljøkt(page).getByText("✦ Lager forslag …")).toBeVisible();
+
+  await page.getByRole("button", { name: "Tilbake" }).click();
+  await expect(detalj(page)).toHaveCount(0);
+  await page.getByRole("link", { name: new RegExp(`^${OPPGAVE.tekst}`) }).first().click();
+  const overskrift = detalj(page).getByRole("heading", { level: 1 });
+  await expect(overskrift).toBeFocused();
+  await expect(endreTid(detaljøkt(page))).not.toBeFocused();
+
+  slipp();
+  await besvart;
+  await expect(foreslå(detaljøkt(page))).toBeVisible();
+  await expect(rad(page)).toHaveCount(0);
+  await expect(overskrift).toBeFocused();
 });
 
 test("omlasting: forslaget er borte og knappen står; lukket detalj glemmer forslaget", async ({ page }) => {

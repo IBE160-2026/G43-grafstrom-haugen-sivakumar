@@ -338,7 +338,11 @@ describe("hentClaudeSvar: frist og avbrudd", () => {
 
 describe("systemprompten (6.9)", () => {
   it("beskriver varighet i nyTid, og PROMPTVERSJON er 2", () => {
-    expect(SYSTEMPROMPT).toContain("varighet");
+    // Selve instruksen for øktId, ikke bare feltlista: periode, hendelser, opptatt og varighet.
+    const øktId = SYSTEMPROMPT.match(/ved øktId [^;]*;/)?.[0] ?? "";
+    expect(øktId).toContain("høyst én økt");
+    expect(øktId).toContain("i perioden uten å overlappe hendelser eller opptatt tid");
+    expect(øktId).toContain("med samme varighet som varighet når den finnes");
     expect(PROMPTVERSJON).toBe("2");
   });
 });
