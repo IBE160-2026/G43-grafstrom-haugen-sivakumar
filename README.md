@@ -4,6 +4,22 @@ Gruppeprosjekt i **IBE160 Programmering med KI** ved Høgskolen i Molde, høsten
 
 Repoet inneholder gruppens applikasjon, dueNext, og dokumentasjon av utvikling, testing og kvalitetssikring med KI. dueNext er en norsk oppgaveapp for studenter der KI foreslår etikett, prioritet og sammendrag. Se [product brief](docs/product-brief.md).
 
+## Hva appen gjør
+
+dueNext er laget for studenter som har skole, jobb og privatliv på samme liste. Tesen er: KI foreslår, regler sorterer, studenten bestemmer.
+
+- **Oppgaver i smarte lister:** Forfalt, I dag, Denne uken, Senere og Ingen frist. Du kan filtrere på etikett, prioritet, frist og prosjekt, sortere og søke.
+- **KI-forslag:** etter lagring foreslår appen etikett, prioritet og sammendrag. Du godtar eller endrer hvert forslag. Uten KI lager en regelbasert reserveløsning forslag ut fra nøkkelord.
+- **Hendelser og Kalender:** faste avtaler som forelesninger og vakter, også gjentakende, i en månedsvisning sammen med frister og økter.
+- **Økter:** arbeidsøkter på en oppgave, lagt inn selv eller foreslått av KI, med merker når de kolliderer eller ligger etter fristen.
+- **Avhuking og Arkiv:** fullførte oppgaver kan angres, og de slettes automatisk etter 7 dager.
+- **Personvern:** samtykke før noe sendes til KI, 🔒 på oppgaver som ikke skal sendes, maskering av telefonnumre og e-post, personvernerklæring, eksport, import og «Slett alle data».
+- **Utseende:** lys og mørk modus, seks fargetemaer, og tilpasset mobil og PC.
+
+Alt lagres bare i nettleseren. Det finnes ingen innlogging, og appen kan bare nås fra din egen maskin. Bruk bare test- eller fiktive data.
+
+**Begrensning:** KI-delen er bygget for Claude API, men gruppa har ikke kjørt den med ekte kall (faglærers beslutning 2026-11-30: ingen betalte kall). Uten nøkkel viser appen den regelbaserte reserveløsningen, og testene bruker falsk KI. Se [spec 4.3](docs/stories/spec-4-3-claude-kallet.md) og [KI-testsettet](tests/ki-testsett/README.md).
+
 ## Medlemmer
 
 - Lena S Grafstrom
@@ -64,6 +80,12 @@ Enhetstester for kjernen (Vitest):
 npm test
 ```
 
+Lint (ESLint, også reglene for arkitekturen: ren kjerne, `localStorage` bare i `lib/storage`, «nå» bare fra `lib/klokke`):
+
+```bash
+npm run lint
+```
+
 Typesjekk (genererer først rutetypene til Next):
 
 ```bash
@@ -88,8 +110,26 @@ Playwright starter selv en egen utviklingsserver på port 3001 med falsk KI (`KI
 | `kjerne/` | Rene funksjoner for domenet, uten klokke, nettleser eller nettverk |
 | `lib/` | Butikk, lagring og klokke |
 | `server/` | Kode som bare kjører på serveren |
-| `docs/` | Planleggingsdokumenter, blant annet product brief |
-| `tests/kjerne/` | Vitest-tester for kjernen |
-| `tests/e2e/` | Playwright-tester for hele appen |
-| `tests/ki-testsett/` | Fast testsett med 20 oppgaver for å måle KI-forslagene |
-| `.logs/` | Sesjonslogger og åpne punkter per gruppemedlem |
+| `docs/` | Planleggings- og prosessdokumenter (se under) |
+| `tests/kjerne/`, `tests/lib/`, `tests/server/` | Vitest-tester for kjernen, butikken og serveren |
+| `tests/e2e/` | Playwright-tester for hele appen, på mobil og PC, med axe for tilgjengelighet |
+| `tests/ki-testsett/` | Fast testsett med 20 oppgaver og planleggingscaser for å måle KI-forslagene |
+| `.logs/` | Sesjonslogger fra KI-øktene og åpne punkter (`issues.md`) per gruppemedlem |
+| `.claude/skills/` | BMAD-skillene og `sesjonslogg`, altså de faste instruksene Claude Code arbeidet etter |
+| `_bmad/` | BMAD-rammeverket (konfigurasjon og skript) |
+| `tilbakemelding-product-brief.md`, `.docs/` | Lagt inn av faglærer: tilbakemelding på brief-en og et eksempel på teknologidokument til arkitekturen |
+
+## Dokumentasjon
+
+- **Prosess og KI-bruk:** [docs/prosess-og-ki-bruk.md](docs/prosess-og-ki-bruk.md). Viser hvor sporene ligger, hvordan gruppa arbeidet, og eksempler på at KI ble styrt og korrigert.
+- **Planlegging (BMAD):**
+  - [product brief](docs/product-brief.md)
+  - [PRD](docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prd.md) og [prompts fra PRD-økta](docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md)
+  - [DESIGN.md](docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) og [EXPERIENCE.md](docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md)
+  - [arkitektur](docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md)
+  - [epics og stories](docs/epics.md)
+- **Gjennomføring:**
+  - [sprint-status](docs/stories/sprint-status.yaml) og [specer per story](docs/stories/)
+  - [avvik fra PRD](docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og [utsatt arbeid](docs/stories/deferred-work.md)
+  - retrospektiver for [Epic 1](docs/stories/epic-1-retro-2026-12-01.md), [Epic 2](docs/stories/epic-2-retro-2026-12-01.md) og [Epic 3](docs/stories/epic-3-retro-2026-12-01.md)
+- **Brukertest:** [testmanus](docs/brukertest/testmanus-4-9.md) og [resultater](docs/brukertest/resultater/).
