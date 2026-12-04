@@ -73,5 +73,5 @@
 - [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — si fra til Sabrina at 6.9 er godkjent, og hva som ble endret (statusområdet, prompten, tre e2e)
 - [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — test 6.9 i nettleseren på mobil og PC (Foreslå ny tid i detaljen og fra kortet, Godta, Endre)
 - [ ] 2026-12-03 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena og Abhira at forslagene til del 3 er tatt inn (`aee29c0`); Lena ser over
-- [ ] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — avklar i gruppa om endringer skal gå gjennom branch og pull request fra 4.12 (PR #1), og hvem som merger #1 og så #2
+- [x] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — avklar i gruppa om endringer skal gå gjennom branch og pull request fra 4.12 (PR #1), og hvem som merger #1 og så #2 (løst 2026-12-04: overlatt til Abhira, som avklarer arbeidsflyten og merger #1 og så #2)
 - [ ] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — `epic-5` bør settes til `done` når PR #2 er merget
