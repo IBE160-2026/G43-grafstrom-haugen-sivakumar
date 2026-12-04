@@ -60,5 +60,5 @@
 - [x] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — 5.7 og 6.9 endrer begge lib/store/index.ts og components/detaljpanel.tsx: den som pusher sist, må rebase og løse konfliktene (løst 2026-12-02: 6.9 rebaset oppå 5.7 uten kodekonflikter, `e81312c`)
 - [ ] 2026-12-02 [spec-story-6-9](982-2026-12-02-10-25-33-spec-story-6-9.md) — axe-testen på /kalender i lys modus (kalender.spec.ts:650) feilet én gang under last: følg med på om den er ustabil
 - [x] 2026-12-02 [gjennomgang-story-5-7](981-2026-12-02-23-51-36-gjennomgang-story-5-7.md) — 5.7: Stine retter beslutning b og de tre rettingene i Review Findings, deretter gjennomgang 2 og godkjenning (rettingene løst 2026-12-03 av Stine, `9502c1f`; gjennomgang 2 står som eget punkt)
-- [ ] 2026-12-04 [gjennomgang-story-5-7](981-2026-12-02-23-51-36-gjennomgang-story-5-7.md) — 5.7: gjennomgang 2 av Stines rettinger (`9502c1f`), deretter godkjenning
+- [x] 2026-12-04 [gjennomgang-story-5-7](981-2026-12-02-23-51-36-gjennomgang-story-5-7.md) — 5.7: gjennomgang 2 av Stines rettinger (`9502c1f`), deretter godkjenning (løst 2026-12-04: 5.7 godkjent i gjennomgang 2, PR #2 merget)
 - [ ] 2026-12-04 [prompter-dokumentasjon](980-2026-12-04-09-58-47-prompter-dokumentasjon.md) — svar Abhira om OpenRouter som proof-of-concept (hun foreslår at Sabrina tar det, KI-sporet)
