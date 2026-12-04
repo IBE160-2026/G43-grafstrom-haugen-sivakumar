@@ -12,7 +12,7 @@ Promptene Abhira skrev til Claude Code i prosjektet, fra 2. november til 3. dese
 ## Hva som er tatt med og utelatt
 
 - **Med:** alle prompts som styrte arbeidet: bestillinger («start story 1.3 med bmad-build»), spørsmål, beslutninger i specene («1A, 2B», «Godkjenn og fortsett») og korrigeringer av KI.
-- **Utelatt som unødvendig:** rene git-kommandoer («push», «pull»), spørsmål om fremdrift («hvor lang tid tar det»), statusspørsmål («hva kan jeg gjøre nå?»), korte bekreftelser og meldinger om verktøyet (innlogging, oppdatering, å åpne filer). Av 641 meldinger står 299 igjen.
+- **Utelatt som unødvendig:** rene git-kommandoer («push», «pull»), spørsmål om fremdrift («hvor lang tid tar det»), statusspørsmål («hva kan jeg gjøre nå?»), korte bekreftelser og meldinger om verktøyet (innlogging, oppdatering, å åpne filer). Prompts om sensorveiledningen og refleksjonsrapporten er også utelatt. Av 641 meldinger står 289 igjen.
 - **Utelatt som personlig eller hemmelig:** API-nøkler og alt om nøkkelen, e-postadresser, telefonnumre og innlimt tekst (for eksempel e-post og oppgavetekst fra andre). Filstier på Abhiras PC er forkortet til `~\`.
 - Svarene fra Claude er ikke med, fordi de er lange og står oppsummert i loggene.
 
@@ -260,7 +260,6 @@ Korte svar som «B» eller «1A, 2A» er valg Abhira tok mellom alternativene Cl
 - **18:14** 1A, behold
 - **18:15** Godkjenn og stop
 - **18:17** Hvor mye er igjen nå?
-- **18:18** Hva mener du med rapport og dokumentasjon?
 - **18:28** Den er god. Er det noe annet jeg kan gjøre nå=
 - **18:28** Da følger vi anbefalingen din
 - **18:29** JEg vil helst skrive spec 6.3 før refleksjonsspørsmålene. Tenker vi tar de i grupen
@@ -283,7 +282,6 @@ Korte svar som «B» eller «1A, 2A» er valg Abhira tok mellom alternativene Cl
 - **09:57** Ja, legg det inn og push
 - **10:01** Slik jeg forstår det da så kan vi sette ekte KI-kall i v2?
 - **10:02** Skriv det inn i deferred-work som videre arbeid
-- **12:50** Jeg vil ikke at du skal pushe refleksjonsrapporten før jeg sier at du kan pushe den
 - **12:52** kan jeg fortsette med noe annet?
 - **12:54** Rett det gjerne før brukertesten
 - **13:19** Hva anbefaler du?
@@ -308,7 +306,6 @@ Korte svar som «B» eller «1A, 2A» er valg Abhira tok mellom alternativene Cl
 - **17:34** Ja, lag skjemafilene T1–T5
 - **17:36** Da venter jeg med at min testbruker i morgen  tester til alle er klare
 - **17:40** Jeg har sendt melding til Lena. Gruppen skal snakke sammen før brukertesten
-- **17:40** Kan vi gå over til punkt 3.? Rapporten tar vi også når vi snakker sammen
 - **17:51** Ja, start på 1–3
 - **17:53** ja, hvis alt stemmer
 - **17:54** Sagt ifra! Hva kan jeg gjøre nå?
@@ -335,16 +332,9 @@ Korte svar som «B» eller «1A, 2A» er valg Abhira tok mellom alternativene Cl
 
 ## 2026-12-03
 
-- **11:04** Jeg har sensorveiledning i en PDF-fil. Jeg ønsker at du skal se på den opp mot koden og prosjektet her. Hvordan får jeg det til
-- **11:05** "~\Downloads\Sensorveiledning IBE160 - Del 1 applikasjon og prosess.pdf"
-- **11:07** Ja, gjerne! Jeg har informert gruppen om at jeg sjekker den opp mot sensorveiledning så du kan gjøre punkt 1-3
-- **11:15** Vi skal jo som tidligere nevnt skrive en refleksjonsrapport. Dette er malen for det "~\Downloads\reflection-report-template.md". Den ligger vel utenfor main? KAn du bruke dette som et utgangspunkt når vi skal skrive rapporten?
-- **11:23** Supert! Jeg sparer denne til jeg får snakket mer med gruppen
 - **11:30** Push, gjør det gjerne nå
-- **11:33** Supert! Kan du sjekke den opp mot sensorveiledningen en gang til?"~\Downloads\Sensorveiledning IBE160 - Del 1 applikasjon og prosess.pdf"
 - **11:39** Er det mulig å endre tittelen fra AI'll Be Back til navnet på appen DueNext?
 - **11:44** Supert! Hva gjenstår før vi kan kjøre brukertest?
-- **11:48** il det bedre "karakteren" hvis vi får på plass en openrouter for proof-of-concept?
 - **13:17** Må PRD revideres?
 - **13:20** Jeg kan se på tallene i forskningsnotatet
 - **13:25** Jeg tar prøvekjøringen nå
