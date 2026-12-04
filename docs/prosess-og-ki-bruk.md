@@ -23,7 +23,7 @@ Avvik fra planen står i [prd-avvik.md](ux-designs/ux-G43-grafstrom-haugen-sivak
 
 ## Arbeidsflyt
 
-Gruppa jobbet direkte på `main` uten pull requests. Dette erstattet dem:
+Fram til 4.12.2026 jobbet gruppa direkte på `main` uten pull requests. Fra 4.12.2026 går endringer gjennom en egen branch og en pull request mot `main`. Punktene under gjelder fortsatt, også med pull requests:
 
 - **Eierskap:** Hver story hadde en eier. Kommentaren i `sprint-status.yaml` sier hvem, og en commit som «Ta story 2.2 (Abhira)» markerte at noen startet.
 - **Spec før kode:** `bmad-build` skriver en spec (Intent, grenser, I/O-matrise, oppgaver). Spørsmål KI-en ikke kan avgjøre, legges fram som valg (for eksempel «1A, 2B»), og eieren bestemmer. Specen låses (`<frozen-after-approval>`) før kode skrives.
@@ -33,6 +33,7 @@ Gruppa jobbet direkte på `main` uten pull requests. Dette erstattet dem:
 ## Sporbar KI-bruk
 
 - **Prompts ordrett:** [prompts.md](prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md) har promptene fra PRD-økta, med hva Claude gjorde etter hver. Beslutningslogger fra PRD, UX og arkitektur ligger i `.memlog.md` i hver mappe.
+- **Prompts fra Claude Code-øktene:** [prompts/sabrina.md](prompts/sabrina.md) har Sabrinas prompter ordrett, sortert etter dato og med lenker til sesjonsloggene for hver dag. De andre i gruppa kan legge sine i samme mappe.
 - **Økter:** omtrent 150 sesjonslogger i `.logs/` (Oppgave, Plan, Resultat, Åpne punkter) for alle fire.
 - **Beslutninger:** i hver spec («Beslutninger»), i `sprint-status.yaml` og i [epics.md](epics.md).
 
