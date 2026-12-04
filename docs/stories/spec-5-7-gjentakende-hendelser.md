@@ -2,7 +2,7 @@
 title: 'Story 5.7 (Bør): Gjentakende hendelser'
 type: 'feature'
 created: '2026-11-30'
-status: 'in-review'
+status: 'done'
 baseline_commit: '1db7dc5a967e36d9e02a0ebdda57b51631870303'
 route: 'dispatch'
 story_key: '5-7-bør-gjentakende-hendelser'
@@ -240,6 +240,7 @@ Forslag som løser de fire første funnene samlet: «Denne og alle senere» endr
 - **Samspill med 6.9:** 5.7 endrer hendelseskommandoene og omfanget i `useDetaljpanel`, og 6.9 endrer øktkommandoene og `nyTid`. Det ble ingen kodekonflikter. Seriene er vanlige rader, så utdraget, merkene fra 6.8 og *Foreslå ny tid* ser dem uten egen kode.
 - **Resultat:** 20 funn. 1 beslutning (avgjort av Sabrina: b), 3 retting, ingen utsatt, 15 avvist. **Ikke godkjent:** 5.7 går tilbake til `in-progress` til punktene under er rettet. Da gjør Sabrina en kort gjennomgang 2.
 - **Rettet 2026-12-03 (Stine):** alle fire punktene. Typesjekk og lint uten feil, `npm test` 1325/1325, e2e for `ny-hendelse`, `hendelsesdetalj` og `kalender` 194 grønne og 9 hoppet over. Klar for gjennomgang 2.
+- **Gjennomgang 2 (Sabrina 2026-12-04):** alle fire punktene er kontrollert mot `9502c1f`. Rettingene gjør det funnene og beslutning b sier, og hver har en test. En prøve der rettingen i `likeHendelsesutkast` var fjernet, ga rød Vitest. Ingen nye funn. Typesjekk og lint uten feil, `npm test` 1325/1325, hele e2e-suiten 936 grønne og 52 hoppet over. Tre feil i `okt-forslag`, `okt-merker` og `okter`, én av dem fordi maskinen gikk i dvale, ble grønne ved ny kjøring og berører ikke 5.7. 5.7 er **godkjent**.
 
 - [x] [Review][Decision → Patch] **En skjult «Til og med» teller som endring i Ny** [kjerne/hendelsesutkast.ts:33, components/oppgaveskjema.tsx:113] — `likeHendelsesutkast` sammenligner alltid `sluttdato`, også når `gjenta` er `"ingen"`. Velger hun Hver uke, skriver en sluttdato og setter Gjenta tilbake til Ingen, spør Esc «Forkaste endringene?» i et ellers tomt skjema, og utkastet lagres i `visning` bare på grunn av et skjult felt. **Beslutning (Sabrina 2026-12-02): b.** Sammenlign `sluttdato` bare når `gjenta` ikke er `"ingen"` (på begge sider). `gjenta` sammenlignes som før. Funnet av Acceptance Auditor. **Rettet (Stine 2026-12-03):** `likeHendelsesutkast` sammenligner `sluttdato` bare når `gjenta` ikke er `"ingen"`.
 - [x] [Review][Patch] **Ingen test for at bare Gjenta eller «Til og med» teller som endring i Ny** [tests/e2e/ny-hendelse.spec.ts] — ingen test kaller `likeHendelsesutkast` med bare `gjenta` eller `sluttdato` ulik. Alle Esc-testene i Ny endrer tittel, dato eller start først. Fjernes `&& a.gjenta === b.gjenta && a.sluttdato === b.sluttdato`, blir ingen test rød. Rett slik: e2e i stil med «Esc med endringer spør …». Åpne Ny hendelse, velg bare Gjenta: Hver uke, trykk Esc og forvent «Forkaste endringene?». Etter beslutningen over: også Hver uke → sluttdato → Ingen, der Esc lukker uten spørsmål. Gjerne i tillegg en liten Vitest for `likeHendelsesutkast` i `tests/kjerne/`. Funnet av Verification Gap. **Rettet (Stine 2026-12-03):** to e2e i `tests/e2e/ny-hendelse.spec.ts` (bare Hver uke → Esc spør; Hver uke → Til og med → Ingen → Esc lukker) og `tests/kjerne/hendelsesutkast.test.ts`. Kontrollert: uten rettingen blir Vitest-testen for skjult «Til og med» og e2e-testen for Ingen røde.
