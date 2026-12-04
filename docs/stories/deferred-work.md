@@ -237,7 +237,7 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
   evidence: Gjennomgang av 6.5 (Stine, Edge Case Hunter og Acceptance Auditor). Står i Implementation Notes i spec 6.5, men punktet for 6.9 sier bare at kontrollen gjelder `nyTid`. **Avklart 2026-12-02** i `docs/stories/spec-6-9-foresla-ny-tid.md` (beslutning 4A): uten frist vises bare *Endre tid*, og `nyTid` sendes ikke. Kontrollen er ikke endret.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: AD-14 i `docs/epics.md:146`, `docs/stories/epic-4-context.md:42` og arkitekturen viser bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`. `MOCKVALG` har nå også `okter-gyldig` og `okter-bryter-fr49`.
-  evidence: Gjennomgang av 6.5 (Blind Hunter). 6.6 trenger valgene når e2e for øktforslag skrives. **Løst 2026-12-02** i 6.9 for `docs/epics.md` (AD-14 viser nå også `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`) og `tests/ki-testsett/README.md`. `docs/stories/epic-4-context.md` og arkitekturen er ikke endret.
+  evidence: Gjennomgang av 6.5 (Blind Hunter). 6.6 trenger valgene når e2e for øktforslag skrives. **Løst 2026-12-02** i 6.9 for `docs/epics.md` (AD-14 viser nå også `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`) og `tests/ki-testsett/README.md`. `docs/stories/epic-4-context.md` og arkitekturen er ikke endret. **Løst 2026-12-04** for `docs/stories/epic-4-context.md` og AD-14 i `ARCHITECTURE-SPINE.md` (alle åtte verdiene, ukjent verdi gir 400, og headeren ignoreres også med `NODE_ENV=production`).
 
 ## Deferred from: code review of a7da4f1 og 6dfed33 (2026-12-02)
 
@@ -249,7 +249,7 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 
 - source_spec: `docs/stories/spec-6-9-foresla-ny-tid.md`
   summary: AD-14 i `docs/stories/epic-4-context.md` og i arkitekturen viser fortsatt bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`, uten `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`.
-  evidence: Triage #8 i spec 6.9 (Blind Hunter). `docs/epics.md` og `tests/ki-testsett/README.md` er oppdatert i 6.9, men punktet over fra 6.5 er merket løst uten de to andre filene.
+  evidence: Triage #8 i spec 6.9 (Blind Hunter). `docs/epics.md` og `tests/ki-testsett/README.md` er oppdatert i 6.9, men punktet over fra 6.5 er merket løst uten de to andre filene. **Løst 2026-12-04:** `docs/stories/epic-4-context.md` og AD-14 i `docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md` viser nå alle åtte verdiene fra `MOCKVALG` i `server/mock.ts`.
 
 ## Ideer til videre arbeid (fra Abhiras åpne punkter, 2026-12-03)
 

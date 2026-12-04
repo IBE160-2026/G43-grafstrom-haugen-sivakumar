@@ -150,7 +150,7 @@ Pilene viser hvem som får importere hvem. Ingen piler går inn mot UI eller but
 
 - **Binds:** NFR-5, NFR-6
 - **Prevents:** at testene hopper over ruta og kontrollen av svaret, eller at mocken bygges to steder med ulike formater.
-- **Rule:** Mock-KI finnes bare i `server/` og erstatter selve Claude-kallet. Ruta og alle kontroller kjører som vanlig. Når `KI_MOCK=1`, velger serveren et fast svar fra `tests/ki-testsett/mock/` ut fra headeren `x-ki-mock`: `gyldig`, `ugyldig`, `tomt`, `tidsavbrudd` eller `treg-10s`. Uten header brukes `gyldig`, og uten `KI_MOCK` ignoreres headeren. `tidsavbrudd` gir samme resultat som et ekte tidsavbrudd, uten å vente. Klienten har ingen mock-kode og ingen `NEXT_PUBLIC_`-variabler for KI. Playwright setter headeren.
+- **Rule:** Mock-KI finnes bare i `server/` og erstatter selve Claude-kallet. Ruta og alle kontroller kjører som vanlig. Når `KI_MOCK=1`, velger serveren et fast svar fra `tests/ki-testsett/mock/` ut fra headeren `x-ki-mock`: `gyldig`, `ugyldig`, `tomt`, `tidsavbrudd`, `treg-10s`, `okter-gyldig`, `okter-bryter-fr49` eller `ny-tid` (de tre siste lagt til i story 6.5 og 6.9, oppdatert 2026-12-04). Uten header brukes `gyldig`, og en ukjent verdi gir 400 `reserve: ugyldig`. Uten `KI_MOCK=1`, eller med `NODE_ENV=production`, ignoreres headeren. `tidsavbrudd` gir samme resultat som et ekte tidsavbrudd, uten å vente. Klienten har ingen mock-kode og ingen `NEXT_PUBLIC_`-variabler for KI. Playwright setter headeren.
 
 ### AD-15 — Navigasjon og responsivt oppsett [ADOPTED]
 
