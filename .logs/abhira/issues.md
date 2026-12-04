@@ -143,4 +143,4 @@
 - [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — kjør npm audit fix (kritisk sårbarhet i cross-spawn via ESLint) og sjekk lint og tester (løst 2026-12-03)
 - [ ] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — lagre prompts fra KI-øktene for alle fire (Abhira har bedt gruppa; venter på svar). Abhiras egne kan hentes ut med Claude
 - [ ] 2026-12-03 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena og Stine godtar eller avviser forslaget fra prøvekjøringen: lappen i del 3 delt i to steg (f51c61f)
-- [ ] 2026-12-04 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — tiltak fra retro Epic 5: før nattevakt i Kalender og kollisjonsmerket (6.8) som kjent avvik i deferred-work.md
+- [x] 2026-12-04 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — tiltak fra retro Epic 5: før nattevakt i Kalender og kollisjonsmerket (6.8) som kjent avvik i deferred-work.md (løst 2026-12-04: bbf9be3, via pull request)

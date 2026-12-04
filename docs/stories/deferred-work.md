@@ -262,3 +262,9 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-6-8-merker-pa-okter-som-kolliderer-eller-ligger-etter-fristen.md`
   summary: Vise kollisjonsmerket («⚠ Kolliderer med …») også i Kalender-rutenettet, ikke bare på øktkortene.
   evidence: Fra Abhiras gjennomgang av 6.8 (`.logs/abhira/947-…`). I dag viser rutenettet bare forfalte økter i varselfarge.
+
+## Kjent avvik fra retrospektivet for Epic 5 (2026-12-04)
+
+- source_spec: `docs/stories/spec-5-6-kalender-med-manedsvisning.md`
+  summary: En nattevakt vises bare på startdagen i Kalender, men kollisjonsmerket fra 6.8 regner den også inn i neste dag. En økt neste morgen kan derfor få «⚠ Kolliderer med <vakt>» på en dag der vakten ikke står i Kalender. Godtatt for v1. Mulig retting i v2: vise nattevakten også på dagen den slutter (for eksempel «til 07:30»), både i rutenettet og i dagslista.
+  evidence: Hver regel er dokumentert hver for seg: spec 5.6 (Design Notes, «Nattevakter vises bare på startdagen») og spec 6.8 (Boundaries, «Nattevakter regnes til neste dag»). Koden: `kjerne/kalender.ts:14` og `intervall` i `kjerne/okter.ts:70-74`. Kombinasjonen ble funnet i retrospektivet for Epic 5 (`docs/stories/epic-5-retro-2026-12-04.md`, tiltak 3).
