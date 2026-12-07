@@ -55,4 +55,4 @@ Hver spec har en **Review Triage Log**. Der er hvert funn fra KI-gjennomgangen v
 - **Automatiske tester:** Vitest for kjernen, butikken og serveren (`tests/kjerne`, `tests/lib`, `tests/server`) og Playwright for flytene på mobil og PC, med axe for tilgjengelighet (`tests/e2e`). Se [README](../README.md#tester).
 - **KI-testsett:** [tests/ki-testsett/](../tests/ki-testsett/) med 20 oppgaver og planleggingscaser.
 - **Brukertest:** [testmanus-4-9.md](brukertest/testmanus-4-9.md) (4.9 og 6.7), og resultatene i [brukertest/resultater/](brukertest/resultater/).
-- **Retrospektiver:** [Epic 1](stories/epic-1-retro-2026-12-01.md), [Epic 2](stories/epic-2-retro-2026-12-01.md) og [Epic 3](stories/epic-3-retro-2026-12-01.md), med tiltak i `sprint-status.yaml`.
+- **Retrospektiver:** [Epic 1](stories/epic-1-retro-2026-12-01.md), [Epic 2](stories/epic-2-retro-2026-12-01.md), [Epic 3](stories/epic-3-retro-2026-12-01.md) og [Epic 5](stories/epic-5-retro-2026-12-04.md), med tiltak i `sprint-status.yaml`.

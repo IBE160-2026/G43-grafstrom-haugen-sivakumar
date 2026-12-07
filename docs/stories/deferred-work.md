@@ -8,7 +8,7 @@
   evidence: Playwrights dev-server laster `.env.local` med `ANTHROPIC_API_KEY`; garantien om at e2e aldri bruker ekte Claude hviler på rekkefølgen i `server/`. Avgjøres når ruta og mocken bygges.
 - source_spec: `docs/stories/spec-1-1-gjor-prosjektet-klart-etter-arkitekturen.md`
   summary: Vurder en automatisk sjekk av at `dev` og `start` bare lytter på 127.0.0.1.
-  evidence: Fjernes `-H 127.0.0.1`, går alle tester fortsatt grønt; i dag sjekkes det bare med manuell curl.
+  evidence: Fjernes `-H 127.0.0.1`, går alle tester fortsatt grønt; i dag sjekkes det bare med manuell curl. **Lukket uten endring 2026-12-07** (retrospektiv Epic 1, tiltak 3): `dev` og `start` i `package.json` har `-H 127.0.0.1`, og Playwright starter serveren med `npm run dev` og går mot `http://127.0.0.1:3001` (`playwright.config.ts`). Flagget kan bare forsvinne ved en bevisst endring i `package.json`, og den går gjennom gjennomgang. En test som starter en server og prøver en annen adresse, gir lite igjen før fristen 15.12.
 - source_spec: `docs/stories/spec-3-1-fastsatte-tekster-i-kjernen.md`
   summary: Sjekk i `tests/kjerne/tekster.test.ts` at hver «…»-, *…*- og **…**-enhet i KI-påminnelser, Innhold i Personvern og data og dialoglinjene har en konstant i `kjerne/tekster.ts`.
   evidence: I dag går sjekken bare fra kode til EXPERIENCE.md for disse deltekstene; en ny påminnelse lagt til i EXPERIENCE.md gir fortsatt grønn test. Trenger en liste over sitater som ikke er UI-tekst («Nei», «opptatt», «Godkjent 9.11.2026 (tekst v2)»). **Lukket uten endring 2026-12-02** (retrospektiv Epic 3, tiltak 3): sjekken fra kode til EXPERIENCE.md fanger at en eksisterende tekst glir, og det er den vanlige feilen. Den andre veien krever en liste over sitater som ikke er UI-tekst og gir falske treff, og kostnaden står ikke i forhold til nytten før fristen 15.12. En story som legger en ny fastsatt tekst inn i EXPERIENCE.md, må legge til konstanten selv, og gjennomgangen sjekker det.
@@ -20,24 +20,24 @@
   evidence: `skriv()` lagrer det den får; lesingen er streng, så et ugyldig dokument sender appen til feilsiden.
 - source_spec: `docs/stories/spec-1-2-lagringsformat-som-taler-nye-versjoner.md`
   summary: Når første migrering legges til: hindre at en fane med gammel versjon skriver over et dokument fra nyere versjon.
-  evidence: `skriv()` sjekker ikke `schemaVersion` på det som allerede er lagret.
+  evidence: `skriv()` sjekker ikke `schemaVersion` på det som allerede er lagret. **Utsatt til v2 2026-12-07** (retrospektiv Epic 1, tiltak 3): skjemaet er fortsatt versjon 1, og `MIGRERINGER` i `kjerne/migrering.ts` er tom, så feilen kan ikke oppstå i v1. Punktet gjelder den som legger inn første migrering.
 - source_spec: `docs/stories/spec-1-2-lagringsformat-som-taler-nye-versjoner.md`
   summary: Vurder ESLint-regler som hindrer `localStorage` utenfor `lib/storage/` og klokke/nettleser i `kjerne/`. **Løst 2026-12-01** (retrospektiv Epic 1): `eslint.config.mjs` har `no-restricted-imports`, `no-restricted-globals`, `no-restricted-properties` og `no-restricted-syntax` for AD-1, AD-3 og AD-5.
   evidence: AD-1 og AD-3 sjekkes i dag bare med manuell `git grep`.
 - source_spec: `docs/stories/spec-1-3-appen-husker-og-folger-klokka.md`
   summary: Story 1.4 (Lena) gir feilsiden, dialogen og lagringsbanneret farger, fokusring og varselfarge på *Slett alt*, og kjører axe på banner- og dialogtilstanden.
-  evidence: 1.3 la bevisst ingen stil (tokens kommer i 1.4); EXPERIENCE.md krever varselfarge og synlig fokusring.
+  evidence: 1.3 la bevisst ingen stil (tokens kommer i 1.4); EXPERIENCE.md krever varselfarge og synlig fokusring. **Løst i story 1.4** (merket 2026-12-07, retrospektiv Epic 1, tiltak 3): `tests/e2e/lagring.spec.ts` kjører axe på feilsiden, på «Slette alle data?»-dialogen fra feilsiden og på lagringsbanneret, i lys modus. Mørk modus: se punktet under 1.4.
 - source_spec: `docs/stories/spec-6-4-oktgrenser-i-kjernen.md`
   summary: Godtak (6.6) og merket «⚠ Kolliderer med <tittel>» (6.8) trenger en egen kollisjonsfunksjon som finner overlapp med hendelser og godtatte økter uavhengig av de andre FR-49-reglene, og som gir tilbake hendelsen/økta det kolliderer med.
   evidence: `sjekkØktforslag` stopper ved første brudd og gir bare en årsakskode, så en kollisjon skjules bak f.eks. `fortid` eller `utenfor-dagtid` (manuelle økter har ingen FR-49-grenser), og tittelen til merket kan ikke fylles inn. Design Notes i spesifikasjonen for 6.4 antar feilaktig at 6.6 kan bruke `sjekkØktforslag` direkte.
 
 ## Deferred from: code review of spec-1-4-appens-ramme-navigasjon-og-utseende (2026-11-28)
 
-- Tema-skriptet (`lib/storage/tema-skript.ts`) ser ikke på `schemaVersion`; når en migrering endrer `innstillinger`, kan eldre dokumenter gi blink i standardtema til `TemaSynk` retter det.
-- axe kjøres ikke på feilsiden, «Slette alle data?»-dialogen og lagringsbanneret i mørk modus; dagens tokens består (ca. 7,5:1), men en senere endring av `--warn` i mørk modus fanges ikke.
+- Tema-skriptet (`lib/storage/tema-skript.ts`) ser ikke på `schemaVersion`; når en migrering endrer `innstillinger`, kan eldre dokumenter gi blink i standardtema til `TemaSynk` retter det. **Utsatt til v2 2026-12-07** (retrospektiv Epic 1, tiltak 3): som punktet om `skriv()` under 1.2 kan dette bare skje etter første migrering, og skjemaet er fortsatt versjon 1.
+- axe kjøres ikke på feilsiden, «Slette alle data?»-dialogen og lagringsbanneret i mørk modus; dagens tokens består (ca. 7,5:1), men en senere endring av `--warn` i mørk modus fanges ikke. **Delvis løst, resten lukket uten endring 2026-12-07** (retrospektiv Epic 1, tiltak 3): «Slette alle data?»-dialogen kjøres med axe i begge moduser (`tests/e2e/slett-alle-data.spec.ts:198`), og `tests/e2e/tema.spec.ts` kjører axe på Oppgaver og Innstillinger i alle seks temaer i lys og mørk modus. Feilsiden og banneret har axe bare i lys modus. De bruker de samme tokenene som er sjekket i mørk modus andre steder, og `--warn` endres ikke før fristen.
 - source_spec: `docs/stories/spec-1-5-se-oppgavene-i-de-smarte-listene.md`
   summary: Kjør axe på oppgavelista i mørk modus og med «Ingen frist» lukket.
-  evidence: axe kjøres i dag bare i lys modus med blått tema; `warn` og `text-muted` på `surface-base` har annen kontrast i mørk modus.
+  evidence: axe kjøres i dag bare i lys modus med blått tema; `warn` og `text-muted` på `surface-base` har annen kontrast i mørk modus. **Løst i senere stories** (merket 2026-12-07, retrospektiv Epic 1, tiltak 3): oppgavelista med rader sjekkes med axe i mørk modus i `tests/e2e/avhuking.spec.ts` (snackbaren), `tests/e2e/dagens-hendelser.spec.ts` og `tests/e2e/tema.spec.ts` (alle temaer). «Ingen frist» lukket har ingen egen axe-test, men det endrer bare hvilke rader som vises, ikke fargene.
 - source_spec: `docs/stories/spec-3-2-personvernerklaering-ett-klikk-unna.md`
   summary: Når Personvern og data finnes (3.4), bør erklæringen si hvor KI slås av og hvor data slettes, og «Personvern og data» legges over lenken i sidemenyen.
   evidence: Erklæringen sier bare «når som helst», og PC-lenken står i dag rett under Innstillinger fordi /personvern ikke finnes. **Delvis løst** (merket 2026-12-02, retrospektiv Epic 3, tiltak 2): erklæringen sier hvor KI slås av («Innstillinger → Personvern og data», `SAMTYKKETEKST.duBestemmer` og `utenKi` i `kjerne/tekster.ts`), og *Personvern og data* står over lenken til erklæringen i sidemenyen (`components/ramme.tsx`). **Resten løst 2026-12-02** (retrospektiv Epic 3, tiltak 3): «Hva appen lagrer» i `app/personvernerklaering/page.tsx` sier nå at alt slettes med *Slett alle data* i Innstillinger → Personvern og data, testet i `tests/e2e/personvernerklaering.spec.ts`.
@@ -65,7 +65,7 @@
 
 - source_spec: `docs/stories/spec-1-6-opprette-en-oppgave.md`
   summary: IME-vakten (`isComposing`) på Enter i skrivefeltet i `components/oppgaver.tsx` har ingen test.
-  evidence: Ingen test i diffen simulerer IME-skriving. Uten vakten ville Enter for å velge et IME-forslag åpne skjemaet med halvferdig tekst. Playwright kan ikke simulere ekte IME billig.
+  evidence: Ingen test i diffen simulerer IME-skriving. Uten vakten ville Enter for å velge et IME-forslag åpne skjemaet med halvferdig tekst. Playwright kan ikke simulere ekte IME billig. **Lukket uten endring 2026-12-07** (retrospektiv Epic 1, tiltak 3): vakten er én linje (`components/oppgaver.tsx:104`), og det samme mønsteret står i `oppgavedetalj.tsx`, `hendelsesdetalj.tsx` og `oktskjema.tsx`. Appen er norsk, og målgruppen bruker sjelden IME. En test med falske `compositionstart`-hendelser ville teste nettleseren mer enn koden.
 
 - source_spec: `docs/stories/spec-4-1-ki-kontrakt-og-utdrag.md`
   summary: (Løst i gjennomgangen av 4.1 2026-11-29: `passerForespørsel` krever nå at hvert ønsket felt står nøyaktig ett sted, og `kontrollerModellsvar` i spec 4.2 legger manglende felt i `forkastet`.) Story 4.2 må flytte ønskede felt som mangler i modellsvaret over til `forkastet`. `passerForespørsel` godtar et ønsket felt som verken står i `felt` eller `forkastet` ("høyst ett av stedene"), og da får feltet heller ikke noe reserveforslag.
