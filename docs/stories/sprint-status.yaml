@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-04-2026 10:40
+last_updated: 12-04-2026 13:51
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -80,7 +80,7 @@ development_status:
   4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 3 funn rettet: to nummer etter hverandre maskeres nå, U+202F/U+2009, tidsgrense i test), se Review Findings i specen; Lena tar 4.10 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); spec godkjent av Lena 2026-11-29 (spec-4-10-…): enkle plassholdere [telefon]/[e-post] uten tilbakeføring, advarselen om navn og helse blir stående; implementert 2026-11-29 (kjerne/maskering.ts, lagUtdrag), gjennomgått i bmad-build (4 funn rettet)
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done  # alle storyene 5.1–5.7 er done (5.7 godkjent 2026-12-04, PR #2)
   5-1-planleggingscaser-i-ki-testsettet: done  # godkjent av Sabrina 2026-11-28; oppfølging i specen (Gjennomgang)
   5-2-hendelsesregler-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang)
   5-3-legge-inn-en-hendelse: done  # godkjent av Sabrina 2026-12-01 (gjennomgang 2: funn 1–3 rettet i 52557e0, ingen nye funn; 995/995 enhetstester, full e2e grønn utenom 4 tidsavbrudd på mobil under belastning, som ble grønne kjørt hver for seg); spørsmålet om «(+1 dag)» i hjelpeteksten for 🔒 venter på gruppa; Stine tok 5.3 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
@@ -88,7 +88,7 @@ development_status:
   5-5-endre-og-slette-en-hendelse: done  # godkjent av Sabrina 2026-12-01 (gjennomgang 2: funn 1–3 rettet i 45dbe7f, kontrollert med mutasjoner, ingen nye funn; 1152/1152 enhetstester, relevant e2e grønn), se Review Findings i spec-5-5; funn 1–3 fra Sabrina rettet av Stine 2026-12-01 (navigasjonslogg i 3 e2e-tester via fikstur.ts, fokus i «uendret», 10 avvist; 2 av 3 mutasjoner røde, den tredje gir ingen replace i dag, se spec), klar for ny gjennomgang av Sabrina; gjennomgått av Sabrina 2026-12-01 (bmad-code-review): akseptkriteriene er oppfylt, men tre e2e-tester må sjekke at detaljen lukkes med back og ikke replace (navigasjonslogg som i sletting.spec.ts), testen «uendret» må sjekke fokus, og kommentaren skal si 10 avvist, se Review Findings i spec-5-5; tilbake til review når rettet; implementert 2026-11-30 (components/hendelsesdetalj.tsx, lib/store/index.ts), gjennomgått i bmad-build (2 funn rettet, 2 utsatt, 10 avvist), full e2e grønn (639 grønne, 37 hoppet over); venter på gjennomgang; spec godkjent av Stine 2026-11-30 (spec-5-5-…): slettedialog som for oppgaver; Stine tar 5.5 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.4
   5-6-kalender-med-månedsvisning: done  # godkjent av Abhira 2026-12-01 (bmad-walkthrough + manuell sjekk i nettleseren; e2e for Oppgaver, Kalender, detaljer, nytt skjema og KI-forslag på main etter flyttingen til detaljpanel.tsx: 216 grønne, 21 hoppet over; merknad: prioritet- og prosjektfilteret fra Oppgaver gjelder i Kalender uten å vises der, etter beslutning 2B); implementert 2026-12-01 før 5.4 er done (koden for 5.4 ligger på main), kjerne/kalender.ts, components/kalender.tsx, components/detaljpanel.tsx; gjennomgått i bmad-build (10 funn rettet, 8 avvist); full e2e grønn (798 grønne, 41 hoppet over), 1037 enhetstester; venter på gjennomgang av Abhira; spec godkjent av Lena 2026-11-30 (spec-5-6-…): detalj og skjema åpnes i Kalender (1B), etikettknappene vises på Kalender uten fristfilteret (2B); implementering når 5.4 er done; Lena tar 5.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   5-7-bør-gjentakende-hendelser: done  # godkjent av Sabrina 2026-12-04 (gjennomgang 2: de fire punktene rettet i 9502c1f, ingen nye funn; npm test 1325/1325, hele e2e 936 grønne), se Review Findings i specen; de fire punktene fra kodegjennomgangen rettet av Stine 2026-12-03 (beslutning b i likeHendelsesutkast, trimmet tittel i Endre, 3 nye e2e og Vitest for likeHendelsesutkast, B4/E4 merket løst; npm test 1325/1325, e2e for ny-hendelse, hendelsesdetalj og kalender 194 grønne), venter på Sabrinas gjennomgang 2; kodegjennomgang 2026-12-02 av Sabrina (bmad-code-review): ikke godkjent, 1 beslutning (b: skjult «Til og med» teller ikke som endring) og 3 retting til Stine (testhull for Gjenta i Ny, mellomrom i tittelen gir valgdialog uten virkning, B4/E4 i deferred-work), 15 avvist; Vitest 1322/1322, e2e for hendelser, Kalender og økter 245 grønne; se Review Findings i specen; deretter gjennomgang 2; implementert 2026-12-02 (Stine, bmad-build): Gjenta og «Til og med» i Ny (foldUt ved lagring), valget Bare denne / Denne og alle senere ved Endre og Slett (ny dato gir bare Bare denne), «Gjentas» i detaljen, valget virker også i Kalender (useDetaljpanel); gjennomgang runde 1: 17 funn, 3 rettet (evig løkke i foldUt forbi år 9999, gammel feil ved Til og med, e2e for ugyldig Endre i serie), 14 avvist; Vitest 1237/1237, e2e for hendelser og Kalender 218 grønne; venter på Sabrinas gjennomgang; spec godkjent av Sabrina 2026-12-02 (runde 3: begge punktene fra runde 2 rettet riktig, ingen nye funn, story_key lagt til); Stine implementerer; de to punktene fra runde 2 er rettet av Stine 2026-12-02: «Gjentas» bruker «17. des» som fristTekst (beslutning 6), Code Map og Design Notes viser til useDetaljpanel i detaljpanel.tsx, og 5.7 eier e2e-testen for en serie i Kalender; svarene sett over av Sabrina 2026-12-01 (runde 2): alle 17 funn er tilstrekkelig besvart, men to nye punkter må rettes før godkjenning: datoformatet i beslutning 6 («desember» mot fristTekst «des») og Code Map/Design Notes etter 5.6 (slettHendelseFraDetalj i detaljpanel.tsx, 5.7 eier Kalender-testen), se Review Findings i spec-5-7; 5.5 er done; funnene fra spec-gjennomgangen til Sabrina 2026-12-01 er besvart av Stine samme dag: «Denne og alle senere» endrer bare tittel, tid og 🔒 (ingen flytting, id-ene beholdes), ny dato gir bare Bare denne, felt «Gjentas» (beslutning 4–6); Sabrina ser over svarene før implementering; spec godkjent av Stine 2026-11-30 (spec-5-7-…): serien foldes ut ved lagring, sluttdato maks ett år, Gjenta bare i Ny, «Bare denne» løsner forekomsten fra serien; implementering når 5.5 er done; Stine tar 5.7 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 5.5
-  epic-5-retrospective: optional
+  epic-5-retrospective: done
 
   epic-6: in-progress
   6-1-legge-til-en-økt-selv: done  # Kalendervisningen av økter (egen liten story, Abhira, Lena går gjennom): del 1 rutenettet i spec-okter-i-kalender-rutenett.md (2026-12-01, godkjent av Lena 2026-12-01: bmad-walkthrough + sjekk i nettleser på PC og mobil; to punkter til Abhira i deferred-work.md: frist bak «+n til» og avkuttede økttitler på PC), del 2 dagslista i spec-okter-i-kalender-dagsliste.md (2026-12-01, godkjent av Lena 2026-12-02: bmad-walkthrough + sjekk i nettleser på PC og mobil, også Endre tid fra 6.8 og fokus tilbake med tastatur), retting av de to punktene fra del 1 i spec-okter-i-kalender-titler.md (2026-12-01, godkjent av Lena 2026-12-02); godkjent av Lena 2026-11-30 (bmad-walkthrough + manuell sjekk: legge til, n/N og rekkefølge, feil ved slutt før start, ingen grenser og Forfalt, sortering og filter, 🔒 og fullført, Esc); implementert 2026-11-30 (kjerne/okt-liste.ts, kjerne/okt-utkast.ts, components/oktkort.tsx, components/oktskjema.tsx), gjennomgått i bmad-build (5 funn rettet, 10 avvist); Kalender-visningen av økter bygges etter 5.6 som oppfølging (avtalt med Lena 2026-11-30, spec 5.6 tar den ikke med); Abhira tar 6.1 (avklart med gruppa 2026-11-29); spec godkjent av Abhira 2026-11-30 (spec-6-1-…): kalendervisningen flyttet til 5.6 (1B), lite skjema i detaljen (2A); venter ikke lenger på 5.6
@@ -121,14 +121,14 @@ action_items:
     action: "Lukk eller begrunn åpne 1.x-punkter i deferred-work.md (axe i mørk modus,
       IME-test, schemaVersion i tema-skriptet, 127.0.0.1-sjekk)"
     owner: "gruppa"
-    status: open
+    status: done
     ref: "docs/stories/epic-1-retro-2026-12-01.md"
   - id: "epic-1-retro-item-4-prosess-hver-gjennomgang-kjører-vitest-o"
     epic: 1
     action: "Prosess: hver gjennomgang kjører Vitest og berørt e2e lokalt, eller skriver
       i loggen at det ikke gikk"
     owner: "gruppa"
-    status: open
+    status: in-progress
     ref: "docs/stories/epic-1-retro-2026-12-01.md"
   - id: "epic-1-retro-item-5-prosess-v2-del-opp-lib-store-index-ts-og"
     epic: 1
@@ -156,27 +156,27 @@ action_items:
     action: "Lukk eller begrunn de åpne testpunktene fra 2.2 (fokus forbi animerte
       ringer) og 2.5 (lukking utenfor arket, Fjern filter)"
     owner: "Abhira og Stine"
-    status: open  # 2.5-delen (Stine) løst 2026-12-02: nye e2e i filter.spec.ts, kontrollert med mutasjoner, se deferred-work.md; 2.2-delen (Abhira) står åpen
+    status: done  # 2.5-delen (Stine) løst 2026-12-02: nye e2e i filter.spec.ts, kontrollert med mutasjoner, se deferred-work.md; 2.2-delen (Abhira) står åpen
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-2-retro-item-9-prosess-lag-felles-ui-hjelpere-fokus-dia"
     epic: 2
     action: "Prosess: lag felles UI-hjelpere (fokus, dialog, knappestiler) før parallelle
       stories trenger dem"
     owner: "gruppa"
-    status: open
+    status: in-progress
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-2-retro-item-10-prosess-rett-commit-hasher-i-logger-og-i"
     epic: 2
     action: "Prosess: rett commit-hasher i logger og issues.md etter rebase"
     owner: "gruppa"
-    status: open
+    status: in-progress
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-3-retro-item-11-avgjør-fr-43-etter-6-5-importerte-oppgav"
     epic: 3
     action: "Avgjør FR-43 etter 6.5: importerte oppgaver sender øktkall når fristen
       endres; rett i kode eller før som godtatt avvik i prd-avvik.md"
     owner: "Sabrina og gruppa"
-    status: open
+    status: done  # 2026-12-04: ført som godtatt avvik #26 i prd-avvik.md (Abhira, 8e1c1af)
     ref: "docs/stories/epic-3-retro-2026-12-01.md"
   - id: "epic-3-retro-item-12-merk-som-løst-i-deferred-work-md-med-kil"
     epic: 3
@@ -199,3 +199,31 @@ action_items:
     owner: "Abhira"
     status: done
     ref: "docs/stories/epic-3-retro-2026-12-01.md"
+  - id: "epic-5-retro-item-15-før-de-nye-tekstene-fra-5-7-og-skriv-inn"
+    epic: 5
+    action: "Før de nye tekstene fra 5.7 og «Skriv inn et klokkeslett» inn i EXPERIENCE.md,
+      og avgjør «(+1 dag)» i hjelpeteksten for 🔒"
+    owner: "Stine og gruppa"
+    status: open
+    ref: "docs/stories/epic-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-16-rett-to-småting-i-5-7-med-test-esc-og-la"
+    epic: 5
+    action: "Rett to småting i 5.7 med test: Esc og Lagre vurderer tittelen likt (trimmet),
+      og én gjenværende rad etter «Denne og alle senere» mister seriesId"
+    owner: "Stine"
+    status: open
+    ref: "docs/stories/epic-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-17-før-kombinasjonen-nattevakt-i-kalender-o"
+    epic: 5
+    action: "Før kombinasjonen nattevakt i Kalender og kollisjonsmerket som kjent
+      avvik i deferred-work.md"
+    owner: "Abhira"
+    status: done
+    ref: "docs/stories/epic-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-18-prosess-fordel-bygging-og-gjennomgang-je"
+    epic: 5
+    action: "Prosess: fordel bygging og gjennomgang jevnere når én person har en hel
+      epic"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-5-retro-2026-12-04.md"
