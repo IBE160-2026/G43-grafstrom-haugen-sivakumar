@@ -141,7 +141,7 @@
 - [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — noen i gruppa tester README fra en ren klone (ny mappe, npm install, npm run dev, npm test) før innleveringen (løst 2026-12-03: alt virket; README utfylt om e2e)
 
 - [x] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — kjør npm audit fix (kritisk sårbarhet i cross-spawn via ESLint) og sjekk lint og tester (løst 2026-12-03)
-- [ ] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — lagre prompts fra KI-øktene for alle fire (Abhira har bedt gruppa; venter på svar). Abhiras egne kan hentes ut med Claude
+- [ ] 2026-12-03 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — lagre prompts fra KI-øktene for alle fire (Abhira har bedt gruppa; venter på svar). Abhiras egne kan hentes ut med Claude — Abhiras er lagret 2026-12-03 i docs/prompts/abhira.md (8661f6a); de andre tre gjenstår
 - [ ] 2026-12-03 [testmanus-4-9](968-2026-11-29-11-27-45-testmanus-4-9.md) — Lena og Stine godtar eller avviser forslaget fra prøvekjøringen: lappen i del 3 delt i to steg (f51c61f)
 - [x] 2026-12-04 [retrospektiv-epic-1-3](946-2026-12-01-17-49-16-retrospektiv-epic-1-3.md) — tiltak fra retro Epic 5: før nattevakt i Kalender og kollisjonsmerket (6.8) som kjent avvik i deferred-work.md (løst 2026-12-04: bbf9be3, via pull request)
 - [ ] 2026-12-04 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — merge PR #4 (Abhiras prompts); Lena og Stine legger sine prompts i docs/prompts/

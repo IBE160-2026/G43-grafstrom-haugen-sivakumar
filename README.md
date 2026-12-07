@@ -136,6 +136,7 @@ Playwright starter selv en egen utviklingsserver på port 3001 med falsk KI (`KI
 
 ## Dokumentasjon
 
+- **Prompts:** [docs/prompts/](docs/prompts/), promptene fra KI-øktene per person.
 - **Prosess og KI-bruk:** [docs/prosess-og-ki-bruk.md](docs/prosess-og-ki-bruk.md). Viser hvor sporene ligger, hvordan gruppa arbeidet, og eksempler på at KI ble styrt og korrigert.
 - **Planlegging (BMAD):**
   - [product brief](docs/product-brief.md)
