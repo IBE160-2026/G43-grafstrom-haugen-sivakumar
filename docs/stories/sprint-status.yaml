@@ -121,7 +121,7 @@ action_items:
     action: "Lukk eller begrunn åpne 1.x-punkter i deferred-work.md (axe i mørk modus,
       IME-test, schemaVersion i tema-skriptet, 127.0.0.1-sjekk)"
     owner: "gruppa"
-    status: open
+    status: done
     ref: "docs/stories/epic-1-retro-2026-12-01.md"
   - id: "epic-1-retro-item-4-prosess-hver-gjennomgang-kjører-vitest-o"
     epic: 1
