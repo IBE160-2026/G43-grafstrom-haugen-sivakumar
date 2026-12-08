@@ -83,3 +83,7 @@
 - [x] 2026-12-08 [brukertest-abhira-tester-alle](953-2026-12-08-15-38-25-brukertest-abhira-tester-alle.md) — gruppa avgjør om OpenRouter blir et proof-of-concept, og hvem som eier det (løst 2026-12-08: ja, med de fire betingelsene; bygges på egen gren og slås sammen etter brukertesten)
 - [ ] 2026-12-08 [brukertest-abhira-tester-alle](953-2026-12-08-15-38-25-brukertest-abhira-tester-alle.md) — OpenRouter: spec og bygging på `feat/openrouter`, gjennomgang og sammenslåing senest 12.12 (anbefalt Sabrina bygger, Stine går gjennom)
 - [ ] 2026-12-08 [brukertest-abhira-tester-alle](953-2026-12-08-15-38-25-brukertest-abhira-tester-alle.md) — testdataene for del 3 må lages på nytt med datoen 2026-12-10 før testen (laget på Lenas PC 2026-12-08; fila er utelatt fra Git, så Abhira må kjøre `node docs/brukertest/lag-testdata-6-7.mjs 2026-12-10` på sin PC)
+- [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — Stine lagrer sine prompts i `docs/prompts/`
+- [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — pull requests godkjennes av en annen i gruppa på GitHub før de slås sammen (spor av gjennomgang for sensor)
+- [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — slett remote-branches som er slått sammen, før 15.12
+- [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — kjør hele e2e-suiten og test README fra en ren klone på siste commit før 15.12

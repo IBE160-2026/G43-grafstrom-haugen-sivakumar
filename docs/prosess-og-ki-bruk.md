@@ -33,7 +33,7 @@ Fram til 4.12.2026 jobbet gruppa direkte på `main` uten pull requests. Fra 4.12
 ## Sporbar KI-bruk
 
 - **Prompts ordrett:** [prompts.md](prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md) har promptene fra PRD-økta, med hva Claude gjorde etter hver. Beslutningslogger fra PRD, UX og arkitektur ligger i `.memlog.md` i hver mappe.
-- **Prompts fra Claude Code-øktene:** [prompts/](prompts/) har promptene per person, hentet fra øktene Claude Code lagrer lokalt: [sabrina.md](prompts/sabrina.md) (sortert etter dato, med lenker til sesjonsloggene for hver dag) og [abhira.md](prompts/abhira.md). De andre i gruppa kan legge sine i samme mappe.
+- **Prompts fra Claude Code-øktene:** [prompts/](prompts/) har promptene per person, hentet fra øktene Claude Code lagrer lokalt: [sabrina.md](prompts/sabrina.md) (sortert etter dato, med lenker til sesjonsloggene for hver dag) , [abhira.md](prompts/abhira.md) og [lena.md](prompts/lena.md). De andre i gruppa kan legge sine i samme mappe.
 - **Økter:** omtrent 150 sesjonslogger i `.logs/` (Oppgave, Plan, Resultat, Åpne punkter) for alle fire.
 - **Beslutninger:** i hver spec («Beslutninger»), i `sprint-status.yaml` og i [epics.md](epics.md).
 
