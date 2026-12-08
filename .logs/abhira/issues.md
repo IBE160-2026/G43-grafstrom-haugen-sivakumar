@@ -37,7 +37,7 @@
 - [x] 2026-11-11 [prd](988-2026-11-02-19-34-52-prd.md) — 4 middels valideringsfunn står igjen (brukertest for planlegging, regel for øktforslag samlet, øktmerker som tilstand, advarsel i FR-42). Kan tas i stories (løst 2026-11-26: brukertest for planlegging lagt inn, FR-62 som tabell; øktmerker er nå Bør)
 - [x] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — vurder å validere den oppdaterte PRD-en (demo-avgrensning, FR-65, NFR-11) med `bmad-prd` før arkitekturen (løst 2026-11-29: utdatert: arkitekturen er laget)
 - [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — gruppa bekrefter at v1 bare brukes med fiktive data, og sier eventuelt fra til faglærer at spørsmålene om behandlingsansvarlig og TIA er trukket
-- [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — svar på refleksjonsspørsmålene i `tilbakemelding-prd.md` (FR-58-avveiningen, hvem tok initiativet til utvidelsen) — tas i gruppa (avtalt 2026-11-30)
+- [ ] 2026-11-26 [prd](988-2026-11-02-19-34-52-prd.md) — svar på refleksjonsspørsmålene i `tilbakemelding-prd.md` (FR-58-avveiningen, hvem tok initiativet til utvidelsen) — tas i gruppa (avtalt 2026-11-30) — utkast skrevet 2026-12-09 i 2.4 i docs/refleksjonsrapport.md, gruppa bekrefter
 - [x] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — oppdater `package.json` etter arkitekturen (fjern Prisma, legg til zustand/zod/server-only/vitest/vite/playwright/axe, SDK 1.x, @types/node ^24, `-H 127.0.0.1`) (løst 2026-11-26, story 1.1)
 - [x] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — legg `KI_MOCK` til i `.env.example` (AD-14) (løst 2026-11-26, story 1.1)
 - [x] 2026-11-26 [arkitektur](986-2026-11-26-17-25-25-arkitektur.md) — del faglærer-oversikten (https://claude.ai/artifact/D9GSk4vhdT4AfE4gFJwGQz) når den skal vurderes (lukket 2026-12-03: utdatert: erstattet av docs/prosess-og-ki-bruk.md og README)
@@ -155,3 +155,6 @@
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — npm-registeret er blokkert på det vanlige nettverket; bruk mobilnett hvis noe må installeres på testdagen
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — prøv «Gi kontroll» i Teams med en testbruker før testdagen — alle fem bruker Teams, må virke før kl. 18 den 9.12
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — fjern worktreen `../G43-brukertest` etter brukertesten (`git worktree remove ../G43-brukertest`)
+- [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — gruppa fyller ut ✏️-avsnittene i `docs/refleksjonsrapport.md`, og hver skriver sin personlige refleksjon i 7.4
+- [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — legg inn brukertestresultatene, student-ID-er, lenke til repoet og ordantall i refleksjonsrapporten
+- [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — avgjør om refleksjonsrapporten skal ligge i repoet eller bare i WISEflow; fyll ut KI-erklæringsskjemaet i «Omslag» før levering
