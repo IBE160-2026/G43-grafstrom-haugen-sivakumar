@@ -51,6 +51,7 @@ Abhira har fem testbrukere fra kl. 18 den 9.12, og alle tester over Teams. Grupp
 ### Resultat
 - Datoene er rettet i commit på `docs/logger-abhira`: endringslinja og tidsplanen i `epics.md`, linje 3, 42, 51 og 232 i manuset (testdata med `2026-12-09`) og kommentarene til 4.9 og 6.7 i `sprint-status.yaml`. Opptellingen står fortsatt 11.–12.12.
 - Alle fem tester over Teams med «Gi kontroll», så det må virke før kl. 18.
+- Grenen `docs/logger-abhira` er pushet, og PR #15 er opprettet mot main med Lena som gjennomgåer.
 
 ### Åpne punkter
 - Prøv «Gi kontroll» i Teams før kl. 18 den 9.12 (står allerede i `issues.md`).
