@@ -19,3 +19,22 @@ Gjøre klar PC-en til brukertestene 4.9 og 6.7: sjekke ut commit `7fc7cd7`, inst
 - Si fra til gruppa om testen flyttes til 9.12. Rett i så fall datoene i `epics.md`, `testmanus-4-9.md` og `sprint-status.yaml`.
 - Kan ikke alle fem testbrukerne samme dag, kan testene deles på 9. og 10.12. Lag da testdataene på nytt hver testdag med den dagens dato.
 - npm-registeret er blokkert på det vanlige nettverket. Bruk mobilnett hvis noe må installeres på testdagen.
+
+## 2026-12-08 kl. 23:54 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om alt er klart til brukertesten, og hvordan hun skal notere for T1–T5 i VS Code. Hun ba om at raden som manglet i skjemaene, legges inn, og om en egen kopi av appen til testen.
+
+### Plan
+- Sjekk forberedelsene mot «Før testen» i `testmanus-4-9.md`.
+- Legg raden «Del 3: lette etter vakten i Oppgaver?» inn i T1–T5. Den står i skjemaet i manuset, men manglet i filene.
+- Kjør appen fra en egen git worktree på `7fc7cd7`, så notatene skrives i prosjektmappa og ikke kommer i konflikt med `git checkout 7fc7cd7`.
+
+### Resultat
+- Raden er lagt inn i `docs/brukertest/resultater/T1.md`–`T5.md` (egen commit på grenen `docs/logger-abhira`).
+- Worktree: `../G43-brukertest`, detached på `7fc7cd7`, med `node_modules` kopiert fra prosjektmappa (ingen nedlasting). `tests/kjerne/brukertest-testdata.test.ts` er grønn der (15/15), og `npm run dev` svarte med HTTP 200 på http://127.0.0.1:3000 før serveren ble stoppet.
+- Gangen på testdagen: `npm run dev` og `node docs/brukertest/lag-testdata-6-7.mjs <testdato>` kjøres i `../G43-brukertest`. Notatene skrives i T-filene i prosjektmappa.
+
+### Åpne punkter
+- Prøv «Gi kontroll» i Teams med en testbruker før testdagen.
+- Fjern worktreen etter brukertesten med `git worktree remove ../G43-brukertest`.
