@@ -87,7 +87,10 @@
 - [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — pull requests godkjennes av en annen i gruppa på GitHub før de slås sammen (spor av gjennomgang for sensor)
 - [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — slett remote-branches som er slått sammen, før 15.12
 - [ ] 2026-12-08 [sensorveiledning-og-prompter](952-2026-12-08-16-03-50-sensorveiledning-og-prompter.md) — kjør hele e2e-suiten og test README fra en ren klone på siste commit før 15.12
-- [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — bygg 4.11 i en ny økt: `/clear`, så `/bmad-build docs/stories/spec-4-11-openrouter-proof-of-concept.md`
+- [x] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — bygg 4.11 i en ny økt: `/clear`, så `/bmad-build docs/stories/spec-4-11-openrouter-proof-of-concept.md` (løst 2026-12-08: bygget i dbc957c, status review)
 - [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — lag en gratis OpenRouter-nøkkel og legg den i `.env.local` (aldri i chat eller Git) før de ekte kallene
 - [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — PR-en for 4.11 som utkast, slås ikke sammen før etter brukertesten 10.12; Stine går gjennom 11.12, sammenslåing senest 12.12
 - [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — si fra til Sabrina og gruppa at Lena bygger 4.11 i stedet for Sabrina
+- [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — ekte kall (AC 4.11): sett `KI_LEVERANDOR=openrouter` (uten Ø) og `OPENROUTER_API_KEY` i `.env.local`, lagre noen oppgaver med fiktive data, før modell, dato og utfall i Implementation Notes i specen; sett så specen til `done`
+- [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — gir det ekte kallet `api-feil` (HTTP 400), er `strict: true` med valgfrie felt i `felt` den sannsynlige årsaken: prøv `strict: false` eller en annen `OPENROUTER_MODEL`
+- [ ] 2026-12-08 [spec-4-11-openrouter](951-2026-12-08-16-21-16-spec-4-11-openrouter.md) — `docs/stories/epic-4-context.md` sier fortsatt Sabrina og har mistet detaljer for 6.5/6.6/6.9 (utsatt i `deferred-work.md`)
