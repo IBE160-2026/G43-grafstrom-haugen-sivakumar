@@ -22,4 +22,4 @@ Prøvekjøre brukertesten med gruppa, vurdere om resten og OpenRouter rekkes fø
 
 ### Åpne punkter
 - OpenRouter: Sabrina skriver spec og bygger på `feat/openrouter`, Stine går gjennom; godkjent senest 12.12.
-- Testdataene for del 3 må lages på nytt med datoen 2026-12-10 før testen (fila fra prøvekjøringen har 2026-12-08).
+- Testdataene for del 3 er laget med 2026-12-10 på Lenas PC (forslag 11.12 14–16, 12.12 17–19, 14.12 17–19; forelesning 11.12; `brukertest-testdata.test.ts` 15/15 grønne). Fila er utelatt fra Git, så Abhira må lage den på sin PC med `node docs/brukertest/lag-testdata-6-7.mjs 2026-12-10`.
