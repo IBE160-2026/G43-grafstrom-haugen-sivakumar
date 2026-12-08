@@ -276,6 +276,8 @@ Alle fire koder. Arbeidet går i fire spor som kan gå parallelt når grunnmuren
 
 **Endring 2026-11-29:** Abhira tar kallet med ekte nøkkel i 4.3 og story 4.8, fordi hun er den eneste i gruppa med API-nøkkel.
 
+**Endring 2026-12-08:** Abhira kjører alle fem testene i brukertest 4.9 og 6.7 den 10.12, og fyller ut skjemaene og teller opp resultatene 11.–12.12 (se `docs/brukertest/testmanus-4-9.md`).
+
 Gjennomgang går som før: Abhira og Lena går gjennom hverandres stories, Sabrina og Stine hverandres. Eier og hva storyen venter på står også som kommentar i `docs/stories/sprint-status.yaml`. Spør du agenten «hva skal jeg gjøre», skal den lese denne tabellen og kommentarene der.
 
 **Slik går hver story:** Koderen bygger med `bmad-build`, inkludert testene i akseptansekriteriene. En annen i gruppa går gjennom med `bmad-code-review` eller `bmad-walkthrough` og tester i nettleseren på mobil og PC (A og B går gjennom hverandres – Abhira og Lena; C og D hverandres – Sabrina og Stine). Storyen er ferdig når den er godkjent og committet. Alle skriver sesjonslogg.

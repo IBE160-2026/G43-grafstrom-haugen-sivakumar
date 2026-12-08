@@ -19,7 +19,7 @@ Fra suksesskriteriene og motmålet i PRD-en:
 - **Ingen ekte KI:** gruppa betaler ikke for API-kall (faglærer 2026-11-30). Testbrukerne ser derfor de **regelbaserte forslagene** fra 4.7, med merket «regelbasert». Ingen må ha `KI_MOCK=1` i `.env.local`: da viser appen faste mock-svar som ser ut som KI. Sjekk samme dag at en ny oppgave får regelbaserte forslag.
 - **Ingen API-nøkkel under testen.** Den som har `ANTHROPIC_API_KEY` i `.env.local`, kommenterer den ut og starter `npm run dev` på nytt før testen. Med nøkkel, men uten kreditt, sender appen oppgaveteksten til Anthropic, får en feil tilbake og viser de regelbaserte forslagene etter en liten forsinkelse. Uten nøkkel forlater ingenting PC-en, forslagene kommer med en gang, og testen blir lik for alle fem.
 - **Del 3 (6.7):** 5.3 (legge inn en hendelse) og 6.6 (godta øktforslag) er ferdige i commiten som testes.
-- **Samme versjon hos alle:** gruppa avtaler én commit på `main`. Hver testleder kjører `git pull`, `npm install` og `npm run dev` på den før testen.
+- **Samme versjon for alle fem:** gruppa har avtalt commit `7fc7cd7` på `main` (2026-12-08). Abhira kjører `git checkout 7fc7cd7`, `npm install` og `npm run dev` før testen.
 - Hver testbruker starter i et **nytt inkognitovindu**, så appen starter med førstegangsoppsettet og ingen data fra forrige test.
 - **PC for alle fem.** Appen kjører bare lokalt på `127.0.0.1` (NFR-1), så den kan ikke åpnes på testbrukerens mobil.
 
@@ -48,13 +48,13 @@ Reserveløsningen gir aldri øktforslag, så uten ekte KI ville testbrukeren ikk
 - **Testleder** leser manuset, gir oppgavene og hjelper bare når reglene under sier det.
 - **Notatskriver** fyller ut skjemaet for testbrukeren og tar tiden. Sitter litt bak, sier ingenting.
 
-**Én person per testbruker.** Gruppa bor på ulike steder, så hver av oss tester den testbrukeren vi har rekruttert (Abhira har to). Da er én person både testleder og notatskriver:
-- Testen kjøres **på testlederens egen PC**, med testbrukeren til stede. Bor dere ikke på samme sted, kan testbrukeren styre testlederens skjerm over Teams («Gi kontroll»). Testbrukeren trenger da ikke installere noe. **Prøv «Gi kontroll» med testbrukeren før testdagen:** det virker ikke alltid med private Teams-kontoer.
+**Abhira tester alle fem** 10.12 (Lena 2026-12-08). Hun er både testleder og notatskriver:
+- Testen kjøres **på Abhiras PC**, med testbrukeren til stede. Er testbrukeren et annet sted, kan hen styre testlederens skjerm over Teams («Gi kontroll»). Testbrukeren trenger da ikke installere noe. **Prøv «Gi kontroll» med testbrukeren før testdagen:** det virker ikke alltid med private Teams-kontoer.
 - Les manuset **ordrett**, så de fem testene blir like.
 - Ta tiden med stoppeklokke på telefonen. Start den når oppgaven er ferdig lest opp.
 - Skriv korte stikkord under testen, og fyll ut skjemaet **rett etterpå**. Det viktigste er hvor testbrukeren ble stående fast.
-- Vil noen ha en notatskriver, kan en annen fra gruppa være med over Teams.
-- Skjemaet legges i `docs/brukertest/resultater/` som én fil per testbruker (`T1.md`–`T5.md`), og Lena teller opp. Filene finnes ferdig utfylt med feltene fra skjemaet under, pluss *Testleder* og *Commit som ble testet* (Abhira 2026-12-01).
+- Vil Abhira ha en notatskriver, kan en annen fra gruppa være med over Teams.
+- Skjemaet legges i `docs/brukertest/resultater/` som én fil per testbruker (`T1.md`–`T5.md`). Abhira fyller ut skjemaene og teller opp 11.–12.12 (Lena 2026-12-08). Filene finnes ferdig utfylt med feltene fra skjemaet under, pluss *Testleder* og *Commit som ble testet* (Abhira 2026-12-01).
 - Forbehold i rapporten: testbrukerne kjenner testlederen, og det kan påvirke hvor lett de ber om hjelp.
 
 **Personvern i testen**
@@ -217,7 +217,7 @@ Lukk inkognitovinduet, så dataene forsvinner.
 
 ## Etter alle fem
 
-Skriv resultatene i `docs/brukertest/resultater-4-9.md`:
+Abhira gjør dette 11.–12.12. Skriv resultatene i `docs/brukertest/resultater-4-9.md`:
 - **Tabell** med T1–T5: del 2 klart (ja/nei), spørsmål 1 og 2 riktig (ja/nei), del 3 klart (ja/nei).
 - **Resultat mot målene**: «x av 5» for hvert mål, og om målet er nådd.
 - **Funn**: hvor folk stoppet opp, hva som var uklart, sitater (uten navn).
@@ -227,7 +227,6 @@ Skriv resultatene i `docs/brukertest/resultater-4-9.md`:
 
 ## Må avklares i gruppa før testen
 
-- Hvilken commit testes? Avtales før 10.12. Del 3 krever at 5.3 og 6.6 er med (begge er `done`).
 - Testes det etter mandag 14. desember, må datoen for vakten i del 3 flyttes til en dag etter testdagen, både på lappen og i skjemaet.
 
-Avklart: én rekrutterer hver, Abhira to (2026-11-30). Lena har bestemt (2026-12-01): én person per testbruker, PC for alle fem og ingen API-nøkkel under testen (se «Før testen» og «Roller»).
+Avklart: én rekrutterer hver, Abhira to (2026-11-30). Lena har bestemt (2026-12-01): PC for alle fem og ingen API-nøkkel under testen (se «Før testen» og «Roller»). Endret 2026-12-08 (Lena): Abhira tester alle fem 10.12 og fyller ut og teller opp 11.–12.12, i stedet for én testleder per testbruker. Avklart 2026-12-08 (gruppa): commiten som testes, er `7fc7cd7`, der hele e2e-suiten er grønn. Den har 5.3, 6.6 og rettingen av testdataene for del 3 (`4dd5a99`).
