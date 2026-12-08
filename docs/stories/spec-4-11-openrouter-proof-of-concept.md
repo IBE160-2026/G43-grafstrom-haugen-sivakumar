@@ -2,7 +2,7 @@
 title: 'Story 4.11: OpenRouter som proof-of-concept for KI-kallet'
 type: 'feature'
 created: '2026-12-08'
-status: 'in-review'
+status: 'done'
 route: 'dispatch'
 review_loop_iteration: 1
 baseline_commit: '16b003b2d0c446ef753576d1df1b5ec782a3d4b3'
@@ -88,7 +88,7 @@ context:
 - JSON Schema lages med `z.toJSONSchema(modellsvarSkjema)` uten `$schema`-nøkkelen. Feltene i `felt` er valgfrie i skjemaet; strenge OpenAI-lignende leverandører kan kreve at alle egenskaper står i `required`. Avviser modellen skjemaet, gir det HTTP 400 → `api-feil` → regelbaserte forslag.
 - Utover matrisen: 200 med `error` i body (OpenRouter gjør det ved oppstrømsfeil) gir `api-feil`, en body som ikke er JSON gir `svar: null`, og avbrudd mens body leses gir `tidsavbrudd`. `redirect: "error"`, så nøkkelen aldri følger en omdirigering.
 - `SERVERFRIST_MS` importeres fra `server/claude.ts` (uendret).
-- **Ekte kall (AC 3) er ikke gjort.** Lena må lage en gratisnøkkel, sette `KI_LEVERANDOR=openrouter` og `OPENROUTER_API_KEY` i `.env.local`, lagre noen oppgaver med fiktive data og føre modell, dato og utfall her.
+- **Ekte kall (AC 3), 2026-12-08, Lena:** modell `nvidia/nemotron-3.5-super-vl:free` (standardmodellen, `OPENROUTER_MODEL` tom), `KI_LEVERANDOR=openrouter` i `.env.local`, gratisnøkkel. Noen oppgaver med fiktive data lagret i appen (`npm run dev`); utfall: KI-forslag uten merket «regelbasert». `strict: true` med valgfrie felt i `felt` ble dermed godtatt av modellen.
 
 
 ## Spec Change Log
@@ -102,7 +102,7 @@ Runde 1 (2026-12-08, tre granskere: blind, kanttilfeller, verifiseringshull):
 | # | Funn | Dom | Bevis | Rute |
 |---|------|-----|-------|------|
 | 1 | `KI_LEVERANDØR` leses aldri fra `.env.local` (alle tre granskerne) | high | `loadEnvConfig` fra `@next/env` på en `.env.local` med `KI_LEVERANDØR=openrouter` og `KI_LEVERANDOR=openrouter`: bare ASCII-nøkkelen kom fram. Ruta havner alltid i Claude-grenen, og med `ANTHROPIC_API_KEY` satt går data til Anthropic. Navnet står i den frosne intensjonen. | intent_gap → løst av Lena: `KI_LEVERANDOR` |
-| 2 | `strict: true` med `felt` uten `required` (valgfrie felt) | maybe-false (medium) | `z.toJSONSchema` gir `felt` med `properties` og `additionalProperties: false`, men uten `required`. Om OpenRouter eller standardmodellen avviser dette, avgjøres først av et ekte kall. | Lena: behold `strict: true`, ekte kall avgjør |
+| 2 | `strict: true` med `felt` uten `required` (valgfrie felt) | maybe-false (medium) | `z.toJSONSchema` gir `felt` med `properties` og `additionalProperties: false`, men uten `required`. Om OpenRouter eller standardmodellen avviser dette, avgjøres først av et ekte kall. | Lena: behold `strict: true`; ekte kall 2026-12-08 ga KI-forslag, så funnet er false for standardmodellen |
 | 3 | `finish_reason: "error"` / `choices[0].error` gir `ugyldig` i stedet for `api-feil` | low | Begge faller til `svar: null`. Brukeren får reserve uansett; bare årsaken er feil. Rettes med én linje. | patch (rettet) |
 | 4 | `provider.data_collection` testes på feil nivå | low | `expect(body).not.toHaveProperty("data_collection")` ser på toppnivået; OpenRouter leser `provider.data_collection`. | patch (rettet) |
 | 5 | Feilsvar-body lukkes ikke | low | undici frigjør ved GC; ingen merkbar skade ved høyst 10 kall i minuttet. | avvist |
