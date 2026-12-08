@@ -38,3 +38,19 @@ Abhira spurte om alt er klart til brukertesten, og hvordan hun skal notere for T
 ### Åpne punkter
 - Prøv «Gi kontroll» i Teams med en testbruker før testdagen.
 - Fjern worktreen etter brukertesten med `git worktree remove ../G43-brukertest`.
+
+## 2026-12-09 kl. 00:05 — Abhira Sivakumar
+
+### Oppgave
+Abhira har fem testbrukere fra kl. 18 den 9.12, og alle tester over Teams. Gruppa er informert, og hun ba om at datoene rettes i dokumentene.
+
+### Plan
+- Rett datoen fra 10.12 til 9.12 i `docs/epics.md`, `docs/brukertest/testmanus-4-9.md` og `docs/stories/sprint-status.yaml`, med en merknad om at testen er flyttet.
+- Foreslått tidsplan: 45 minutter per testbruker (18:00, 18:45, 19:30, 20:15, 21:00), klargjøring fra ca. 17:30.
+
+### Resultat
+- Datoene er rettet i commit på `docs/logger-abhira`: endringslinja og tidsplanen i `epics.md`, linje 3, 42, 51 og 232 i manuset (testdata med `2026-12-09`) og kommentarene til 4.9 og 6.7 i `sprint-status.yaml`. Opptellingen står fortsatt 11.–12.12.
+- Alle fem tester over Teams med «Gi kontroll», så det må virke før kl. 18.
+
+### Åpne punkter
+- Prøv «Gi kontroll» i Teams før kl. 18 den 9.12 (står allerede i `issues.md`).

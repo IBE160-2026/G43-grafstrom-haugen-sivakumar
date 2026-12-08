@@ -150,8 +150,8 @@
 - [ ] 2026-12-04 [sensorveiledning](943-2026-12-03-11-13-10-sensorveiledning.md) — vurder å flytte tilbakemelding-product-brief.md til docs/ og slette gamle remote-brancher før fristen
 - [x] 2026-12-07 [retro-tiltak-3-og-e2e](942-2026-12-07-10-00-45-retro-tiltak-3-og-e2e.md) — push docs/retro-lister-og-deferred og opprett PR på GitHub (helst Lena som gjennomgåer) (løst 2026-12-07: PR #9 merget)
 - [x] 2026-12-07 [retro-tiltak-3-og-e2e](942-2026-12-07-10-00-45-retro-tiltak-3-og-e2e.md) — foreslå for gruppa at 7fc7cd7 (eller main etter PR-en) er commiten som testes i 4.9; full e2e grønn der (løst 2026-12-08: gruppa avtalte 7fc7cd7, PR #10)
-- [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — si fra til gruppa om brukertesten flyttes til 9.12; rett i så fall datoene i epics.md, testmanus-4-9.md og sprint-status.yaml
+- [x] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — si fra til gruppa om brukertesten flyttes til 9.12; rett i så fall datoene i epics.md, testmanus-4-9.md og sprint-status.yaml (løst 2026-12-09: flyttet, gruppa informert, datoene rettet)
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — deles testene på 9. og 10.12, lag testdataene på nytt hver testdag med den dagens dato
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — npm-registeret er blokkert på det vanlige nettverket; bruk mobilnett hvis noe må installeres på testdagen
-- [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — prøv «Gi kontroll» i Teams med en testbruker før testdagen
+- [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — prøv «Gi kontroll» i Teams med en testbruker før testdagen — alle fem bruker Teams, må virke før kl. 18 den 9.12
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — fjern worktreen `../G43-brukertest` etter brukertesten (`git worktree remove ../G43-brukertest`)
