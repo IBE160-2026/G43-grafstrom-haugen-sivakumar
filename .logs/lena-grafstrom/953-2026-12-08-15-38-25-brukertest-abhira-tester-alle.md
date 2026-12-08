@@ -17,7 +17,9 @@ Prøvekjøre brukertesten med gruppa, vurdere om resten og OpenRouter rekkes fø
   - `docs/brukertest/resultater/T1.md`–`T5.md`: *Testleder* er fylt ut med Abhira.
   - `docs/stories/sprint-status.yaml`: kommentaren på 4.9 viser den nye fordelingen.
   - `docs/epics.md`: ny linje «Endring 2026-12-08» under fordelingen.
+- Gruppa vil sette opp OpenRouter med de fire betingelsene. Anbefalt: bygges nå på grenen `feat/openrouter` (Sabrina 9.–10.12, Stine går gjennom 11.12) og slås sammen med `main` først etter brukertesten, senest 12.12. Grunnen er at samtykkespørsmålene og personvernet i testen bygger på Anthropic og reserveløsningen.
+- Gruppa har valgt commit `7fc7cd7` for brukertest 4.9 (hele e2e-suiten er grønn der). Sjekket: `4dd5a99` (testdataene) og `55b7073` er med, og etter `7fc7cd7` er bare dokumentasjon og logger endret. Ført inn i testmanuset («Samme versjon» med `git checkout 7fc7cd7`, «Avklart»), i *Commit som ble testet* i T1–T5 og i kommentaren på 4.9 i `sprint-status.yaml`. Punktet om commit er lukket i `issues.md`.
 
 ### Åpne punkter
-- Gruppa avgjør om OpenRouter blir et proof-of-concept, og hvem som eier det.
+- OpenRouter: Sabrina skriver spec og bygger på `feat/openrouter`, Stine går gjennom; godkjent senest 12.12.
 - Testdataene for del 3 må lages på nytt med datoen 2026-12-10 før testen (fila fra prøvekjøringen har 2026-12-08).
