@@ -2,9 +2,9 @@
 title: 'Story 4.11: OpenRouter som proof-of-concept for KI-kallet'
 type: 'feature'
 created: '2026-12-08'
-status: 'ready-for-dev'
+status: 'in-review'
 route: 'dispatch'
-review_loop_iteration: 0
+review_loop_iteration: 1
 baseline_commit: '16b003b2d0c446ef753576d1df1b5ec782a3d4b3'
 context:
   - '{project-root}/docs/stories/epic-4-context.md'
@@ -16,7 +16,7 @@ context:
 
 **Problem:** Gruppa betaler ikke for API-kall, så det er aldri vist at KI-veien (`/api/ki` → modell → kontroll i kjernen) virker mot en ekte modell. Claude-kallet i 4.3 ga bare `api-feil` fordi kontoen mangler kreditt. Faglæreren anbefalte OpenRouter med en gratis modell som proof-of-concept.
 
-**Approach:** Legg til `server/openrouter.ts`, som gir samme `Modellresultat` som `server/claude.ts`, og la ruta velge den når `KI_LEVERANDØR=openrouter`. Alt annet (kjernen, kontrollen, UI, Claude-koden) er uendret. Lena bygger (i stedet for Sabrina, avklart 2026-12-08). Grenen `feat/openrouter` slås sammen etter brukertesten 10.12, senest 12.12.
+**Approach:** Legg til `server/openrouter.ts`, som gir samme `Modellresultat` som `server/claude.ts`, og la ruta velge den når `KI_LEVERANDOR=openrouter`. Alt annet (kjernen, kontrollen, UI, Claude-koden) er uendret. Lena bygger (i stedet for Sabrina, avklart 2026-12-08). Grenen `feat/openrouter` slås sammen etter brukertesten 10.12, senest 12.12.
 
 **Beslutninger (Lena 2026-12-08):**
 1. Modellen velges med miljøvariabelen `OPENROUTER_MODEL`, med en fast standardverdi i koden: en gratismodell (`:free`) som støtter `structured_outputs`, valgt og prøvd under byggingen. Tom eller manglende variabel gir standardverdien.
@@ -27,9 +27,9 @@ context:
 ## Boundaries & Constraints
 
 **Always:**
-- Av som standard: uten `KI_LEVERANDØR=openrouter` er oppførselen nøyaktig som før (Claude-grenen). Bare gruppa slår det på, og bare med fiktive data.
+- Av som standard: uten `KI_LEVERANDOR=openrouter` er oppførselen nøyaktig som før (Claude-grenen). Bare gruppa slår det på, og bare med fiktive data.
 - Mocken sjekkes før leverandøren, så `KI_MOCK=1` (utenfor produksjon) aldri når OpenRouter, og e2e aldri treffer en ekte modell.
-- `KI_LEVERANDØR=openrouter` uten `OPENROUTER_API_KEY` gir `reserve: ingen-nokkel` uten nettverkskall. Det faller aldri tilbake til Claude.
+- `KI_LEVERANDOR=openrouter` uten `OPENROUTER_API_KEY` gir `reserve: ingen-nokkel` uten nettverkskall. Det faller aldri tilbake til Claude.
 - Nøkkelen leses bare i `server/` med `import "server-only"`, sendes som `Authorization: Bearer`, og URL-en er fast (`https://openrouter.ai/api/v1/chat/completions`). Ingen logging av innhold (NFR-3), ingen nye forsøk, serverfrist `SERVERFRIST_MS` (13 s) og avbrudd ved `request.signal`.
 - Samme `SYSTEMPROMPT` og samme brukermelding som Claude (`JSON.stringify` av forespørselen uten `type`). Svaret går gjennom `kontrollerModellsvar` i ruta som før, så ugyldige felt forkastes og får reserve.
 - Avviket (annen leverandør enn PRD-en, personverntekstene nevner Anthropic, gratismodeller kan trene på data) føres i `prd-avvik.md`, og README forklarer oppsettet og at bare fiktive data skal brukes.
@@ -61,7 +61,7 @@ context:
 - `server/systemprompt.ts` -- `SYSTEMPROMPT`. Gjenbrukes uendret (ingen ny `PROMPTVERSJON`).
 - `kjerne/ki-kontrakt.ts:125` -- `modellsvarSkjema`. Gjøres om til JSON Schema med `z.toJSONSchema` (zod 4.6.7) for `response_format`.
 - `kjerne/ki-kontroll.ts:77` -- `kontrollerModellsvar` validerer svaret med `safeParse`; `null` eller feil form gir `reserve: ugyldig`. Derfor trenger OpenRouter-koden bare å tolke JSON, ikke validere felt.
-- `app/api/ki/route.ts:61-69` -- `else`-grenen kaller `hentClaudeSvar`. Ny grein: `process.env.KI_LEVERANDØR === "openrouter"` → `hentOpenRouterSvar(forespørsel.data, request.signal)`. Mockvakten står først og endres ikke.
+- `app/api/ki/route.ts:61-69` -- `else`-grenen kaller `hentClaudeSvar`. Ny grein: `process.env.KI_LEVERANDOR === "openrouter"` → `hentOpenRouterSvar(forespørsel.data, request.signal)`. Mockvakten står først og endres ikke.
 - `tests/server/claude.test.ts` -- mønster for falsk klient, falsk tid og sjekk av at `console` aldri kalles.
 - `tests/server/ki-rute.test.ts:273-340` -- `vi.mock` av `@/server/claude`; legg til tilsvarende for `@/server/openrouter`.
 - `.env.example`, `README.md` (avsnitt «2. Sett opp `.env.local`»), `docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md` (tabellen «Godtatte avvik», neste nr. 27).
@@ -69,24 +69,51 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `server/openrouter.ts` -- `hentOpenRouterSvar(forespørsel, signal, hent = fetch)`: POST med `model`, `messages` (system + user), `response_format: { type: "json_schema", json_schema: { name: "modellsvar", strict: true, schema } }`, `provider: { require_parameters: true }`. Modellen er `OPENROUTER_MODEL` (trimmet) eller standardkonstanten. Utfall etter matrisen. `hent` kan injiseres i tester.
-- [ ] `app/api/ki/route.ts` -- velg OpenRouter når `KI_LEVERANDØR === "openrouter"`, ellers Claude som før.
-- [ ] `tests/server/openrouter.test.ts` -- én test per rad i matrisen, pluss: riktig URL, header og modell, `require_parameters`, `SYSTEMPROMPT` sendes, fristen avbryter (falsk tid), `console` kalles aldri.
-- [ ] `tests/server/ki-rute.test.ts` -- `KI_LEVERANDØR=openrouter` kaller OpenRouter og ikke Claude; uten variabelen kalles Claude; `KI_MOCK=1` med `KI_LEVERANDØR=openrouter` kaller ingen av dem.
-- [ ] `.env.example` og `README.md` -- `KI_LEVERANDØR`, `OPENROUTER_API_KEY` og `OPENROUTER_MODEL` med forklaring: proof-of-concept, av som standard, bare fiktive data, gratisgrensen (50 kall per døgn).
-- [ ] `prd-avvik.md` -- avvik nr. 27 for OpenRouter.
+- [x] `server/openrouter.ts` -- `hentOpenRouterSvar(forespørsel, signal, hent = fetch)`: POST med `model`, `messages` (system + user), `response_format: { type: "json_schema", json_schema: { name: "modellsvar", strict: true, schema } }`, `provider: { require_parameters: true }`. Modellen er `OPENROUTER_MODEL` (trimmet) eller standardkonstanten. Utfall etter matrisen. `hent` kan injiseres i tester.
+- [x] `app/api/ki/route.ts` -- velg OpenRouter når `KI_LEVERANDOR === "openrouter"`, ellers Claude som før.
+- [x] `tests/server/openrouter.test.ts` -- én test per rad i matrisen, pluss: riktig URL, header og modell, `require_parameters`, `SYSTEMPROMPT` sendes, fristen avbryter (falsk tid), `console` kalles aldri.
+- [x] `tests/server/ki-rute.test.ts` -- `KI_LEVERANDOR=openrouter` kaller OpenRouter og ikke Claude; uten variabelen kalles Claude; `KI_MOCK=1` med `KI_LEVERANDOR=openrouter` kaller ingen av dem.
+- [x] `.env.example` og `README.md` -- `KI_LEVERANDOR`, `OPENROUTER_API_KEY` og `OPENROUTER_MODEL` med forklaring: proof-of-concept, av som standard, bare fiktive data, gratisgrensen (50 kall per døgn).
+- [x] `prd-avvik.md` -- avvik nr. 27 for OpenRouter.
 
 **Acceptance Criteria:**
-- Given ingen `KI_LEVERANDØR`, when appen brukes, then er oppførselen og alle eksisterende tester uendret.
-- Given `KI_LEVERANDØR=openrouter` og en nøkkel, when en oppgave lagres med KI på, then kommer forslagene fra OpenRouter og vises som KI-forslag, eller som regelbaserte forslag hvis svaret er ugyldig.
-- Given Lenas gratisnøkkel og fiktive data, when noen oppgaver lagres i appen med `KI_LEVERANDØR=openrouter`, then er minst ett svar et ekte KI-forslag (uten merket «regelbasert»), og modell, dato og utfall står i Implementation Notes.
+- Given ingen `KI_LEVERANDOR`, when appen brukes, then er oppførselen og alle eksisterende tester uendret.
+- Given `KI_LEVERANDOR=openrouter` og en nøkkel, when en oppgave lagres med KI på, then kommer forslagene fra OpenRouter og vises som KI-forslag, eller som regelbaserte forslag hvis svaret er ugyldig.
+- Given Lenas gratisnøkkel og fiktive data, when noen oppgaver lagres i appen med `KI_LEVERANDOR=openrouter`, then er minst ett svar et ekte KI-forslag (uten merket «regelbasert»), og modell, dato og utfall står i Implementation Notes.
 - Given `npm test`, `npm run lint` og `npm run typecheck`, when de kjøres, then går de uten feil.
 
 ## Implementation Notes
 
+- Standardmodell: `nvidia/nemotron-3.5-super-vl:free` (`STANDARDMODELL` i `server/openrouter.ts`). Valgt 2026-12-08 fra `GET /api/v1/models?supported_parameters=structured_outputs`, der bare tre `:free`-modeller sto (`liquid/lfm-3-1.7b:free`, `particle-ai/particle-1:free` og denne). Ikke prøvd med ekte kall ennå, fordi det ikke fantes noen nøkkel på maskinen.
+- JSON Schema lages med `z.toJSONSchema(modellsvarSkjema)` uten `$schema`-nøkkelen. Feltene i `felt` er valgfrie i skjemaet; strenge OpenAI-lignende leverandører kan kreve at alle egenskaper står i `required`. Avviser modellen skjemaet, gir det HTTP 400 → `api-feil` → regelbaserte forslag.
+- Utover matrisen: 200 med `error` i body (OpenRouter gjør det ved oppstrømsfeil) gir `api-feil`, en body som ikke er JSON gir `svar: null`, og avbrudd mens body leses gir `tidsavbrudd`. `redirect: "error"`, så nøkkelen aldri følger en omdirigering.
+- `SERVERFRIST_MS` importeres fra `server/claude.ts` (uendret).
+- **Ekte kall (AC 3) er ikke gjort.** Lena må lage en gratisnøkkel, sette `KI_LEVERANDOR=openrouter` og `OPENROUTER_API_KEY` i `.env.local`, lagre noen oppgaver med fiktive data og føre modell, dato og utfall her.
+
+
 ## Spec Change Log
 
+- 2026-12-08, gjennomgang runde 1, funn #1 (intent_gap): `KI_LEVERANDØR` leses ikke fra `.env.local`, fordi Next bare godtar `[\w.-]` i nøkkelnavn. Lena valgte `KI_LEVERANDOR`, og navnet er byttet overalt i specen, også i den frosne delen (godkjent av Lena). Unngått tilstand: en proof-of-concept som ikke kan slås på, og som sender data til Claude når `ANTHROPIC_API_KEY` er satt. KEEP: resten av implementeringen (ingen andre funn over low), så koden ble ikke rullet tilbake. Bare navnet og to småfikser endres. Lena valgte også å beholde `strict: true` til et ekte kall har avgjort det.
+
 ## Review Triage Log
+
+Runde 1 (2026-12-08, tre granskere: blind, kanttilfeller, verifiseringshull):
+
+| # | Funn | Dom | Bevis | Rute |
+|---|------|-----|-------|------|
+| 1 | `KI_LEVERANDØR` leses aldri fra `.env.local` (alle tre granskerne) | high | `loadEnvConfig` fra `@next/env` på en `.env.local` med `KI_LEVERANDØR=openrouter` og `KI_LEVERANDOR=openrouter`: bare ASCII-nøkkelen kom fram. Ruta havner alltid i Claude-grenen, og med `ANTHROPIC_API_KEY` satt går data til Anthropic. Navnet står i den frosne intensjonen. | intent_gap → løst av Lena: `KI_LEVERANDOR` |
+| 2 | `strict: true` med `felt` uten `required` (valgfrie felt) | maybe-false (medium) | `z.toJSONSchema` gir `felt` med `properties` og `additionalProperties: false`, men uten `required`. Om OpenRouter eller standardmodellen avviser dette, avgjøres først av et ekte kall. | Lena: behold `strict: true`, ekte kall avgjør |
+| 3 | `finish_reason: "error"` / `choices[0].error` gir `ugyldig` i stedet for `api-feil` | low | Begge faller til `svar: null`. Brukeren får reserve uansett; bare årsaken er feil. Rettes med én linje. | patch (rettet) |
+| 4 | `provider.data_collection` testes på feil nivå | low | `expect(body).not.toHaveProperty("data_collection")` ser på toppnivået; OpenRouter leser `provider.data_collection`. | patch (rettet) |
+| 5 | Feilsvar-body lukkes ikke | low | undici frigjør ved GC; ingen merkbar skade ved høyst 10 kall i minuttet. | avvist |
+| 6 | Mangler `max_tokens` | false | Gratisgrensen teller kall, ikke tokens, og fristen på 13 s stopper lange svar. | avvist |
+| 7 | `enum` for etikett og prioritet i skjemaet | low | Feil verdier forkastes av kjernen og gir reserve, som specen sier. Krever eget skjema. | avvist |
+| 8 | Ingen vakt mot produksjon | false | Ruta godtar bare `Host` 127.0.0.1/localhost; appen kjøres bare lokalt, og variabelen må settes bevisst. | avvist |
+| 9 | Nesten-riktige verdier (`OpenRouter`) gir Claude | low | Den frosne intensjonen sier nøyaktig `openrouter`; testene låser det bevisst. | avvist |
+| 10 | 429 gir `api-feil`, ikke `kallgrense` | false | Matrisen sier 429 → `api-feil`. | avvist |
+| 11 | Specen manglet i diffen | false | Bevisst: specen går bare til kanttilfelle-granskeren. | avvist |
+| 12 | Standardmodellen er ikke bekreftet | false | Implementation Notes forteller hvordan den ble valgt; AC 3 (ekte kall) dekker bekreftelsen. | avvist |
+| 13 | `epic-4-context.md` sier Sabrina, to variabler og har mistet detaljer | low | Konteksten er en generert cache fra forrige økt (`c678ed1`), ikke del av koden. | defer (det gamle navnet er rettet) |
 
 ## Verification
 
