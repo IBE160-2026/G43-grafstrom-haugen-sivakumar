@@ -34,3 +34,20 @@ Abhira spurte om Vercel nå er koblet fra.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-10 kl. 12:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira ba om utkast til den lette PRD-revisjonen og en liste over grener som kan slettes, begge til fredagsmøtet 11.12.
+
+### Plan
+- PRD: `updated`, lenke til `prd-avvik.md` øverst, ny seksjon «Status etter v1 (2026-12-10)» foran «Utenfor scope», og lukk Å-7. Kravene endres ikke.
+- Grener: `git branch -r --merged origin/main` og PR-status per gren. Ingenting slettes før gruppa har godkjent.
+
+### Resultat
+- `docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prd.md` (ikke committet, utkast): statustabell for alle seks suksesskriteriene og de to motmålene, med kilder. KI-etikett og -prioritet ikke målt, smarte lister 20/20 (`tests/kjerne/smarte-lister.test.ts`), øktforslag sjekket med regler og mock, brukervennlighet 5 av 5 og 5 av 5, reserveløsningen nådd (19/20, 15/20). Samtykket 3 av 5, ikke nådd, med ✏️ for gruppas beslutning 11.12. Å-7 lukket (avgjort i 2.1 og 4.7).
+- 13 grener på GitHub er slått sammen med `main` via PR #1–#11, #13 og #14: `docs/ad-14-mockverdier`, `docs/brukertest-10-12`, `docs/nattevakt-kollisjon`, `docs/prompter-abhira`, `docs/prompter-lena`, `docs/prompter-sabrina`, `docs/prompter-stine`, `docs/retro-lister-og-deferred`, `docs/rydd-issues-abhira`, `retro/epic-5`, `review/5-7-godkjent`, `status/5-7-fr43-epic5`, `status/retro-tiltak-17`. To er ikke slått sammen: `docs/logger-abhira` (PR #16) og `feat/openrouter` (PR #12, utkast, sist endret av Lena 8.12).
+
+### Åpne punkter
+- Fyll inn gruppas beslutning om samtykket i PRD-utkastet etter 11.12, og commit PRD-revisjonen.
+- Få gruppas godkjenning 11.12 til å slette de 13 sammenslåtte grenene på GitHub.
