@@ -142,3 +142,30 @@ Abhira la inn resultatene for T4 og ba om gjennomgang.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-09 kl. 22:15 — Abhira Sivakumar
+
+### Oppgave
+Abhira la inn resultatene for T5 og ba om gjennomgang. Alle fem testene er gjennomført.
+
+### Plan
+- Sjekk T5 mot fasiten og reglene i manuset, avklar uklare felt med Abhira og commit.
+
+### Resultat
+- T5 committet og pushet til `docs/logger-abhira` (PR #16). Avklart med Abhira: «Andre funn» gjaldt T5, ikke T2, og T5 trykket bare *Godta* på økta.
+- Foreløpig resultat (før opptellingen):
+
+| | Spm. 1 | Spm. 2 | Del 2 | Del 3 |
+|---|---|---|---|---|
+| T1 | nei | nei | ja | ja |
+| T2 | ja | ja | ja | ja |
+| T3 | ja | ja | ja | ja |
+| T4 | ja | ja | ja | ja |
+| T5 | nei | ja | ja | ja |
+
+- Del 2 klart uten hjelp: 5 av 5 (kriteriet er minst 4 av 5). Del 3: 5 av 5. Spørsmål 1: 3 av 5, spørsmål 2: 4 av 5. De som svarte feil på spørsmål 1, hadde ikke lest samtykketeksten.
+- Funn: tre av fem (T1, T2, T4) trykket på «Fullfør» ved en feil og fikk oppgaven i Arkiv; T3 forsto knappen, men syntes ordet var forvirrende; T5 brukte tilbakepilen uten problemer. To (T4, T5) ønsket at fristen ble fanget opp fra tittelen. T5 ønsket tydeligere fargeskille mellom hendelser og oppgaver i Kalender. Alle fant vakten i Kalender.
+- Testene er ferdige, så worktreen `../G43-brukertest` kan fjernes.
+
+### Åpne punkter
+- Tell opp og skriv resultatene 11.–12.12 (står allerede i `issues.md`).
