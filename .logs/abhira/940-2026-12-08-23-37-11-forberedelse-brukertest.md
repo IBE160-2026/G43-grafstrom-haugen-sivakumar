@@ -92,3 +92,20 @@ Abhira spurte om alt er klart til brukertesten i kveld (9.12 fra kl. 18).
 
 ### Åpne punkter
 - Fyll ut T2–T5 etter testene i kveld; opptelling 11.–12.12.
+
+## 2026-12-09 kl. 19:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira la inn resultatene for T2 og ba om gjennomgang.
+
+### Plan
+- Sjekk T2 mot fasiten og reglene i `testmanus-4-9.md`, rett skrivefeil og commit.
+
+### Resultat
+- T2 committet og pushet til `docs/logger-abhira` (PR #16). Rettet skrivefeilene «HUn», «stpende» og «Ragerer», og byttet «hun» til «hen» som i manuset og T1.
+- Spørsmål 1 og 2 er riktig etter fasiten («slettes etter 30 dager» godtas).
+- Funn: T2 trodde også at «Fullfør» lagret oppgaven (samme funn som T1), og foreslår at lagreknappen i «Ny oppgave» står nederst. Hendelser vises bare i Kalender, noe T2 reagerte på først.
+- Del 2 står som «klarte: ja», men T2 godtok forslagene uten å endre noe fordi de passet. Manuset sier at det ikke er nok; dette er ikke avgjort.
+
+### Åpne punkter
+- Avgjør del 2 for T2 før opptellingen: etter manuset er det «nei / ingen / ikke», med forklaring om at forslagene passet.
