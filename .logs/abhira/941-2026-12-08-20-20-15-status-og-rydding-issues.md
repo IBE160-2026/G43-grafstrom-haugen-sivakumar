@@ -18,3 +18,20 @@ Abhira spurte hvordan gruppa ligger an og hva som er neste steg. Etterpå ba hun
 
 ### Åpne punkter
 Ingen nye. Punktene som allerede står åpne i `issues.md`, gjelder fortsatt (brukertestene, testhullet fra 2.2 og avgjørelsene gruppa må ta).
+
+## 2026-12-08 kl. 23:44 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte hva som er neste steg og ba deretter om å merge PR #14 (loggene for statusen og ryddingen i `issues.md`).
+
+### Plan
+- Sjekk PR #14: åpen, laget av Abhira, endrer bare `.logs/abhira/` (to loggfiler og `issues.md`).
+- Merge med `gh pr merge 14 --merge` og oppdater lokal main.
+
+### Resultat
+- PR #14 er merget til main (merge-commit `0c3c57c`), og lokal main er oppdatert.
+- Etter mergen står 12 åpne punkter i `issues.md`.
+- Ingen kode er endret.
+
+### Åpne punkter
+Ingen nye.
