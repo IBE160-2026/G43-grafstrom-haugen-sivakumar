@@ -51,3 +51,17 @@ Abhira ba om utkast til den lette PRD-revisjonen og en liste over grener som kan
 ### Åpne punkter
 - Fyll inn gruppas beslutning om samtykket i PRD-utkastet etter 11.12, og commit PRD-revisjonen.
 - Få gruppas godkjenning 11.12 til å slette de 13 sammenslåtte grenene på GitHub.
+
+## 2026-12-10 kl. 13:00 — Abhira Sivakumar
+
+### Oppgave
+Sette opp agenda for gruppemøtet fredag 11.12.
+
+### Plan
+- Samle alt som venter på gruppa fra `issues.md`, retrospektivene, brukertesten og sjekken mot sensorveiledningen, med forslag og plass til beslutning, så agendaen også blir referatet.
+
+### Resultat
+- `docs/moter/2026-12-11-gruppemote.md` (ikke committet): brukertesten (4.9/6.7 done, samtykket, «Fullfør», fargeskille), retrospektivet (✦, OpenRouter), eldre punkter (prioritetsregelen i KI-testsettet, tiltakene, fiktive data), repoet (13 grener, PR #16, PRD-oppdateringen), refleksjonsrapporten og plan fram til 15.12.
+
+### Åpne punkter
+- Fyll inn beslutningene i agendaen under møtet 11.12, og commit den som referat.
