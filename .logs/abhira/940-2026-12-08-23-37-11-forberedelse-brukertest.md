@@ -169,3 +169,22 @@ Abhira la inn resultatene for T5 og ba om gjennomgang. Alle fem testene er gjenn
 
 ### Åpne punkter
 - Tell opp og skriv resultatene 11.–12.12 (står allerede i `issues.md`).
+
+## 2026-12-09 kl. 23:00 — Abhira Sivakumar
+
+### Oppgave
+Telle opp og skrive resultatene fra brukertest 4.9 og 6.7, etter «Etter alle fem» i manuset.
+
+### Plan
+- Samle T1–T5, regne ut resultat mot de tre målene og skrive `docs/brukertest/resultater-4-9.md` med tabell, funn, begrensninger og tiltak.
+- Før funnene inn i `docs/stories/deferred-work.md` og noter i `sprint-status.yaml` at testene er kjørt.
+
+### Resultat
+- `docs/brukertest/resultater-4-9.md`: del 2 5 av 5 (nådd), samtykket 3 av 5 (ikke nådd), del 3 5 av 5 (nådd). Medianer: del 2 2:22, del 3 2:17. Begrensninger: ingen ekte KI, forberedte øktforslag, fjernstyring over Zoom, én testleder, fem testbrukere.
+- `docs/stories/deferred-work.md`: ny seksjon «Funn fra brukertest 4.9 og 6.7» med fire punkter (*Fullfør* i oppgavedetaljen, samtykketeksten hoppes over, frist fra tittelen, fargeskille i Kalender).
+- `docs/stories/sprint-status.yaml`: kommentarene på 4.9 og 6.7 sier at testene er kjørt og hvor resultatene står. Statusene er ikke endret.
+- Committet og pushet til `docs/logger-abhira` (PR #16).
+
+### Åpne punkter
+- Gruppa avgjør hvilke funn fra brukertesten som rettes før 15.12 (særlig *Fullfør* og samtykket), og om 4.9 og 6.7 kan settes til done.
+- Legg brukertestresultatene inn i refleksjonsrapporten (står allerede i `issues.md`).
