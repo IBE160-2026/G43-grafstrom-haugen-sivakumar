@@ -184,7 +184,7 @@ Telle opp og skrive resultatene fra brukertest 4.9 og 6.7, etter «Etter alle fe
 - `docs/stories/deferred-work.md`: ny seksjon «Funn fra brukertest 4.9 og 6.7» med fire punkter (*Fullfør* i oppgavedetaljen, samtykketeksten hoppes over, frist fra tittelen, fargeskille i Kalender).
 - `docs/stories/sprint-status.yaml`: kommentarene på 4.9 og 6.7 sier at testene er kjørt og hvor resultatene står. Statusene er ikke endret.
 - Committet og pushet til `docs/logger-abhira` (PR #16).
+- Resultatene er lagt inn i `docs/refleksjonsrapport.md` (seksjonen med tall om prosjektet, etter linja om brukertesten), med lenke til `resultater-4-9.md` og en ny ✏️-plassholder for gruppas refleksjon. Rapporten er fortsatt ikke committet.
 
 ### Åpne punkter
 - Gruppa avgjør hvilke funn fra brukertesten som rettes før 15.12 (særlig *Fullfør* og samtykket), og om 4.9 og 6.7 kan settes til done.
-- Legg brukertestresultatene inn i refleksjonsrapporten (står allerede i `issues.md`).
