@@ -87,7 +87,8 @@ Abhira spurte om alt er klart til brukertesten i kveld (9.12 fra kl. 18).
 - `docs/brukertest/testmanus-4-9.md`: «Roller» sier nå Zoom med fjernstyring, at testbrukeren må ha Zoom installert, og hvorfor Teams ble byttet ut (endret 2026-12-09). Notatskriver kan være med over Zoom. Endringen er også ført i «Avklart».
 - `docs/epics.md` (endringslinja for 4.9 og 6.7) og `docs/stories/sprint-status.yaml` (kommentaren på 4.9): Zoom i stedet for Teams, med grunnen.
 - `docs/refleksjonsrapport.md` (ikke committet, utracket fra før): Teams bare til møter, ny linje om Zoom i brukertesten, og Zoom lagt til under «Andre verktøy».
-- Dokumentendringene er ikke committet.
+- Dokumentendringene er committet og pushet til `docs/logger-abhira` (PR #16), sammen med resultatene for T1.
+- T1 (09.12): rettet en ødelagt tabellrad, to skrivefeil og en løs bokstav. Viktigste funn: testbrukeren trykket «Fullfør» i ny oppgave i tro om at det var en lagreknapp, og foreslår «Arkiver»; tilbakeknappen fra Arkiv er lite synlig. Testbrukeren leste ikke samtykketeksten og svarte feil på begge spørsmålene.
 
 ### Åpne punkter
-Ingen nye.
+- Fyll ut T2–T5 etter testene i kveld; opptelling 11.–12.12.
