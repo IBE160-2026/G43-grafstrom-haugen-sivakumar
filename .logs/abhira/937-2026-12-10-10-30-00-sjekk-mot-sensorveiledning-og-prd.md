@@ -18,5 +18,19 @@ Abhira ba om en sjekk av prosjektet mot sensorveiledningen for del 1, og spurte 
 
 ### Åpne punkter
 - Lett revisjon av PRD-en (står allerede i `issues.md`): legg til status for suksesskriteriene og samtykke-motmålet (3 av 5), lenke til `prd-avvik.md`, lukk Å-7.
-- Avgjør Vercel-prosjektet mot NFR-1: koble det fra repoet eller skriv avviket i `prd-avvik.md`.
 - Kjør retrospektivet for Epic 4 og 6 (satt på vent).
+
+## 2026-12-10 kl. 11:00 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om Vercel nå er koblet fra.
+
+### Plan
+- Sjekk nettadressen og om en ny push gir en Vercel-sjekk på GitHub.
+
+### Resultat
+- `g43-grafstrom-haugen-sivakumar.vercel.app` svarer 404 med `x-vercel-error: DEPLOYMENT_NOT_FOUND`.
+- Loggcommiten `1f443e5` ble pushet til `docs/logger-abhira`, og det kom ingen Vercel-sjekk på tre minutter (forrige push 9.12 fikk sjekk). Vercel er koblet fra, og NFR-1 stemmer igjen.
+
+### Åpne punkter
+Ingen nye.
