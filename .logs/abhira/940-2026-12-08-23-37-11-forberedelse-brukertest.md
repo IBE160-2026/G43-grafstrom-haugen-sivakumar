@@ -55,3 +55,22 @@ Abhira har fem testbrukere fra kl. 18 den 9.12, og alle tester over Teams. Grupp
 
 ### Åpne punkter
 - Prøv «Gi kontroll» i Teams før kl. 18 den 9.12 (står allerede i `issues.md`).
+
+## 2026-12-09 kl. 11:55 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om alt er klart til brukertesten i kveld (9.12 fra kl. 18).
+
+### Plan
+- Sjekk worktreen `../G43-brukertest`, `.env.local`, testdataene og at appen starter, mot «Før testen» i `testmanus-4-9.md`.
+
+### Resultat
+- Worktreen står på `7fc7cd7` uten lokale endringer, og `node_modules` er på plass. Node er v26.14.0.
+- Ingen `.env.local` i worktreen, så ingen API-nøkkel og ingen `KI_MOCK`. Testbrukerne får reserveløsningen.
+- Testdataene er laget for 2026-12-09 (`docs/brukertest/testdata-6-7.json` i worktreen, git-ignorert). `brukertest-testdata.test.ts` er grønn (15/15).
+- `npm run dev` svarte med HTTP 200 på http://127.0.0.1:3000, og serveren ble stoppet igjen.
+- Skjemaene T1–T5 ligger i `docs/brukertest/resultater/` i prosjektmappa.
+- Ikke sjekket her: at en ny oppgave får regelbaserte forslag i nettleseren, og «Gi kontroll» i Teams.
+
+### Åpne punkter
+- Sjekk ved klargjøringen ca. 17:30 at en ny oppgave får forslag med merket «regelbasert» (står i manuset).
