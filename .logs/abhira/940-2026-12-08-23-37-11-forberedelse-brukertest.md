@@ -127,3 +127,18 @@ Abhira la inn resultatene for T3 og ba om gjennomgang.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-09 kl. 21:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira la inn resultatene for T4 og ba om gjennomgang.
+
+### Plan
+- Sjekk T4 mot fasiten og reglene i manuset og commit.
+
+### Resultat
+- T4 committet og pushet til `docs/logger-abhira` (PR #16) uten endringer. Alle felt henger sammen, og spørsmål 1 og 2 er riktig etter fasiten.
+- Funn: T4 skrev fristen i tittelen før hen fant fristfeltet, og mener KI burde forstått fristen fra tittelen. I del 3 begynte T4 å legge vakten inn som oppgave, med tidspunktet i notatet, før hen byttet til hendelse. T4 trykket også på «Fullfør» uten å forstå at oppgaven havnet i Arkiv. Fire av fire har reagert på «Fullfør».
+
+### Åpne punkter
+Ingen nye.
