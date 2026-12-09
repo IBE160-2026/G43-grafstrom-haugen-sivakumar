@@ -163,4 +163,4 @@
 - [ ] 2026-12-09 [vercel-lenke-readme](938-2026-12-09-11-28-41-vercel-lenke-readme.md) — etter sammenslåing av OpenRouter (etter brukertesten): valgfritt OpenRouter-steg i README, opptak eller skjermbilder og én kjøring av KI-testsettet i repoet
 - [ ] 2026-12-09 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — ved klargjøringen ca. 17:30: sjekk i nettleseren at en ny oppgave får forslag merket «regelbasert»
 - [ ] 2026-12-09 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — fyll ut T2–T5 etter testene, og tell opp resultatene 11.–12.12
-- [ ] 2026-12-09 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — avgjør del 2 for T2 før opptellingen: godtok forslagene uten å endre, som etter manuset ikke er nok («nei / ingen / ikke»)
+- [x] 2026-12-09 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — avgjør del 2 for T2 før opptellingen: godtok forslagene uten å endre, som etter manuset ikke er nok («nei / ingen / ikke») (løst 2026-12-09: T2 endret prioriteten fra Middels til Høy, så «ja» er riktig)

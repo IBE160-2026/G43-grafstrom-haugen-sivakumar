@@ -105,7 +105,7 @@ Abhira la inn resultatene for T2 og ba om gjennomgang.
 - T2 committet og pushet til `docs/logger-abhira` (PR #16). Rettet skrivefeilene «HUn», «stpende» og «Ragerer», og byttet «hun» til «hen» som i manuset og T1.
 - Spørsmål 1 og 2 er riktig etter fasiten («slettes etter 30 dager» godtas).
 - Funn: T2 trodde også at «Fullfør» lagret oppgaven (samme funn som T1), og foreslår at lagreknappen i «Ny oppgave» står nederst. Hendelser vises bare i Kalender, noe T2 reagerte på først.
-- Del 2 står som «klarte: ja», men T2 godtok forslagene uten å endre noe fordi de passet. Manuset sier at det ikke er nok; dette er ikke avgjort.
+- Del 2 sto først som «klarte: ja» med forslagene godtatt uten endring. Abhira så feilen og rettet det: T2 endret prioriteten fra Middels til Høy, så «klarte: ja» stemmer med manuset.
 
 ### Åpne punkter
-- Avgjør del 2 for T2 før opptellingen: etter manuset er det «nei / ingen / ikke», med forklaring om at forslagene passet.
+Ingen nye.
