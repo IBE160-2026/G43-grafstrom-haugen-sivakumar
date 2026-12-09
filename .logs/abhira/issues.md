@@ -153,7 +153,7 @@
 - [x] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — si fra til gruppa om brukertesten flyttes til 9.12; rett i så fall datoene i epics.md, testmanus-4-9.md og sprint-status.yaml (løst 2026-12-09: flyttet, gruppa informert, datoene rettet)
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — deles testene på 9. og 10.12, lag testdataene på nytt hver testdag med den dagens dato
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — npm-registeret er blokkert på det vanlige nettverket; bruk mobilnett hvis noe må installeres på testdagen
-- [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — prøv «Gi kontroll» i Teams med en testbruker før testdagen — alle fem bruker Teams, må virke før kl. 18 den 9.12
+- [x] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — prøv «Gi kontroll» i Teams med en testbruker før testdagen — alle fem bruker Teams, må virke før kl. 18 den 9.12 (løst 2026-12-09: virket ikke utenfor HiMolde, testene kjøres over Zoom)
 - [ ] 2026-12-08 [forberedelse-brukertest](940-2026-12-08-23-37-11-forberedelse-brukertest.md) — fjern worktreen `../G43-brukertest` etter brukertesten (`git worktree remove ../G43-brukertest`)
 - [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — gruppa fyller ut ✏️-avsnittene i `docs/refleksjonsrapport.md`, og hver skriver sin personlige refleksjon i 7.4
 - [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — legg inn brukertestresultatene, student-ID-er, lenke til repoet og ordantall i refleksjonsrapporten

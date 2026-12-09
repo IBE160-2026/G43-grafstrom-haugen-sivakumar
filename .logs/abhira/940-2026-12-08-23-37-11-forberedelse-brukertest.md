@@ -74,3 +74,20 @@ Abhira spurte om alt er klart til brukertesten i kveld (9.12 fra kl. 18).
 
 ### Åpne punkter
 - Sjekk ved klargjøringen ca. 17:30 at en ny oppgave får forslag med merket «regelbasert» (står i manuset).
+
+## 2026-12-09 kl. 12:10 — Abhira Sivakumar
+
+### Oppgave
+«Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde. Abhira lastet ned Zoom og ba testbrukerne gjøre det samme, og ba om at filene rettes.
+
+### Plan
+- Søk etter «Teams» og «Gi kontroll» i dokumentene og bytt til Zoom der det gjelder brukertesten. Loggene er historikk og endres ikke.
+
+### Resultat
+- `docs/brukertest/testmanus-4-9.md`: «Roller» sier nå Zoom med fjernstyring, at testbrukeren må ha Zoom installert, og hvorfor Teams ble byttet ut (endret 2026-12-09). Notatskriver kan være med over Zoom. Endringen er også ført i «Avklart».
+- `docs/epics.md` (endringslinja for 4.9 og 6.7) og `docs/stories/sprint-status.yaml` (kommentaren på 4.9): Zoom i stedet for Teams, med grunnen.
+- `docs/refleksjonsrapport.md` (ikke committet, utracket fra før): Teams bare til møter, ny linje om Zoom i brukertesten, og Zoom lagt til under «Andre verktøy».
+- Dokumentendringene er ikke committet.
+
+### Åpne punkter
+Ingen nye.
