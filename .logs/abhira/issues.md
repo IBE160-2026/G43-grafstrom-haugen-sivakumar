@@ -158,3 +158,6 @@
 - [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — gruppa fyller ut ✏️-avsnittene i `docs/refleksjonsrapport.md`, og hver skriver sin personlige refleksjon i 7.4
 - [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — legg inn brukertestresultatene, student-ID-er, lenke til repoet og ordantall i refleksjonsrapporten
 - [ ] 2026-12-09 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — avgjør om refleksjonsrapporten skal ligge i repoet eller bare i WISEflow; fyll ut KI-erklæringsskjemaet i «Omslag» før levering
+- [ ] 2026-12-09 [vercel-lenke-readme](938-2026-12-09-11-28-41-vercel-lenke-readme.md) — gruppa avgjør om OpenRouter vises lokalt (README-steg, opptak og testsett) eller på Vercel; urørt adressesjekk i `/api/ki` og ingen nøkkel i Vercel inn i OpenRouter-specen
+- [ ] 2026-12-09 [vercel-lenke-readme](938-2026-12-09-11-28-41-vercel-lenke-readme.md) — README: setning om at nettversjonen er bevisst avvik fra AD-11 og bare bruker reserveløsningen; Vercel bygges fra commiten som leveres
+- [ ] 2026-12-09 [vercel-lenke-readme](938-2026-12-09-11-28-41-vercel-lenke-readme.md) — etter sammenslåing av OpenRouter (etter brukertesten): valgfritt OpenRouter-steg i README, opptak eller skjermbilder og én kjøring av KI-testsettet i repoet
