@@ -165,7 +165,7 @@ Abhira la inn resultatene for T5 og ba om gjennomgang. Alle fem testene er gjenn
 
 - Del 2 klart uten hjelp: 5 av 5 (kriteriet er minst 4 av 5). Del 3: 5 av 5. Spørsmål 1: 3 av 5, spørsmål 2: 4 av 5. De som svarte feil på spørsmål 1, hadde ikke lest samtykketeksten.
 - Funn: tre av fem (T1, T2, T4) trykket på «Fullfør» ved en feil og fikk oppgaven i Arkiv; T3 forsto knappen, men syntes ordet var forvirrende; T5 brukte tilbakepilen uten problemer. To (T4, T5) ønsket at fristen ble fanget opp fra tittelen. T5 ønsket tydeligere fargeskille mellom hendelser og oppgaver i Kalender. Alle fant vakten i Kalender.
-- Testene er ferdige, så worktreen `../G43-brukertest` kan fjernes.
+- Testserveren er stoppet og testkopien `../G43-brukertest` fjernet (worktree koblet fra og mappa slettet; bare fiktive testdata og pakker lå der).
 
 ### Åpne punkter
 - Tell opp og skriv resultatene 11.–12.12 (står allerede i `issues.md`).
