@@ -109,3 +109,21 @@ Abhira la inn resultatene for T2 og ba om gjennomgang.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-09 kl. 20:45 — Abhira Sivakumar
+
+### Oppgave
+Abhira la inn resultatene for T3 og ba om gjennomgang.
+
+### Plan
+- Sjekk T3 mot fasiten og reglene i manuset, avklar uklare felt med Abhira og commit.
+
+### Resultat
+- T3 committet og pushet til `docs/logger-abhira` (PR #16). «hun» byttet til «hen».
+- Avklart med Abhira: del 2 er «ja» (T3 fikk ingen hjelp), og øktforslagene ble funnet «ja, selv via ✦-prikken».
+- Spørsmål 1 og 2 er riktig etter fasiten.
+- Funn: T3 forsto at «Fullfør» betyr å fullføre oppgaven og brukte tilbakeknappen, men syntes ordet var forvirrende. Tre av tre har reagert på «Fullfør».
+- T2 er også ferdig: del 2 endret i KI-boksen (prioritet fra Middels til Høy).
+
+### Åpne punkter
+Ingen nye.
