@@ -166,7 +166,7 @@
   evidence: EXPERIENCE.md sier at boksen har reservelinjen «i tillegg» til merket. Beslutningen ble tatt av Abhira 2026-11-30 i spec 4.7; UX-dokumentet bør få samme regel. **Løst 2026-11-30:** EXPERIENCE.md:101 oppdatert (linje 154 og 385 gjelder når KI ikke er tilgjengelig, og stemmer).
 - source_spec: `docs/stories/spec-6-1-legge-til-en-okt-selv.md`
   summary: Kalender viser ikke økter (hul ring på mobil, klokkeslett på PC); verken 6.1 eller 5.6 tar det med.
-  evidence: Beslutning 1B i spec 6.1 flyttet visningen ut av 6.1, og spec 5.6 (Never, linje 45) utelater økter. Avtalt 2026-11-30: bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`.
+  evidence: Beslutning 1B i spec 6.1 flyttet visningen ut av 6.1, og spec 5.6 (Never, linje 45) utelater økter. Avtalt 2026-11-30: bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`. **Løst 2026-12-01** (merket 2026-12-10, retrospektiv Epic 6, tiltak 2): bygget som egne små stories etter 5.6, alle `done` og gått gjennom av Lena: rutenettet i `docs/stories/spec-okter-i-kalender-rutenett.md` (`dd20632`), dagslista i `docs/stories/spec-okter-i-kalender-dagsliste.md` (`56a5f14`) og titlene i `docs/stories/spec-okter-i-kalender-titler.md` (`f611272`). Se kommentaren på 6.1 i `sprint-status.yaml`.
 
 ## Deferred from: code review of spec-4-3-claude-kallet.md (2026-11-30)
 
