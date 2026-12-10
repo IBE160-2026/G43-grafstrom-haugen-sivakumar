@@ -24,7 +24,18 @@ Forslag: ikke endre samtykketeksten nå, fordi den er versjonert og en endring k
 Beslutning: ✏️
 
 **1c. «Fullfør» i oppgavedetaljen.** Tre av fem trykket på den ved en feil, og oppgaven havnet i Arkiv.
-Forslag: vurder en liten retting (tydeligere ord eller mer synlig tilbakeknapp) hvis noen kan ta den innen 13.12. Ellers føres den som kjent funn. Tekstendringer krever også endring i `kjerne/tekster.ts`, EXPERIENCE.md og e2e-testene.
+
+*Hvorfor (sjekket i koden 10.12):* i oppgavedetaljen (`components/oppgavedetalj.tsx`) er tilbakeknappen bare en pil uten tekst øverst til venstre. *Fullfør* er en stor primærknapp med hake rett over KI-boksen. Detaljen har ingen *Lagre*, fordi KI-forslagene lagres med en gang. Når testbrukerne var ferdige med forslagene, var *Fullfør* den tydeligste knappen å trykke på. Snackbaren «Flyttet til Arkiv · Angre» vises etterpå, men T1 og T4 la ikke merke til den.
+
+*Tre mulige rettinger:*
+- **A. Tydeligere tilbakeknapp:** pila får teksten «Tilbake» ved siden av seg. Bare utseendet endres. Én e2e-test sjekker knappetekstene i detaljen (`oppgavedetalj.spec.ts:201`) og må oppdateres.
+- **B. Mindre framtredende *Fullfør*:** sekundærstil i stedet for primær (`SEKUNDÆR` finnes alt). Ordet beholdes, så ingen tester som finner knappen på navn, endres. Mockupen `key-detalj.html` og DESIGN.md viser *Fullfør* som primærknapp, så endringen bør føres som avvik.
+- **C. Nytt ord**, for eksempel «Marker som fullført» (testbrukerne foreslo «Arkiver», men oppgaven er fullført, ikke bare arkivert). Krever endring i EXPERIENCE.md (linje 34 og 104), mockupen og om lag ti linjer i fire e2e-filer (`avhuking`, `arkiv`, `oppgavedetalj`, `sletting`). Knappen i dialogen «Fullføre likevel?» heter også *Fullfør* og bør stå.
+
+Forslag: A og B sammen. De er små, endrer ikke ord eller logikk og treffer det testbrukerne sa (lite synlig tilbakeknapp, *Fullfør* forvekslet med å gå videre). C er mer arbeid og risiko rett før fristen.
+
+*Ekstra funn:* T2 foreslo at *Lagre* i «Ny oppgave» står nederst. DESIGN.md sier faktisk «**Lagre** som primærknapp nederst», mens mockupen og koden har den øverst ved siden av tittelen. UX-dokumentene er altså uenige med seg selv. Forslag: rett DESIGN.md til «øverst» så den stemmer med mockupen og koden, eller før det som avvik.
+
 Beslutning: ✏️ Hvem: ✏️
 
 **1d. Fargeskille mellom hendelser og oppgaver i Kalender** (ønske fra én testbruker).
