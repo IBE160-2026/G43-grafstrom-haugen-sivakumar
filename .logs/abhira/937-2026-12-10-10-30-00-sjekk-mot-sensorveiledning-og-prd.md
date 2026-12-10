@@ -1,0 +1,97 @@
+# Sjekk mot sensorveiledningen og PRD-en
+
+## 2026-12-10 kl. 10:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira ba om en sjekk av prosjektet mot sensorveiledningen for del 1, og spurte om PRD-en må revideres, siden det viktigste er at appen fungerer etter kriteriene i PRD-en. Retrospektivet for Epic 4 og 6 ble satt på vent.
+
+### Plan
+- Sjekk `origin/main` mot de sju kriteriene: rotmappa, `.gitignore`, nøkler i historikken, commits over tid, PR-er og grener, README-lenker, Vitest, lint og typesjekk.
+- Sammenlign suksesskriteriene og NFR-ene i PRD-en med det som er målt og bygget.
+
+### Resultat
+- Vitest 1325/1325 grønne, `npm run lint` og `tsc --noEmit` uten feil. Playwright ble ikke kjørt.
+- Ingen API-nøkler funnet i historikken, `.env*` er ignorert, alle relative lenker i README finnes. `.docs/` og `tilbakemelding-product-brief.md` er forklart i README som faglærers filer.
+- 595 commits på `main` fra alle fire. Om lag 500 ligger i ukene 48–49, så det bør forklares i refleksjonsrapporten at planleggingen kom først. 14 PR-er er slått sammen (fra 4.12), 2 er åpne (#12 OpenRouter som utkast, #16), og det finnes 17 grener på GitHub. Ingen GitHub-issues; `issues.md` og `sprint-status.yaml` brukes i stedet.
+- PRD-en: kravene trenger ingen endring, men en lett revisjon anbefales: status for suksesskriteriene (KI ikke målt, reserveløsningen 19/20 og 15/20, brukertest 5 av 5, samtykket 3 av 5), lenke til `prd-avvik.md`, lukk Å-7, og eventuelt OpenRouter.
+- NFR-1 sier at v1 ikke publiseres på en offentlig adresse, men Vercel-prosjektet bygger fortsatt forhåndsversjoner for PR-er.
+
+### Åpne punkter
+- Lett revisjon av PRD-en (står allerede i `issues.md`): legg til status for suksesskriteriene og samtykke-motmålet (3 av 5), lenke til `prd-avvik.md`, lukk Å-7.
+- Kjør retrospektivet for Epic 4 og 6 (satt på vent).
+
+## 2026-12-10 kl. 11:00 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om Vercel nå er koblet fra.
+
+### Plan
+- Sjekk nettadressen og om en ny push gir en Vercel-sjekk på GitHub.
+
+### Resultat
+- `g43-grafstrom-haugen-sivakumar.vercel.app` svarer 404 med `x-vercel-error: DEPLOYMENT_NOT_FOUND`.
+- Loggcommiten `1f443e5` ble pushet til `docs/logger-abhira`, og det kom ingen Vercel-sjekk på tre minutter (forrige push 9.12 fikk sjekk). Vercel er koblet fra, og NFR-1 stemmer igjen.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-10 kl. 12:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira ba om utkast til den lette PRD-revisjonen og en liste over grener som kan slettes, begge til fredagsmøtet 11.12.
+
+### Plan
+- PRD: `updated`, lenke til `prd-avvik.md` øverst, ny seksjon «Status etter v1 (2026-12-10)» foran «Utenfor scope», og lukk Å-7. Kravene endres ikke.
+- Grener: `git branch -r --merged origin/main` og PR-status per gren. Ingenting slettes før gruppa har godkjent.
+
+### Resultat
+- `docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prd.md` (ikke committet, utkast): statustabell for alle seks suksesskriteriene og de to motmålene, med kilder. KI-etikett og -prioritet ikke målt, smarte lister 20/20 (`tests/kjerne/smarte-lister.test.ts`), øktforslag sjekket med regler og mock, brukervennlighet 5 av 5 og 5 av 5, reserveløsningen nådd (19/20, 15/20). Samtykket 3 av 5, ikke nådd, med ✏️ for gruppas beslutning 11.12. Å-7 lukket (avgjort i 2.1 og 4.7).
+- 13 grener på GitHub er slått sammen med `main` via PR #1–#11, #13 og #14: `docs/ad-14-mockverdier`, `docs/brukertest-10-12`, `docs/nattevakt-kollisjon`, `docs/prompter-abhira`, `docs/prompter-lena`, `docs/prompter-sabrina`, `docs/prompter-stine`, `docs/retro-lister-og-deferred`, `docs/rydd-issues-abhira`, `retro/epic-5`, `review/5-7-godkjent`, `status/5-7-fr43-epic5`, `status/retro-tiltak-17`. To er ikke slått sammen: `docs/logger-abhira` (PR #16) og `feat/openrouter` (PR #12, utkast, sist endret av Lena 8.12).
+
+### Åpne punkter
+- Fyll inn gruppas beslutning om samtykket i PRD-utkastet etter 11.12, og commit PRD-revisjonen.
+- Få gruppas godkjenning 11.12 til å slette de 13 sammenslåtte grenene på GitHub.
+
+## 2026-12-10 kl. 13:00 — Abhira Sivakumar
+
+### Oppgave
+Sette opp agenda for gruppemøtet fredag 11.12.
+
+### Plan
+- Samle alt som venter på gruppa fra `issues.md`, retrospektivene, brukertesten og sjekken mot sensorveiledningen, med forslag og plass til beslutning, så agendaen også blir referatet.
+
+### Resultat
+- `docs/moter/2026-12-11-gruppemote.md` (ikke committet): brukertesten (4.9/6.7 done, samtykket, «Fullfør», fargeskille), retrospektivet (✦, OpenRouter), eldre punkter (prioritetsregelen i KI-testsettet, tiltakene, fiktive data), repoet (13 grener, PR #16, PRD-oppdateringen), refleksjonsrapporten og plan fram til 15.12.
+
+### Åpne punkter
+- Fyll inn beslutningene i agendaen under møtet 11.12, og commit den som referat.
+
+## 2026-12-10 kl. 13:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om GitHub bør ryddes. Hun la deretter til Gmail-adressen sin på GitHub og ba om en sjekk, og om at Vercel-lenken fjernes fra «About».
+
+### Plan
+- Sjekk hvilke commit-identiteter som er koblet til GitHub-kontoer, og fjern nettsiden i repoets innstillinger med `gh repo edit --homepage ""`.
+
+### Resultat
+- Før: 267 commits med navnet «Abhira» og Gmail-adressen var ikke koblet til `abhsiv`, så GitHub Insights viste bare om lag 19 commits for Abhira. Etter at Abhira la til og bekreftet adressen, er både den nyeste og den eldste av disse commitene koblet til `abhsiv`.
+- Vercel-lenken kunne ikke fjernes: `gh repo edit` ga 404 fordi Abhira har skrivetilgang, ikke admin. Bare `bipa` og `TesAgi-HiMolde` er admin på repoet.
+- Anbefalt å ikke skrive om historikken eller slå sammen commits.
+
+### Åpne punkter
+- Be faglærer (admin på repoet) fjerne nettsiden `g43-grafstrom-haugen-sivakumar.vercel.app` under «About», siden den gir 404.
+
+## 2026-12-10 kl. 14:00 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om README er oppdatert, og ba om at den oppdateres og pushes.
+
+### Plan
+- Legg de nye dokumentene inn under «Dokumentasjon» i README og sjekk at alle relative lenker finnes.
+
+### Resultat
+- README: retrospektivene for Epic 4 og 6, lenke til `docs/moter/`, og lenke til `docs/brukertest/resultater-4-9.md` med en kort oppsummering av brukertesten. Alle relative lenker finnes. Committet og pushet til `docs/logger-abhira` (PR #16).
+
+### Åpne punkter
+Ingen nye.

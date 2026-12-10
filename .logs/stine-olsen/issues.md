@@ -75,3 +75,4 @@
 - [ ] 2026-12-03 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena og Abhira at forslagene til del 3 er tatt inn (`aee29c0`); Lena ser over
 - [x] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — avklar i gruppa om endringer skal gå gjennom branch og pull request fra 4.12 (PR #1), og hvem som merger #1 og så #2 (løst 2026-12-04: overlatt til Abhira, som avklarer arbeidsflyten og merger #1 og så #2)
 - [ ] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — `epic-5` bør settes til `done` når PR #2 er merget
+- [ ] 2026-12-08 [prompter](972-2026-12-08-16-46-08-prompter.md) — PR for docs/prompter-stine må godkjennes av en annen i gruppa

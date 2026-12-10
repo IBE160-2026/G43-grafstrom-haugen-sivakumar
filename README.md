@@ -164,5 +164,6 @@ Playwright starter selv en egen utviklingsserver på port 3001 med falsk KI (`KI
 - **Gjennomføring:**
   - [sprint-status](docs/stories/sprint-status.yaml) og [specer per story](docs/stories/)
   - [avvik fra PRD](docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og [utsatt arbeid](docs/stories/deferred-work.md)
-  - retrospektiver for [Epic 1](docs/stories/epic-1-retro-2026-12-01.md), [Epic 2](docs/stories/epic-2-retro-2026-12-01.md), [Epic 3](docs/stories/epic-3-retro-2026-12-01.md) og [Epic 5](docs/stories/epic-5-retro-2026-12-04.md)
-- **Brukertest:** [testmanus](docs/brukertest/testmanus-4-9.md) og [resultater](docs/brukertest/resultater/).
+  - retrospektiver for [Epic 1](docs/stories/epic-1-retro-2026-12-01.md), [Epic 2](docs/stories/epic-2-retro-2026-12-01.md), [Epic 3](docs/stories/epic-3-retro-2026-12-01.md), [Epic 4](docs/stories/epic-4-retro-2026-12-10.md), [Epic 5](docs/stories/epic-5-retro-2026-12-04.md) og [Epic 6](docs/stories/epic-6-retro-2026-12-10.md)
+  - [gruppemøter](docs/moter/)
+- **Brukertest:** [testmanus](docs/brukertest/testmanus-4-9.md), [resultater og funn](docs/brukertest/resultater-4-9.md) og [notatene per testbruker](docs/brukertest/resultater/). Fem testbrukere 9.12: 5 av 5 klarte oppgavene i del 2 og del 3 uten hjelp, og 3 av 5 forsto samtykket.
