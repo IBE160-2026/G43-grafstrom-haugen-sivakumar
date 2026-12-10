@@ -81,3 +81,17 @@ Abhira spurte om GitHub bør ryddes. Hun la deretter til Gmail-adressen sin på 
 
 ### Åpne punkter
 - Be faglærer (admin på repoet) fjerne nettsiden `g43-grafstrom-haugen-sivakumar.vercel.app` under «About», siden den gir 404.
+
+## 2026-12-10 kl. 14:00 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om README er oppdatert, og ba om at den oppdateres og pushes.
+
+### Plan
+- Legg de nye dokumentene inn under «Dokumentasjon» i README og sjekk at alle relative lenker finnes.
+
+### Resultat
+- README: retrospektivene for Epic 4 og 6, lenke til `docs/moter/`, og lenke til `docs/brukertest/resultater-4-9.md` med en kort oppsummering av brukertesten. Alle relative lenker finnes. Committet og pushet til `docs/logger-abhira` (PR #16).
+
+### Åpne punkter
+Ingen nye.
