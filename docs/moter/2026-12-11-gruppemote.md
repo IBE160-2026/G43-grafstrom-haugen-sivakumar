@@ -1,0 +1,86 @@
+# Gruppemøte fredag 11.12.2026
+
+**Til stede:** ✏️
+**Frist for innlevering:** tirsdag 15.12. Etter tidsplanen i `docs/epics.md` er 13.–15.12 bare for feilretting og dokumentasjon, ikke nye funksjoner.
+
+Hvert punkt har et forslag. Skriv beslutningen og hvem som gjør det på linja «Beslutning». Da blir agendaen også referatet.
+
+## 1. Brukertesten 4.9 og 6.7
+
+Resultatene står i [resultater-4-9.md](../brukertest/resultater-4-9.md), og funnene i [deferred-work.md](../stories/deferred-work.md) under «Funn fra brukertest 4.9 og 6.7».
+
+| Mål | Resultat |
+|---|---|
+| Lage en oppgave og endre et KI-forslag uten hjelp | 5 av 5, nådd |
+| Samtykket forstås (riktig på begge spørsmålene) | 3 av 5, **ikke nådd** |
+| Legge inn en hendelse og godta en økt uten hjelp | 5 av 5, nådd |
+
+**1a. Sette 4.9 og 6.7 til `done`?**
+Forslag: ja. Da kan dommen i retrospektivene for Epic 4 og 6 endres fra *rejected* til *accepted-with-open-items*.
+Beslutning: ✏️
+
+**1b. Samtykket (3 av 5).** De to som svarte feil, hadde ikke lest teksten.
+Forslag: ikke endre samtykketeksten nå, fordi den er versjonert og en endring krever ny tekstversjon og nye tester rett før fristen. Skriv resultatet ærlig i PRD-en (utkastet er klart) og i refleksjonsrapporten.
+Beslutning: ✏️
+
+**1c. «Fullfør» i oppgavedetaljen.** Tre av fem trykket på den ved en feil, og oppgaven havnet i Arkiv.
+Forslag: vurder en liten retting (tydeligere ord eller mer synlig tilbakeknapp) hvis noen kan ta den innen 13.12. Ellers føres den som kjent funn. Tekstendringer krever også endring i `kjerne/tekster.ts`, EXPERIENCE.md og e2e-testene.
+Beslutning: ✏️ Hvem: ✏️
+
+**1d. Fargeskille mellom hendelser og oppgaver i Kalender** (ønske fra én testbruker).
+Forslag: før som idé til v2.
+Beslutning: ✏️
+
+## 2. Funn fra retrospektivet for Epic 4 og 6
+
+Se [epic-4-retro-2026-12-10.md](../stories/epic-4-retro-2026-12-10.md) og [epic-6-retro-2026-12-10.md](../stories/epic-6-retro-2026-12-10.md).
+
+**2a. «✦» vises på sammendrag studenten har skrevet selv** (`deferred-work.md`, gjennomgang av 4.6). Rettingen krever en ny skjemaversjon.
+Forslag: godta for v1 og før det som avvik i `prd-avvik.md`.
+Beslutning: ✏️
+
+**2b. OpenRouter (story 4.11, PR #12).** Lena bygget den 8.12 med `bmad-build` (1364 Vitest grønne), og et ekte kall med en gratismodell ga KI-forslag. README får et valgfritt oppsett, så sensor kan prøve den lokalt med egen gratis nøkkel. Står som utkast til brukertesten er ferdig, slik gruppa vedtok.
+Gjenstår: Stine går gjennom PR-en, og Lena slår den sammen senest 12.12. README, `deferred-work.md` og `sprint-status.yaml` er endret i både PR #12 og PR #16, så den som slås sammen sist, må løse konflikter. Forslag: slå sammen PR #16 først, så oppdaterer Lena `feat/openrouter` fra `main` før gjennomgangen. Vurder også et kort opptak eller skjermbilde av et ekte forslag fra OpenRouter i repoet, for sensorer som ikke lager egen nøkkel.
+Beslutning: ✏️ Hvem: ✏️
+
+## 3. Eldre punkter som venter på gruppa
+
+**3a. Regelen for prioritet i KI-testsettet** ([README for KI-testsettet](../../tests/ki-testsett/README.md), «Prioritet: regelen som fasiten følger»). Oppgave 6 og 7 passer ikke regelen. Godtas begge, står reservemålingen fortsatt på 15 av 20.
+Forslag: godta regelen og endre begge til Høy, eller la fasiten stå og skrive at regelen ikke ble vedtatt.
+Beslutning: ✏️
+
+**3b. Tiltakene fra retrospektivene** (`action_items` i `docs/stories/sprint-status.yaml`). Sju eldre tiltak er ikke ferdige, blant annet to småting i 5.7 (Stine) og nye tekster i EXPERIENCE.md. I tillegg kommer de nye tiltakene fra Epic 4 og 6.
+Forslag: gå raskt gjennom dem. Det som ikke rekkes før 15.12, merkes som utsatt til v2.
+Beslutning: ✏️
+
+**3c. Fiktive data.** Bekreft at v1 bare brukes med test- eller fiktive data (NFR-11), slik at spørsmålene om behandlingsansvarlig og TIA kan stå som trukket.
+Beslutning: ✏️
+
+## 4. Repoet før fristen
+
+**4a. Slette 13 grener på GitHub** som er slått sammen med `main` (PR #1–#11, #13 og #14). Ingenting går tapt, fordi alt ligger i `main`:
+`docs/ad-14-mockverdier`, `docs/brukertest-10-12`, `docs/nattevakt-kollisjon`, `docs/prompter-abhira`, `docs/prompter-lena`, `docs/prompter-sabrina`, `docs/prompter-stine`, `docs/retro-lister-og-deferred`, `docs/rydd-issues-abhira`, `retro/epic-5`, `review/5-7-godkjent`, `status/5-7-fr43-epic5`, `status/retro-tiltak-17`.
+Forslag: ja, Abhira sletter dem etter møtet.
+Beslutning: ✏️
+
+**4b. PR #16 (brukertest, retrospektiv og logger)** venter på gjennomgang av Lena. Forslag: slås sammen i dag.
+Beslutning: ✏️
+
+**4c. PRD-oppdateringen.** Utkastet er klart: status for suksesskriteriene, lenke til `prd-avvik.md` og Å-7 lukket. Mangler bare beslutningen fra 1b.
+Beslutning: ✏️
+
+## 5. Refleksjonsrapporten (del 2, 30 %)
+
+**5a.** Student-ID-er for Lena, Sabrina og Stine, og lenke til repoet. ✏️
+**5b.** Hvem skriver hvilke ✏️-avsnitt, og når er de ferdige? Hver skriver sin egen refleksjon i 7.4. ✏️
+**5c.** Skal rapporten ligge i repoet eller bare i WISEflow? Hvem fyller ut KI-erklæringen? ✏️
+**5d.** Er det en ordgrense? Rapporten har nå om lag 4 500 ord. ✏️
+
+## 6. Plan fram til 15.12
+
+| Dag | Hva | Hvem |
+|---|---|---|
+| Lør 12.12 | ✏️ | ✏️ |
+| Søn 13.12 | ✏️ | ✏️ |
+| Man 14.12 | Siste gjennomgang: full testkjøring, README følges fra start på en ren maskin | ✏️ |
+| Tir 15.12 | Innlevering | ✏️ |

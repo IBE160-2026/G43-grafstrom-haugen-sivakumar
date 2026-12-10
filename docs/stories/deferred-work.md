@@ -166,7 +166,7 @@
   evidence: EXPERIENCE.md sier at boksen har reservelinjen «i tillegg» til merket. Beslutningen ble tatt av Abhira 2026-11-30 i spec 4.7; UX-dokumentet bør få samme regel. **Løst 2026-11-30:** EXPERIENCE.md:101 oppdatert (linje 154 og 385 gjelder når KI ikke er tilgjengelig, og stemmer).
 - source_spec: `docs/stories/spec-6-1-legge-til-en-okt-selv.md`
   summary: Kalender viser ikke økter (hul ring på mobil, klokkeslett på PC); verken 6.1 eller 5.6 tar det med.
-  evidence: Beslutning 1B i spec 6.1 flyttet visningen ut av 6.1, og spec 5.6 (Never, linje 45) utelater økter. Avtalt 2026-11-30: bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`.
+  evidence: Beslutning 1B i spec 6.1 flyttet visningen ut av 6.1, og spec 5.6 (Never, linje 45) utelater økter. Avtalt 2026-11-30: bygges etter 5.6, helst i 6.2, med øktene fra `kjerne/okt-liste.ts`. **Løst 2026-12-01** (merket 2026-12-10, retrospektiv Epic 6, tiltak 2): bygget som egne små stories etter 5.6, alle `done` og gått gjennom av Lena: rutenettet i `docs/stories/spec-okter-i-kalender-rutenett.md` (`dd20632`), dagslista i `docs/stories/spec-okter-i-kalender-dagsliste.md` (`56a5f14`) og titlene i `docs/stories/spec-okter-i-kalender-titler.md` (`f611272`). Se kommentaren på 6.1 i `sprint-status.yaml`.
 
 ## Deferred from: code review of spec-4-3-claude-kallet.md (2026-11-30)
 
@@ -268,3 +268,20 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-5-6-kalender-med-manedsvisning.md`
   summary: En nattevakt vises bare på startdagen i Kalender, men kollisjonsmerket fra 6.8 regner den også inn i neste dag. En økt neste morgen kan derfor få «⚠ Kolliderer med <vakt>» på en dag der vakten ikke står i Kalender. Godtatt for v1. Mulig retting i v2: vise nattevakten også på dagen den slutter (for eksempel «til 07:30»), både i rutenettet og i dagslista.
   evidence: Hver regel er dokumentert hver for seg: spec 5.6 (Design Notes, «Nattevakter vises bare på startdagen») og spec 6.8 (Boundaries, «Nattevakter regnes til neste dag»). Koden: `kjerne/kalender.ts:14` og `intervall` i `kjerne/okter.ts:70-74`. Kombinasjonen ble funnet i retrospektivet for Epic 5 (`docs/stories/epic-5-retro-2026-12-04.md`, tiltak 3).
+
+## Funn fra brukertest 4.9 og 6.7 (Abhira 2026-12-09)
+
+Fra [resultater-4-9.md](../brukertest/resultater-4-9.md). Gruppa avgjør hva som rettes før fristen 15.12.
+
+- source_spec: `docs/stories/spec-2-2-huke-av-en-oppgave-og-angre.md`
+  summary: *Fullfør* i oppgavedetaljen forveksles med tilbake eller lagre. Vurder et tydeligere ord (testbrukerforslag: «Arkiver») og en mer synlig tilbakeknapp.
+  evidence: Tre av fem (T1, T2, T4) trykket *Fullfør* da de ville ut av detaljen etter å ha lagt inn en oppgave, og oppgaven havnet i Arkiv. T3 syntes ordet var forvirrende. Bare T5 brukte tilbakepilen uten å nøle. Endres ordet, må teksten endres i `kjerne/tekster.ts` og `EXPERIENCE.md`, og e2e-testene som finner knappen på navn, må oppdateres.
+- source_spec: `docs/stories/spec-3-3-forstegangsoppsett-med-fornavn-og-ki-valg.md`
+  summary: Målet «Samtykket forstås» er ikke nådd (3 av 5, mål minst 4 av 5). Vurder å gjøre de to viktigste punktene (hva som sendes, og at det ikke kan slettes fra appen) mer synlige i dialogen.
+  evidence: De to som svarte feil (T1, T5), leste ikke samtykketeksten. De tre som leste den helt eller delvis, svarte riktig på begge spørsmålene. Ingen åpnet personvernerklæringen. Samtykketeksten er versjonert, så en endring krever ny tekstversjon.
+- source_spec: `docs/stories/spec-4-7-regelbaserte-forslag-nar-ki-ikke-svarer.md`
+  summary: Fange opp en frist som står i tittelen («… fredag 18. desember») og foreslå den som frist.
+  evidence: T4 og T5 skrev fristen i tittelen før de fant fristfeltet, og ønsket at appen forsto den. Passer best som videre arbeid med ekte KI (se «Videre arbeid (v2): ekte KI-kall»), siden reserveløsningen bare ser etter nøkkelord.
+- source_spec: `docs/stories/spec-5-6-kalender-med-manedsvisning.md`
+  summary: Tydeligere fargeskille mellom hendelser og oppgaver i Kalender.
+  evidence: Ønske fra T5. Alle fem fant vakten i Kalender, så dette er en forbedring, ikke en feil.

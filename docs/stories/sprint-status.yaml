@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-26-2026 18:18
-last_updated: 12-04-2026 13:51
+last_updated: 12-10-2026 00:46
 project: G43-grafstrom-haugen-sivakumar
 project_key: NOKEY
 tracking_system: file-system
@@ -76,9 +76,9 @@ development_status:
   4-6-godta-og-endre-ki-forslag: done  # godkjent av Stine 2026-11-30 (bmad-code-review, 4 funn rettet, 16 avvist; 1 s-kravet målt mot next build: 10/10 grønne også på mobil), se Review Findings i specen; Sabrina tar 4.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); spec godkjent av Sabrina 2026-11-30 (spec-4-6-…): Endre åpner skjemaet og fjerner forslaget ved Lagre (1A), «(nå: …)» bare ved ikke-standardverdi (2A); implementert 2026-11-30 (kjerne/ki-forslag.ts, components/ki-boks.tsx), gjennomgått i bmad-build (3 funn rettet, 1 utsatt, 11 avvist); full e2e grønn (591 grønne, 35 hoppet over); 1 s-kravet måles mot lagring på mobil (se Implementation Notes); Stine går gjennom
   4-7-regelbaserte-forslag-når-ki-ikke-svarer: done  # godkjent av Lena 2026-11-30 (bmad-walkthrough + manuell sjekk uten nøkkel: reservelinje og merket «regelbasert», Endre/Godta, tekst uten nøkkelord, KI av, mørk modus og tema; brukertestens oppgavetekst gir Skole og Høy); implementert 2026-11-30 (kjerne/ki-trigger.ts, kjerne/ki-forslag.ts, components/ki-boks.tsx), gjennomgått i bmad-build (2 funn rettet, 1 utsatt, 10 avvist), full e2e grønn (680 grønne, 37 hoppet over); Abhira tar 4.7 (avklart med Sabrina 2026-11-29); spec godkjent av Abhira 2026-11-30 (spec-4-7-…): reservelinjen bare når alle radene er regelbaserte (B), kallet sendes med til mottaKiSvar; implementering når 4.6 er done
   4-8-måle-ki-forslagene-mot-testsettet: done  # godkjent av Lena 2026-11-30 (bmad-walkthrough: tall og bommer i README stemmer med reserve.test.ts, lenker sjekket; fasitforslaget for 6 og 7 er gruppas beslutning og står utenfor godkjenningen); implementert 2026-11-30 (README for testsettet: begrensningen og forslag til fasit), gjennomgått i bmad-build (9 funn rettet, 2 utsatt, 5 avvist), npm test 906 grønne; forslagene om oppgave 6 og 7 venter på gruppa; spec godkjent av Abhira 2026-11-30 (spec-4-8-…): KI ikke målt (faglærer: ingen betalte kall), ingen måleskript (1A), fasiten endres bare når gruppa er enig (2A), avhenger ikke lenger av 4.3; Abhira tar 4.8 (flyttet fra Lena 2026-11-29: Abhira har API-nøkkel, se Arbeidsdeling i epics.md)
-  4-9-brukertest-av-oppgaver-ki-forslag-og-samtykke: backlog  # commit 7fc7cd7 avtalt av gruppa 2026-12-08 (hel e2e grønn); Abhira tester alle fem 9.12 fra kl. 18 over Teams (flyttet fra 10.12 av Abhira 2026-12-08, gruppa informert) og fyller ut og teller opp 11.–12.12 (Lena 2026-12-08, se testmanus-4-9.md); før det: Lena hadde ansvaret for 4.9, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); 4.7 og 3.3 er done (2026-11-30), kan kjøres 10.–12.12
+  4-9-brukertest-av-oppgaver-ki-forslag-og-samtykke: backlog  # testene kjørt 9.12 og resultatene skrevet 2026-12-09 i docs/brukertest/resultater-4-9.md (del 2: 5 av 5, nådd; samtykket: 3 av 5, ikke nådd; funn ført i deferred-work.md); commit 7fc7cd7 avtalt av gruppa 2026-12-08 (hel e2e grønn); Abhira tester alle fem 9.12 fra kl. 18 over Zoom (Teams-fjernstyring virket ikke utenfor HiMolde, endret 2026-12-09; flyttet fra 10.12 av Abhira 2026-12-08, gruppa informert) og fyller ut og teller opp 11.–12.12 (Lena 2026-12-08, se testmanus-4-9.md); før det: Lena hadde ansvaret for 4.9, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); 4.7 og 3.3 er done (2026-11-30), kan kjøres 10.–12.12
   4-10-bør-bytte-ut-telefonnumre-og-e-post-før-sending: done  # godkjent av Abhira 2026-11-29 (bmad-code-review, 3 funn rettet: to nummer etter hverandre maskeres nå, U+202F/U+2009, tidsgrense i test), se Review Findings i specen; Lena tar 4.10 (fordeling 2026-11-29, se Arbeidsdeling i epics.md); spec godkjent av Lena 2026-11-29 (spec-4-10-…): enkle plassholdere [telefon]/[e-post] uten tilbakeføring, advarselen om navn og helse blir stående; implementert 2026-11-29 (kjerne/maskering.ts, lagUtdrag), gjennomgått i bmad-build (4 funn rettet)
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 
   epic-5: done  # alle storyene 5.1–5.7 er done (5.7 godkjent 2026-12-04, PR #2)
   5-1-planleggingscaser-i-ki-testsettet: done  # godkjent av Sabrina 2026-11-28; oppfølging i specen (Gjennomgang)
@@ -97,10 +97,10 @@ development_status:
   6-4-øktgrenser-i-kjernen: done  # godkjent av Sabrina 2026-11-28; merknader i specen (Gjennomgang), se punkt a før 6.6
   6-5-ki-foreslår-økter: done  # godkjent av Stine 2026-12-01 (bmad-code-review, 2 små rettinger gjort: økter etter periode.til forkastes i serverkontrollen, testtilfelle med ny frist og ny tekst i butikken; 2 utsatt til 6.9/6.6, 12 avvist; 1146/1146, e2e grønn), se Review Findings i specen; implementert 2026-12-01 (kjerne/ki-trigger.ts, ki-kontroll.ts, okter.ts, tid.ts, lib/store/index.ts, server/mock.ts) etter beslutning 1A–4A i specen; gjennomgått i bmad-build (2 funn rettet, 5 utsatt til 6.6/6.9, 8 avvist); Vitest 1058/1058, full e2e 747 grønne + 2 mobil-tidsavbrudd under last, grønne ved omkjøring; venter på gjennomgang fra Stine
   6-6-godta-øktforslag: done  # godkjent av Stine 2026-12-02 (bmad-code-review, 1 funn rettet: test for Godta alle uten nå og på fullført oppgave, kontrollert med 2 mutasjoner; 24 avvist; Vitest 1181/1181, lint og typesjekk grønne, e2e for okt-forslag, ki-forslag, okter og kalender 153 grønne), se Review Findings i specen; 6.7 kan planlegges; implementert 2026-12-02 (Sabrina, bmad-build): «✦ Foreslåtte økter» i KI-boksen med Godta og Endre (Oktskjema utfylt, Lagre godtar), Godta alle tar øktene, kilde «ki», ✦-prikken teller øktforslag, passerte forslag skjules; gjennomgang runde 1: 18 funn, 3 rettet (prikk-selektor, tom liste, e2e-hull), 15 avvist; Vitest 1179/1179, e2e 849 bestått (1 flaky i eksport-import, bestått ved ny kjøring); venter på Stines gjennomgang; Sabrina tar 6.6 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
-  6-7-brukertest-av-planlegging: in-progress  # testmanus klart 2026-12-02 (Stine): del 3 i docs/brukertest/testmanus-4-9.md, kjøres i samme økt som 4.9 med de samme testbrukerne; øktforslagene kommer fra en importfil laget på testdagen (docs/brukertest/lag-testdata-6-7.mjs, sjekket i tests/kjerne/brukertest-testdata.test.ts), fordi reserveløsningen aldri gir økter; feltene for del 3 er lagt til i T1–T5; gjenstår: testene 9.12 og resultatene 11.–12.12; Stine har ansvaret for 6.7, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
+  6-7-brukertest-av-planlegging: in-progress  # testene kjørt 9.12 og resultatene skrevet 2026-12-09 i docs/brukertest/resultater-4-9.md (del 3: 5 av 5, nådd); testmanus klart 2026-12-02 (Stine): del 3 i docs/brukertest/testmanus-4-9.md, kjøres i samme økt som 4.9 med de samme testbrukerne; øktforslagene kommer fra en importfil laget på testdagen (docs/brukertest/lag-testdata-6-7.mjs, sjekket i tests/kjerne/brukertest-testdata.test.ts), fordi reserveløsningen aldri gir økter; feltene for del 3 er lagt til i T1–T5; gjenstår: testene 9.12 og resultatene 11.–12.12; Stine har ansvaret for 6.7, alle deltar (fordeling 2026-11-29, se Arbeidsdeling i epics.md); venter på 6.6
   6-8-bør-merker-på-økter-som-kolliderer-eller-ligger-etter-friste: done  # godkjent av Abhira 2026-12-01 (bmad-walkthrough: flyten for Endre tid med engangsbestilling og rydding av endreOkt lest grundig uten funn; Tilbake etter Endre tid er ikke dekket av e2e og ble anbefalt sjekket manuelt; merkene vises på øktkortene i lister og dagslista i Kalender, ikke i rutenettet); implementert 2026-12-01 (kjerne/okt-merker.ts, components/oktmerke.tsx, oktkort.tsx, oppgavedetalj.tsx, detaljpanel.tsx, nymodus.ts) etter beslutning 1A og 2A i specen; gjennomgått i bmad-build: runde 1 ga bad_spec (endreOkt ble stående i adressen og i key), specen rettet og koden laget på nytt; runde 2: 5 testhull rettet, 10 funn avvist, ingenting utsatt; Vitest 1134/1134, full e2e 818 grønne; Lena tar 6.8 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
   6-9-bør-foreslå-ny-tid: done  # godkjent av Stine 2026-12-03 (bmad-code-review: 32 funn, beslutning 1 om statusområdet, 5 retting gjort av Stine: regler for øktId i systemprompten, strengere prompttest, 3 nye e2e for kortet med detaljen åpen, Oppgaver-kortet og detalj åpnet igjen mens kallet venter; 23 avvist; npm test 1325/1325, e2e 184 grønne), se Review Findings i specen; implementert 2026-12-02 (Sabrina, bmad-build): Foreslå ny tid i detaljen og på øktkortene (?nyTid=), forslaget i visning.nyTid, Godta flytter økta med endreØktTid, kjerne/ny-tid.ts, varighet og PROMPTVERSJON 2, mock ny-tid; gjennomgang runde 1: 20 funn, 7 rettet (fokusregel, live-region for «KI svarte ikke», 5 testhull), 1 utsatt (AD-14 i epic-4-context og arkitekturen), 12 avvist; Vitest 1259/1259, e2e for ny-tid, okt-merker, okt-forslag og kalender 126 grønne (1 ustabil axe-test i kalender.spec grønn ved omkjøring); venter på Stines gjennomgang; spec godkjent av Sabrina 2026-12-02 (spec-6-9-…): Foreslå ny tid i detaljen og på øktkortene med engangsbestillingen ?nyTid= (1A), forslaget bare i minnet (2A), valgfri varighet i nyTid og PROMPTVERSJON 2 (3A), bare Endre tid uten frist eller med passert frist (4A); epic-6-context.md laget på nytt; implementeres i ny bmad-build-økt; Sabrina tar 6.9 (fordeling 2026-11-29, se Arbeidsdeling i epics.md)
-  epic-6-retrospective: optional
+  epic-6-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-legg-inn-eslint-regler-for-ad-1-og-ad-3"
     epic: 1
@@ -227,3 +227,58 @@ action_items:
     owner: "gruppa"
     status: open
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
+  - id: "epic-4-retro-item-19-avgjør-4-9-og-samtykke-motmålet-3-av-5-s"
+    epic: 4
+    action: "Avgjør 4.9 og samtykke-motmålet (3 av 5): sett 4.9 til done, og rett
+      samtykkedialogen eller skriv resultatet i PRD-en og refleksjonsrapporten"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-4-retro-2026-12-10.md"
+  - id: "epic-4-retro-item-20-avgjør-fullfør-i-oppgavedetaljen-rett-fø"
+    epic: 4
+    action: "Avgjør «Fullfør» i oppgavedetaljen: rett før 15.12 eller før som kjent
+      funn"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-4-retro-2026-12-10.md"
+  - id: "epic-4-retro-item-21-avgjør-på-sammendrag-studenten-skriver-s"
+    epic: 4
+    action: "Avgjør ✦ på sammendrag studenten skriver selv (deferred-work.md:141):
+      godta for v1 i prd-avvik.md eller rett"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-4-retro-2026-12-10.md"
+  - id: "epic-4-retro-item-22-lett-revisjon-av-prd-en-status-for-sukse"
+    epic: 4
+    action: "Lett revisjon av PRD-en: status for suksesskriteriene, lenke til prd-avvik.md,
+      lukk Å-7"
+    owner: "Abhira"
+    status: open
+    ref: "docs/stories/epic-4-retro-2026-12-10.md"
+  - id: "epic-4-retro-item-23-avklar-openrouter-4-11-pr-12-slå-sammen"
+    epic: 4
+    action: "Avklar OpenRouter (4.11, PR #12): slå sammen eller lukk før 15.12, og
+      før den inn i sprint-status hvis den blir med"
+    owner: "Sabrina og Stine"
+    status: open
+    ref: "docs/stories/epic-4-retro-2026-12-10.md"
+  - id: "epic-6-retro-item-24-sett-6-7-til-done-når-resultatene-fra-br"
+    epic: 6
+    action: "Sett 6.7 til done når resultatene fra brukertesten er gått gjennom"
+    owner: "Stine og gruppa"
+    status: open
+    ref: "docs/stories/epic-6-retro-2026-12-10.md"
+  - id: "epic-6-retro-item-25-merk-deferred-work-md-168-kalender-viser"
+    epic: 6
+    action: "Merk deferred-work.md:168 (Kalender viser ikke økter) som løst, med lenke
+      til storyene for økter i Kalender"
+    owner: "Abhira"
+    status: done
+    ref: "docs/stories/epic-6-retro-2026-12-10.md"
+  - id: "epic-6-retro-item-26-avgjør-fargeskille-mellom-hendelser-og-o"
+    epic: 6
+    action: "Avgjør fargeskille mellom hendelser og oppgaver i Kalender: rett eller
+      før som idé til v2"
+    owner: "gruppa"
+    status: open
+    ref: "docs/stories/epic-6-retro-2026-12-10.md"

@@ -48,12 +48,12 @@ Reserveløsningen gir aldri øktforslag, så uten ekte KI ville testbrukeren ikk
 - **Testleder** leser manuset, gir oppgavene og hjelper bare når reglene under sier det.
 - **Notatskriver** fyller ut skjemaet for testbrukeren og tar tiden. Sitter litt bak, sier ingenting.
 
-**Abhira tester alle fem** 9.12 fra kl. 18 (Lena 2026-12-08; flyttet fra 10.12 av Abhira 2026-12-08, gruppa informert). Alle fem tester over Teams med «Gi kontroll». Hun er både testleder og notatskriver:
-- Testen kjøres **på Abhiras PC**, med testbrukeren til stede. Er testbrukeren et annet sted, kan hen styre testlederens skjerm over Teams («Gi kontroll»). Testbrukeren trenger da ikke installere noe. **Prøv «Gi kontroll» med testbrukeren før testdagen:** det virker ikke alltid med private Teams-kontoer.
+**Abhira tester alle fem** 9.12 fra kl. 18 (Lena 2026-12-08; flyttet fra 10.12 av Abhira 2026-12-08, gruppa informert). Alle fem tester over Zoom med fjernstyring. Hun er både testleder og notatskriver:
+- Testen kjøres **på Abhiras PC**, med testbrukeren til stede. Er testbrukeren et annet sted, styrer hen testlederens skjerm over Zoom (testlederen deler skjermen og gir kontroll). Testbrukeren må ha Zoom installert, men trenger ikke installere dueNext. **Endret 2026-12-09 (Abhira):** «Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde, så testene kjøres over Zoom i stedet. Abhira og testbrukerne har lastet ned Zoom.
 - Les manuset **ordrett**, så de fem testene blir like.
 - Ta tiden med stoppeklokke på telefonen. Start den når oppgaven er ferdig lest opp.
 - Skriv korte stikkord under testen, og fyll ut skjemaet **rett etterpå**. Det viktigste er hvor testbrukeren ble stående fast.
-- Vil Abhira ha en notatskriver, kan en annen fra gruppa være med over Teams.
+- Vil Abhira ha en notatskriver, kan en annen fra gruppa være med over Zoom.
 - Skjemaet legges i `docs/brukertest/resultater/` som én fil per testbruker (`T1.md`–`T5.md`). Abhira fyller ut skjemaene og teller opp 11.–12.12 (Lena 2026-12-08). Filene finnes ferdig utfylt med feltene fra skjemaet under, pluss *Testleder* og *Commit som ble testet* (Abhira 2026-12-01).
 - Forbehold i rapporten: testbrukerne kjenner testlederen, og det kan påvirke hvor lett de ber om hjelp.
 
@@ -229,4 +229,4 @@ Abhira gjør dette 11.–12.12. Skriv resultatene i `docs/brukertest/resultater-
 
 - Testes det etter mandag 14. desember, må datoen for vakten i del 3 flyttes til en dag etter testdagen, både på lappen og i skjemaet.
 
-Avklart: én rekrutterer hver, Abhira to (2026-11-30). Lena har bestemt (2026-12-01): PC for alle fem og ingen API-nøkkel under testen (se «Før testen» og «Roller»). Endret 2026-12-08 (Lena): Abhira tester alle fem 10.12 og fyller ut og teller opp 11.–12.12, i stedet for én testleder per testbruker. Flyttet 2026-12-08 (Abhira, gruppa informert): testene kjøres 9.12 fra kl. 18, alle over Teams. Avklart 2026-12-08 (gruppa): commiten som testes, er `7fc7cd7`, der hele e2e-suiten er grønn. Den har 5.3, 6.6 og rettingen av testdataene for del 3 (`4dd5a99`).
+Avklart: én rekrutterer hver, Abhira to (2026-11-30). Lena har bestemt (2026-12-01): PC for alle fem og ingen API-nøkkel under testen (se «Før testen» og «Roller»). Endret 2026-12-08 (Lena): Abhira tester alle fem 10.12 og fyller ut og teller opp 11.–12.12, i stedet for én testleder per testbruker. Flyttet 2026-12-08 (Abhira, gruppa informert): testene kjøres 9.12 fra kl. 18, alle over Teams. Endret 2026-12-09 (Abhira): over Zoom i stedet for Teams, fordi «Gi kontroll» i Teams ikke virket med testbrukere utenfor HiMolde. Avklart 2026-12-08 (gruppa): commiten som testes, er `7fc7cd7`, der hele e2e-suiten er grønn. Den har 5.3, 6.6 og rettingen av testdataene for del 3 (`4dd5a99`).
