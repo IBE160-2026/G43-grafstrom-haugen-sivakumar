@@ -204,3 +204,21 @@ Abhira la inn stikkord fra Word-fila hun skrev under testen, som manglet i T1, T
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-10 kl. 15:45 — Abhira Sivakumar
+
+### Oppgave
+Rette skrivefeil i Abhiras personlige refleksjon (7.4) og lenken til brukertestresultatene i vedlegget, og forberede en beslutning om «Fullfør» til møtet 11.12 uten å endre koden.
+
+### Plan
+- Rett bare skrivefeil og tid i 7.4, ikke innholdet.
+- Les `components/oppgavedetalj.tsx`, `oppgaveskjema.tsx`, DESIGN.md, EXPERIENCE.md, mockupene og e2e-testene, og skriv årsak og alternativer i agendaen.
+
+### Resultat
+- `docs/refleksjonsrapport.md` (ikke committet): «aboslutt» → «absolutt», dobbelt mellomrom, «personvernsvurderingen blir» → «personvernvurderingen ble», «Jeg spør også gjennom promptene» → «Jeg spurte ofte i promptene», og lenke til `brukertest/resultater-4-9.md` i vedlegget. Rapporten har om lag 4 820 ord av 3 000–5 000, før de andre har skrevet sine deler.
+- Agenda 1c: tilbakeknappen i detaljen er en pil uten tekst, mens *Fullfør* er en stor primærknapp, og detaljen har ingen *Lagre*. Alternativ A (tekst på tilbakeknappen, én e2e-linje), B (*Fullfør* i sekundærstil, avvik fra mockup og DESIGN.md) og C (nytt ord, om lag ti e2e-linjer i fire filer, EXPERIENCE.md og mockup). Forslag: A og B.
+- Ekstra funn: DESIGN.md sier *Lagre* nederst i Ny/Endre, mens mockupen og koden har den øverst.
+- Committet på `docs/logger-abhira`, ikke pushet.
+
+### Åpne punkter
+- Lengden på refleksjonsrapporten tas opp 11.12 (agenda 5d).
