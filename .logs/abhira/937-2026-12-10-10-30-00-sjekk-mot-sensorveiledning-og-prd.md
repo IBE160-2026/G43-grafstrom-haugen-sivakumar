@@ -65,3 +65,19 @@ Sette opp agenda for gruppemøtet fredag 11.12.
 
 ### Åpne punkter
 - Fyll inn beslutningene i agendaen under møtet 11.12, og commit den som referat.
+
+## 2026-12-10 kl. 13:30 — Abhira Sivakumar
+
+### Oppgave
+Abhira spurte om GitHub bør ryddes. Hun la deretter til Gmail-adressen sin på GitHub og ba om en sjekk, og om at Vercel-lenken fjernes fra «About».
+
+### Plan
+- Sjekk hvilke commit-identiteter som er koblet til GitHub-kontoer, og fjern nettsiden i repoets innstillinger med `gh repo edit --homepage ""`.
+
+### Resultat
+- Før: 267 commits med navnet «Abhira» og Gmail-adressen var ikke koblet til `abhsiv`, så GitHub Insights viste bare om lag 19 commits for Abhira. Etter at Abhira la til og bekreftet adressen, er både den nyeste og den eldste av disse commitene koblet til `abhsiv`.
+- Vercel-lenken kunne ikke fjernes: `gh repo edit` ga 404 fordi Abhira har skrivetilgang, ikke admin. Bare `bipa` og `TesAgi-HiMolde` er admin på repoet.
+- Anbefalt å ikke skrive om historikken eller slå sammen commits.
+
+### Åpne punkter
+- Be faglærer (admin på repoet) fjerne nettsiden `g43-grafstrom-haugen-sivakumar.vercel.app` under «About», siden den gir 404.

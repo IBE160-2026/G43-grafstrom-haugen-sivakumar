@@ -170,3 +170,4 @@
 - [ ] 2026-12-10 [sjekk-mot-sensorveiledning-og-prd](937-2026-12-10-10-30-00-sjekk-mot-sensorveiledning-og-prd.md) — PRD-revisjonen bør ta med samtykke-motmålet (3 av 5, ikke nådd) og brukertesten (5 av 5), og lukke Å-7 — utkast skrevet 2026-12-10 (ikke committet), venter på gruppas beslutning om samtykket 11.12
 - [x] 2026-12-10 [retrospektiv-epic-4-og-6](936-2026-12-10-11-30-00-retrospektiv-epic-4-og-6.md) — merk `deferred-work.md:168` (Kalender viser ikke økter) som løst, med lenke til storyene for økter i Kalender (løst 2026-12-10)
 - [ ] 2026-12-10 [sjekk-mot-sensorveiledning-og-prd](937-2026-12-10-10-30-00-sjekk-mot-sensorveiledning-og-prd.md) — få gruppas godkjenning 11.12 til å slette de 13 grenene på GitHub som er slått sammen med main
+- [ ] 2026-12-10 [sjekk-mot-sensorveiledning-og-prd](937-2026-12-10-10-30-00-sjekk-mot-sensorveiledning-og-prd.md) — be faglærer (admin) fjerne Vercel-lenken under «About» på GitHub-repoet; den gir 404
