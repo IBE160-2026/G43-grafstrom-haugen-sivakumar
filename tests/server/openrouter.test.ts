@@ -82,6 +82,8 @@ describe("hentOpenRouterSvar: kallet", () => {
     const headers = new Headers(init.headers);
     expect(headers.get("authorization")).toBe("Bearer sk-or-test");
     expect(init.signal).toBeInstanceOf(AbortSignal);
+    // Nøkkelen skal aldri følge en omdirigering.
+    expect(init.redirect).toBe("error");
 
     const body = JSON.parse(String(init.body)) as {
       model: string;

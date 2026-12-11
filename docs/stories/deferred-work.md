@@ -251,6 +251,12 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
   summary: AD-14 i `docs/stories/epic-4-context.md` og i arkitekturen viser fortsatt bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`, uten `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`.
   evidence: Triage #8 i spec 6.9 (Blind Hunter). `docs/epics.md` og `tests/ki-testsett/README.md` er oppdatert i 6.9, men punktet over fra 6.5 er merket løst uten de to andre filene. **Løst 2026-12-04:** `docs/stories/epic-4-context.md` og AD-14 i `docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md` viser nå alle åtte verdiene fra `MOCKVALG` i `server/mock.ts`.
 
+## Deferred from: code review of spec-4-11-openrouter-proof-of-concept (2026-12-11)
+
+- source_spec: `docs/stories/spec-4-11-openrouter-proof-of-concept.md`
+  summary: At `$schema` fjernes fra JSON Schema-et i `response_format` (`server/openrouter.ts:21`), er ikke låst av en test. Tas det bort, sender appen et annet skjema uten at noen test går rød.
+  evidence: Funnet av verifiseringsgranskeren i Stines gjennomgang av PR #12. Utsatt fordi 4.11 er en proof-of-concept som er av som standard, og en feil gir regelbaserte forslag. Legg til `expect(body.response_format.json_schema.schema).not.toHaveProperty("$schema")` hvis skjemaet endres.
+
 ## Ideer til videre arbeid (fra Abhiras åpne punkter, 2026-12-03)
 
 - source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`

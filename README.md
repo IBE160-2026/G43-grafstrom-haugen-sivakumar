@@ -87,7 +87,7 @@ Fordi gruppa ikke betaler for API-kall, kan KI-forslagene i stedet hentes fra en
 3. `OPENROUTER_MODEL` er valgfri. Tom gir standardmodellen (en gratismodell, `:free`, som støtter strukturerte svar), se `STANDARDMODELL` i `server/openrouter.ts`.
 4. Start utviklingsserveren på nytt.
 
-**Bruk bare fiktive data.** Gratismodellene kan trene på det som sendes, og personvernteksten i appen nevner Anthropic, ikke OpenRouter (avvik nr. 27 i `prd-avvik.md`). Gratisgrensen er 50 kall per døgn (20 per minutt). Uten `KI_LEVERANDOR=openrouter` brukes Claude som før. Med `KI_LEVERANDOR=openrouter` og uten `OPENROUTER_API_KEY` gir appen regelbaserte forslag; den faller aldri tilbake til Claude. Ugyldige eller tomme svar gir også regelbaserte forslag.
+**Bruk bare fiktive data.** Gratismodellene kan trene på det som sendes, og personvernteksten i appen nevner Anthropic, ikke OpenRouter (avvik nr. 27 i `prd-avvik.md`). Gratisgrensen er 50 kall per døgn (20 per minutt). Verdien må være nøyaktig `openrouter` med små bokstaver. Uten den, eller med en annen verdi (for eksempel `OpenRouter`), brukes Claude som før. Med `KI_LEVERANDOR=openrouter` og uten `OPENROUTER_API_KEY` gir appen regelbaserte forslag; den faller aldri tilbake til Claude. Ugyldige eller tomme svar gir også regelbaserte forslag.
 
 ### 3. Start appen
 
