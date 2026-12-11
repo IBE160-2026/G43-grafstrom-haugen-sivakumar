@@ -1,6 +1,6 @@
 # Gruppemøte fredag 11.12.2026
 
-**Til stede:** ✏️
+**Til stede:** Abhira, Lena, Sabrina og Stine (alle)
 **Frist for innlevering:** tirsdag 15.12. Etter tidsplanen i `docs/epics.md` er 13.–15.12 bare for feilretting og dokumentasjon, ikke nye funksjoner.
 
 Hvert punkt har et forslag. Skriv beslutningen og hvem som gjør det på linja «Beslutning». Da blir agendaen også referatet.
