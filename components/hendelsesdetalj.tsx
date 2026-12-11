@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Slettedialog, Valgdialog } from "@/components/bekreftelsesdialog";
 import { LåsIkon, PilVenstreIkon } from "@/components/ikoner";
 import { Felt } from "@/components/oppgavedetalj";
-import { FARE, SEKUNDÆR } from "@/components/knappestil";
+import { FARE, SEKUNDÆR, TILBAKE } from "@/components/knappestil";
 import { EndreHendelsesskjema } from "@/components/oppgaveskjema";
 import { iSerie, visTid, type Omfang } from "@/kjerne/hendelser";
 import type { Hendelse } from "@/kjerne/skjema";
@@ -84,11 +84,11 @@ function Visning({
       <div className="flex items-start gap-2">
         <button
           type="button"
-          aria-label="Tilbake"
           onClick={vedLukk}
-          className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary"
+          className={TILBAKE}
         >
           <PilVenstreIkon className="size-6" />
+          Tilbake
         </button>
         <h1 ref={tittel} tabIndex={-1} className="min-w-0 flex-1 pt-1.5 text-title break-words outline-none">
           {hendelse.tittel}

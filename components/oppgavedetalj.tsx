@@ -8,7 +8,7 @@ import { fokuser } from "@/components/fokus";
 import { Meny } from "@/components/meny";
 import { ENDRE_TID, Oktmerke } from "@/components/oktmerke";
 import { Oktskjema } from "@/components/oktskjema";
-import { FARE, PRIMÆR, PRIMÆR_LITEN, SEKUNDÆR, SEKUNDÆR_LITEN } from "@/components/knappestil";
+import { FARE, PRIMÆR, PRIMÆR_LITEN, SEKUNDÆR, SEKUNDÆR_LITEN, TILBAKE } from "@/components/knappestil";
 import { EndreOppgaveskjema } from "@/components/oppgaveskjema";
 import { visTid } from "@/kjerne/hendelser";
 import { øktradtekst } from "@/kjerne/ki-forslag";
@@ -240,11 +240,11 @@ function Visning({
       <div className="flex items-start gap-2">
         <button
           type="button"
-          aria-label="Tilbake"
           onClick={vedLukk}
-          className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary"
+          className={TILBAKE}
         >
           <PilVenstreIkon className="size-6" />
+          Tilbake
         </button>
         <h1 ref={tittel} tabIndex={-1} className="min-w-0 flex-1 pt-1.5 text-title break-words outline-none">
           {oppgave.tekst}
@@ -263,7 +263,7 @@ function Visning({
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {oppgave.fullført === null && (
-          <button type="button" onClick={fullfør} className={`${PRIMÆR} flex items-center gap-2`}>
+          <button type="button" onClick={fullfør} className={`${SEKUNDÆR} flex items-center gap-2`}>
             <HakeIkon className="size-5" />
             Fullfør
           </button>

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Bryter } from "@/components/bryter";
 import { EksportImport } from "@/components/eksport-import";
 import { PilVenstreIkon } from "@/components/ikoner";
-import { FARE } from "@/components/knappestil";
+import { FARE, TILBAKE } from "@/components/knappestil";
 import { DemoAdvarsel, Samtykketekst, Svarknapper } from "@/components/samtykke";
 import { SlettAlleData } from "@/components/slett-alle-data";
 import { kiErPå, samtykkestatus } from "@/kjerne/samtykke";
@@ -132,11 +132,12 @@ export function Personvern() {
         <Link
           href="/innstillinger"
           aria-label="Tilbake til Innstillinger"
-          className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary"
+          className={TILBAKE}
         >
           <PilVenstreIkon className="size-6" />
+          Tilbake
         </Link>
-        <h1 className="text-greeting">Personvern og data</h1>
+        <h1 className="min-w-0 text-greeting break-words">Personvern og data</h1>
       </div>
 
       <div className="lg:grid lg:grid-cols-2 lg:grid-rows-[repeat(8,auto)_1fr] lg:gap-x-8">

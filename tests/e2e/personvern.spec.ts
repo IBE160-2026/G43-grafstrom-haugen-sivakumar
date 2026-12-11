@@ -281,6 +281,8 @@ test("navigasjon: fra Innstillinger, tilbakepil og sidemenyen på PC", async ({ 
   await page.getByRole("main").getByRole("link", { name: "Personvern og data" }).click();
   await expect(page).toHaveURL(/\/personvern$/);
   await expect(page.getByRole("heading", { level: 1, name: "Personvern og data" })).toBeVisible();
+  // 1c: synlig «Tilbake», og navnet begynner med den synlige teksten.
+  await expect(page.getByRole("link", { name: "Tilbake til Innstillinger" })).toHaveText("Tilbake");
   await page.getByRole("link", { name: "Tilbake til Innstillinger" }).click();
   await expect(page).toHaveURL(/\/innstillinger$/);
 
