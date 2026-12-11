@@ -166,7 +166,7 @@ Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
 **Læring og forståelse:**
 
 BMAD tvang oss til å tenke gjennom krav, arkitektur og akseptansekriterier før koden. Vi lærte hvordan en utviklingsprosess henger sammen, fra brief til retrospektiv.
-Vi lærte personvernbegreper (samtykke, behandlingsgrunnlag, DPIA, dataoverføring) gjennom , spesielt da vi i utgangspunktet hadde stort fokus på dette. 
+Vi lærte personvernbegreper (samtykke, behandlingsgrunnlag, DPIA, dataoverføring) gjennom research-notatene i PRD-arbeidet, spesielt da vi i utgangspunktet hadde stort fokus på dette. 
 Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men senere gikk vi over til egne grener og pull requests, slik at vi kunne gå gjennom hverandres endringer før de ble slått sammen. Det ble ryddigere og ga færre konflikter.
 
 **Kvalitet på koden:**
