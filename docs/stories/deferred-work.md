@@ -293,4 +293,4 @@ Fra [resultater-4-9.md](../brukertest/resultater-4-9.md). Gruppa avgjør hva som
   evidence: T4 og T5 skrev fristen i tittelen før de fant fristfeltet, og ønsket at appen forsto den. Passer best som videre arbeid med ekte KI (se «Videre arbeid (v2): ekte KI-kall»), siden reserveløsningen bare ser etter nøkkelord.
 - source_spec: `docs/stories/spec-5-6-kalender-med-manedsvisning.md`
   summary: Tydeligere fargeskille mellom hendelser og oppgaver i Kalender.
-  evidence: Ønske fra T5. Alle fem fant vakten i Kalender, så dette er en forbedring, ikke en feil.
+  evidence: Ønske fra T5. Alle fem fant vakten i Kalender, så dette er en forbedring, ikke en feil. Gruppa avgjorde 2026-12-11 å føre det som idé til v2 (gruppemøtet, sak 1d).

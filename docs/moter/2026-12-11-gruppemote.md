@@ -40,7 +40,7 @@ Beslutning: Gruppa er enig i forslaget: A og B sammen, altså teksten «Tilbake�
 
 **1d. Fargeskille mellom hendelser og oppgaver i Kalender** (ønske fra én testbruker).
 Forslag: før som idé til v2.
-Beslutning: ✏️
+Beslutning: Gruppa er enig i forslaget: føres som idé til v2.
 
 ## 2. Funn fra retrospektivet for Epic 4 og 6
 
