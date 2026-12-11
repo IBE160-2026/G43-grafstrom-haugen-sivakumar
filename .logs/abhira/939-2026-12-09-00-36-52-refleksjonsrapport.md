@@ -23,3 +23,27 @@ Abhira ba om et utkast til refleksjonsrapporten med malen fra Canvas (`~/Downloa
 - Gruppa fyller ut ✏️-avsnittene (blant annet 4.3, 4.4, 5.1, 5.3, 5.4, 7.1, 7.2), bekrefter svarene på refleksjonsspørsmålene i 2.4, og hver skriver sin personlige refleksjon i 7.4.
 - Legg inn resultatene fra brukertesten 9.12 i 2.4 og i vedlegget, student-ID-er, lenke til repoet og ordantall.
 - Avgjør om rapporten skal ligge i repoet (`docs/refleksjonsrapport.md`) eller bare leveres i WISEflow. Husk KI-erklæringsskjemaet i «Omslag» før levering.
+
+## 2026-12-11 kl. 14:55 — Abhira
+
+### Oppgave
+På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b (Lenas forslag, PR #17) mot den, og lagre Word-utkastet i repoet så alle kan redigere det.
+
+### Plan
+- Den nyeste versjonen fantes ikke på denne PC-en (`docs/refleksjonsrapport.md` ble laget på en annen maskin og aldri committet). Den lokale grenen `rapport` har bare utkastet fra 3.12. Abhira lastet ned Teams-versjonen til Downloads.
+- Teksten hentet ut av .docx-fila med et Python-skript (standardbiblioteket), og ✏️-merkene talt opp per avsnitt.
+- Repoet er offentlig. Abhira valgte å legge fila i repoet uten student-ID-er (Teams var anbefalt).
+
+### Resultat
+- `docs/rapport/Refleksjonsrapport G43 (utkast).docx` lagt til på grenen `docs/refleksjonsrapport` (fra `main` 51b2b45), commit f6c40e0. Kopi av Teams-versjonen (sist endret 11.12 kl. 14:41 av Sabrina). De to student-ID-ene er byttet ut med `[Student-ID]` direkte i `word/document.xml`, resten av fila er uendret. Sjekket at ingen sekssifrede ID-er er igjen.
+- Teams-versjonen har om lag 4 250 ord, medregnet ✏️-instruksjonene.
+- Sjekk av 5b: alle avsnittene i Lenas liste har ✏️, men 3.2, 4.1, 4.2 (to), 6.1 og 6.3 har også ✏️ og mangler i fordelingen. Seksjon 1 og 7.4 har alt linjer for alle fire, så Lenas merknad om malen gjelder ikke dette dokumentet. 2.4 har fortsatt ✏️ «Legg inn resultatene fra brukertesten».
+- Abhira fikk ikke åpnet .docx-fila i VS Code. Den er derfor også gjort om til `docs/rapport/refleksjonsrapport.md` (commit cd9e81d) med et Python-skript: overskrifter, lister, utheving, kode (Menlo-skrift) og 20 lenker er med. Dokumentet har ingen tabeller. Sjekket at ingen student-ID-er er med.
+- Brukertesten ble kjørt over Zoom, ikke Teams («Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde). Rettet i 2.2 (Teams bare til møter og avklaringer, ny linje om Zoom) og 2.3 («Teams og Zoom») i både Markdown- og Word-fila (commit d671e3f). Resten av repoet var alt rettet 9.12: `testmanus-4-9.md`, `resultater-4-9.md`, `epics.md` og `sprint-status.yaml` sier Zoom. Den gamle lokale grenen `rapport` (utkastet fra 3.12) er ikke endret.
+- Resultatene fra brukertesten lagt inn i `refleksjonsrapport.md` på slutten av 2.4: tabell med de tre målene (5 av 5 med median 2:22, 3 av 5 ikke nådd, 5 av 5 med median 2:17), hva samtykkefunnet betyr, *Fullfør*-funnet, frist i tittelen, del 3 og begrensningene, med lenke til `resultater-4-9.md`. Plassholderen i vedlegget er byttet med samme lenke. Rapporten er nå om lag 4 570 ord. Ikke committet, fordi fila også har Abhiras egne ukommitterte endringer (student-ID-er og lenke til repoet), og Word-fila er slettet i arbeidskopien.
+- Grenen er ikke pushet.
+
+### Åpne punkter
+- Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
+- Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
+- Avklart av Abhira samme dag: `docs/rapport/refleksjonsrapport.md` er versjonen gruppa skriver i, og Teams-dokumentet brukes ikke lenger. Word-fila i `docs/rapport/` er en kopi som ikke holdes oppdatert.
