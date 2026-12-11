@@ -135,3 +135,19 @@ Abhira spurte hvordan prosjektet ligger an mot sensorveiledningen for del 1, tre
 - `docs/prosess-og-ki-bruk.md` mangler retrospektivene for Epic 4 og 6, lenke til `resultater-4-9.md` og eksempler fra brukertesten (1c) og 4.11.
 - Proposal ligger ikke i repoet: sjekk at sensor har den, og forklar endringene fra proposal til levert app.
 - Utdatert kommentar øverst i `kjerne/reserve.ts` (står i Stines `issues.md`).
+
+## 2026-12-12 kl. 00:23 — Abhira
+
+### Oppgave
+Oppdatere `docs/prosess-og-ki-bruk.md` på en egen gren, som var det viktigste tiltaket fra sjekken mot sensorveiledningen.
+
+### Plan
+- Hente fakta fra spec 1c, spec 4.11, retrospektivene og brukertestresultatene, og sjekke commit-hasher og lenker.
+
+### Resultat
+- Commit `caa443a` på grenen `docs/prosess-oppdatering`: to nye eksempler på styring av KI (`KI_LEVERANDØR` i 4.11 og «Fullfør» fra brukertesten i 1c), raden om ekte KI-kall oppdatert med OpenRouter, brukertestresultatene, retrospektivene for Epic 4 og 6, lenke til referatet 11.12, 50 stories og omtrent 170 logger.
+- Alle relative lenker i fila finnes, og de fire nye hashene ligger i historikken. Bare dokumentasjon, så testene ble ikke kjørt.
+- Lukket punktet om prosessdokumentet i `issues.md`.
+
+### Åpne punkter
+- Refleksjonsrapporten sier 49 stories to steder (linje 36 og 80), men `epics.md` har 50 etter 4.11.
