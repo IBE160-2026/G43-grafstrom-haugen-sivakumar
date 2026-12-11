@@ -9,7 +9,7 @@ updated: 2026-12-11
 
 Gruppe G43: grafstrom-haugen-olsen-sivakumar (repoet heter kortere: G43-grafstrom-haugen-sivakumar)
 Grunnlag: [product brief](../../product-brief.md), [tilbakemelding fra faglærer på briefen](../../../tilbakemelding-product-brief.md) og [på PRD-en](tilbakemelding-prd.md)
-UX: [DESIGN.md](../../ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) (utseende) og [EXPERIENCE.md](../../ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md) (oppførsel og fastsatte tekster). Oppdatert 2026-11-11 med [avvikene fra UX-arbeidet](../../ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md).
+UX: [DESIGN.md](../../ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) (utseende) og [EXPERIENCE.md](../../ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md) (oppførsel og fastsatte tekster). Oppdatert 2026-11-11 med [avvikene fra UX-arbeidet](../../ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md). **Avvik fra kravene** som ble godtatt under byggingen, står i samme fil. Der gjelder avviket foran kravet i PRD-en.
 Brukerreiser: EXPERIENCE.md → Key Flows (Flyt 1–7). Tabellen viser hvilke krav hver flyt bygger på.
 
 | Flyt | Kort | Krav |
@@ -285,6 +285,23 @@ Realiserer Flyt 3.
   - **Resultat (brukertest 9.12.2026, story 4.9): ikke nådd, 3 av 5.** Abhira var testleder for fem testbrukere ([resultater-4-9.md](../../brukertest/resultater-4-9.md), notatene i [T1–T5](../../brukertest/resultater/T1.md)). T2, T3 og T4 svarte riktig på begge spørsmålene. T1 svarte feil på det første og svarte ikke på det andre, og T5 svarte feil på det første. Alle fem valgte *Ja, bruk KI*, og ingen åpnet personvernerklæringen. Bare T2 leste hele samtykketeksten, T3 og T4 leste den delvis, og T1 og T5 leste den ikke. De to som svarte feil, er de to som ikke leste teksten, mens alle som leste den, helt eller delvis, svarte riktig. Problemet er derfor ikke at teksten er uklar, men at den blir hoppet over, noe som er kjent fra samtykkedialoger. Med fem testbrukere kan testen ikke si om en kortere tekst eller en annen utforming ville fått flere til å lese.
   - **Beslutning (gruppemøtet 11.12.2026):** samtykketeksten endres ikke i v1, fordi den er versjonert og en endring rett før fristen krever ny tekstversjon og nye tester. Å gjøre de to viktigste punktene (hva som sendes til KI, og at det ikke kan slettes fra appen) mer synlige i dialogen er ført som forbedring til v2.
 
+### Status etter v1 (2026-12-11)
+
+Kravene over er ikke endret etter byggingen. Tabellen viser hvordan v1 står mot suksesskriteriene og motmålene.
+
+| Mål | Resultat | Nådd? | Kilde |
+|---|---|---|---|
+| KI-etikett | Ikke målt. Anthropic-kontoen har ikke kreditt, og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. | Ikke målt | [KI-testsettet, story 4.8](../../../tests/ki-testsett/README.md) |
+| KI-prioritet | Ikke målt, av samme grunn. | Ikke målt | Samme |
+| Smarte lister | 20 av 20 riktige lister i KI-testsettet. | Ja | `tests/kjerne/smarte-lister.test.ts` |
+| Øktforslag | KI-testsettet har 6 planleggingscaser, én med nattevakt. Reglene i FR-49 sjekkes i kjernen, og mock-svarene viser at gyldige økter godtas og at økter som bryter FR-49, forkastes. Økter fra Claude er ikke målt. | Delvis (reglene ja, KI ikke målt) | [Planleggingscaser](../../../tests/ki-testsett/README.md#planleggingscaser), `tests/ki-testsett/planleggingscaser.test.ts` |
+| Brukervennlighet | Oppgave og KI-forslag: 5 av 5. Hendelse og økt (skive 3): 5 av 5. Testbrukerne så regelbaserte forslag, ikke forslag fra Claude. | Ja | [Brukertest 4.9 og 6.7](../../brukertest/resultater-4-9.md) |
+| Reserveløsning | Alle funksjoner unntatt KI-forslag, øktforslag og «Foreslå ny tid» virker uten API-nøkkel. E2e-testene kjører uten nøkkel, med mock-KI (`KI_MOCK=1`) og reserveløsningen. Reserveforslagene gir 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer i KI-testsettet (målt 2026-12-11). | Ja | [README](../../../README.md), [reservemålingen](../../../tests/ki-testsett/README.md#reserveløsningen) |
+| Motmål: ikke mer data enn nødvendig | Ikke målt som tall. Reglene i FR-15, FR-38, FR-39 og FR-58 ligger i kjernen og er testet, blant annet at 🔒-oppgaver ikke sendes og at kalenderutdraget bare dekker 14 dager. | Ja (sikret med regler og tester) | `tests/kjerne/ki-forslag.test.ts`, `tests/kjerne/ki-kontroll.test.ts` |
+| Motmål: samtykket forstås | 3 av 5 (mål: minst 4 av 5). Se resultatet og beslutningen over. | Nei | [Brukertest 4.9](../../brukertest/resultater-4-9.md) |
+
+KI-delen er bygget for Claude, men ikke målt med ekte kall. OpenRouter (avvik 27) er bare en proof-of-concept og er ikke brukt til måling.
+
 ## Utenfor scope
 
 - Sekundærmålgruppen (enkeltpersoner og små team). Kan bli en utvidelse senere.
@@ -308,5 +325,5 @@ Realiserer Flyt 3.
 | Å-4 | ~~Hvordan skal navn finnes til maskeringen (FR-42)?~~ Avgjort 2026-11-11: navn maskeres ikke. FR-42 gjelder telefonnumre og e-post. | – |
 | Å-5 | ~~Lagring i nettleseren: localStorage eller IndexedDB?~~ Avgjort 2026-11-26: localStorage, ett versjonert dokument (arkitekturen AD-3). | – |
 | Å-6 | ~~Skal gruppen skrive en kort overføringsvurdering (TIA)?~~ Lukket 2026-11-26: ikke relevant for v1, fordi ingen personopplysninger sendes når bare fiktive data brukes. TIA, DPIA og helseopplysninger i hendelser (art. 9) vurderes i NFR-11 før ekte data. | – |
-| Å-7 | Hvilke nøkkelord bruker reserveløsningen (FR-16)? Arkitekturen har utsatt valget (reglene ligger i `kjerne/reserve.ts`). | Story for F3, testes mot KI-testsettet |
+| Å-7 | ~~Hvilke nøkkelord bruker reserveløsningen (FR-16)?~~ Avgjort i story 2.1 (brukt av reserveløsningen i 4.7): nøkkelordlista står i `kjerne/reserve.ts` og i [spec 2.1](../../stories/spec-2-1-regelbaserte-forslag-fra-nokkelord.md) (Decisions). Målt mot KI-testsettet: 19 av 20 etiketter og 15 av 20 prioriteringer (2026-12-11). | – |
 | Å-8 | ~~Hvor mange dager fram til fristen sendes hendelser og økter for (FR-15)?~~ Avgjort 2026-11-26: 14 dager fra i dag, aldri etter fristdagen (arkitekturen AD-9). | – |
