@@ -168,7 +168,6 @@ Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
 BMAD tvang oss til å tenke gjennom krav, arkitektur og akseptansekriterier før koden. Vi lærte hvordan en utviklingsprosess henger sammen, fra brief til retrospektiv.
 Vi lærte personvernbegreper (samtykke, behandlingsgrunnlag, DPIA, dataoverføring) gjennom , spesielt da vi i utgangspunktet hadde stort fokus på dette. 
 Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men senere gikk vi over til egne grener og pull requests, slik at vi kunne gå gjennom hverandres endringer før de ble slått sammen. Det ble ryddigere og ga færre konflikter.
-- ✏️ *Skriv hva dere lærte om programmering: for eksempel TypeScript, React, testing, Git.*
 
 **Kvalitet på koden:**
 
@@ -197,18 +196,19 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 - KI la ofte fram ferdige valg (1A, 1B, 2A …). Det gjorde beslutningene raske, men vi tenkte sjeldnere på alternativer som ikke sto på lista.
 - Den kreative utvidelsen (hendelser og økter) kom fra oss, fra brukerreisene vi fortalte. KI begrenset den ikke, men den hjalp oss heller ikke å si nei.
 - Da vi gikk gjennom fasiten i KI-testsettet (story 4.8), foreslo KI å endre forventet prioritet på to oppgaver. Ett av forslagene ville gitt bedre tall for reserveløsningen. Vi tok forslagene ut, fordi fasiten skal følge regelen og ikke resultatet.
-- ✏️ *Legg til egne eksempler.*
+- Gruppa bestemte selv regelen for prioritet (konsekvensen hvis fristen glipper).
+- Knappene «Tilbake» og «Fullfør» i oppgavedetaljen ble endret etter analyse av brukertestene og diskusjon i gruppa, ikke etter et KI-forslag.
 
 ## 4.3 Sammenligning: Med og uten KI
 
 - **Hva ville vært annerledes:** Uten KI ville vi laget en mindre app, trolig bare skive 1 og 2 (oppgaver, smarte lister, personvern og KI-forslag), med langt færre tester og mindre dokumentasjon.
 - **Vanskeligere uten KI:** dokumentasjon, tester, personvernvurderinger og tidsreglene for hendelser og økter.
 - **Lettere uten KI:** Vi hadde forstått hver linje bedre, og vi hadde brukt mindre tid på å vurdere funn som var feil. Omfanget ville trolig holdt seg nærmere briefen.
-- **Sluttresultatet:** ✏️ *Gruppas vurdering. Forslag: større og bedre testet med KI, men med noe mindre dyp forståelse av hver del.*
+- **Sluttresultatet:** Med KI ble appen større og bedre testet enn vi kunne laget alene. Det negative var at vi forsto hver del mindre grundig og i dybden. Integrasjonen med Claude har vi aldri sett virke med ekte svar, og butikken ble for stor. Vi mener resultatet er bedre med KI, men det holder fordi vi hadde tester og menneskelig gjennomgang. KI alene hadde absolutt ikke holdt, og det viser arbeidet her.
 
 ## 4.4 Samlet vurdering
 
-✏️ *Gruppas konklusjon.* Forslag til retning: KI var en netto positiv faktor fordi vi bygget en prosess rundt den (spec før kode, menneskelig gjennomgang, tester og logger). Den viktigste lærdommen er at KI gjør det raskt å lage kode, men ikke riktig kode. Kvaliteten kom fra kravene, testene og gjennomgangen, ikke fra KI alene.
+KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som støtte (spec før kode, gjennomgang av oss, tester og logger). Den viktigste lærdommen er at KI gjør det raskt å lage kode, men ikke nødvendigvis riktig kode. Det er fortsatt mye vi ikke kan fullt ut selv, selv om resultatet ble slik det ble, og KI har skrevet en enorm mengde kode i dette arbeidet. Kvaliteten kom fra kravene, testene og gjennomgangen, ikke fra KI alene.
 
 # 5. Etiske implikasjoner
 
