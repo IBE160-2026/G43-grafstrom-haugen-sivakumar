@@ -45,3 +45,38 @@ Gruppa valgte variant A for samtykket (sak 1b). Lena ba om å sette 4.9 til `don
 
 ### Åpne punkter
 - Variant A: skriv samtykkeresultatet inn i refleksjonsrapporten (PRD-en er gjort).
+
+## 2026-12-11 kl. 16:58 — Lena Grafstrøm
+
+### Oppgave
+Lena ville vite hva som mangler i prosjektet, og skrive sine deler av refleksjonsrapporten (2.4 og 7.2 etter fordelingen fra møtet 11.12).
+
+### Plan
+- Rapporten ligger nå i `docs/rapport/refleksjonsrapport.md` (vedtak 5c). Fordelingen og fristen står i referatet `docs/moter/2026-12-11-gruppemote.md` (5b).
+- Lenas svar skrevet inn; 7.2 laget som forslag fra repoet og justert av Lena.
+
+### Resultat
+- 2.4, spørsmål 1 (FR-58): alle var enige om at titler sendes som standard, låsen var gruppas tillegg, vi ville valgt det samme i dag.
+- 2.4, spørsmål 2: gruppa er fornøyd med utvidelsen (hendelser, økter, Kalender), støttet med 5 av 5 i brukertesten for 6.7.
+- 7.2: tekniske valg (avklare KI-tilgang før KI-delen, dele opp butikken tidlig), bruk av KI (grenser for omfang, se flere stories samtidig), samarbeid (fornøyde, jevnt arbeid, bare PR fra første dag). «Jevnere fordeling» strøket etter Lenas svar; 3.2 (Sabrina) nevner fortsatt skjev fordeling.
+- Committet og pushet på grena `docs/rapport-lena`.
+- 7.4 (Lena): skrevet ut fra Lenas egne ord (læring, VS Code som det vanskeligste, KI overraskende enkelt, Claude forklarte og forsto endringer, takknemlig for gruppa), om lag 145 ord. PR laget for grena.
+
+### Åpne punkter
+- Lørdag 12.12: gå gjennom 1c (Abhira).
+
+## 2026-12-11 kl. 17:41 — Lena Grafstrøm
+
+### Oppgave
+Gå gjennom Abhiras 1c (PR #25: «Tilbake» med tekst, *Fullfør* som sekundærknapp, DESIGN.md med *Lagre* øverst) og slå den sammen.
+
+### Plan
+- Sjekk koden, kjør lint, typesjekk, Vitest og e2e for de berørte sidene, og test i nettleseren.
+
+### Resultat
+- Lint og typesjekk rene, Vitest 1364/1364, e2e for oppgavedetalj, ny-oppgave, personvern og hendelsesdetalj 182 grønne (11 hoppet over).
+- GitHub meldte konflikt (trolig flere merge-baser etter Abhiras flette i d797c31), men lokal flett var ren. `main` flettet inn i grena (fe802d4), deretter MERGEABLE.
+- Lena testet i nettleseren og slo sammen PR #25 (2467643). Ingen «Approve» registrert på GitHub.
+
+### Åpne punkter
+Ingen nye.
