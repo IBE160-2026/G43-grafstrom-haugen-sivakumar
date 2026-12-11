@@ -38,7 +38,8 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 **Verktøy for samarbeid.**
 
 - **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`. Det ga rebase-konflikter når flere jobbet parallelt, og commit-hasher i loggene ble feil etter rebase. Fra 4.12 gikk alle endringer gjennom en egen gren og en pull request.
-- **Teams:** til møter, avklaringer og brukertesten (testbrukerne styrte skjermen med «Gi kontroll»).
+- **Teams:** til møter og avklaringer.
+- **Zoom:** til brukertesten. «Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde, så alle fem testbrukerne styrte testlederens skjerm med fjernstyring i Zoom.
 - **Felles filer i repoet som «issue tracker»:** `.logs/<person>/issues.md` for egne åpne punkter og [deferred-work.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/deferred-work.md) for felles punkter som ble utsatt.
 
 **Samarbeidet i Teams.** Store deler av planleggingen ble gjort på «én skjerm». Abhira delte skjermen i Teams, og vi tok de fleste beslutningene sammen, både i product brief, PRD, design og arkitektur. Vi møttes omtrent annenhver uke og fordelte oppgaver mellom møtene. Fordi alle beslutningene ble tatt sammen og på én PC, var det lite som sto i konflikt i starten. Det ble vanskeligere i implementasjonen. Da delte vi arbeidet mellom oss etter epics og stories, og jobbet hver for oss på egen maskin. Når flere jobbet nesten samtidig, kom `pull` og `push` i konflikt med hverandre. Det var en av grunnene til at vi gikk over til egne grener og pull requests fra 4.12.
@@ -55,7 +56,7 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 - **KI-verktøy i utviklingen:** Claude Code (Claude Opus)
 - **Metode:** BMAD v6, et rammeverk med faste «skills» for hver fase: `bmad-product-brief`, `bmad-prd`, `bmad-ux`, `bmad-architecture`, `bmad-create-epics-and-stories`, `bmad-build`, `bmad-code-review`, `bmad-walkthrough` og `bmad-retrospective`
 - **Testing:** Vitest (enhetstester for kjernen, butikken og serveren), Playwright med axe (ende-til-ende og tilgjengelighet på mobil og PC), og et eget KI-testsett med 20 oppgavetekster og planleggingscaser ([tests/ki-testsett/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md))
-- **Andre verktøy:** VS Code, Git og GitHub, ESLint (med egne regler som håndhever arkitekturen), Teams
+- **Andre verktøy:** VS Code, Git og GitHub, ESLint (med egne regler som håndhever arkitekturen), Teams og Zoom
 
 ## 2.4 Utviklingsfaser
 
