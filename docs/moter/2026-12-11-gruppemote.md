@@ -65,7 +65,7 @@ Forslag: gå raskt gjennom dem. Det som ikke rekkes før 15.12, merkes som utsat
 Beslutning: Gruppa følger forslaget. Lukket: #20, #21, #23 og #26 (avgjort i dag). #19 og #24 lukkes når 1a og 1b er avgjort. Ferdig innen 13.12: #15 og #16 (Stine) og #22 PRD-revisjonen (Abhira). Utsatt til v2: 2.2-delen av #8 (Abhira) og #5. Prosesstiltakene #4, #9, #10 og #18 lukkes som tatt med i refleksjonsrapporten. Status er ført i `sprint-status.yaml`.
 
 **3c. Fiktive data.** Bekreft at v1 bare brukes med test- eller fiktive data (NFR-11), slik at spørsmålene om behandlingsansvarlig og TIA kan stå som trukket.
-Beslutning: ✏️
+Beslutning: Gruppa bekrefter at v1 bare brukes med test- eller fiktive data (NFR-11). Spørsmålene om behandlingsansvarlig og TIA står som trukket.
 
 ## 4. Repoet før fristen
 
