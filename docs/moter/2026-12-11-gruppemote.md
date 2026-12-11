@@ -113,7 +113,7 @@ Beslutning: Gruppa følger Lenas forslag med Abhiras tillegg for avsnittene som 
 **5c.** Skal rapporten ligge i repoet eller bare i WISEflow? Hvem fyller ut KI-erklæringen?
 Beslutning: Rapporten ligger i repoet som `docs/rapport/refleksjonsrapport.md`, og alle skriver der. Abhira pusher grenen `docs/refleksjonsrapport` etter møtet og lager en pull request. Den ferdige versjonen leveres i WISEflow med student-ID-ene. Stine fyller ut KI-erklæringen.
 **5d.** Er det en ordgrense? Rapporten har nå om lag 4 500 ord.
-Beslutning: Grensen er 3000–5000 ord, og rapporten har om lag 4 570 ord etter at brukertesten ble lagt inn. Gruppa ser på lengden helt til slutt, når alle avsnittene er skrevet.
+Beslutning: Grensen er 3000–5000 ord, og rapporten har om lag 4 570 ord etter at brukertesten ble lagt inn. Gruppa ser på lengden helt til slutt, når alle avsnittene er skrevet. Endret 11.12 etter møtet (Abhira): lengden tas søndag 13.12 om kvelden, etter skrivefristen kl. 18, ikke mandag.
 
 ## 6. Plan fram til 15.12
 
@@ -128,7 +128,7 @@ Beslutning: Gruppa leverer **mandag 14.12 ettermiddag eller kveld**, én dag fø
 | Søn 13.12 | ✏️-avsnittene i rapporten og egen refleksjon i 7.4, frist kl. 18 | Alle |
 | Søn 13.12 | Gjennomgang av #15 og #16 | Sabrina |
 | Søn 13.12 | Leser over hele rapporten (kveld) | Sabrina |
+| Søn 13.12 kveld | Ordgrensen (5d): korte ned og fjerne alle ✏️-merker | Alle (også Sabrina) |
 | Man 14.12 | Full testkjøring, og README følges fra start på en ren maskin | Abhira, Lena og Stine |
-| Man 14.12 | Ordgrensen (5d): korte ned og fjerne alle ✏️-merker | Abhira, Lena og Stine |
 | Man 14.12 | Slå sammen alle åpne PR-er, også `docs/logger-abhira`, rapporten og referatet | Abhira |
 | Man 14.12 kveld | Innlevering i WISEflow: rapporten med student-ID-er, og KI-erklæringen (Stine) | Abhira, Lena og Stine |
