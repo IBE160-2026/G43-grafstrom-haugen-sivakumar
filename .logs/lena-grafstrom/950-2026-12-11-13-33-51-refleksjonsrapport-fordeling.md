@@ -38,7 +38,9 @@ Gruppa valgte variant A for samtykket (sak 1b). Lena ba om å sette 4.9 til `don
 - 4.9 satt til `done` med resultatene og variant A i statuslinja: samtykketeksten endres ikke før fristen, resultatet skrives ærlig i PRD-en og refleksjonsrapporten, bedre synlighet føres som v2.
 - Epic 4 satt til `done`, fordi alle storyene 4.1–4.11 nå er done.
 - Tiltak 19 (Avgjør 4.9 og samtykke-motmålet) satt til `done`.
-- 6.7 er ikke endret (Lena ba bare om 4.9).
+- 6.7 og Epic 6 satt til `done` (5 av 5, målet nådd), tiltak 24 lukket.
+- Dommen i retrospektivene for Epic 4 og 6 endret fra *rejected* til *accepted-with-open-items*, med gruppas beslutning lagt til under «Acceptance verdict».
+- Grena `status/4-9-done` pushet og PR laget.
 
 ### Åpne punkter
 - Variant A: skriv resultatet (3 av 5, ikke nådd) inn i PRD-en (sak 4c) og refleksjonsrapporten.
