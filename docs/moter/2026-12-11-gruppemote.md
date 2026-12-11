@@ -72,7 +72,7 @@ Beslutning: Gruppa bekrefter at v1 bare brukes med test- eller fiktive data (NFR
 **4a. Slette 13 grener på GitHub** som er slått sammen med `main` (PR #1–#11, #13 og #14). Ingenting går tapt, fordi alt ligger i `main`:
 `docs/ad-14-mockverdier`, `docs/brukertest-10-12`, `docs/nattevakt-kollisjon`, `docs/prompter-abhira`, `docs/prompter-lena`, `docs/prompter-sabrina`, `docs/prompter-stine`, `docs/retro-lister-og-deferred`, `docs/rydd-issues-abhira`, `retro/epic-5`, `review/5-7-godkjent`, `status/5-7-fr43-epic5`, `status/retro-tiltak-17`.
 Forslag: ja, Abhira sletter dem etter møtet.
-Beslutning: ✏️
+Beslutning: Gruppa bekrefter. Abhira sletter de 13 grenene over og tre til som er slått sammen etter at agendaen ble skrevet (`docs/agenda-5b-lena`, `feat/openrouter` og `logg/stine-gjennomgang-4-11`), 16 i alt, etter møtet. `docs/logger-abhira` har commits som ikke er i `main` og slettes ikke før den er slått sammen.
 
 **4b. PR #16 (brukertest, retrospektiv og logger)** venter på gjennomgang av Lena. Forslag: slås sammen i dag.
 Beslutning: ✏️
