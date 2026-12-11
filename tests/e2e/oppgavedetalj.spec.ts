@@ -198,7 +198,46 @@ test("detaljen viser alle feltene, låsen og «✦» ved sammendraget", async ({
   await expect(verdi(page, "Notater")).toHaveText("Husk forsiden");
   await expect(detalj(page).getByText("Skjult for KI")).toBeVisible();
   // Fullfør (2.2), Slett (2.4) og «+ Legg til økt» (6.1), men ingen KI-boks.
-  await expect(detalj(page).getByRole("button")).toHaveText(["", "Endre", "Fullfør", "Slett", "+ Legg til økt"]);
+  await expect(detalj(page).getByRole("button")).toHaveText(["Tilbake", "Endre", "Fullfør", "Slett", "+ Legg til økt"]);
+  // 1c: «Tilbake» står som synlig tekst, og Fullfør er en sekundærknapp som Endre, ikke primær.
+  await expect(detalj(page).getByRole("button", { name: "Tilbake", exact: true })).toHaveText("Tilbake");
+  await expect(detalj(page).getByRole("button", { name: "Tilbake", exact: true })).toBeVisible();
+  const fullførKnapp = detalj(page).getByRole("button", { name: "Fullfør", exact: true });
+  await expect(fullførKnapp).not.toContainClass("bg-accent");
+  await expect(fullførKnapp).toContainClass("border-border-input bg-surface-raised");
+});
+
+test("1c: en fullført oppgave har «Tilbake», men ingen Fullfør", async ({ page }) => {
+  const ferdig = oppgave({ id: "f", tekst: "Statistikkprøve", fullført: "2026-11-03T10:00:00.000Z" });
+  await start(page, [ferdig], "/?oppgave=f");
+  await expect(detaljtittel(page)).toHaveText("Statistikkprøve");
+  await expect(tilbake(page)).toHaveText("Tilbake");
+  await expect(tilbake(page)).toBeVisible();
+  await expect(detalj(page).getByRole("button", { name: "Fullfør", exact: true })).toHaveCount(0);
+});
+
+test("1c: lang tittel brytes, og «Tilbake» og Endre står innenfor skjermen", async ({ page }) => {
+  const lang = oppgave({
+    id: "l",
+    tekst: "Lese kapittel fire og fem i statistikkboka og lage sammendrag før kollokviet på torsdag",
+  });
+  await start(page, [lang], "/?oppgave=l");
+  await expect(detaljtittel(page)).toHaveText(lang.tekst);
+  // Innenfor detaljen: på PC er den et panel, ikke hele skjermen.
+  const flate = (await detalj(page).boundingBox())!;
+  for (const knapp of [tilbake(page), endreKnapp(page)]) {
+    await expect(knapp).toBeVisible();
+    const boks = (await knapp.boundingBox())!;
+    expect(boks.x).toBeGreaterThanOrEqual(flate.x);
+    expect(boks.x + boks.width).toBeLessThanOrEqual(flate.x + flate.width);
+  }
+  await expect(tilbake(page)).toHaveText("Tilbake");
+  // Tittelen brytes over flere linjer i stedet for å skyve knappene ut.
+  const tittel = (await detaljtittel(page).boundingBox())!;
+  const knapphøyde = (await tilbake(page).boundingBox())!.height;
+  // Trykkflaten er minst 44 px (felles klasse TILBAKE).
+  expect(knapphøyde).toBeGreaterThanOrEqual(44);
+  expect(tittel.height).toBeGreaterThan(knapphøyde);
 });
 
 test("tomme felt vises som «–» med «ingen» for skjermlesere", async ({ page }) => {

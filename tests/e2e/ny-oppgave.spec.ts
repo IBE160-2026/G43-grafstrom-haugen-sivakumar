@@ -78,7 +78,10 @@ test("mobil: «+ Ny oppgave» gir egen side med tilbakepil, uten lista", async (
   await expect(page).toHaveURL(/\/\?ny=oppgave$/);
   await expect(page).toHaveTitle("Ny oppgave – dueNext");
   await expect(page.getByRole("heading", { level: 1, name: "Ny oppgave" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Tilbake" })).toBeVisible();
+  // 1c: pila har den synlige teksten «Tilbake», og Lagre står fortsatt innenfor skjermen.
+  await expect(page.getByRole("button", { name: "Tilbake" })).toHaveText("Tilbake");
+  const lagre = (await page.getByRole("button", { name: "Lagre" }).boundingBox())!;
+  expect(lagre.x + lagre.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   await expect(page.getByText("Bare oppgaveteksten er påkrevd. Resten kan stå tomt.")).toBeVisible();
   await expect(page.getByText("Eksisterende")).toBeHidden();
   await expect(page.getByRole("heading", { name: /^Hei/ })).toBeHidden();

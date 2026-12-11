@@ -18,7 +18,7 @@ import { Bryter } from "@/components/bryter";
 import { Hendelsesfelt } from "@/components/hendelsesfelt";
 import { HakeIkon, PilVenstreIkon } from "@/components/ikoner";
 import { useKiPåminnelse } from "@/components/ki-paminnelse";
-import { PRIMÆR } from "@/components/knappestil";
+import { PRIMÆR, TILBAKE } from "@/components/knappestil";
 import { iSerie, type Omfang } from "@/kjerne/hendelser";
 import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
@@ -369,11 +369,11 @@ function Skjemaramme({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            aria-label="Tilbake"
             onClick={beOmLukking}
-            className="-ml-2.5 flex size-11 shrink-0 items-center justify-center rounded-full text-text-primary"
+            className={TILBAKE}
           >
             <PilVenstreIkon className="size-6" />
+            Tilbake
           </button>
           <h1 id={tittel} className="min-w-0 flex-1 text-title">
             {overskrift}

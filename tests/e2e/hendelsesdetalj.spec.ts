@@ -101,6 +101,8 @@ test("trykk på raden åpner detaljen med tittel, dato, tid, Endre og Slett; til
   await expect(endreKnapp(page)).toBeVisible();
   await expect(slettKnapp(page)).toBeVisible();
   await expect(detalj(page).getByText("Skjult for KI")).toHaveCount(0);
+  // 1c: pila har den synlige teksten «Tilbake».
+  await expect(tilbake(page)).toHaveText("Tilbake");
 
   if (erMobil(page)) {
     await expect(page.getByRole("heading", { name: /^Hei/ })).toBeHidden();

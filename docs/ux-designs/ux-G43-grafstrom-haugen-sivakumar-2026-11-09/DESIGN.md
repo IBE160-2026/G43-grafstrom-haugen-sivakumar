@@ -451,7 +451,7 @@ Navnene i første kolonne er de samme som i `EXPERIENCE.md` → Component Patter
 | Søkefelt | `search-field` | Pille med lupe og `{colors.border-input}`. Treff vises som oppgavekort med merkelappen *Aktiv* eller *Fullført*. |
 | Skrivefelt | `quick-add-field` | Bare PC. Felt øverst i lista med plassholder «+ Ny oppgave … skriv med egne ord». Plass til KI-påminnelsen rett under. |
 | Flytende knapp | `fab` | «+ Ny oppgave» i pastell med skygge, nede til høyre (mobil og nettbrett). |
-| Skjema Ny/Endre | – | Tilbakepil, tittel, Velger [Oppgave \| Hendelse], skjemafelt og **Lagre** som primærknapp nederst. |
+| Skjema Ny/Endre | – | Tilbakepil, tittel, Velger [Oppgave \| Hendelse], skjemafelt. **Lagre** som primærknapp øverst ved tittelen. |
 | Skjemafelt | `text-field` | Kortflate, `{colors.border-input}`, `{rounded.md}`, tekst i `body`. Ledetekst i `meta` over. Hjelpetekst og feilmelding i `meta` under feltet, feil i `warn`. Fokus: `focus-ring`. |
 | Velger [Oppgave \| Hendelse] | `segmented-toggle` | To knapper i en pille. Valgt: pastellfyll og 2 px kant i `accent-ink`. |
 | Modusvelger | `segmented-toggle` | Lys / Mørk / Følg systemet, samme form som velgeren over. |
