@@ -176,5 +176,5 @@
 - [x] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — avgjør hvilken versjon av refleksjonsrapporten som gjelder (Teams, Word-fila eller `docs/rapport/refleksjonsrapport.md`), så de ikke glir fra hverandre (løst 2026-12-11: Markdown-fila gjelder, Teams-dokumentet brukes ikke lenger)
 - [ ] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — 1c: «Tilbake» ved tilbakepila, *Fullfør* som sekundærknapp (avvik) og DESIGN.md rettet til *Lagre* øverst — lørdag 12.12, Lena går gjennom
 - [ ] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — skriv 4.1–4.4 i refleksjonsrapporten innen søndag 13.12 kl. 18
-- [ ] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — lag PR for docs/logger-abhira; ved konflikt i agendafila beholdes versjonen fra PR #20
+- [x] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — lag PR for docs/logger-abhira; ved konflikt i agendafila beholdes versjonen fra PR #20 (løst 2026-12-11: PR #22, uten konflikt fordi agendafila er tatt fra main)
 - [ ] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — mandag 14.12: slå sammen alle åpne PR-er, legg student-ID-ene (~/Downloads/student-id-G43.txt) inn i WISEflow-versjonen og lever om kvelden
