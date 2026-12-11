@@ -26,7 +26,7 @@ dueNext er laget for studenter som har skole, jobb og privatliv på samme liste.
 
 Alt lagres bare i nettleseren. Det finnes ingen innlogging, og appen kan bare nås fra din egen maskin. Bruk bare test- eller fiktive data.
 
-**Begrensning:** KI-delen er bygget for Claude API, men gruppa har ikke kjørt den med ekte kall (faglærers beslutning 2026-11-30: ingen betalte kall). Uten nøkkel viser appen den regelbaserte reserveløsningen, og testene bruker falsk KI. Se [spec 4.3](docs/stories/spec-4-3-claude-kallet.md) og [KI-testsettet](tests/ki-testsett/README.md).
+**KI med ekte svar:** KI-veien er vist med ekte forslag fra en gratismodell hos OpenRouter (2026-12-08, se [spec 4.11](docs/stories/spec-4-11-openrouter-proof-of-concept.md)). Du kan prøve det selv med en gratis nøkkel og fiktive data, se [OpenRouter](#openrouter-proof-of-concept-av-som-standard) under. Claude API er bygget, men ikke kjørt med ekte kall, fordi gruppa ikke betaler for API-kall (faglærers beslutning 2026-11-30). Uten nøkkel viser appen den regelbaserte reserveløsningen, og testene bruker falsk KI. Se [spec 4.3](docs/stories/spec-4-3-claude-kallet.md) og [KI-testsettet](tests/ki-testsett/README.md).
 
 ## Medlemmer
 
@@ -74,7 +74,7 @@ Appen bruker Claude API fra Anthropic til KI-forslagene. **Appen fungerer også 
 
 #### OpenRouter (proof-of-concept, av som standard)
 
-Fordi gruppa ikke betaler for API-kall, kan KI-forslagene i stedet hentes fra en gratismodell hos [OpenRouter](https://openrouter.ai). Dette er bare et bevis på at KI-veien virker mot en ekte modell, og er av som standard.
+Fordi gruppa ikke betaler for API-kall, kan KI-forslagene i stedet hentes fra en gratismodell hos [OpenRouter](https://openrouter.ai). Dette er et bevis på at KI-veien virker mot en ekte modell, og er av som standard. Sensor og andre kan slå det på med sin egen gratisnøkkel.
 
 1. Lag en gratis nøkkel på [openrouter.ai/settings/keys](https://openrouter.ai/settings/keys).
 2. Legg inn i `.env.local`:
