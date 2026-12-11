@@ -179,4 +179,4 @@
 - [x] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — lag PR for docs/logger-abhira; ved konflikt i agendafila beholdes versjonen fra PR #20 (løst 2026-12-11: PR #22, uten konflikt fordi agendafila er tatt fra main)
 - [ ] 2026-12-11 [gruppemote-11-12](935-2026-12-11-15-58-54-gruppemote-11-12.md) — mandag 14.12: slå sammen alle åpne PR-er, legg student-ID-ene (~/Downloads/student-id-G43.txt) inn i WISEflow-versjonen og lever om kvelden
 
-- [ ] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — sjekk tallet «24 av 25 funn» for 6.6 i 4.2 (specen viser 18 funn, 15 avvist), og fyll inn ordet som mangler etter «gjennom» i personvernsetningen i 4.1
+- [x] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — sjekk tallet «24 av 25 funn» for 6.6 i 4.2 (specen viser 18 funn, 15 avvist), og fyll inn ordet som mangler etter «gjennom» i personvernsetningen i 4.1 (løst 2026-12-11: tallet stemmer, Stines logg 978 sier 1 rettet og 24 avvist; ordet «research-notatene i PRD-arbeidet» satt inn igjen)
