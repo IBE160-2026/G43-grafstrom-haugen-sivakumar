@@ -78,3 +78,5 @@
 - [x] 2026-12-08 [prompter](972-2026-12-08-16-46-08-prompter.md) — PR for docs/prompter-stine må godkjennes av en annen i gruppa (løst 2026-12-11: PR #13 slått sammen)
 - [ ] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — Lena markerer PR #12 som klar og slår den sammen senest 12.12
 - [ ] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — si fra til Lena at Stines commit `32e3fc2` ligger på `feat/openrouter`
+- [ ] 2026-12-11 [rapport-utkast](967-2026-12-11-20-29-12-rapport-utkast.md) — skriv om utkastene i 5.4, 6.1, 6.3 og 7.1 med egne ord, og skriv egen del av 7.4, før søn 13.12 kl. 18
+- [ ] 2026-12-11 [rapport-utkast](967-2026-12-11-20-29-12-rapport-utkast.md) — KI-erklæringen må nevne at utkastene til rapporten ble laget med Claude Code
