@@ -63,7 +63,7 @@
 - [x] 2026-12-02 [gjennomgang-story-6-6](978-2026-12-02-10-07-19-gjennomgang-story-6-6.md) — planlegg brukertest 6.7 nå som 6.6 er ferdig (løst 2026-12-02: testmanuset er klart, se testmanus-6-7)
 - [x] 2026-12-02 [story-5-7-spec](980-2026-11-30-20-53-13-story-5-7-spec.md) — Sabrina godkjenner specen for 5.7 etter rettingen av punktene fra runde 2 (løst 2026-12-02: godkjent i runde 3)
 - [x] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena at testmanuset for 4.9 har fått del 3 (6.7), at økta blir ca. 30 min, og at hver testleder lager importfila med `node docs/brukertest/lag-testdata-6-7.mjs <testdag>` (løst 2026-12-02: Lena har gått gjennom del 3)
-- [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — flytt datoen for vakten i del 3 hvis testen kjøres etter mandag 14. desember
+- [x] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — flytt datoen for vakten i del 3 hvis testen kjøres etter mandag 14. desember (løst 2026-12-11: testen ble kjørt 9.12)
 - [ ] 2026-12-02 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — etter testene: resultater for del 3 i `docs/brukertest/`, funn som egne oppgaver, og 6.7 til `done`
 - [ ] 2026-12-02 [retro-tiltak-filter-2-5](976-2026-12-02-11-01-33-retro-tiltak-filter-2-5.md) — si fra til Abhira at 2.5-delen av retro-tiltak 3 (Epic 2) er løst; tiltaket settes til `done` når 2.2-delen er løst
 - [x] 2026-12-02 [story-5-7-implementering](975-2026-12-02-12-02-27-story-5-7-implementering.md) — Sabrina går gjennom 5.7 (status `review`) (løst 2026-12-03: runde 1 gjort, ikke godkjent, rettet i 9502c1f)
@@ -74,5 +74,7 @@
 - [ ] 2026-12-03 [gjennomgang-story-6-9](974-2026-12-03-10-06-02-gjennomgang-story-6-9.md) — test 6.9 i nettleseren på mobil og PC (Foreslå ny tid i detaljen og fra kortet, Godta, Endre)
 - [ ] 2026-12-03 [testmanus-6-7](977-2026-12-02-10-17-17-testmanus-6-7.md) — si fra til Lena og Abhira at forslagene til del 3 er tatt inn (`aee29c0`); Lena ser over
 - [x] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — avklar i gruppa om endringer skal gå gjennom branch og pull request fra 4.12 (PR #1), og hvem som merger #1 og så #2 (løst 2026-12-04: overlatt til Abhira, som avklarer arbeidsflyten og merger #1 og så #2)
-- [ ] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — `epic-5` bør settes til `done` når PR #2 er merget
-- [ ] 2026-12-08 [prompter](972-2026-12-08-16-46-08-prompter.md) — PR for docs/prompter-stine må godkjennes av en annen i gruppa
+- [x] 2026-12-04 [gjennomgang-pr-1-og-2](973-2026-12-04-10-54-46-gjennomgang-pr-1-og-2.md) — `epic-5` bør settes til `done` når PR #2 er merget (løst 2026-12-11: epic-5 er done)
+- [x] 2026-12-08 [prompter](972-2026-12-08-16-46-08-prompter.md) — PR for docs/prompter-stine må godkjennes av en annen i gruppa (løst 2026-12-11: PR #13 slått sammen)
+- [ ] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — Lena markerer PR #12 som klar og slår den sammen senest 12.12
+- [ ] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — si fra til Lena at Stines commit `32e3fc2` ligger på `feat/openrouter`
