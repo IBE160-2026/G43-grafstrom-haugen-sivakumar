@@ -290,7 +290,7 @@ KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som 
 
 **Sabrina Haugen:** ✏️ *Roller i repoet: bygget blant annet 4.3, 4.4, 4.5, 4.6, 6.5, 6.6 og 6.9, og skrev spec 4.1. Gikk gjennom Stines stories, blant annet hele Epic 5.*
 
-**Abhira Sivakumar:** ✏️ *Roller i repoet: product brief, PRD-økta, KI-testsettet, bygget blant annet 1.1–1.3, 1.5, 1.7, 2.2–2.6, 4.2, 4.7, 4.8 og 6.1–6.3, det ekte nøkkelkallet i 4.3, retrospektivene. Gikk gjennom Lenas stories. Kjørte alle fem brukertestene.*
+**Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi la til et kutt i leveranseskiven, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
 
 **Stine-Sofie Wisnes Olsen:** ✏️ *Roller i repoet: bygget blant annet kjernereglene (2.1, 5.1, 5.2, 6.4), 4.1 og Epic 5 (5.3–5.5, 5.7), og skrev testmanuset for 6.7. Gikk gjennom Sabrinas stories.*
 
