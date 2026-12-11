@@ -48,7 +48,7 @@ Se [epic-4-retro-2026-12-10.md](../stories/epic-4-retro-2026-12-10.md) og [epic-
 
 **2a. «✦» vises på sammendrag studenten har skrevet selv** (`deferred-work.md`, gjennomgang av 4.6). Rettingen krever en ny skjemaversjon.
 Forslag: godta for v1 og før det som avvik i `prd-avvik.md`.
-Beslutning: ✏️
+Beslutning: Gruppa er enig i forslaget: godtatt for v1 og ført som avvik 28 i `prd-avvik.md`.
 
 **2b. OpenRouter (story 4.11, PR #12).** Lena bygget den 8.12 med `bmad-build` (1364 Vitest grønne), og et ekte kall med en gratismodell ga KI-forslag. README får et valgfritt oppsett, så sensor kan prøve den lokalt med egen gratis nøkkel. Står som utkast til brukertesten er ferdig, slik gruppa vedtok.
 Gjenstår: Stine går gjennom PR-en, og Lena slår den sammen senest 12.12. README, `deferred-work.md` og `sprint-status.yaml` er endret i både PR #12 og PR #16, så den som slås sammen sist, må løse konflikter. Forslag: slå sammen PR #16 først, så oppdaterer Lena `feat/openrouter` fra `main` før gjennomgangen. Vurder også et kort opptak eller skjermbilde av et ekte forslag fra OpenRouter i repoet, for sensorer som ikke lager egen nøkkel.
