@@ -606,9 +606,9 @@ test("serie (5.7): Slett → Denne og alle senere fra detaljen i Kalender", asyn
   const serie = ["2026-11-05", "2026-11-12", "2026-11-19", "2026-11-26"].map((dato, i) =>
     hendelse({ id: `s${i + 1}`, tittel: "Trening", dato, start: "18:00", slutt: "20:00", seriesId: "S", gjentakelse: regel }),
   );
-  await start(page, "/kalender?dag=2026-11-12", { oppgaver: [], hendelser: serie });
+  await start(page, "/kalender?dag=2026-11-19", { oppgaver: [], hendelser: serie });
   await dagsliste(page).getByRole("link", { name: /Trening/ }).click();
-  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-12&hendelse=s2$/);
+  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-19&hendelse=s3$/);
   const detalj = page.getByRole("region", { name: "Hendelse", exact: true });
   await expect(detalj.locator("dt", { hasText: "Gjentas" }).locator("xpath=following-sibling::dd[1]")).toHaveText(
     "Hver uke til og med torsdag 26. nov",
@@ -620,9 +620,12 @@ test("serie (5.7): Slett → Denne og alle senere fra detaljen i Kalender", asyn
   await dialog.getByRole("button", { name: "Denne og alle senere" }).click();
 
   await expect(detalj).toHaveCount(0);
-  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-12$/);
+  await expect(page).toHaveURL(/\/kalender\?dag=2026-11-19$/);
   await expect(dagsliste(page).getByRole("link", { name: /Trening/ })).toHaveCount(0);
-  expect((await lagret(page)).hendelser).toEqual([{ ...serie[0], gjentakelse: { ...regel, sluttdato: "2026-11-11" } }]);
+  expect((await lagret(page)).hendelser).toEqual([
+    { ...serie[0], gjentakelse: { ...regel, sluttdato: "2026-11-18" } },
+    { ...serie[1], gjentakelse: { ...regel, sluttdato: "2026-11-18" } },
+  ]);
 });
 
 for (const [param, region] of [

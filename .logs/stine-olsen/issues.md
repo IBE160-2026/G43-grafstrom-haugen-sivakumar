@@ -80,3 +80,5 @@
 - [ ] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — si fra til Lena at Stines commit `32e3fc2` ligger på `feat/openrouter`
 - [ ] 2026-12-11 [retro-tiltak-15-experience](969-2026-12-11-20-20-35-retro-tiltak-15-experience.md) — Sabrina går gjennom #15 søn 13.12; sett `epic-5-retro-item-15` til `done` etter godkjenning
 - [ ] 2026-12-11 [retro-tiltak-15-experience](969-2026-12-11-20-20-35-retro-tiltak-15-experience.md) — si fra til gruppa at «(+1 dag)» er avgjort: vises ikke i hjelpeteksten for 🔒
+- [ ] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — Sabrina går gjennom #16 søn 13.12; sett `epic-5-retro-item-16` til `done` etter godkjenning
+- [ ] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — nevn for gruppa: allerede lagrede enslige seriesrader rettes ikke, og en ny serie med sluttdato = dato viser fortsatt «Gjentas»
