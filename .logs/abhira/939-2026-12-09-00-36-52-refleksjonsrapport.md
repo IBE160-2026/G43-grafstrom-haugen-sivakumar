@@ -38,9 +38,10 @@ På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b
 - `docs/rapport/Refleksjonsrapport G43 (utkast).docx` lagt til på grenen `docs/refleksjonsrapport` (fra `main` 51b2b45), commit f6c40e0. Kopi av Teams-versjonen (sist endret 11.12 kl. 14:41 av Sabrina). De to student-ID-ene er byttet ut med `[Student-ID]` direkte i `word/document.xml`, resten av fila er uendret. Sjekket at ingen sekssifrede ID-er er igjen.
 - Teams-versjonen har om lag 4 250 ord, medregnet ✏️-instruksjonene.
 - Sjekk av 5b: alle avsnittene i Lenas liste har ✏️, men 3.2, 4.1, 4.2 (to), 6.1 og 6.3 har også ✏️ og mangler i fordelingen. Seksjon 1 og 7.4 har alt linjer for alle fire, så Lenas merknad om malen gjelder ikke dette dokumentet. 2.4 har fortsatt ✏️ «Legg inn resultatene fra brukertesten».
+- Abhira fikk ikke åpnet .docx-fila i VS Code. Den er derfor også gjort om til `docs/rapport/refleksjonsrapport.md` (commit cd9e81d) med et Python-skript: overskrifter, lister, utheving, kode (Menlo-skrift) og 20 lenker er med. Dokumentet har ingen tabeller. Sjekket at ingen student-ID-er er med.
 - Grenen er ikke pushet.
 
 ### Åpne punkter
 - Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
 - Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
-- Avgjør hvilken versjon som er gjeldende, Teams-dokumentet eller Word-fila i repoet, så de to ikke glir fra hverandre. Word-fila kan ikke slås sammen ved samtidige endringer.
+- Avgjør hvilken versjon som er gjeldende: Teams-dokumentet, Word-fila eller Markdown-fila i repoet. Nå finnes rapporten tre steder, og de vil gli fra hverandre hvis flere redigeres.

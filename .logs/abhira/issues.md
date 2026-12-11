@@ -173,4 +173,4 @@
 - [ ] 2026-12-10 [sjekk-mot-sensorveiledning-og-prd](937-2026-12-10-10-30-00-sjekk-mot-sensorveiledning-og-prd.md) — be faglærer (admin) fjerne Vercel-lenken under «About» på GitHub-repoet; den gir 404
 - [ ] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b
 - [ ] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — ordgrensen (3000–5000): rapporten har om lag 4 250 ord og 16 ✏️-avsnitt pluss fire personlige refleksjoner igjen; avtal lengde per avsnitt
-- [ ] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — avgjør hvilken versjon av refleksjonsrapporten som gjelder (Teams eller Word-fila i repoet), så de ikke glir fra hverandre
+- [ ] 2026-12-11 [refleksjonsrapport](939-2026-12-09-00-36-52-refleksjonsrapport.md) — avgjør hvilken versjon av refleksjonsrapporten som gjelder (Teams, Word-fila eller `docs/rapport/refleksjonsrapport.md`), så de ikke glir fra hverandre
