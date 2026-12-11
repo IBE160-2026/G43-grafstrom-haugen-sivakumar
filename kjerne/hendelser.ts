@@ -225,6 +225,20 @@ function iSammeSerie(
   return iSerie(h) && h.seriesId === valgt.seriesId;
 }
 
+/**
+ * Løsner hver av seriene `serier` som har nøyaktig én rad igjen: raden får
+ * `seriesId` og `gjentakelse` `null`, som en enkelthendelse (5.7, retro-tiltak
+ * #16). Id, dato, tittel, tider, 🔒 og `createdAt` beholdes. Andre serier
+ * røres ikke, heller ikke en som alt hadde én rad.
+ */
+function løsnEnslige(hendelser: Hendelse[], serier: readonly string[]): Hendelse[] {
+  const enslige = serier.filter((s) => hendelser.filter((h) => iSerie(h) && h.seriesId === s).length === 1);
+  if (enslige.length === 0) return hendelser;
+  return hendelser.map((h) =>
+    iSerie(h) && enslige.includes(h.seriesId) ? { ...h, seriesId: null, gjentakelse: null } : h,
+  );
+}
+
 /** Radene i serien før `d` får sluttdatoen dagen før `d`. */
 function avsluttFør(h: Hendelse & { gjentakelse: Gjentakelse }, d: string): Hendelse {
   return { ...h, gjentakelse: { ...h.gjentakelse, sluttdato: leggTilDager(d, -1) } };
@@ -243,6 +257,8 @@ function avsluttFør(h: Hendelse & { gjentakelse: Gjentakelse }, d: string): Hen
  *   fra `nyId`. Dato, id, `createdAt` og `gjentakelse` beholdes. Radene før D
  *   får sluttdato D − 1. Ingen rader legges til eller slettes. En ny dato
  *   gjelder bare denne, så `felter.dato` ≠ D gir `null`.
+ * - I begge serie-grenene løsnes en berørt serie (den gamle, og den nye ved
+ *   deling) som står igjen med bare én rad, som ved «Bare denne».
  */
 export function endreSerie(
   hendelser: readonly Hendelse[],
@@ -255,32 +271,44 @@ export function endreSerie(
   if (!valgt) return null;
   if (!iSerie(valgt)) return hendelser.map((h) => (h.id === id ? { ...h, ...felter } : h));
   if (omfang === "denne") {
-    return hendelser.map((h) => (h.id === id ? { ...h, ...felter, seriesId: null, gjentakelse: null } : h));
+    return løsnEnslige(
+      hendelser.map((h) => (h.id === id ? { ...h, ...felter, seriesId: null, gjentakelse: null } : h)),
+      [valgt.seriesId],
+    );
   }
   const d = valgt.dato;
   if (felter.dato !== d) return null;
   const nySerie = nyId();
   const { tittel, start, slutt, skjulTittelForKi } = felter;
-  return hendelser.map((h) => {
-    if (!iSammeSerie(h, valgt)) return h;
-    if (h.dato < d) return avsluttFør(h, d);
-    return { ...h, tittel, start, slutt, skjulTittelForKi, seriesId: nySerie };
-  });
+  return løsnEnslige(
+    hendelser.map((h) => {
+      if (!iSammeSerie(h, valgt)) return h;
+      if (h.dato < d) return avsluttFør(h, d);
+      return { ...h, tittel, start, slutt, skjulTittelForKi, seriesId: nySerie };
+    }),
+    [valgt.seriesId, nySerie],
+  );
 }
 
 /**
  * Sletter hendelsen `id` (5.5, 5.7). Gir den nye lista, eller `null` ved
  * ukjent id. «Bare denne» og enkelthendelser: bare raden slettes. «Denne og
  * alle senere»: radene i serien med dato ≥ D slettes, og radene før D får
- * sluttdato D − 1. Er D den første forekomsten, slettes hele serien.
+ * sluttdato D − 1. Er D den første forekomsten, slettes hele serien. Står
+ * serien igjen med bare én rad etter sletting i en serie, løsnes den raden
+ * (`seriesId` og `gjentakelse` blir `null`).
  */
 export function slettSerie(hendelser: readonly Hendelse[], id: string, omfang: Omfang): Hendelse[] | null {
   const valgt = hendelser.find((h) => h.id === id);
   if (!valgt) return null;
-  if (omfang === "denne" || !iSerie(valgt)) return hendelser.filter((h) => h.id !== id);
+  if (!iSerie(valgt)) return hendelser.filter((h) => h.id !== id);
+  if (omfang === "denne") return løsnEnslige(hendelser.filter((h) => h.id !== id), [valgt.seriesId]);
   const d = valgt.dato;
-  return hendelser.flatMap((h) => {
-    if (!iSammeSerie(h, valgt)) return [h];
-    return h.dato < d ? [avsluttFør(h, d)] : [];
-  });
+  return løsnEnslige(
+    hendelser.flatMap((h) => {
+      if (!iSammeSerie(h, valgt)) return [h];
+      return h.dato < d ? [avsluttFør(h, d)] : [];
+    }),
+    [valgt.seriesId],
+  );
 }

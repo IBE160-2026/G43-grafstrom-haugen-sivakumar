@@ -212,7 +212,7 @@ action_items:
     action: "Rett to småting i 5.7 med test: Esc og Lagre vurderer tittelen likt (trimmet),
       og én gjenværende rad etter «Denne og alle senere» mister seriesId"
     owner: "Stine"
-    status: open  # skal være ferdig innen 13.12 (gruppemøtet 2026-12-11, sak 3b)
+    status: in-progress  # rettet av Stine 2026-12-11 på grenen fix/5-7-retro-16 (spec-5-7-retro-16-…, beslutning B: gjelder alle endringer og slettinger i en serie); venter på gjennomgang av Sabrina 13.12
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-17-før-kombinasjonen-nattevakt-i-kalender-o"
     epic: 5
