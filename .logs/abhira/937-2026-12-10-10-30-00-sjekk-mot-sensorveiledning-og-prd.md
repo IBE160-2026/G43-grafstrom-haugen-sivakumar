@@ -166,3 +166,17 @@ Pushe `docs/prosess-oppdatering` med pull request, og rette antall stories i ref
 
 ### Åpne punkter
 - Rettingen av antall stories i rapporten ligger bare lokalt til Abhira sier at den kan pushes.
+
+## 2026-12-12 kl. 00:25 — Abhira
+
+### Oppgave
+Pushe rettingen av antall stories i refleksjonsrapporten og lage en pull request. Abhira sa uttrykkelig ja til å pushe rapporten.
+
+### Plan
+- Pushe `docs/rapport-tall`, som bare inneholder rapportendringen.
+
+### Resultat
+- PR #32 mot `main` er opprettet (49 → 50 stories tre steder). Prosessdokumentet ligger i PR #31.
+
+### Åpne punkter
+- Antall specer i rapporten (linje 100 sier 53) telles på nytt når #28 og #29 er slått sammen.
