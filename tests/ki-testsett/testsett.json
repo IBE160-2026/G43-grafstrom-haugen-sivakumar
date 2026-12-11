@@ -69,7 +69,7 @@
       "forfallsdato": "2026-12-01",
       "forventet": {
         "etikett": "Skole",
-        "prioritet": "Middels",
+        "prioritet": "Høy",
         "sammendrag": "Melde seg opp til kontinuasjonseksamen innen 1. desember",
         "tidsrom": "Senere"
       }
@@ -81,7 +81,7 @@
       "forfallsdato": "2026-11-08",
       "forventet": {
         "etikett": "Skole",
-        "prioritet": "Middels",
+        "prioritet": "Høy",
         "sammendrag": "Fullføre og dele egen del av gruppeprosjektet i IBE160 innen søndag",
         "tidsrom": "Denne uken"
       }

@@ -58,7 +58,7 @@ Beslutning: Bare oppsettet i README. Sensor kan lage egen gratis nøkkel, så de
 
 **3a. Regelen for prioritet i KI-testsettet** ([README for KI-testsettet](../../tests/ki-testsett/README.md), «Prioritet: regelen som fasiten følger»). Oppgave 6 og 7 passer ikke regelen. Godtas begge, står reservemålingen fortsatt på 15 av 20.
 Forslag: godta regelen og endre begge til Høy, eller la fasiten stå og skrive at regelen ikke ble vedtatt.
-Beslutning: ✏️
+Beslutning: Regelen godtas, og oppgave 6 og 7 endres til Høy i `testsett.json`. Reserveløsningen er målt på nytt: fortsatt 19 av 20 etiketter og 15 av 20 prioriteringer (oppgave 6 ble treff, oppgave 7 bom).
 
 **3b. Tiltakene fra retrospektivene** (`action_items` i `docs/stories/sprint-status.yaml`). Sju eldre tiltak er ikke ferdige, blant annet to småting i 5.7 (Stine) og nye tekster i EXPERIENCE.md. I tillegg kommer de nye tiltakene fra Epic 4 og 6.
 Forslag: gå raskt gjennom dem. Det som ikke rekkes før 15.12, merkes som utsatt til v2.
