@@ -160,13 +160,14 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 **Effektivitet og produktivitet:**
 
 - På omtrent tre uker bygget fire studenter en app med 49 planlagte stories, over 1300 enhetstester og over 900 ende-til-ende-tester. Uten KI ville vi ikke rukket skive 3 (hendelser, økter og kalender).
-- Planleggingsdokumentene gikk raskt: PRD-en ble laget på én kveld og validert tre ganger.
+- Planleggingsdokumentene gikk raskt: PRD-en ble laget på én kveld og validert tre ganger - dette muligens fordi vi satt sammen og gjorde arbeidet på én skjerm. 
 - Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
 
 **Læring og forståelse:**
 
-- BMAD tvang oss til å tenke gjennom krav, arkitektur og akseptansekriterier før koden. Vi lærte hvordan en utviklingsprosess henger sammen, fra brief til retrospektiv.
-- Vi lærte personvernbegreper (samtykke, behandlingsgrunnlag, DPIA, dataoverføring) gjennom research-notatene i PRD-arbeidet.
+BMAD tvang oss til å tenke gjennom krav, arkitektur og akseptansekriterier før koden. Vi lærte hvordan en utviklingsprosess henger sammen, fra brief til retrospektiv.
+Vi lærte personvernbegreper (samtykke, behandlingsgrunnlag, DPIA, dataoverføring) gjennom , spesielt da vi i utgangspunktet hadde stort fokus på dette. 
+Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men senere gikk vi over til egne grener og pull requests, slik at vi kunne gå gjennom hverandres endringer før de ble slått sammen. Det ble ryddigere og ga færre konflikter.
 - ✏️ *Skriv hva dere lærte om programmering: for eksempel TypeScript, React, testing, Git.*
 
 **Kvalitet på koden:**
@@ -186,12 +187,15 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Avhengighet og forståelse:**
 
+- De fleste funnene fra KI-gjennomgåerne holdt ikke da vi sjekket dem mot koden. For å avvise et funn måtte vi forstå koden godt nok til å si at det var feil, og det kunne vi ikke overlate til KI.
+- KI kunne gjøre skade uten å si fra. Da øktene i story 6.1 ble bygget i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
 - ✏️ *Vær ærlige: Var det deler av koden dere ikke forsto? Ble dere avhengige av at KI forklarte koden? Hva skjedde når KI tok feil og dere måtte finne ut av det selv?*
 
 **Kreativitet og problemløsning:**
 
 - KI la ofte fram ferdige valg (1A, 1B, 2A …). Det gjorde beslutningene raske, men vi tenkte sjeldnere på alternativer som ikke sto på lista.
 - Den kreative utvidelsen (hendelser og økter) kom fra oss, fra brukerreisene vi fortalte. KI begrenset den ikke, men den hjalp oss heller ikke å si nei.
+- Da vi gikk gjennom fasiten i KI-testsettet (story 4.8), foreslo KI å endre forventet prioritet på to oppgaver. Ett av forslagene ville gitt bedre tall for reserveløsningen. Vi tok forslagene ut, fordi fasiten skal følge regelen og ikke resultatet.
 - ✏️ *Legg til egne eksempler.*
 
 ## 4.3 Sammenligning: Med og uten KI
