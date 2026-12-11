@@ -2,7 +2,7 @@
 title: PRD – dueNext
 status: final
 created: 2026-11-02
-updated: 2026-11-26
+updated: 2026-12-11
 ---
 
 # PRD – dueNext
@@ -282,6 +282,8 @@ Realiserer Flyt 3.
 **Motmål:**
 - Et høyt treff i testsettet må ikke oppnås ved å sende mer data enn nødvendig til KI (FR-15, FR-38, FR-39, FR-58). Hendelser og økter sendes bare for perioden fram til fristen, og bare ved planlegging.
 - Testbrukerne skal forstå samtykkedialogen (FR-35) uten å trykke «Ja» bare for å komme videre. Det måles slik: Etter dialogen svarer testbrukeren riktig på to spørsmål: «Hva sendes til KI?» og «Kan det som er sendt, slettes fra appen?». Minst 4 av 5 svarer riktig på begge.
+  - **Resultat (brukertest 9.12.2026, story 4.9): ikke nådd, 3 av 5.** Abhira var testleder for fem testbrukere ([resultater-4-9.md](../../brukertest/resultater-4-9.md), notatene i [T1–T5](../../brukertest/resultater/T1.md)). T2, T3 og T4 svarte riktig på begge spørsmålene. T1 svarte feil på det første og svarte ikke på det andre, og T5 svarte feil på det første. Alle fem valgte *Ja, bruk KI*, og ingen åpnet personvernerklæringen. Bare T2 leste hele samtykketeksten, T3 og T4 leste den delvis, og T1 og T5 leste den ikke. De to som svarte feil, er de to som ikke leste teksten, mens alle som leste den, helt eller delvis, svarte riktig. Problemet er derfor ikke at teksten er uklar, men at den blir hoppet over, noe som er kjent fra samtykkedialoger. Med fem testbrukere kan testen ikke si om en kortere tekst eller en annen utforming ville fått flere til å lese.
+  - **Beslutning (gruppemøtet 11.12.2026):** samtykketeksten endres ikke i v1, fordi den er versjonert og en endring rett før fristen krever ny tekstversjon og nye tester. Å gjøre de to viktigste punktene (hva som sendes til KI, og at det ikke kan slettes fra appen) mer synlige i dialogen er ført som forbedring til v2.
 
 ## Utenfor scope
 
