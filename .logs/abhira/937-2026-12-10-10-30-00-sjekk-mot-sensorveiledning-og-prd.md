@@ -95,3 +95,22 @@ Abhira spurte om README er oppdatert, og ba om at den oppdateres og pushes.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-11 kl. 17:40 — Abhira
+
+### Oppgave
+Gjøre den lette PRD-revisjonen (aksjonspunkt 22 fra retroen for Epic 4), frist 13.12.
+
+### Plan
+- Utkastet fra 10.12 var aldri committet og fantes ikke lenger, så revisjonen ble skrevet på nytt fra kildene.
+- Egen gren `docs/prd-revisjon` fra `main`, i en midlertidig worktree, så 1c-grenen ikke berøres.
+
+### Resultat
+- Commit 0c02e1f: PRD-en har ny seksjon «Status etter v1 (2026-12-11)» under Suksesskriterier, med resultat, nådd/ikke og kilde for hvert mål og motmål. KI-etikett og -prioritet ikke målt, smarte lister 20/20, øktforslag delvis (reglene ja, KI ikke målt), brukervennlighet 5/5 og 5/5, reserveløsningen nådd (19/20, 15/20), dataminimering sikret med regler og tester, samtykket 3/5 ikke nådd.
+- Lenke til avvikene i `prd-avvik.md` øverst, og Å-7 lukket (nøkkelordene avgjort i story 2.1). Kravene er ikke endret.
+- `sprint-status.yaml`: aksjonspunkt 22 satt til `done`.
+- Lukket to punkter i `issues.md` (PRD-revisjonen og samtykke-motmålet).
+
+### Åpne punkter
+- Ingen nye.
+
