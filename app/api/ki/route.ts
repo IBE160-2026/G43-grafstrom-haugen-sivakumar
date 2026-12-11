@@ -58,8 +58,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!forespørsel.success) return svar(UGYLDIG, 400);
 
     let resultat: Modellresultat;
-    // Mocken sjekkes først, så e2e aldri når Claude. I produksjon (`npm start`)
-    // ignoreres `KI_MOCK` og `x-ki-mock`, så demoen alltid bruker Claude.
+    // Mocken sjekkes først, så e2e aldri når en ekte modell. I produksjon
+    // (`npm start`) ignoreres `KI_MOCK` og `x-ki-mock`, så demoen bruker Claude,
+    // eller OpenRouter med `KI_LEVERANDOR=openrouter`.
     if (
       process.env.KI_MOCK === "1" &&
       process.env.NODE_ENV !== "production"

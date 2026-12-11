@@ -82,6 +82,37 @@ context:
 - Given Lenas gratisnøkkel og fiktive data, when noen oppgaver lagres i appen med `KI_LEVERANDOR=openrouter`, then er minst ett svar et ekte KI-forslag (uten merket «regelbasert»), og modell, dato og utfall står i Implementation Notes.
 - Given `npm test`, `npm run lint` og `npm run typecheck`, when de kjøres, then går de uten feil.
 
+### Review Findings
+
+Gjennomgang av Stine 2026-12-11 (bmad-code-review på PR #12, `ae3d892` mot `main`; fire granskere: blind, kanttilfeller, verifiseringshull, akseptanse). Vitest 1364/1364, lint og typesjekk rene på grenen. Ingen funn over low; alle akseptkriteriene og hele I/O-matrisen er oppfylt. Alle seks rettingene er gjort av Stine samme dag; den nye testen for `redirect` går rød når linja fjernes i `server/openrouter.ts`. Vitest 1364/1364 etter rettingene. Godkjent av Stine 2026-12-11.
+
+- [x] [Review][Patch] `redirect: "error"` er ikke låst av noen test: fjernes linja, er alle testene fortsatt grønne [tests/server/openrouter.test.ts]
+- [x] [Review][Patch] Kommentaren over mockvakten sier fortsatt «så demoen alltid bruker Claude» [app/api/ki/route.ts:61]
+- [x] [Review][Patch] Avvik nr. 27 nevner ikke teksten under «Lagring» (`LAGRING` i `kjerne/tekster.ts:167`), som også nevner Anthropic [prd-avvik.md]
+- [x] [Review][Patch] README og `.env.example` sier ikke at verdien må være nøyaktig `openrouter` med små bokstaver; `OpenRouter` gir Claude uten varsel [README.md, .env.example]
+- [x] [Review][Patch] Story 4.11 står ikke i `docs/epics.md`, så den mangler i fordelingen «hva skal jeg gjøre» leser [docs/epics.md]
+- [x] [Review][Patch] PR-beskrivelsen har fortsatt «Ekte kall … (AC 3)» som ikke avkrysset, selv om Implementation Notes viser at det er gjort [PR #12]
+- [x] [Review][Defer] At `$schema` fjernes fra skjemaet i `response_format`, er ikke låst av en test [server/openrouter.ts:21] — deferred: proof-of-concept, av som standard, og en feil gir regelbaserte forslag; legg til `not.toHaveProperty("$schema")` hvis skjemaet endres
+- [x] [Review][Defer] `epic-4-context.md` har feil eier, to i stedet for tre variabler, feil testdato (10.12, ikke 9.12) og mistet detaljer [docs/stories/epic-4-context.md] — deferred: står allerede i `deferred-work.md` (funn #13 fra bmad-build); konteksten lages på nytt fra `docs/`
+
+**Avvist (16):**
+- Gammel setning i Implementation Notes («Ikke prøvd med ekte kall ennå») motsier AC 3-punktet: low, rettingen er en endring av specen under gjennomgang.
+- `refusal` teller bare som ikke-tom streng: low, OpenRouter sender `null` eller streng; et objekt er ikke vist, og utfallet er reserve uansett.
+- Testen importerer `@next/env`, som ikke står i `package.json`: low, kommer alltid med `next` ved `npm install`; å legge den til er en ny avhengighet, som specen forbyr.
+- Bevisene for AC 3 er tynne (antall kall, eksempel): low, AC 3 krever modell, dato og utfall, som står der; skjermbilde er allerede sak 2b på gruppemøtet 11.12.
+- `økter` og `nyTid` er ikke prøvd mot OpenRouter: low, koden er lik for alle typer (forespørselen sendes som den er), og feil svar gir reserve i kjernen.
+- Standardmodellen kan forsvinne: low, `OPENROUTER_MODEL` overstyrer den, og feil gir regelbaserte forslag.
+- README sier ikke hvordan man ser at gratisgrensen er brukt opp: low, proof-of-concept for gruppa.
+- `loadEnvConfig`-testen endrer global tilstand: low, `vi.unstubAllEnvs()` rydder, og ingen annen test i fila kaller `loadEnvConfig`.
+- `SERVERFRIST_MS` importeres fra `server/claude.ts`: false, Code Map sier at den skal gjenbrukes derfra.
+- Specen sier `done`, sprint-status `review`: false, sprint-status er riktig til gjennomgangen er ferdig.
+- Avvik 27 mot konteksten om «Slett alle data»: false, den teksten nevner ikke Anthropic (`kjerne/tekster.ts:192`); den som mangler, er «Lagring» (patch over).
+- Avkortet svar eller JSON i ```-blokk gir `ugyldig`: low, `strict` med strukturerte svar gir ren JSON, og utfallet er reserve.
+- `null` for et valgfritt felt gjør hele svaret ugyldig: false, JSON Schema-typen er `string` uten `null`, så strukturerte svar kan ikke gi `null`.
+- `strict: true` uten `required` kan gi 400 med andre modeller: low, bekreftet virker med standardmodellen; feil gir reserve (funn #2 i bmad-build).
+- `z.toJSONSchema` kan kaste ved innlasting hvis skjemaet får en `transform` senere: false, skjemaet har ingen i dag, og en slik endring fanges av testene.
+- Nettverksfeil akkurat ved fristen kalles `tidsavbrudd`: low, bare årsaken blir feil; brukeren får reserve.
+
 ## Implementation Notes
 
 - Standardmodell: `nvidia/nemotron-3.5-super-vl:free` (`STANDARDMODELL` i `server/openrouter.ts`). Valgt 2026-12-08 fra `GET /api/v1/models?supported_parameters=structured_outputs`, der bare tre `:free`-modeller sto (`liquid/lfm-3-1.7b:free`, `particle-ai/particle-1:free` og denne). Ikke prøvd med ekte kall ennå, fordi det ikke fantes noen nøkkel på maskinen.
