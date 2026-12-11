@@ -187,9 +187,10 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 **Avhengighet og forståelse:**
 
+- Vi forsto ikke alltid alle detaljene i koden KI skrev, særlig i den store butikken. Enkelte ganger var det også enklere å følge KIs anbefaling, selv om vi ikke forsto hele koden.
 - De fleste funnene fra KI-gjennomgåerne holdt ikke da vi sjekket dem mot koden. For å avvise et funn måtte vi forstå koden godt nok til å si at det var feil, og det kunne vi ikke overlate til KI.
 - KI kunne gjøre skade uten å si fra. Da øktene i story 6.1 ble bygget i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
-- ✏️ *Vær ærlige: Var det deler av koden dere ikke forsto? Ble dere avhengige av at KI forklarte koden? Hva skjedde når KI tok feil og dere måtte finne ut av det selv?*
+- Da KI tok feil, måtte vi finne ut av det selv. I gjennomgangen av 6.6 avviste vi 24 av 25 funn, og det tvang oss til å lese koden. I 6.8 ble koden feil fordi specen var uklar (bad_spec), så vi rettet specen og lot KI lage koden på nytt. Feilen med nattevakter i Kalender og kollisjonsmerket fant ingen KI-gjennomgang. Den fant vi selv i retrospektivet for Epic 5.
 
 **Kreativitet og problemløsning:**
 
