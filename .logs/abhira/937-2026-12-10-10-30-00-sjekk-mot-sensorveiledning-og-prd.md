@@ -114,3 +114,24 @@ Gjøre den lette PRD-revisjonen (aksjonspunkt 22 fra retroen for Epic 4), frist 
 ### Åpne punkter
 - Ingen nye.
 
+
+## 2026-12-12 kl. 00:17 — Abhira
+
+### Oppgave
+Abhira spurte hvordan prosjektet ligger an mot sensorveiledningen for del 1, tre dager før fristen.
+
+### Plan
+- Gå gjennom de sju kriteriene på nytt mot `origin/main` (`47d6f24`), også fra en ren klone.
+
+### Resultat
+- Ren klone: `npm install` og `npm run build` uten feil. E2e for seks filer (ny-oppgave, oppgavedetalj, reserve, ki-forslag, ny-hendelse, personvern): 213 grønne, 10 hoppet over. Hele e2e-suiten ble ikke kjørt.
+- I arbeidskopien (`d5e2026`, to commits bak, bare dokumentendringer): Vitest 1364/1364, lint og typesjekk uten feil.
+- Ingen ekte nøkler eller `.env`-filer i historikken. Alle relative lenker i README, prosessoversikten, rapporten og brief-en finnes.
+- 662 av 733 commits er fra 26.11 eller senere. 28 av 30 PR-er er slått sammen, men bare 6 har en formell godkjenning på GitHub. PR #28 og #29 (Stine) er åpne.
+- Anslag: 1 A–B, 2 A–B, 3 A, 4 B, 5 B, 6 A, 7 B. Skår 4,25–4,75, altså sterk B eller A. Kriterium 1 avgjør.
+- Ingen kode eller dokumentasjon er endret.
+
+### Åpne punkter
+- `docs/prosess-og-ki-bruk.md` mangler retrospektivene for Epic 4 og 6, lenke til `resultater-4-9.md` og eksempler fra brukertesten (1c) og 4.11.
+- Proposal ligger ikke i repoet: sjekk at sensor har den, og forklar endringene fra proposal til levert app.
+- Utdatert kommentar øverst i `kjerne/reserve.ts` (står i Stines `issues.md`).
