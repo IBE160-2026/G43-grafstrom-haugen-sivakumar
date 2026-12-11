@@ -180,3 +180,19 @@ Pushe rettingen av antall stories i refleksjonsrapporten og lage en pull request
 
 ### Åpne punkter
 - Antall specer i rapporten (linje 100 sier 53) telles på nytt når #28 og #29 er slått sammen.
+
+## 2026-12-12 kl. 00:31 — Abhira
+
+### Oppgave
+Rydde grener på GitHub før innleveringen.
+
+### Plan
+- Sjekke hver gren mot `origin/main` og bare slette dem som er slått sammen. Abhira godkjente lista.
+
+### Resultat
+- Lena er lagt til som reviewer på PR #31 og #32.
+- 10 sammenslåtte grener er slettet på GitHub (siste commit i parentes, alle ligger i `main`): `docs/logger-abhira` (8a543b4), `docs/ordgrense-sondag` (10034c0), `docs/prd-revisjon` (8f70c2f), `docs/rapport-lena` (0861192), `docs/readme-ki-og-commits` (df10cdd), `docs/referat-11-12` (a23670c), `docs/refleksjonsrapport` (800a5f0), `feat/1c-fullfor-tilbake` (fe802d4), `logg/gruppemote-11-12` (800a5f0) og `status/4-9-done` (70dafb7).
+- Igjen på GitHub: `main` og grenene til de åpne PR-ene #28, #29, #31 og #32. Lokale grener er ikke slettet.
+
+### Åpne punkter
+- Slett grenene til #28, #29, #31 og #32 når de er slått sammen.
