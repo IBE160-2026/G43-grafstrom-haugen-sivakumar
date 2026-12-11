@@ -114,3 +114,85 @@ Gjøre den lette PRD-revisjonen (aksjonspunkt 22 fra retroen for Epic 4), frist 
 ### Åpne punkter
 - Ingen nye.
 
+
+## 2026-12-12 kl. 00:17 — Abhira
+
+### Oppgave
+Abhira spurte hvordan prosjektet ligger an mot sensorveiledningen for del 1, tre dager før fristen.
+
+### Plan
+- Gå gjennom de sju kriteriene på nytt mot `origin/main` (`47d6f24`), også fra en ren klone.
+
+### Resultat
+- Ren klone: `npm install` og `npm run build` uten feil. E2e for seks filer (ny-oppgave, oppgavedetalj, reserve, ki-forslag, ny-hendelse, personvern): 213 grønne, 10 hoppet over. Hele e2e-suiten ble ikke kjørt.
+- I arbeidskopien (`d5e2026`, to commits bak, bare dokumentendringer): Vitest 1364/1364, lint og typesjekk uten feil.
+- Ingen ekte nøkler eller `.env`-filer i historikken. Alle relative lenker i README, prosessoversikten, rapporten og brief-en finnes.
+- 662 av 733 commits er fra 26.11 eller senere. 28 av 30 PR-er er slått sammen, men bare 6 har en formell godkjenning på GitHub. PR #28 og #29 (Stine) er åpne.
+- Anslag: 1 A–B, 2 A–B, 3 A, 4 B, 5 B, 6 A, 7 B. Skår 4,25–4,75, altså sterk B eller A. Kriterium 1 avgjør.
+- Ingen kode eller dokumentasjon er endret.
+
+### Åpne punkter
+- `docs/prosess-og-ki-bruk.md` mangler retrospektivene for Epic 4 og 6, lenke til `resultater-4-9.md` og eksempler fra brukertesten (1c) og 4.11.
+- Proposal ligger ikke i repoet: sjekk at sensor har den, og forklar endringene fra proposal til levert app.
+- Utdatert kommentar øverst i `kjerne/reserve.ts` (står i Stines `issues.md`).
+
+## 2026-12-12 kl. 00:23 — Abhira
+
+### Oppgave
+Oppdatere `docs/prosess-og-ki-bruk.md` på en egen gren, som var det viktigste tiltaket fra sjekken mot sensorveiledningen.
+
+### Plan
+- Hente fakta fra spec 1c, spec 4.11, retrospektivene og brukertestresultatene, og sjekke commit-hasher og lenker.
+
+### Resultat
+- Commit `caa443a` på grenen `docs/prosess-oppdatering`: to nye eksempler på styring av KI (`KI_LEVERANDØR` i 4.11 og «Fullfør» fra brukertesten i 1c), raden om ekte KI-kall oppdatert med OpenRouter, brukertestresultatene, retrospektivene for Epic 4 og 6, lenke til referatet 11.12, 50 stories og omtrent 170 logger.
+- Alle relative lenker i fila finnes, og de fire nye hashene ligger i historikken. Bare dokumentasjon, så testene ble ikke kjørt.
+- Lukket punktet om prosessdokumentet i `issues.md`.
+
+### Åpne punkter
+- Refleksjonsrapporten sier 49 stories to steder (linje 36 og 80), men `epics.md` har 50 etter 4.11.
+
+## 2026-12-12 kl. 00:24 — Abhira
+
+### Oppgave
+Pushe `docs/prosess-oppdatering` med pull request, og rette antall stories i refleksjonsrapporten.
+
+### Plan
+- Pull request for prosessdokumentet uten rapporten. Rapporten rettes på en egen lokal gren, fordi den bare pushes når Abhira sier det uttrykkelig.
+
+### Resultat
+- `2ad55ab` på den lokale grenen `docs/rapport-tall` (fra `main`): 49 → 50 stories tre steder i rapporten (linje 36, 80 og 164). Ikke pushet.
+- `docs/prosess-oppdatering` pushes med pull request mot `main`.
+
+### Åpne punkter
+- Rettingen av antall stories i rapporten ligger bare lokalt til Abhira sier at den kan pushes.
+
+## 2026-12-12 kl. 00:25 — Abhira
+
+### Oppgave
+Pushe rettingen av antall stories i refleksjonsrapporten og lage en pull request. Abhira sa uttrykkelig ja til å pushe rapporten.
+
+### Plan
+- Pushe `docs/rapport-tall`, som bare inneholder rapportendringen.
+
+### Resultat
+- PR #32 mot `main` er opprettet (49 → 50 stories tre steder). Prosessdokumentet ligger i PR #31.
+
+### Åpne punkter
+- Antall specer i rapporten (linje 100 sier 53) telles på nytt når #28 og #29 er slått sammen.
+
+## 2026-12-12 kl. 00:31 — Abhira
+
+### Oppgave
+Rydde grener på GitHub før innleveringen.
+
+### Plan
+- Sjekke hver gren mot `origin/main` og bare slette dem som er slått sammen. Abhira godkjente lista.
+
+### Resultat
+- Lena er lagt til som reviewer på PR #31 og #32.
+- 10 sammenslåtte grener er slettet på GitHub (siste commit i parentes, alle ligger i `main`): `docs/logger-abhira` (8a543b4), `docs/ordgrense-sondag` (10034c0), `docs/prd-revisjon` (8f70c2f), `docs/rapport-lena` (0861192), `docs/readme-ki-og-commits` (df10cdd), `docs/referat-11-12` (a23670c), `docs/refleksjonsrapport` (800a5f0), `feat/1c-fullfor-tilbake` (fe802d4), `logg/gruppemote-11-12` (800a5f0) og `status/4-9-done` (70dafb7).
+- Igjen på GitHub: `main` og grenene til de åpne PR-ene #28, #29, #31 og #32. Lokale grener er ikke slettet.
+
+### Åpne punkter
+- Slett grenene til #28, #29, #31 og #32 når de er slått sammen.
