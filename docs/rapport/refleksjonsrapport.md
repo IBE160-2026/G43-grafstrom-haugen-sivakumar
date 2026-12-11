@@ -159,9 +159,9 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Effektivitet og produktivitet:**
 
-- På omtrent tre uker bygget fire studenter en app med 49 planlagte stories, over 1300 enhetstester og over 900 ende-til-ende-tester. Uten KI ville vi ikke rukket skive 3 (hendelser, økter og kalender).
-- Planleggingsdokumentene gikk raskt: PRD-en ble laget på én kveld og validert tre ganger - dette muligens fordi vi satt sammen og gjorde arbeidet på én skjerm. 
-- Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
+På omtrent tre uker bygget fire studenter en app med 49 planlagte stories, over 1300 enhetstester og over 900 ende-til-ende-tester. Uten KI ville vi ikke rukket skive 3 (hendelser, økter og kalender).
+Planleggingsdokumentene gikk raskt: PRD-en ble laget på én kveld og validert tre ganger - dette muligens fordi vi satt sammen og gjorde arbeidet på én skjerm. 
+Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
 
 **Læring og forståelse:**
 
