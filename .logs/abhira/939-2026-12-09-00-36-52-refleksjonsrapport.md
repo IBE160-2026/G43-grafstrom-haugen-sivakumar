@@ -39,9 +39,11 @@ På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b
 - Teams-versjonen har om lag 4 250 ord, medregnet ✏️-instruksjonene.
 - Sjekk av 5b: alle avsnittene i Lenas liste har ✏️, men 3.2, 4.1, 4.2 (to), 6.1 og 6.3 har også ✏️ og mangler i fordelingen. Seksjon 1 og 7.4 har alt linjer for alle fire, så Lenas merknad om malen gjelder ikke dette dokumentet. 2.4 har fortsatt ✏️ «Legg inn resultatene fra brukertesten».
 - Abhira fikk ikke åpnet .docx-fila i VS Code. Den er derfor også gjort om til `docs/rapport/refleksjonsrapport.md` (commit cd9e81d) med et Python-skript: overskrifter, lister, utheving, kode (Menlo-skrift) og 20 lenker er med. Dokumentet har ingen tabeller. Sjekket at ingen student-ID-er er med.
+- Brukertesten ble kjørt over Zoom, ikke Teams («Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde). Rettet i 2.2 (Teams bare til møter og avklaringer, ny linje om Zoom) og 2.3 («Teams og Zoom») i både Markdown- og Word-fila (commit d671e3f). Resten av repoet var alt rettet 9.12: `testmanus-4-9.md`, `resultater-4-9.md`, `epics.md` og `sprint-status.yaml` sier Zoom. Den gamle lokale grenen `rapport` (utkastet fra 3.12) er ikke endret.
 - Grenen er ikke pushet.
 
 ### Åpne punkter
 - Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
 - Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
+- Teams-dokumentet har fortsatt «Gi kontroll» i Teams under 2.2 og bare Teams under 2.3, og må rettes der hvis gruppa fortsetter i Teams.
 - Avgjør hvilken versjon som er gjeldende: Teams-dokumentet, Word-fila eller Markdown-fila i repoet. Nå finnes rapporten tre steder, og de vil gli fra hverandre hvis flere redigeres.
