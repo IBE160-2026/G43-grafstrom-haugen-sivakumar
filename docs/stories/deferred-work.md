@@ -251,6 +251,12 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
   summary: AD-14 i `docs/stories/epic-4-context.md` og i arkitekturen viser fortsatt bare `gyldig | ugyldig | tomt | tidsavbrudd | treg-10s` for `x-ki-mock`, uten `okter-gyldig`, `okter-bryter-fr49` og `ny-tid`.
   evidence: Triage #8 i spec 6.9 (Blind Hunter). `docs/epics.md` og `tests/ki-testsett/README.md` er oppdatert i 6.9, men punktet over fra 6.5 er merket løst uten de to andre filene. **Løst 2026-12-04:** `docs/stories/epic-4-context.md` og AD-14 i `docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md` viser nå alle åtte verdiene fra `MOCKVALG` i `server/mock.ts`.
 
+## Deferred from: code review of spec-4-11-openrouter-proof-of-concept (2026-12-11)
+
+- source_spec: `docs/stories/spec-4-11-openrouter-proof-of-concept.md`
+  summary: At `$schema` fjernes fra JSON Schema-et i `response_format` (`server/openrouter.ts:21`), er ikke låst av en test. Tas det bort, sender appen et annet skjema uten at noen test går rød.
+  evidence: Funnet av verifiseringsgranskeren i Stines gjennomgang av PR #12. Utsatt fordi 4.11 er en proof-of-concept som er av som standard, og en feil gir regelbaserte forslag. Legg til `expect(body.response_format.json_schema.schema).not.toHaveProperty("$schema")` hvis skjemaet endres.
+
 ## Ideer til videre arbeid (fra Abhiras åpne punkter, 2026-12-03)
 
 - source_spec: `docs/stories/spec-3-7-eksportere-og-importere-data.md`
@@ -268,6 +274,9 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
 - source_spec: `docs/stories/spec-5-6-kalender-med-manedsvisning.md`
   summary: En nattevakt vises bare på startdagen i Kalender, men kollisjonsmerket fra 6.8 regner den også inn i neste dag. En økt neste morgen kan derfor få «⚠ Kolliderer med <vakt>» på en dag der vakten ikke står i Kalender. Godtatt for v1. Mulig retting i v2: vise nattevakten også på dagen den slutter (for eksempel «til 07:30»), både i rutenettet og i dagslista.
   evidence: Hver regel er dokumentert hver for seg: spec 5.6 (Design Notes, «Nattevakter vises bare på startdagen») og spec 6.8 (Boundaries, «Nattevakter regnes til neste dag»). Koden: `kjerne/kalender.ts:14` og `intervall` i `kjerne/okter.ts:70-74`. Kombinasjonen ble funnet i retrospektivet for Epic 5 (`docs/stories/epic-5-retro-2026-12-04.md`, tiltak 3).
+- source_spec: `docs/stories/spec-4-11-openrouter-proof-of-concept.md`
+  summary: `docs/stories/epic-4-context.md` sier at Sabrina bygger 4.11 og nevner to variabler, og omskrivingen 2026-12-08 tok bort detaljer om `ventendeKall`, lagret form, 4.7-beslutningene og UX som 6.5, 6.6 og 6.9 kan trenge.
+  evidence: Funnet av blind-granskeren i 4.11; sprint-status sier Lena bygger, og koden har tre variabler. Konteksten lages på nytt fra `docs/` neste gang en Epic 4-story bygges.
 
 ## Funn fra brukertest 4.9 og 6.7 (Abhira 2026-12-09)
 

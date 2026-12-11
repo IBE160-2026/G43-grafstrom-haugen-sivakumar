@@ -1,6 +1,11 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadEnvConfig } from "@next/env";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/ki/route";
 import { hentClaudeSvar } from "@/server/claude";
+import { hentOpenRouterSvar } from "@/server/openrouter";
 import { kiSvarSkjema } from "@/kjerne/ki-kontrakt";
 import gyldig from "@/tests/ki-testsett/mock/gyldig.json";
 import okterBryterFr49 from "@/tests/ki-testsett/mock/okter-bryter-fr49.json";
@@ -12,6 +17,11 @@ import ugyldig from "@/tests/ki-testsett/mock/ugyldig.json";
 vi.mock("@/server/claude", async (importOriginal) => {
   const ekte = await importOriginal<typeof import("@/server/claude")>();
   return { ...ekte, hentClaudeSvar: vi.fn(ekte.hentClaudeSvar) };
+});
+
+vi.mock("@/server/openrouter", async (importOriginal) => {
+  const ekte = await importOriginal<typeof import("@/server/openrouter")>();
+  return { ...ekte, hentOpenRouterSvar: vi.fn(ekte.hentOpenRouterSvar) };
 });
 
 const utdrag = {
@@ -57,7 +67,9 @@ const konsoll = ["log", "info", "warn", "error", "debug"] as const;
 
 beforeEach(() => {
   vi.stubEnv("KI_MOCK", "1");
+  vi.stubEnv("KI_LEVERANDOR", "");
   vi.mocked(hentClaudeSvar).mockReset();
+  vi.mocked(hentOpenRouterSvar).mockReset();
   for (const metode of konsoll) vi.spyOn(console, metode);
 });
 
@@ -335,6 +347,98 @@ describe("POST /api/ki: mock og Claude", () => {
     const svar = await POST(request);
     expect(await les(svar)).toMatchObject({ type: "ok", felt: gyldig.svar.felt });
     expect(hentClaudeSvar).toHaveBeenCalledWith(ALLE_FELT, request.signal);
+  });
+});
+
+describe("POST /api/ki: OpenRouter (4.11)", () => {
+  it("Next leser KI_LEVERANDOR fra .env.local", () => {
+    const mappe = mkdtempSync(join(tmpdir(), "ki-env-"));
+    const før = process.env.KI_LEVERANDOR;
+    try {
+      delete process.env.KI_LEVERANDOR;
+      // Med NODE_ENV=test hopper Next over `.env.local`.
+      vi.stubEnv("NODE_ENV", "development");
+      writeFileSync(join(mappe, ".env.local"), "KI_LEVERANDOR=openrouter\n");
+      loadEnvConfig(mappe, true, { info() {}, error() {} }, true);
+      expect(process.env.KI_LEVERANDOR).toBe("openrouter");
+    } finally {
+      if (før === undefined) delete process.env.KI_LEVERANDOR;
+      else process.env.KI_LEVERANDOR = før;
+      delete process.env.__NEXT_PROCESSED_ENV;
+      rmSync(mappe, { recursive: true, force: true });
+    }
+  });
+
+  it("KI_LEVERANDOR=openrouter kaller OpenRouter og ikke Claude", async () => {
+    vi.stubEnv("KI_MOCK", "");
+    vi.stubEnv("KI_LEVERANDOR", "openrouter");
+    vi.mocked(hentOpenRouterSvar).mockResolvedValueOnce({
+      type: "svar",
+      svar: gyldig.svar,
+    });
+    const request = forespørsel();
+    const svar = await POST(request);
+    expect(await les(svar)).toMatchObject({ type: "ok", felt: gyldig.svar.felt });
+    expect(hentOpenRouterSvar).toHaveBeenCalledWith(ALLE_FELT, request.signal);
+    expect(hentClaudeSvar).not.toHaveBeenCalled();
+  });
+
+  it("ugyldig svar fra OpenRouter gir reserve: ugyldig", async () => {
+    vi.stubEnv("KI_MOCK", "");
+    vi.stubEnv("KI_LEVERANDOR", "openrouter");
+    vi.mocked(hentOpenRouterSvar).mockResolvedValueOnce({
+      type: "svar",
+      svar: null,
+    });
+    const svar = await POST(forespørsel());
+    expect(await les(svar)).toEqual({ type: "reserve", årsak: "ugyldig" });
+  });
+
+  it("uten OPENROUTER_API_KEY gir ingen-nokkel og faller ikke tilbake til Claude", async () => {
+    vi.stubEnv("KI_MOCK", "");
+    vi.stubEnv("KI_LEVERANDOR", "openrouter");
+    vi.stubEnv("OPENROUTER_API_KEY", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "sk-test");
+    const fetch = vi.spyOn(globalThis, "fetch");
+    const svar = await POST(forespørsel());
+    expect(await les(svar)).toEqual({ type: "reserve", årsak: "ingen-nokkel" });
+    expect(hentOpenRouterSvar).toHaveBeenCalledTimes(1);
+    expect(hentClaudeSvar).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("uten KI_LEVERANDOR kalles Claude og ikke OpenRouter", async () => {
+    vi.stubEnv("KI_MOCK", "");
+    vi.mocked(hentClaudeSvar).mockResolvedValueOnce({
+      type: "svar",
+      svar: gyldig.svar,
+    });
+    await POST(forespørsel());
+    expect(hentClaudeSvar).toHaveBeenCalledTimes(1);
+    expect(hentOpenRouterSvar).not.toHaveBeenCalled();
+  });
+
+  it.each(["OpenRouter", "claude", "1"])(
+    "KI_LEVERANDOR=%j gir Claude som før",
+    async (verdi) => {
+      vi.stubEnv("KI_MOCK", "");
+      vi.stubEnv("KI_LEVERANDOR", verdi);
+      vi.stubEnv("ANTHROPIC_API_KEY", "");
+      const svar = await POST(forespørsel());
+      expect(await les(svar)).toEqual({ type: "reserve", årsak: "ingen-nokkel" });
+      expect(hentClaudeSvar).toHaveBeenCalledTimes(1);
+      expect(hentOpenRouterSvar).not.toHaveBeenCalled();
+    },
+  );
+
+  it("KI_MOCK=1 med KI_LEVERANDOR=openrouter kaller verken OpenRouter eller Claude", async () => {
+    vi.stubEnv("KI_LEVERANDOR", "openrouter");
+    vi.stubEnv("OPENROUTER_API_KEY", "sk-or-test");
+    const svar = await POST(forespørsel());
+    expect(svar.status).toBe(200);
+    expect(await les(svar)).toMatchObject({ type: "ok", felt: gyldig.svar.felt });
+    expect(hentOpenRouterSvar).not.toHaveBeenCalled();
+    expect(hentClaudeSvar).not.toHaveBeenCalled();
   });
 });
 

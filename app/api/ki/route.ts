@@ -1,6 +1,7 @@
 import { forespørselSkjema, type KiSvar } from "@/kjerne/ki-kontrakt";
 import { kontrollerModellsvar } from "@/kjerne/ki-kontroll";
 import { hentClaudeSvar } from "@/server/claude";
+import { hentOpenRouterSvar } from "@/server/openrouter";
 import {
   hentMockSvar,
   MOCKVALG,
@@ -57,8 +58,9 @@ export async function POST(request: Request): Promise<Response> {
     if (!forespørsel.success) return svar(UGYLDIG, 400);
 
     let resultat: Modellresultat;
-    // Mocken sjekkes først, så e2e aldri når Claude. I produksjon (`npm start`)
-    // ignoreres `KI_MOCK` og `x-ki-mock`, så demoen alltid bruker Claude.
+    // Mocken sjekkes først, så e2e aldri når en ekte modell. I produksjon
+    // (`npm start`) ignoreres `KI_MOCK` og `x-ki-mock`, så demoen bruker Claude,
+    // eller OpenRouter med `KI_LEVERANDOR=openrouter`.
     if (
       process.env.KI_MOCK === "1" &&
       process.env.NODE_ENV !== "production"
@@ -66,6 +68,9 @@ export async function POST(request: Request): Promise<Response> {
       const valg = tolkMockvalg(request.headers.get("x-ki-mock"));
       if (valg === null) return svar(UGYLDIG, 400);
       resultat = await hentMockSvar(valg, request.signal);
+    } else if (process.env.KI_LEVERANDOR === "openrouter") {
+      // Proof-of-concept (spec 4.11): av som standard, bare med fiktive data.
+      resultat = await hentOpenRouterSvar(forespørsel.data, request.signal);
     } else {
       resultat = await hentClaudeSvar(forespørsel.data, request.signal);
     }
