@@ -43,35 +43,38 @@ Reserveløsningen i `kjerne/reserve.ts` foreslår etikett og prioritet ut fra n�
 |---|---|---|
 | 2026-11-27 | 19 av 20 | 15 av 20 |
 | 2026-11-30 | 19 av 20 | 15 av 20 |
+| 2026-12-11 | 19 av 20 | 15 av 20 |
 
 Bommene 2026-11-27: etiketten på oppgave 6 («kontinuasjonseksamen» starter ikke med «eksamen»), og prioriteten på oppgave 5, 8 og 11 (Middels i stedet for Lav), 6 (Høy for «fristen» i stedet for Middels) og 15 (Høy for «i kveld» i stedet for Middels).
+
+Bommene 2026-12-11, etter at gruppa endret fasiten for oppgave 6 og 7 til Høy (se «Prioritet: regelen som fasiten følger»): etiketten på oppgave 6 som før, og prioriteten på oppgave 5, 8 og 11 (Middels i stedet for Lav), 7 (Middels i stedet for Høy, ingen nøkkelord for prioritet) og 15 (Høy for «i kveld» i stedet for Middels). Oppgave 6 er nå treff på prioritet, så tallet er det samme.
 
 ## Story 4.8: KI-forslagene er ikke målt
 
 **Begrensning.** KI-forslagene (etikett og prioritet fra Claude) er ikke målt mot testsettet. Anthropic-kontoen har ikke kreditt, og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. Det eneste ekte kallet (2026-11-29, `req_011ChY17U8FtykCdGvy8iBxQ`) ga `api-feil` fordi kreditten var for lav, se Implementation Notes i [spec 4.3](../../docs/stories/spec-4-3-claude-kallet.md#implementation-notes). Suksesskriteriene for KI (minst 16 av 20 etiketter og 14 av 20 prioriteringer) er derfor ikke vurdert, og Claudes sammendrag er heller ikke vurdert. Det finnes heller ikke noe måleskript: et skript som bare kan prøves med mock, gir ingen tall. Får gruppa kreditt senere, lages skriptet da, og resultatet noteres her med dato og promptversjon.
 
-**Det appen viser.** Uten svar fra Claude gir appen de regelbaserte forslagene fra `kjerne/reserve.ts`. Den målingen finnes, se [Reserveløsningen](#reserveløsningen): 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer (2026-11-27, kontrollert på nytt 2026-11-30 med samme tall). PRD-en har ingen treffgrense for reserveløsningen, bare kravet om at appen virker uten nøkkel. Kjente svakheter i nøkkelordlista (bøyninger, sammensatte ord, «arbeidskrav») rettes ikke i 4.8, siden 4.8 ikke endrer `kjerne/reserve.ts`. De står i `docs/stories/deferred-work.md`.
+**Det appen viser.** Uten svar fra Claude gir appen de regelbaserte forslagene fra `kjerne/reserve.ts`. Den målingen finnes, se [Reserveløsningen](#reserveløsningen): 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer (2026-11-27, kontrollert på nytt 2026-11-30 og etter fasitendringen 2026-12-11 med samme tall). PRD-en har ingen treffgrense for reserveløsningen, bare kravet om at appen virker uten nøkkel. Kjente svakheter i nøkkelordlista (bøyninger, sammensatte ord, «arbeidskrav») rettes ikke i 4.8, siden 4.8 ikke endrer `kjerne/reserve.ts`. De står i `docs/stories/deferred-work.md`.
 
 ### Forslag fra gjennomgangen av fasiten (2026-11-30)
 
-Fasiten er det all måling sammenlignes med, både reservemålingen og en senere KI-måling. Hver forventet etikett og prioritet er vurdert ut fra reglene i denne README-en og PRD-en, ikke ut fra hva reserveløsningen gir. Ingen verdi i `testsett.json` er endret. En verdi endres først når gruppa er enig, og da måles reserveløsningen på nytt, og tallene her og i `tests/kjerne/reserve.test.ts` oppdateres sammen med dato. Linja «Bommene …» under Reserveløsningen skrives da også om.
+Fasiten er det all måling sammenlignes med, både reservemålingen og en senere KI-måling. Hver forventet etikett og prioritet er vurdert ut fra reglene i denne README-en og PRD-en, ikke ut fra hva reserveløsningen gir. En verdi endres først når gruppa er enig, og da måles reserveløsningen på nytt, og tallene her og i `tests/kjerne/reserve.test.ts` oppdateres sammen med dato. Den eneste endringen så langt er prioriteten på oppgave 6 og 7 (gruppa 2026-12-11, se under).
 
 **Etikett: ingen endring foreslått.** Alle 20 følger regelen: studieoppgaver (1–8) er Skole, også gruppearbeid (7) og kollokvie (8), jobboppgaver (9–13) er Jobb, og hverdagsoppgaver (14–20) er Privat. Oppgave 19 («Søke om studielån …») er den eneste som kan diskuteres, men studielån er privatøkonomi og ikke en del av studiet, så Privat står.
 
-**Prioritet: regelen som fasiten følger.** Verken README eller PRD-en har en skriftlig regel for prioritet (PRD-en sier bare at standard er Middels, FR-4). Fasiten følger i praksis konsekvensen hvis fristen glipper, ikke hvor mange dager det er igjen. Forslag til regel:
+**Prioritet: regelen som fasiten følger.** Verken README eller PRD-en har en skriftlig regel for prioritet (PRD-en sier bare at standard er Middels, FR-4). Fasiten følger konsekvensen hvis fristen glipper, ikke hvor mange dager det er igjen. Regelen ble vedtatt av gruppa 2026-12-11 (gruppemøtet, sak 3a):
 
-- **Høy:** glipper fristen, får det en varig konsekvens: det går ut over karakter eller eksamen, koster lønn eller penger, eller en søknad eller påmelding går tapt (oppgave 1, 2, 4, 10, 14, 19, 20; for 20 koster det penger å reise uten gyldig billett).
+- **Høy:** glipper fristen, får det en varig konsekvens: det går ut over karakter eller eksamen, koster lønn eller penger, eller en søknad eller påmelding går tapt (oppgave 1, 2, 4, 6, 7, 10, 14, 19, 20; for 20 koster det penger å reise uten gyldig billett).
 - **Lav:** en liten oppgave uten konsekvens om den venter (5, 8, 11, 12, 13, 17).
 - **Middels:** resten (3, 9, 15, 16, 18).
 
-To oppgaver passer ikke regelen slik de står nå. De legges fram for gruppa:
+To oppgaver passet ikke regelen slik fasiten sto. Gruppa valgte 2026-12-11 å endre begge til Høy:
 
-| Oppgave | Nå | Etter regelen | Begrunnelse | Virkning på reservemålingen | Gruppas beslutning |
+| Oppgave | Før | Etter regelen | Begrunnelse | Virkning på reservemålingen | Gruppas beslutning |
 |---|---|---|---|---|---|
-| 7 «Bli ferdig med min del av gruppeprosjektet … innen søndag» | Middels | Høy | En sen levering går ut over karakteren og rammer resten av gruppa | treff blir bom (15 → 14) | ikke avgjort |
-| 6 «Melde meg opp til kontinuasjonseksamen før fristen 1. desember» | Middels | Høy | Glipper fristen, kan studenten ikke ta eksamen, som studielånet (19, Høy) | bom blir treff (15 → 16) | ikke avgjort |
+| 7 «Bli ferdig med min del av gruppeprosjektet … innen søndag» | Middels | Høy | En sen levering går ut over karakteren og rammer resten av gruppa | treff blir bom (15 → 14) | endret til Høy 2026-12-11 |
+| 6 «Melde meg opp til kontinuasjonseksamen før fristen 1. desember» | Middels | Høy | Glipper fristen, kan studenten ikke ta eksamen, som studielånet (19, Høy) | bom blir treff (15 → 16) | endret til Høy 2026-12-11 |
 
-Godtas begge, står prioriteringene fortsatt på 15 av 20: oppgave 6 blir treff og oppgave 7 bom.
+Med begge endret står prioriteringene fortsatt på 15 av 20: oppgave 6 ble treff og oppgave 7 bom (målt 2026-12-11).
 
 Virkningen på reservemålingen er tatt med for åpenhet og er ikke et argument: oppgavene avgjøres etter regelen, ikke etter tallene. Oppgave 11 (svare sjefen om julebordet) og 12 (sjekke vaktplanen) ble vurdert og står som Lav: de er små og har ingen konsekvens som ikke kan rettes opp.
 

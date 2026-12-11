@@ -276,7 +276,7 @@ Alle fire koder. Arbeidet går i fire spor som kan gå parallelt når grunnmuren
 
 **Endring 2026-11-29:** Abhira tar kallet med ekte nøkkel i 4.3 og story 4.8, fordi hun er den eneste i gruppa med API-nøkkel.
 
-**Endring 2026-12-08:** Abhira kjører alle fem testene i brukertest 4.9 og 6.7 den 9.12 fra kl. 18 (flyttet fra 10.12 av Abhira 2026-12-08, gruppa informert; alle fem tester over Zoom, fordi «Gi kontroll» i Teams ikke virket med testbrukere utenfor HiMolde, endret 2026-12-09), og fyller ut skjemaene og teller opp resultatene 11.–12.12 (se `docs/brukertest/testmanus-4-9.md`).
+**Endring 2026-12-08:** Abhira kjører alle fem testene i brukertest 4.9 og 6.7 den 9.12 fra kl. 18 (flyttet fra 10.12 av Abhira 2026-12-08, gruppa informert; alle fem tester over Zoom, fordi «Gi kontroll» i Teams ikke virket med testbrukere utenfor HiMolde, endret 2026-12-09), og fyller ut skjemaene og teller opp resultatene 11.–12.12 (se `docs/brukertest/testmanus-4-9.md`). Lena bygger story 4.11 (OpenRouter, proof-of-concept) i stedet for Sabrina, og Stine går gjennom.
 
 Gjennomgang går som før: Abhira og Lena går gjennom hverandres stories, Sabrina og Stine hverandres. Eier og hva storyen venter på står også som kommentar i `docs/stories/sprint-status.yaml`. Spør du agenten «hva skal jeg gjøre», skal den lese denne tabellen og kommentarene der.
 
@@ -1149,6 +1149,25 @@ slik at mindre persondata sendes ved et uhell.
 **Når** maskeringen er bygget
 **Så** byttes bare delen om telefonnummer ut med «Appen prøver å bytte ut telefonnumre og e-post med plassholdere før sending, men kan ikke garantere at alt blir fanget.»
 **Og** advarselen om å ikke skrive navn eller helseopplysninger blir stående, fordi de ikke maskeres (V-4)
+
+### Story 4.11 (Bør): OpenRouter som proof-of-concept for KI-kallet
+
+*Spor C · Avhenger av 4.3 · Lagt til 2026-12-08 (gruppa), Lena bygger, Stine går gjennom · Spec: `docs/stories/spec-4-11-openrouter-proof-of-concept.md`*
+
+Som gruppe,
+vil vi kunne hente KI-forslagene fra en gratismodell hos OpenRouter,
+slik at vi kan vise at KI-veien virker mot en ekte modell uten å betale for API-kall.
+
+**Akseptansekriterier:**
+
+**Gitt** ingen `KI_LEVERANDOR`
+**Når** appen brukes
+**Så** er oppførselen som før (Claude)
+
+**Gitt** `KI_LEVERANDOR=openrouter` og en nøkkel i `OPENROUTER_API_KEY`
+**Når** en oppgave lagres med KI på
+**Så** kommer forslagene fra OpenRouter, eller som regelbaserte forslag hvis svaret er ugyldig
+**Og** bare fiktive data brukes (avvik nr. 27 i `prd-avvik.md`)
 
 ## Epic 5: Hendelser og Kalender
 
