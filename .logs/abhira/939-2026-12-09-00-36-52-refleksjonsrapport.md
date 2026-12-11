@@ -23,3 +23,24 @@ Abhira ba om et utkast til refleksjonsrapporten med malen fra Canvas (`~/Downloa
 - Gruppa fyller ut ✏️-avsnittene (blant annet 4.3, 4.4, 5.1, 5.3, 5.4, 7.1, 7.2), bekrefter svarene på refleksjonsspørsmålene i 2.4, og hver skriver sin personlige refleksjon i 7.4.
 - Legg inn resultatene fra brukertesten 9.12 i 2.4 og i vedlegget, student-ID-er, lenke til repoet og ordantall.
 - Avgjør om rapporten skal ligge i repoet (`docs/refleksjonsrapport.md`) eller bare leveres i WISEflow. Husk KI-erklæringsskjemaet i «Omslag» før levering.
+
+## 2026-12-11 kl. 14:55 — Abhira
+
+### Oppgave
+På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b (Lenas forslag, PR #17) mot den, og lagre Word-utkastet i repoet så alle kan redigere det.
+
+### Plan
+- Den nyeste versjonen fantes ikke på denne PC-en (`docs/refleksjonsrapport.md` ble laget på en annen maskin og aldri committet). Den lokale grenen `rapport` har bare utkastet fra 3.12. Abhira lastet ned Teams-versjonen til Downloads.
+- Teksten hentet ut av .docx-fila med et Python-skript (standardbiblioteket), og ✏️-merkene talt opp per avsnitt.
+- Repoet er offentlig. Abhira valgte å legge fila i repoet uten student-ID-er (Teams var anbefalt).
+
+### Resultat
+- `docs/rapport/Refleksjonsrapport G43 (utkast).docx` lagt til på grenen `docs/refleksjonsrapport` (fra `main` 51b2b45), commit f6c40e0. Kopi av Teams-versjonen (sist endret 11.12 kl. 14:41 av Sabrina). De to student-ID-ene er byttet ut med `[Student-ID]` direkte i `word/document.xml`, resten av fila er uendret. Sjekket at ingen sekssifrede ID-er er igjen.
+- Teams-versjonen har om lag 4 250 ord, medregnet ✏️-instruksjonene.
+- Sjekk av 5b: alle avsnittene i Lenas liste har ✏️, men 3.2, 4.1, 4.2 (to), 6.1 og 6.3 har også ✏️ og mangler i fordelingen. Seksjon 1 og 7.4 har alt linjer for alle fire, så Lenas merknad om malen gjelder ikke dette dokumentet. 2.4 har fortsatt ✏️ «Legg inn resultatene fra brukertesten».
+- Grenen er ikke pushet.
+
+### Åpne punkter
+- Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
+- Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
+- Avgjør hvilken versjon som er gjeldende, Teams-dokumentet eller Word-fila i repoet, så de to ikke glir fra hverandre. Word-fila kan ikke slås sammen ved samtidige endringer.
