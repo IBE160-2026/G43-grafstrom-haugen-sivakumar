@@ -47,3 +47,23 @@ På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b
 - Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
 - Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
 - Avklart av Abhira samme dag: `docs/rapport/refleksjonsrapport.md` er versjonen gruppa skriver i, og Teams-dokumentet brukes ikke lenger. Word-fila i `docs/rapport/` er en kopi som ikke holdes oppdatert.
+
+## 2026-12-11 kl. 23:28 — Abhira
+
+### Oppgave
+Skrive Abhiras del av refleksjonsrapporten, kapittel 4.1–4.4, sammen med Claude. Abhira skrev teksten og ba om å få den lagt inn, og Claude fant eksempler i loggene.
+
+### Plan
+- Eksempler til 4.2 hentet fra `.logs/abhira/` (avviste gjennomgangsfunn, slettede tester i 6.1, fasitforslaget i 4.8).
+- Små commits og push ofte, fordi flere skriver i rapporten samtidig.
+
+### Resultat
+- Commits på `main`, alle pushet: 6acd323 (Git og grener i 4.1, eksempler i 4.2), bfffac3 (4.1 Effektivitet uten strekpunkter), e4dd0fb (4.2 Avhengighet og forståelse), b24bb3b (resten av 4.2, 4.3 Sluttresultatet, 4.4).
+- Kapittel 4 har ingen ✏️-merker igjen. Rapporten har 18 ✏️ totalt.
+- En lagring fra VS Code overskrev tilleggene til Claude én gang. Den pushede versjonen ble satt tilbake, og Abhiras endring (uten strekpunkter) ble lagt inn på nytt. Kopier ligger i scratchpad.
+- KI-erklæringen er lagt inn av Stine (sak 5c).
+
+### Åpne punkter
+- Tallet «24 av 25 funn» for 6.6 i 4.2 er ikke bekreftet: specen for 6.6 har 18 funn i triage-loggen (3 rettet, 15 avvist).
+- Personvernsetningen i 4.1 mangler et ord etter «gjennom».
+
