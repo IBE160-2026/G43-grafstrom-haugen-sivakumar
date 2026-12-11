@@ -17,6 +17,7 @@ Retro-tiltak #15 fra Epic 5 (`epic-5-retro-item-15`), frist lørdag 12.12. Tekst
   - `sprint-status.yaml`: tiltak 15 står som `in-progress` og venter på gjennomgang.
 - Verifisert: `npm test` 1376/1376, lint og `tsc` uten feil. En mutasjonssjekk viste at de nye testene feiler når en tekst mangler.
 - Lukket fire gamle punkter i `issues.md`: hjelpenavnet, «Skriv inn et klokkeslett», «(+1 dag)» og 5.7-tekstene.
+- Pushet og PR #29 opprettet: https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/pull/29 (bør slås sammen etter PR #28)
 
 ### Åpne punkter
 - Sabrina går gjennom #15 søndag 13.12. Sett `epic-5-retro-item-15` til `done` når den er godkjent.
