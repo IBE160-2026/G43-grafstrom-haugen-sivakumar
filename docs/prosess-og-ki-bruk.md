@@ -23,6 +23,8 @@ Avvik fra planen står i [prd-avvik.md](ux-designs/ux-G43-grafstrom-haugen-sivak
 
 ## Arbeidsflyt
 
+**Når commitene kom:** Fra september til 26.11 planla gruppa med BMAD (brief, PRD, UX og arkitektur). Det ga få og store dokumentcommits. Byggingen startet 26.11, og hver story ga mange små commits (spec, kode, gjennomgang, godkjenning og logg). Derfor ligger de fleste commitene i ukene 48–50.
+
 Fram til 4.12.2026 jobbet gruppa direkte på `main` uten pull requests. Fra 4.12.2026 går endringer gjennom en egen branch og en pull request mot `main`. Punktene under gjelder fortsatt, også med pull requests:
 
 - **Eierskap:** Hver story hadde en eier. Kommentaren i `sprint-status.yaml` sier hvem, og en commit som «Ta story 2.2 (Abhira)» markerte at noen startet.

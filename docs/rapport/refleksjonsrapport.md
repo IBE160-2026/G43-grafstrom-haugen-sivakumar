@@ -93,6 +93,8 @@ Utvidelsen kom fra brukerreisene gruppa selv fortalte i UX-arbeidet: Ida, som le
 
 **Fase 2: Utvikling (26. november – 15. desember)**
 
+Planleggingen ga få og store dokumentcommits, mens hver story ga mange små. Derfor ligger de fleste commitene i ukene 48–50.
+
 Hver story fulgte samme løp med KI:
 
 1. **Spec før kode.** `bmad-build` skrev en spec med intensjon, grenser, en I/O-matrise og oppgaver. Spørsmål KI-en ikke kunne avgjøre, ble lagt fram som valg (for eksempel «1A, 2B»), og eieren bestemte. Specen ble låst før koden ble skrevet. Det er 53 specer i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories).
