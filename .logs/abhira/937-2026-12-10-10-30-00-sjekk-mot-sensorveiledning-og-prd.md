@@ -151,3 +151,18 @@ Oppdatere `docs/prosess-og-ki-bruk.md` på en egen gren, som var det viktigste t
 
 ### Åpne punkter
 - Refleksjonsrapporten sier 49 stories to steder (linje 36 og 80), men `epics.md` har 50 etter 4.11.
+
+## 2026-12-12 kl. 00:24 — Abhira
+
+### Oppgave
+Pushe `docs/prosess-oppdatering` med pull request, og rette antall stories i refleksjonsrapporten.
+
+### Plan
+- Pull request for prosessdokumentet uten rapporten. Rapporten rettes på en egen lokal gren, fordi den bare pushes når Abhira sier det uttrykkelig.
+
+### Resultat
+- `2ad55ab` på den lokale grenen `docs/rapport-tall` (fra `main`): 49 → 50 stories tre steder i rapporten (linje 36, 80 og 164). Ikke pushet.
+- `docs/prosess-oppdatering` pushes med pull request mot `main`.
+
+### Åpne punkter
+- Rettingen av antall stories i rapporten ligger bare lokalt til Abhira sier at den kan pushes.
