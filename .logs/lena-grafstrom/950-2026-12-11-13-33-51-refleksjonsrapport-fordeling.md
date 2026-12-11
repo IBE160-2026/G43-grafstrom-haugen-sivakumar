@@ -64,3 +64,19 @@ Lena ville vite hva som mangler i prosjektet, og skrive sine deler av refleksjon
 
 ### Åpne punkter
 - Lørdag 12.12: gå gjennom 1c (Abhira).
+
+## 2026-12-11 kl. 17:41 — Lena Grafstrøm
+
+### Oppgave
+Gå gjennom Abhiras 1c (PR #25: «Tilbake» med tekst, *Fullfør* som sekundærknapp, DESIGN.md med *Lagre* øverst) og slå den sammen.
+
+### Plan
+- Sjekk koden, kjør lint, typesjekk, Vitest og e2e for de berørte sidene, og test i nettleseren.
+
+### Resultat
+- Lint og typesjekk rene, Vitest 1364/1364, e2e for oppgavedetalj, ny-oppgave, personvern og hendelsesdetalj 182 grønne (11 hoppet over).
+- GitHub meldte konflikt (trolig flere merge-baser etter Abhiras flette i d797c31), men lokal flett var ren. `main` flettet inn i grena (fe802d4), deretter MERGEABLE.
+- Lena testet i nettleseren og slo sammen PR #25 (2467643). Ingen «Approve» registrert på GitHub.
+
+### Åpne punkter
+Ingen nye.
