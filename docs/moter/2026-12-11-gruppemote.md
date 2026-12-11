@@ -128,7 +128,7 @@ Beslutning: Gruppa leverer **mandag 14.12 ettermiddag eller kveld**, én dag fø
 | Søn 13.12 | ✏️-avsnittene i rapporten og egen refleksjon i 7.4, frist kl. 18 | Alle |
 | Søn 13.12 | Gjennomgang av #15 og #16 | Sabrina |
 | Søn 13.12 | Leser over hele rapporten (kveld) | Sabrina |
-| Søn 13.12 kveld | Ordgrensen (5d): korte ned og fjerne alle ✏️-merker | Abhira, Lena og Stine |
+| Søn 13.12 kveld | Ordgrensen (5d): korte ned og fjerne alle ✏️-merker | Alle (også Sabrina) |
 | Man 14.12 | Full testkjøring, og README følges fra start på en ren maskin | Abhira, Lena og Stine |
 | Man 14.12 | Slå sammen alle åpne PR-er, også `docs/logger-abhira`, rapporten og referatet | Abhira |
 | Man 14.12 kveld | Innlevering i WISEflow: rapporten med student-ID-er, og KI-erklæringen (Stine) | Abhira, Lena og Stine |
