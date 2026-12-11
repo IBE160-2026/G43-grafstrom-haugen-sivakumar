@@ -188,3 +188,37 @@ Telle opp og skrive resultatene fra brukertest 4.9 og 6.7, etter «Etter alle fe
 
 ### Åpne punkter
 - Gruppa avgjør hvilke funn fra brukertesten som rettes før 15.12 (særlig *Fullfør* og samtykket), og om 4.9 og 6.7 kan settes til done.
+
+## 2026-12-10 kl. 15:00 — Abhira Sivakumar
+
+### Oppgave
+Abhira la inn stikkord fra Word-fila hun skrev under testen, som manglet i T1, T2 og T5.
+
+### Plan
+- Flytt teksten til «Stikkord fra testen» i hver fil (i T1 og T5 sto den rett under tabellen og ville blitt lest som en tabellrad), og ta funnet med i `resultater-4-9.md`.
+
+### Resultat
+- T1, T2 og T5: stikkordet om at testbrukeren sjelden leser samtykketekster står nå som punkt under «Stikkord fra testen» («sjeldent» rettet til «sjelden»). T3 og T4 er uendret.
+- `resultater-4-9.md`: nytt punkt under «Del 1: samtykket»: tre av fem sa at de sjelden leser samtykketekster, også T2, som leste hele teksten under testen.
+- Committet på `docs/logger-abhira`, ikke pushet.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-10 kl. 15:45 — Abhira Sivakumar
+
+### Oppgave
+Rette skrivefeil i Abhiras personlige refleksjon (7.4) og lenken til brukertestresultatene i vedlegget, og forberede en beslutning om «Fullfør» til møtet 11.12 uten å endre koden.
+
+### Plan
+- Rett bare skrivefeil og tid i 7.4, ikke innholdet.
+- Les `components/oppgavedetalj.tsx`, `oppgaveskjema.tsx`, DESIGN.md, EXPERIENCE.md, mockupene og e2e-testene, og skriv årsak og alternativer i agendaen.
+
+### Resultat
+- `docs/refleksjonsrapport.md` (ikke committet): «aboslutt» → «absolutt», dobbelt mellomrom, «personvernsvurderingen blir» → «personvernvurderingen ble», «Jeg spør også gjennom promptene» → «Jeg spurte ofte i promptene», og lenke til `brukertest/resultater-4-9.md` i vedlegget. Rapporten har om lag 4 820 ord av 3 000–5 000, før de andre har skrevet sine deler.
+- Agenda 1c: tilbakeknappen i detaljen er en pil uten tekst, mens *Fullfør* er en stor primærknapp, og detaljen har ingen *Lagre*. Alternativ A (tekst på tilbakeknappen, én e2e-linje), B (*Fullfør* i sekundærstil, avvik fra mockup og DESIGN.md) og C (nytt ord, om lag ti e2e-linjer i fire filer, EXPERIENCE.md og mockup). Forslag: A og B.
+- Ekstra funn: DESIGN.md sier *Lagre* nederst i Ny/Endre, mens mockupen og koden har den øverst.
+- Committet på `docs/logger-abhira`, ikke pushet.
+
+### Åpne punkter
+- Lengden på refleksjonsrapporten tas opp 11.12 (agenda 5d).

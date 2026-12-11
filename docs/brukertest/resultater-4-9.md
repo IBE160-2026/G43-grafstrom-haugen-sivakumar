@@ -35,6 +35,7 @@ Tider (uten hjelp i alle tilfeller):
 - Alle fem valgte *Ja, bruk KI*. Ingen åpnet personvernerklæringen.
 - Bare én (T2) leste hele samtykketeksten. To leste den delvis (T3, T4), og to leste den ikke (T1, T5).
 - De to som svarte feil på spørsmål 1 (T1 og T5), er de to som ikke leste teksten. T1 svarte heller ikke på spørsmål 2. De som leste teksten helt eller delvis, svarte riktig på begge spørsmålene.
+- Tre av fem (T1, T2 og T5) sa at de sjelden leser samtykketekster og ofte bare godtar dem. Det gjaldt også T2, som leste hele teksten under testen.
 - Målet for samtykket er derfor ikke nådd. Problemet er ikke at teksten er uklar for dem som leser den, men at den blir hoppet over. Det er en kjent utfordring med samtykkedialoger, og testen kan ikke si om en kortere tekst eller en annen utforming ville fått flere til å lese.
 
 ### Del 2: oppgave og KI-forslag
