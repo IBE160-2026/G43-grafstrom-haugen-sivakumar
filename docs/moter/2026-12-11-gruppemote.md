@@ -36,7 +36,7 @@ Forslag: A og B sammen. De er små, endrer ikke ord eller logikk og treffer det 
 
 *Ekstra funn:* T2 foreslo at *Lagre* i «Ny oppgave» står nederst. DESIGN.md sier faktisk «**Lagre** som primærknapp nederst», mens mockupen og koden har den øverst ved siden av tittelen. UX-dokumentene er altså uenige med seg selv. Forslag: rett DESIGN.md til «øverst» så den stemmer med mockupen og koden, eller før det som avvik.
 
-Beslutning: Gruppa er enig i forslaget: A og B sammen, altså teksten «Tilbake» ved siden av tilbakepila og *Fullfør* som sekundærknapp. Endringen føres som avvik fra mockupen og DESIGN.md. C (nytt ord) gjøres ikke. Ferdig innen 13.12. Hvem: Abhira
+Beslutning: Gruppa er enig i forslaget: A og B sammen, altså teksten «Tilbake» ved siden av tilbakepila og *Fullfør* som sekundærknapp. Endringen føres som avvik fra mockupen og DESIGN.md. C (nytt ord) gjøres ikke. Ekstra funn: DESIGN.md rettes til at *Lagre* står øverst, slik mockupen og koden har det, som del av samme jobb. Ferdig innen 13.12. Hvem: Abhira
 
 **1d. Fargeskille mellom hendelser og oppgaver i Kalender** (ønske fra én testbruker).
 Forslag: før som idé til v2.
