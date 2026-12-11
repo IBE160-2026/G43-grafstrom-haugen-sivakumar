@@ -73,6 +73,22 @@ Beslutning: ✏️
 
 **5a.** Student-ID-er for Lena, Sabrina og Stine, og lenke til repoet. ✏️
 **5b.** Hvem skriver hvilke ✏️-avsnitt, og når er de ferdige? Hver skriver sin egen refleksjon i 7.4. ✏️
+
+*Forslag fra Lena:* fordelt etter omtrent like mye skriving (poeng etter hvor mange spørsmål avsnittet i malen har). Bygger på ✏️-lista i Abhiras logg (4.3, 4.4, 5.1, 5.3, 5.4, 7.1, 7.2, 2.4 og brukertesten). Abhira sjekker at lista er komplett.
+
+| Hvem | Avsnitt | Poeng |
+|---|---|---|
+| Lena | Refleksjon om brukertesten (2.4) · bekrefte svarene i 2.4 · 7.2 Hva ville vi gjort annerledes | 6 |
+| Abhira | 4.3 Med og uten KI · 4.4 Samlet vurdering | 5 |
+| Sabrina | 5.1 Ansvar og eierskap · 5.3 Læring og kompetanse | 6 |
+| Stine | 5.4 Arbeidsmarkedet · 7.1 Viktigste lærdommer | 6 |
+| Alle | 7.4 Egen refleksjon | – |
+
+- Malen har plass til tre medlemmer i seksjon 1 og 7.4. Vi er fire, så det må legges til en linje begge steder.
+- Rapporten er på om lag 4 500 ord (grense 3000–5000), så hvert ✏️-avsnitt bør være kort, rundt 100–200 ord.
+- Finnes det flere ✏️-avsnitt (for eksempel i kapittel 3, 5.2, 5.5 eller 6), går de først til Abhira, deretter Sabrina eller Stine.
+
+Beslutning: ✏️ (fordeling og frist)
 **5c.** Skal rapporten ligge i repoet eller bare i WISEflow? Hvem fyller ut KI-erklæringen? ✏️
 **5d.** Er det en ordgrense? Rapporten har nå om lag 4 500 ord. ✏️
 
