@@ -82,7 +82,8 @@ Beslutning: Gruppa er enig: PRD-revisjonen gjøres ferdig med samtykket fra 1b (
 
 ## 5. Refleksjonsrapporten (del 2, 30 %)
 
-**5a.** Student-ID-er for Lena, Sabrina og Stine, og lenke til repoet. ✏️
+**5a.** Student-ID-er for Lena, Sabrina og Stine, og lenke til repoet.
+Beslutning: Lenken til repoet står i rapporten. Student-ID-ene står bare i versjonen som leveres i WISEflow, fordi repoet er offentlig. I `docs/rapport/refleksjonsrapport.md` står `[Student-ID]`.
 **5b.** Hvem skriver hvilke ✏️-avsnitt, og når er de ferdige? Hver skriver sin egen refleksjon i 7.4. ✏️
 
 *Forslag fra Lena:* fordelt etter omtrent like mye skriving (poeng etter hvor mange spørsmål avsnittet i malen har). Bygger på ✏️-lista i Abhiras logg (4.3, 4.4, 5.1, 5.3, 5.4, 7.1, 7.2, 2.4 og brukertesten). Abhira sjekker at lista er komplett.
@@ -99,9 +100,19 @@ Beslutning: Gruppa er enig: PRD-revisjonen gjøres ferdig med samtykket fra 1b (
 - Rapporten er på om lag 4 500 ord (grense 3000–5000), så hvert ✏️-avsnitt bør være kort, rundt 100–200 ord.
 - Finnes det flere ✏️-avsnitt (for eksempel i kapittel 3, 5.2, 5.5 eller 6), går de først til Abhira, deretter Sabrina eller Stine.
 
-Beslutning: ✏️ (fordeling og frist)
+Beslutning: Gruppa følger Lenas forslag med Abhiras tillegg for avsnittene som manglet (fordelt etter regelen over). Rapporten skrives bare i `docs/rapport/refleksjonsrapport.md`. Frist: søndag 13.12, så det blir tid til å korte ned og lese gjennom 14.12. Resultatene fra brukertesten i 2.4 er alt lagt inn.
+
+| Hvem | Avsnitt |
+|---|---|
+| Lena | 2.4 (bekrefte svarene om FR-58 og utvidelsen) og 7.2 |
+| Abhira | 4.1, 4.2, 4.3 og 4.4 |
+| Sabrina | 3.2, 5.1 og 5.3 |
+| Stine | 5.4, 6.1, 6.3 og 7.1 |
+| Alle | 7.4 Egen refleksjon |
+
 **5c.** Skal rapporten ligge i repoet eller bare i WISEflow? Hvem fyller ut KI-erklæringen? ✏️
-**5d.** Er det en ordgrense? Rapporten har nå om lag 4 500 ord. ✏️
+**5d.** Er det en ordgrense? Rapporten har nå om lag 4 500 ord.
+Beslutning: Grensen er 3000–5000 ord, og rapporten har om lag 4 570 ord etter at brukertesten ble lagt inn. Gruppa ser på lengden helt til slutt, når alle avsnittene er skrevet.
 
 ## 6. Plan fram til 15.12
 
