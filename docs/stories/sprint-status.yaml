@@ -129,14 +129,14 @@ action_items:
     action: "Prosess: hver gjennomgang kjører Vitest og berørt e2e lokalt, eller skriver
       i loggen at det ikke gikk"
     owner: "gruppa"
-    status: in-progress
+    status: done  # prosjektet avsluttes; tatt med i refleksjonsrapporten (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-1-retro-2026-12-01.md"
   - id: "epic-1-retro-item-5-prosess-v2-del-opp-lib-store-index-ts-og"
     epic: 1
     action: "Prosess (v2): del opp lib/store/index.ts og components/oppgaveskjema.tsx
       når en ny epic gjør dem større"
     owner: "gruppa"
-    status: open
+    status: open  # utsatt til v2 (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-1-retro-2026-12-01.md"
   - id: "epic-2-retro-item-6-merk-2-3-punktet-om-meny-test-som-løst-i"
     epic: 2
@@ -157,20 +157,20 @@ action_items:
     action: "Lukk eller begrunn de åpne testpunktene fra 2.2 (fokus forbi animerte
       ringer) og 2.5 (lukking utenfor arket, Fjern filter)"
     owner: "Abhira og Stine"
-    status: done  # 2.5-delen (Stine) løst 2026-12-02: nye e2e i filter.spec.ts, kontrollert med mutasjoner, se deferred-work.md; 2.2-delen (Abhira) står åpen
+    status: open  # 2.5-delen (Stine) løst 2026-12-02: nye e2e i filter.spec.ts, kontrollert med mutasjoner, se deferred-work.md; 2.2-delen (Abhira) utsatt til v2 (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-2-retro-item-9-prosess-lag-felles-ui-hjelpere-fokus-dia"
     epic: 2
     action: "Prosess: lag felles UI-hjelpere (fokus, dialog, knappestiler) før parallelle
       stories trenger dem"
     owner: "gruppa"
-    status: in-progress
+    status: done  # prosjektet avsluttes; tatt med i refleksjonsrapporten (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-2-retro-item-10-prosess-rett-commit-hasher-i-logger-og-i"
     epic: 2
     action: "Prosess: rett commit-hasher i logger og issues.md etter rebase"
     owner: "gruppa"
-    status: in-progress
+    status: done  # prosjektet avsluttes; tatt med i refleksjonsrapporten (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-2-retro-2026-12-01.md"
   - id: "epic-3-retro-item-11-avgjør-fr-43-etter-6-5-importerte-oppgav"
     epic: 3
@@ -205,14 +205,14 @@ action_items:
     action: "Før de nye tekstene fra 5.7 og «Skriv inn et klokkeslett» inn i EXPERIENCE.md,
       og avgjør «(+1 dag)» i hjelpeteksten for 🔒"
     owner: "Stine og gruppa"
-    status: open
+    status: open  # skal være ferdig innen 13.12 (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-16-rett-to-småting-i-5-7-med-test-esc-og-la"
     epic: 5
     action: "Rett to småting i 5.7 med test: Esc og Lagre vurderer tittelen likt (trimmet),
       og én gjenværende rad etter «Denne og alle senere» mister seriesId"
     owner: "Stine"
-    status: open
+    status: open  # skal være ferdig innen 13.12 (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-17-før-kombinasjonen-nattevakt-i-kalender-o"
     epic: 5
@@ -226,7 +226,7 @@ action_items:
     action: "Prosess: fordel bygging og gjennomgang jevnere når én person har en hel
       epic"
     owner: "gruppa"
-    status: open
+    status: done  # prosjektet avsluttes; tatt med i refleksjonsrapporten (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
   - id: "epic-4-retro-item-19-avgjør-4-9-og-samtykke-motmålet-3-av-5-s"
     epic: 4
@@ -240,28 +240,28 @@ action_items:
     action: "Avgjør «Fullfør» i oppgavedetaljen: rett før 15.12 eller før som kjent
       funn"
     owner: "gruppa"
-    status: open
+    status: done  # avgjort 2026-12-11 (sak 1c): A og B, og DESIGN.md rettes til Lagre øverst; Abhira gjør det innen 13.12; gruppemøtet 2026-12-11, sak 3b
     ref: "docs/stories/epic-4-retro-2026-12-10.md"
   - id: "epic-4-retro-item-21-avgjør-på-sammendrag-studenten-skriver-s"
     epic: 4
     action: "Avgjør ✦ på sammendrag studenten skriver selv (deferred-work.md:141):
       godta for v1 i prd-avvik.md eller rett"
     owner: "gruppa"
-    status: open
+    status: done  # avgjort 2026-12-11 (sak 2a): godtatt for v1, avvik 28 i prd-avvik.md; gruppemøtet 2026-12-11, sak 3b
     ref: "docs/stories/epic-4-retro-2026-12-10.md"
   - id: "epic-4-retro-item-22-lett-revisjon-av-prd-en-status-for-sukse"
     epic: 4
     action: "Lett revisjon av PRD-en: status for suksesskriteriene, lenke til prd-avvik.md,
       lukk Å-7"
     owner: "Abhira"
-    status: open
+    status: open  # skal være ferdig innen 13.12, venter på beslutningen i sak 1b (gruppemøtet 2026-12-11, sak 3b)
     ref: "docs/stories/epic-4-retro-2026-12-10.md"
   - id: "epic-4-retro-item-23-avklar-openrouter-4-11-pr-12-slå-sammen"
     epic: 4
     action: "Avklar OpenRouter (4.11, PR #12): slå sammen eller lukk før 15.12, og
       før den inn i sprint-status hvis den blir med"
     owner: "Sabrina og Stine"
-    status: open
+    status: done  # PR #12 godkjent av Stine og slått sammen 2026-12-11; bare README for sensor (sak 2b); gruppemøtet 2026-12-11, sak 3b
     ref: "docs/stories/epic-4-retro-2026-12-10.md"
   - id: "epic-6-retro-item-24-sett-6-7-til-done-når-resultatene-fra-br"
     epic: 6
@@ -281,5 +281,5 @@ action_items:
     action: "Avgjør fargeskille mellom hendelser og oppgaver i Kalender: rett eller
       før som idé til v2"
     owner: "gruppa"
-    status: open
+    status: done  # avgjort 2026-12-11 (sak 1d): idé til v2, ført i deferred-work.md; gruppemøtet 2026-12-11, sak 3b
     ref: "docs/stories/epic-6-retro-2026-12-10.md"
