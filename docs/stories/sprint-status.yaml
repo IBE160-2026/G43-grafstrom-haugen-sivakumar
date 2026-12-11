@@ -254,7 +254,7 @@ action_items:
     action: "Lett revisjon av PRD-en: status for suksesskriteriene, lenke til prd-avvik.md,
       lukk Å-7"
     owner: "Abhira"
-    status: open  # skal være ferdig innen 13.12, venter på beslutningen i sak 1b (gruppemøtet 2026-12-11, sak 3b)
+    status: open  # skal være ferdig innen 13.12; samtykket står alt i PRD-en (Lena, PR #19), resten gjenstår (gruppemøtet 2026-12-11, sak 3b og 4c)
     ref: "docs/stories/epic-4-retro-2026-12-10.md"
   - id: "epic-4-retro-item-23-avklar-openrouter-4-11-pr-12-slå-sammen"
     epic: 4

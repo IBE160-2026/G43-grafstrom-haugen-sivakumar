@@ -17,11 +17,11 @@ Resultatene står i [resultater-4-9.md](../brukertest/resultater-4-9.md), og fun
 
 **1a. Sette 4.9 og 6.7 til `done`?**
 Forslag: ja. Da kan dommen i retrospektivene for Epic 4 og 6 endres fra *rejected* til *accepted-with-open-items*.
-Beslutning: ✏️
+Beslutning: Gruppa er enig i forslaget: 4.9 og 6.7 er `done`, Epic 4 og 6 er `done`, og dommen i retrospektivene er *accepted-with-open-items*. Ført av Lena i PR #19.
 
 **1b. Samtykket (3 av 5).** De to som svarte feil, hadde ikke lest teksten.
 Forslag: ikke endre samtykketeksten nå, fordi den er versjonert og en endring krever ny tekstversjon og nye tester rett før fristen. Skriv resultatet ærlig i PRD-en (utkastet er klart) og i refleksjonsrapporten.
-Beslutning: ✏️
+Beslutning: Gruppa er enig i forslaget: samtykketeksten endres ikke nå. Resultatet (3 av 5, ikke nådd) står i PRD-en under motmålene (Lena, PR #19) og i 2.4 i refleksjonsrapporten. Å gjøre de to viktigste punktene mer synlige i dialogen er ført som forbedring til v2.
 
 **1c. «Fullfør» i oppgavedetaljen.** Tre av fem trykket på den ved en feil, og oppgaven havnet i Arkiv.
 
@@ -62,7 +62,7 @@ Beslutning: Regelen godtas, og oppgave 6 og 7 endres til Høy i `testsett.json`.
 
 **3b. Tiltakene fra retrospektivene** (`action_items` i `docs/stories/sprint-status.yaml`). Sju eldre tiltak er ikke ferdige, blant annet to småting i 5.7 (Stine) og nye tekster i EXPERIENCE.md. I tillegg kommer de nye tiltakene fra Epic 4 og 6.
 Forslag: gå raskt gjennom dem. Det som ikke rekkes før 15.12, merkes som utsatt til v2.
-Beslutning: Gruppa følger forslaget. Lukket: #20, #21, #23 og #26 (avgjort i dag). #19 og #24 lukkes når 1a og 1b er avgjort. Ferdig innen 13.12: #15 og #16 (Stine) og #22 PRD-revisjonen (Abhira). Utsatt til v2: 2.2-delen av #8 (Abhira) og #5. Prosesstiltakene #4, #9, #10 og #18 lukkes som tatt med i refleksjonsrapporten. Status er ført i `sprint-status.yaml`.
+Beslutning: Gruppa følger forslaget. Lukket: #20, #21, #23 og #26 (avgjort i dag). #19 og #24 er lukket av Lena i PR #19 etter beslutningene i 1a og 1b. Ferdig innen 13.12: #15 og #16 (Stine) og #22 PRD-revisjonen (Abhira). Utsatt til v2: 2.2-delen av #8 (Abhira) og #5. Prosesstiltakene #4, #9, #10 og #18 lukkes som tatt med i refleksjonsrapporten. Status er ført i `sprint-status.yaml`.
 
 **3c. Fiktive data.** Bekreft at v1 bare brukes med test- eller fiktive data (NFR-11), slik at spørsmålene om behandlingsansvarlig og TIA kan stå som trukket.
 Beslutning: Gruppa bekrefter at v1 bare brukes med test- eller fiktive data (NFR-11). Spørsmålene om behandlingsansvarlig og TIA står som trukket.
@@ -78,7 +78,7 @@ Beslutning: Gruppa bekrefter. Abhira sletter de 13 grenene over og tre til som e
 Beslutning: Ferdig: PR #16 ble slått sammen 10.12.
 
 **4c. PRD-oppdateringen.** Utkastet er klart: status for suksesskriteriene, lenke til `prd-avvik.md` og Å-7 lukket. Mangler bare beslutningen fra 1b.
-Beslutning: Gruppa er enig: PRD-revisjonen gjøres ferdig med samtykket fra 1b (3 av 5, ikke nådd) og avvikene 27 og 28. Kravene endres ikke. Abhira gjør den innen 13.12 (tiltak #22).
+Beslutning: Gruppa er enig: PRD-revisjonen gjøres ferdig. Samtykket fra 1b står alt i PRD-en (Lena, PR #19). Det som gjenstår, er status for de andre suksesskriteriene, lenke til `prd-avvik.md` med avvikene 27 og 28, og å lukke Å-7. Kravene endres ikke. Abhira gjør den innen 13.12 (tiltak #22).
 
 ## 5. Refleksjonsrapporten (del 2, 30 %)
 
