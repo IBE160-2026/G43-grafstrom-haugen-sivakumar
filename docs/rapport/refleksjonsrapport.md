@@ -33,7 +33,7 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 
 ## 2.2 Arbeidsmetodikk
 
-**Fordeling av oppgaver.** Arbeidet ble delt i 6 epics og 49 stories ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). Stories ble fordelt i fire spor etter avhengigheter, og hver story hadde én eier. Eier og status står i [sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml). 29.11 fordelte vi resten på nytt, fordi to spor var ferdige og to hadde mye igjen («Ny fordeling 2026-11-29» i epics.md). Vi jobbet i par for gjennomganger: Abhira og Lena gikk gjennom hverandres stories, og Sabrina og Stine gjorde det samme. En story var ferdig først når en annen i gruppa hadde godkjent den.
+**Fordeling av oppgaver.** Arbeidet ble delt i 6 epics og 50 stories ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). Stories ble fordelt i fire spor etter avhengigheter, og hver story hadde én eier. Eier og status står i [sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml). 29.11 fordelte vi resten på nytt, fordi to spor var ferdige og to hadde mye igjen («Ny fordeling 2026-11-29» i epics.md). Vi jobbet i par for gjennomganger: Abhira og Lena gikk gjennom hverandres stories, og Sabrina og Stine gjorde det samme. En story var ferdig først når en annen i gruppa hadde godkjent den.
 
 **Verktøy for samarbeid.**
 
@@ -77,7 +77,7 @@ Faglærer ga tilbakemelding på PRD-en 12.11 ([tilbakemelding-prd.md](https://gi
 
 3. **UX** ([DESIGN.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) og [EXPERIENCE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md)). UX-arbeidet 9.–11.11 ga mockups, brukerreiser og fastsatte tekster. Det var her prosjektet vokste mest (se refleksjonsspørsmål 2 under). Valgene som avvek fra PRD-en, 26 i alt, ble samlet i [prd-avvik.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og tatt inn i PRD-en 11.11.
 4. **Arkitektur** ([ARCHITECTURE-SPINE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md)). 17 arkitekturbeslutninger (AD-1 til AD-17), for eksempel at kjernelogikken skal være ren (ingen nettleser-API-er, «nå» sendes inn som parameter) og at bare `lib/storage` får røre `localStorage`. Flere av reglene håndheves av ESLint.
-5. **Epics og stories** ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). 6 epics og 49 stories med akseptansekriterier, arbeidsdeling i spor og en tidsplan fram til 15.12 med et sjekkpunkt 9.12.
+5. **Epics og stories** ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). 6 epics og 50 stories med akseptansekriterier, arbeidsdeling i spor og en tidsplan fram til 15.12 med et sjekkpunkt 9.12.
 
 **Hvordan vi brukte KI i planleggingen.** KI var mer enn en skrivehjelp. Den stilte spørsmål om det vi ikke hadde bestemt, la fram valg med konsekvenser og validerte dokumentene mot en rubrikk. Vi tok beslutningene. Prompten «Nei. Lag PRD» (prompt 4 i prompts.md) startet PRD-økta, og resten av økta var en dialog der KI-en spurte og vi svarte. Faglærers tilbakemeldinger var også laget med KI-støtte, men det var vi som vurderte og innarbeidet dem.
 
@@ -161,7 +161,7 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Effektivitet og produktivitet:**
 
-På omtrent tre uker bygget fire studenter en app med 49 planlagte stories, over 1300 enhetstester og over 900 ende-til-ende-tester. Uten KI ville vi ikke rukket skive 3 (hendelser, økter og kalender).
+På omtrent tre uker bygget fire studenter en app med 50 planlagte stories, over 1300 enhetstester og over 900 ende-til-ende-tester. Uten KI ville vi ikke rukket skive 3 (hendelser, økter og kalender).
 Planleggingsdokumentene gikk raskt: PRD-en ble laget på én kveld og validert tre ganger - dette muligens fordi vi satt sammen og gjorde arbeidet på én skjerm. 
 Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
 
