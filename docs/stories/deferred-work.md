@@ -139,7 +139,7 @@
 
 - source_spec: `docs/stories/spec-4-6-godta-og-endre-ki-forslag.md`
   summary: Et sammendrag studenten har skrevet selv i Endre, vises med «✦» i detaljen og på kortet, som om det kom fra KI.
-  evidence: Gjennomgang av 4.6 (funn B3). Fantes før 4.6, fordi Endre-skjemaet har hatt Sammendrag siden 1.7 og visningen alltid viser ✦. Rettingen krever at dokumentet lagrer hvor verdien kom fra (ny skjemaversjon) eller en annen regel for ✦.
+  evidence: Gjennomgang av 4.6 (funn B3). Fantes før 4.6, fordi Endre-skjemaet har hatt Sammendrag siden 1.7 og visningen alltid viser ✦. Rettingen krever at dokumentet lagrer hvor verdien kom fra (ny skjemaversjon) eller en annen regel for ✦. Godtatt for v1 av gruppa 2026-12-11 (gruppemøtet, sak 2a) og ført som avvik 28 i `prd-avvik.md`.
 
 ## Deferred from: code review of spec-5-3-legge-inn-en-hendelse (2026-11-30)
 
@@ -293,4 +293,4 @@ Fra [resultater-4-9.md](../brukertest/resultater-4-9.md). Gruppa avgjør hva som
   evidence: T4 og T5 skrev fristen i tittelen før de fant fristfeltet, og ønsket at appen forsto den. Passer best som videre arbeid med ekte KI (se «Videre arbeid (v2): ekte KI-kall»), siden reserveløsningen bare ser etter nøkkelord.
 - source_spec: `docs/stories/spec-5-6-kalender-med-manedsvisning.md`
   summary: Tydeligere fargeskille mellom hendelser og oppgaver i Kalender.
-  evidence: Ønske fra T5. Alle fem fant vakten i Kalender, så dette er en forbedring, ikke en feil.
+  evidence: Ønske fra T5. Alle fem fant vakten i Kalender, så dette er en forbedring, ikke en feil. Gruppa avgjorde 2026-12-11 å føre det som idé til v2 (gruppemøtet, sak 1d).
