@@ -110,7 +110,8 @@ Beslutning: Gruppa følger Lenas forslag med Abhiras tillegg for avsnittene som 
 | Stine | 5.4, 6.1, 6.3 og 7.1 |
 | Alle | 7.4 Egen refleksjon |
 
-**5c.** Skal rapporten ligge i repoet eller bare i WISEflow? Hvem fyller ut KI-erklæringen? ✏️
+**5c.** Skal rapporten ligge i repoet eller bare i WISEflow? Hvem fyller ut KI-erklæringen?
+Beslutning: Rapporten ligger i repoet som `docs/rapport/refleksjonsrapport.md`, og alle skriver der. Abhira pusher grenen `docs/refleksjonsrapport` etter møtet og lager en pull request. Den ferdige versjonen leveres i WISEflow med student-ID-ene. Stine fyller ut KI-erklæringen.
 **5d.** Er det en ordgrense? Rapporten har nå om lag 4 500 ord.
 Beslutning: Grensen er 3000–5000 ord, og rapporten har om lag 4 570 ord etter at brukertesten ble lagt inn. Gruppa ser på lengden helt til slutt, når alle avsnittene er skrevet.
 
