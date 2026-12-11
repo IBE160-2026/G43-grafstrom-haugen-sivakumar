@@ -75,10 +75,10 @@ Forslag: ja, Abhira sletter dem etter møtet.
 Beslutning: Gruppa bekrefter. Abhira sletter de 13 grenene over og tre til som er slått sammen etter at agendaen ble skrevet (`docs/agenda-5b-lena`, `feat/openrouter` og `logg/stine-gjennomgang-4-11`), 16 i alt, etter møtet. `docs/logger-abhira` har commits som ikke er i `main` og slettes ikke før den er slått sammen.
 
 **4b. PR #16 (brukertest, retrospektiv og logger)** venter på gjennomgang av Lena. Forslag: slås sammen i dag.
-Beslutning: ✏️
+Beslutning: Ferdig: PR #16 ble slått sammen 10.12.
 
 **4c. PRD-oppdateringen.** Utkastet er klart: status for suksesskriteriene, lenke til `prd-avvik.md` og Å-7 lukket. Mangler bare beslutningen fra 1b.
-Beslutning: ✏️
+Beslutning: Gruppa er enig: PRD-revisjonen gjøres ferdig med samtykket fra 1b (3 av 5, ikke nådd) og avvikene 27 og 28. Kravene endres ikke. Abhira gjør den innen 13.12 (tiltak #22).
 
 ## 5. Refleksjonsrapporten (del 2, 30 %)
 
