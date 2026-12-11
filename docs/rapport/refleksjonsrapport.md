@@ -17,7 +17,7 @@
 
 **Dato:** 15.12.2026
 
-**Repository:** ✏️ [lenke til GitHub-repoet]
+**Repository:** ✏️ [https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar]
 
 # 2. Utviklingsprosessen
 
@@ -102,7 +102,15 @@ Hver story fulgte samme løp med KI:
 
 Etter epicene kjørte vi retrospektiver med `bmad-retrospective` ([Epic 1](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-1-retro-2026-12-01.md), [2](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-2-retro-2026-12-01.md), [3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-3-retro-2026-12-01.md), [5](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-5-retro-2026-12-04.md)). De ga tiltak med eier, for eksempel ESLint-regler for arkitekturen og felles knappestiler.
 
-Ved slutten av prosjektet hadde `main` 588 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). ✏️ *Legg inn resultatene fra brukertesten når de er talt opp (resultater-4-9.md).*
+Ved slutten av prosjektet hadde `main` 588 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
+
+| Mål | Resultat |
+|---|---|
+| Opprette en oppgave og endre et KI-forslag uten hjelp innen 5 minutter | 5 av 5 (median 2:22), nådd |
+| Forstå samtykket (riktig svar på begge spørsmålene) | 3 av 5, **ikke nådd** |
+| Legge inn en hendelse og godta en økt uten hjelp innen 5 minutter (6.7) | 5 av 5 (median 2:17), nådd |
+
+De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste den helt eller delvis, svarte riktig. Problemet er altså at teksten blir hoppet over, ikke at den er uklar. Det viktigste funnet i bruken var at tre av fem trykket på *Fullfør* i oppgavedetaljen da de ville gå tilbake, slik at oppgaven havnet i Arkiv. To skrev fristen i tittelen før de fant fristfeltet. Alle fem la inn vakten som hendelse, fant den i Kalender og fant øktforslagene via ✦-prikken uten hjelp. Testen har klare begrensninger: forslagene kom fra den regelbaserte reserveløsningen og en forberedt importfil, ikke fra ekte KI, og fem testbrukere gir et bilde av de vanligste problemene, ikke sikre tall. Alle resultater og funn står i [resultater-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md).
 
 # 3. Utfordringer og løsninger
 
@@ -283,11 +291,11 @@ Ved slutten av prosjektet hadde `main` 588 commits, over 1300 enhetstester og ov
 
 # 8. Vedlegg
 
-- **GitHub-repo:** ✏️ [lenke]
+- **GitHub-repo:** [https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar]
 - **Skjermbilder:** [Oppgaver på PC](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/bilder/oppgaver-pc.png), [Kalender på PC](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/bilder/kalender-pc.png), [Oppgaver på mobil](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/bilder/oppgaver-mobil.png)
 - **Planlegging:** [product brief](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/product-brief.md), [tilbakemelding på briefen](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tilbakemelding-product-brief.md), [PRD](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prd.md), [tilbakemelding på PRD-en](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/tilbakemelding-prd.md), [UX](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md), [arkitektur](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md), [epics](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)
 - **Prosess og KI-bruk:** [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md), [prompts](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), [sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml), retrospektiver i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories)
-- **Testing:** [KI-testsett](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md), [testmanus for brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md), ✏️ [resultater-4-9.md når den finnes]
+- **Testing:** [KI-testsett](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md), [testmanus for brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md), [resultater fra brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md)
 
 **Ordantall:** ✏️ [Ca. antall ord, regnes når teksten er ferdig]
 
