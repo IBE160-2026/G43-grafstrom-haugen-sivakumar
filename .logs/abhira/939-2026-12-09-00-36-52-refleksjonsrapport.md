@@ -67,3 +67,23 @@ Skrive Abhiras del av refleksjonsrapporten, kapittel 4.1–4.4, sammen med Claud
 - Tallet «24 av 25 funn» for 6.6 i 4.2 er ikke bekreftet: specen for 6.6 har 18 funn i triage-loggen (3 rettet, 15 avvist).
 - Personvernsetningen i 4.1 mangler et ord etter «gjennom».
 
+## 2026-12-12 kl. 00:15 — Abhira
+
+### Oppgave
+Sammenligne prosjektet med sensorveiledningen for del 1, rette det som trakk ned, og utdype samtykke-resultatet (3 av 5) i rapporten med testbrukernes egne utsagn og forskning.
+
+### Plan
+- Anslag per kriterium etter skjemaet i sensorveiledningen (kapittel 6).
+- README og prosessdokumentasjon på egen gren med PR til Lena; rapporten rett på `main`.
+- En underagent søkte etter forskning om hvor mange som leser samtykketekster.
+
+### Resultat
+- Anslag del 1: B (4,25), A (4,75–4,85) hvis prosess og funksjonalitet løftes og README-testen mandag går uten avvik.
+- PR #30 (`docs/readme-ki-og-commits`, Lena som gjennomgåer): README viser ekte KI-svar via OpenRouter (Lena 8.12) og at sensor kan teste med egen gratisnøkkel; `.env.example` og avvik 27 åpner for det; `docs/prosess-og-ki-bruk.md` og rapporten 2.4 forklarer hvorfor de fleste commitene ligger i ukene 48–50.
+- Rapporten (16600f3): 2.4 sier at T1, T2 og T5 selv sjelden leser samtykketekster; 5.5 har nytt punkt med Obar og Oeldorf-Hirsch (2020) og Pew Research Center (2023).
+- Ordgrensen tas søndag kveld når alle har skrevet sitt.
+
+### Åpne punkter
+- Lena godkjenner PR #30, særlig at sensor kan slå på OpenRouter (endrer avvik 27).
+- Tallene fra Obar og Oeldorf-Hirsch er bekreftet i pressemeldingen fra University of Connecticut, ikke i selve artikkelen.
+
