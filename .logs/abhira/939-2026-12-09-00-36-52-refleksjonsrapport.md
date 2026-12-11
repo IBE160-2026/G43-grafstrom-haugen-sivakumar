@@ -45,5 +45,4 @@ På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b
 ### Åpne punkter
 - Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
 - Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
-- Teams-dokumentet har fortsatt «Gi kontroll» i Teams under 2.2 og bare Teams under 2.3, og må rettes der hvis gruppa fortsetter i Teams.
-- Avgjør hvilken versjon som er gjeldende: Teams-dokumentet, Word-fila eller Markdown-fila i repoet. Nå finnes rapporten tre steder, og de vil gli fra hverandre hvis flere redigeres.
+- Avklart av Abhira samme dag: `docs/rapport/refleksjonsrapport.md` er versjonen gruppa skriver i, og Teams-dokumentet brukes ikke lenger. Word-fila i `docs/rapport/` er en kopi som ikke holdes oppdatert.
