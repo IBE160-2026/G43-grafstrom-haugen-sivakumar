@@ -100,7 +100,7 @@ Beslutning: Lenken til repoet står i rapporten. Student-ID-ene står bare i ver
 - Rapporten er på om lag 4 500 ord (grense 3000–5000), så hvert ✏️-avsnitt bør være kort, rundt 100–200 ord.
 - Finnes det flere ✏️-avsnitt (for eksempel i kapittel 3, 5.2, 5.5 eller 6), går de først til Abhira, deretter Sabrina eller Stine.
 
-Beslutning: Gruppa følger Lenas forslag med Abhiras tillegg for avsnittene som manglet (fordelt etter regelen over). Rapporten skrives bare i `docs/rapport/refleksjonsrapport.md`. Frist: søndag 13.12, så det blir tid til å korte ned og lese gjennom 14.12. Resultatene fra brukertesten i 2.4 er alt lagt inn.
+Beslutning: Gruppa følger Lenas forslag med Abhiras tillegg for avsnittene som manglet (fordelt etter regelen over). Rapporten skrives bare i `docs/rapport/refleksjonsrapport.md`. Frist: søndag 13.12 kl. 18, så Sabrina kan lese over søndag kveld og resten korte ned 14.12 (se sak 6). Resultatene fra brukertesten i 2.4 er alt lagt inn.
 
 | Hvem | Avsnitt |
 |---|---|
@@ -117,9 +117,18 @@ Beslutning: Grensen er 3000–5000 ord, og rapporten har om lag 4 570 ord etter 
 
 ## 6. Plan fram til 15.12
 
+Beslutning: Gruppa leverer **mandag 14.12 ettermiddag eller kveld**, én dag før fristen. Sabrina kan ikke være med mandag ettermiddag eller kveld, så hennes del er ferdig søndag kveld.
+
 | Dag | Hva | Hvem |
 |---|---|---|
-| Lør 12.12 | ✏️ | ✏️ |
-| Søn 13.12 | ✏️ | ✏️ |
-| Man 14.12 | Siste gjennomgang: full testkjøring, README følges fra start på en ren maskin | ✏️ |
-| Tir 15.12 | Innlevering | ✏️ |
+| Lør 12.12 | 1c: «Tilbake» ved tilbakepila, *Fullfør* som sekundærknapp, DESIGN.md rettet til *Lagre* øverst | Abhira |
+| Lør 12.12 | PRD-revisjonen (#22) | Abhira |
+| Lør 12.12 | #15 og #16: tekstene i EXPERIENCE.md og de to småfeilene i 5.7 | Stine |
+| Lør 12.12 | Gjennomgang av 1c | Lena |
+| Søn 13.12 | ✏️-avsnittene i rapporten og egen refleksjon i 7.4, frist kl. 18 | Alle |
+| Søn 13.12 | Gjennomgang av #15 og #16 | Sabrina |
+| Søn 13.12 | Leser over hele rapporten (kveld) | Sabrina |
+| Man 14.12 | Full testkjøring, og README følges fra start på en ren maskin | Abhira, Lena og Stine |
+| Man 14.12 | Ordgrensen (5d): korte ned og fjerne alle ✏️-merker | Abhira, Lena og Stine |
+| Man 14.12 | Slå sammen alle åpne PR-er, også `docs/logger-abhira`, rapporten og referatet | Abhira |
+| Man 14.12 kveld | Innlevering i WISEflow: rapporten med student-ID-er, og KI-erklæringen (Stine) | Abhira, Lena og Stine |
