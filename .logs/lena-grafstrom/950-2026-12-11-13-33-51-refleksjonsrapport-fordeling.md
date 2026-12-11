@@ -59,8 +59,8 @@ Lena ville vite hva som mangler i prosjektet, og skrive sine deler av refleksjon
 - 2.4, spørsmål 1 (FR-58): alle var enige om at titler sendes som standard, låsen var gruppas tillegg, vi ville valgt det samme i dag.
 - 2.4, spørsmål 2: gruppa er fornøyd med utvidelsen (hendelser, økter, Kalender), støttet med 5 av 5 i brukertesten for 6.7.
 - 7.2: tekniske valg (avklare KI-tilgang før KI-delen, dele opp butikken tidlig), bruk av KI (grenser for omfang, se flere stories samtidig), samarbeid (fornøyde, jevnt arbeid, bare PR fra første dag). «Jevnere fordeling» strøket etter Lenas svar; 3.2 (Sabrina) nevner fortsatt skjev fordeling.
-- Committet og pushet på grena `docs/rapport-lena`. PR venter til 7.4 er skrevet.
+- Committet og pushet på grena `docs/rapport-lena`.
+- 7.4 (Lena): skrevet ut fra Lenas egne ord (læring, VS Code som det vanskeligste, KI overraskende enkelt, Claude forklarte og forsto endringer, takknemlig for gruppa), om lag 145 ord. PR laget for grena.
 
 ### Åpne punkter
-- Skriv egen 7.4 innen søndag 13.12 kl. 18, og lag PR.
 - Lørdag 12.12: gå gjennom 1c (Abhira).
