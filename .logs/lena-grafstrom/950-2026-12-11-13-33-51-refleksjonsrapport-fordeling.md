@@ -25,3 +25,20 @@ Lena ville vite hva som gjenstår etter 4.11, og ba om et utkast til avslutninge
 - Gruppa avgjør fordelingen og fristen for ✏️-avsnittene (sak 5b), og Abhira sjekker at ✏️-lista er komplett.
 - Lena skriver refleksjonen om brukertesten, bekrefter 2.4, skriver 7.2 og sin egen 7.4 (hvis fordelingen godtas).
 - Etter møtet: sett 4.9 til `done` i sprint-status med valgt variant for samtykket, og lukk tiltak 19.
+
+## 2026-12-11 kl. 15:48 — Lena Grafstrøm
+
+### Oppgave
+Gruppa valgte variant A for samtykket (sak 1b). Lena ba om å sette 4.9 til `done`.
+
+### Plan
+- Oppdatere `docs/stories/sprint-status.yaml` på grenen `status/4-9-done`.
+
+### Resultat
+- 4.9 satt til `done` med resultatene og variant A i statuslinja: samtykketeksten endres ikke før fristen, resultatet skrives ærlig i PRD-en og refleksjonsrapporten, bedre synlighet føres som v2.
+- Epic 4 satt til `done`, fordi alle storyene 4.1–4.11 nå er done.
+- Tiltak 19 (Avgjør 4.9 og samtykke-motmålet) satt til `done`.
+- 6.7 er ikke endret (Lena ba bare om 4.9).
+
+### Åpne punkter
+- Variant A: skriv resultatet (3 av 5, ikke nådd) inn i PRD-en (sak 4c) og refleksjonsrapporten.
