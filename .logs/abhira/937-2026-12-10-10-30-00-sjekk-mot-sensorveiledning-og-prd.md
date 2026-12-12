@@ -228,3 +228,21 @@ Avklare om sensor har proposal-en.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-12 kl. 13:20 — Abhira
+
+### Oppgave
+Kjøre hele e2e-suiten på siste `main`, slette grenene til PR #28 og #29 og lukke punktene som er løst.
+
+### Plan
+- E2e i repo-mappa på `43062a5` (etter PR #28 og #29), med standard to workers. Tester som feiler, kjøres på nytt alene.
+
+### Resultat
+- Vitest 1388/1388, lint og typesjekk grønne.
+- Hele e2e-suiten (25,7 min): 944 grønne, 52 hoppet over, **3 røde**, alle på PC: `las-og-paminnelser.spec.ts:67` og `:85` (overskriften kom ikke innen 5 s) og `kalender.spec.ts:699` i lys modus (tidsavbrudd på 30 s).
+- De tre er kjørt tre ganger hver på nytt og var grønne hver gang. Begge filene er også grønne i sin helhet på PC (50 grønne, 1 hoppet over). Feilene tyder på treg lasting under full last, ikke en feil i appen. Det finnes altså ingen helt grønn kjøring av hele suiten på denne commiten.
+- `docs/5-7-retro-15` og `fix/5-7-retro-16` er slettet på GitHub. Bare `main` er igjen.
+- Lukket tre punkter: kommentaren i `kjerne/reserve.ts` (rettet av Stine i b00b689), specetellingen (rapporten sier «over 50 specer») og slettingen av grenene.
+
+### Åpne punkter
+- `las-og-paminnelser.spec.ts:67` og `:85` og `kalender.spec.ts:699` (PC) er ustabile under full e2e-last.
