@@ -193,8 +193,7 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 - KI la ofte fram ferdige valg (1A, 1B, 2A …). Det gjorde beslutningene raske, men vi tenkte sjeldnere på alternativer som ikke sto på lista.
 - Den kreative utvidelsen (hendelser og økter) kom fra oss, fra brukerreisene vi fortalte. KI begrenset den ikke, men den hjalp oss heller ikke å si nei.
-- Da vi gikk gjennom fasiten i KI-testsettet (story 4.8), foreslo KI å endre forventet prioritet på to oppgaver. Ett av forslagene ville gitt bedre tall for reserveløsningen. Vi tok forslagene ut, fordi fasiten skal følge regelen og ikke resultatet.
-- Gruppa bestemte selv regelen for prioritet (konsekvensen hvis fristen glipper).
+- KI foreslo å endre fasiten for prioritet på to oppgaver i KI-testsettet (story 4.8). Vi endret den ikke før gruppa selv hadde vedtatt en regel: konsekvensen hvis fristen glipper. Da ble begge endret etter regelen, ikke for å få bedre tall.
 - Knappene «Tilbake» og «Fullfør» i oppgavedetaljen ble endret etter analyse av brukertestene og diskusjon i gruppa, ikke etter et KI-forslag.
 
 ## 4.3 Sammenligning: Med og uten KI
