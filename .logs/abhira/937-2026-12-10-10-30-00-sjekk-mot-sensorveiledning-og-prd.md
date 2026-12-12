@@ -208,7 +208,8 @@ Hente siste versjon av `main` og slette grenen `docs/prosess-oppdatering` lokalt
 ### Resultat
 - Lokal `main` er spolt frem fra d464456 til 7bbd59c. Lena slo sammen PR #31 og #32 i dag.
 - `docs/prosess-oppdatering` (a730223, ligger i `main`) er slettet lokalt og på GitHub.
+- `docs/rapport-tall` (2ad55ab, PR #32, ligger i `main`) er også slettet begge steder.
 - Rapporten i `main` sier nå 50 stories, så det punktet er lukket i `issues.md`.
 
 ### Åpne punkter
-- Slett `docs/rapport-tall` (PR #32, slått sammen) på GitHub, og grenene til #28 og #29 når de er slått sammen.
+- Slett grenene til #28 og #29 når de er slått sammen.
