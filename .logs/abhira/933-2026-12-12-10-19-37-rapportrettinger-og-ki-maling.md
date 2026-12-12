@@ -66,3 +66,18 @@ Pushe målingen og de siste rapportendringene med pull requests og Lena som revi
 
 ### Åpne punkter
 - Slå sammen i rekkefølgen #34, #35, #36, helst før Sabrina og Stine skriver videre i rapporten.
+
+## 2026-12-12 kl. 10:35 — Abhira
+
+### Oppgave
+Avklare om spec 4.11 må endres etter målingen, og legge inn merknader i PR #35.
+
+### Plan
+- De låste delene av specene endres ikke. Daterte merknader i «Spec Change Log».
+
+### Resultat
+- c78a5b6 på `feat/ki-maling` (pushet til PR #35): merknad i spec 4.11 (beslutning 3) og spec 4.8 (beslutning 1A), og punktet om måleskript i `deferred-work.md` er merket delvis løst.
+- Lena er reviewer på PR #33–#36.
+
+### Åpne punkter
+- Når Lena har svart i PR #35: bytt ut «venter på godkjenning fra Lena» i spec 4.8 og 4.11.
