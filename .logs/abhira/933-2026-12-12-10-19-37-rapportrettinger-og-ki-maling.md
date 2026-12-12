@@ -95,3 +95,17 @@ Oppdatere spec 4.8 og 4.11 etter at Lena godkjente målingen (meldt av Abhira).
 
 ### Åpne punkter
 - Lena trykker «Approve» på PR-ene på GitHub før de slås sammen.
+
+## 2026-12-12 kl. 10:37 — Abhira
+
+### Oppgave
+Føre at Lena har godkjent rapportteksten i 2.4 og 7.2 (meldt av Abhira).
+
+### Plan
+- Lukke punktet i `issues.md`. Rapporten trenger ingen endring.
+
+### Resultat
+- Punktet om Lenas godkjenning av 2.4 og 7.2 (PR #36) er lukket.
+
+### Åpne punkter
+Ingen nye.
