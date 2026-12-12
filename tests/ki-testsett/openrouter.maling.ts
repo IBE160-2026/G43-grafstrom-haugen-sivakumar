@@ -1,6 +1,5 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { loadEnvConfig } from "@next/env";
 import { expect, it } from "vitest";
 import { type Forespørsel, forespørselSkjema } from "@/kjerne/ki-kontrakt";
 import { kontrollerModellsvar } from "@/kjerne/ki-kontroll";
@@ -29,7 +28,8 @@ const MAPPE =
   process.env.MALING_MAPPE ?? path.join("tests", "ki-testsett", "resultater");
 
 it("måler KI-forslagene mot de 20 testtekstene", async () => {
-  loadEnvConfig(process.cwd(), true);
+  // `loadEnvConfig` fra Next hopper over `.env.local` når NODE_ENV er `test`.
+  if (existsSync(".env.local")) process.loadEnvFile(".env.local");
   if (!process.env.OPENROUTER_API_KEY?.trim()) {
     throw new Error("OPENROUTER_API_KEY mangler i .env.local. Ingen kall er gjort.");
   }
