@@ -37,7 +37,7 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 
 **Verktøy for samarbeid.**
 
-- **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`. Det ga rebase-konflikter når flere jobbet parallelt, og commit-hasher i loggene ble feil etter rebase. Fra 4.12 gikk alle endringer gjennom en egen gren og en pull request.
+- **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`. Det ga rebase-konflikter når flere jobbet parallelt, og commit-hasher i loggene ble feil etter rebase. Fra 4.12 gikk kodeendringene gjennom en egen gren og en pull request. Noen logger og endringer i denne rapporten ble fortsatt lagt rett på `main`.
 - **Teams:** til møter og avklaringer.
 - **Zoom:** til brukertesten. «Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde, så alle fem testbrukerne styrte testlederens skjerm med fjernstyring i Zoom.
 - **Felles filer i repoet som «issue tracker»:** `.logs/<person>/issues.md` for egne åpne punkter og [deferred-work.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/deferred-work.md) for felles punkter som ble utsatt.
@@ -97,14 +97,14 @@ Planleggingen ga få og store dokumentcommits, mens hver story ga mange små. De
 
 Hver story fulgte samme løp med KI:
 
-1. **Spec før kode.** `bmad-build` skrev en spec med intensjon, grenser, en I/O-matrise og oppgaver. Spørsmål KI-en ikke kunne avgjøre, ble lagt fram som valg (for eksempel «1A, 2B»), og eieren bestemte. Specen ble låst før koden ble skrevet. Det er 53 specer i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories).
+1. **Spec før kode.** `bmad-build` skrev en spec med intensjon, grenser, en I/O-matrise og oppgaver. Spørsmål KI-en ikke kunne avgjøre, ble lagt fram som valg (for eksempel «1A, 2B»), og eieren bestemte. Specen ble låst før koden ble skrevet. Det er over 50 specer i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories).
 2. **Kode og tester.** KI-en skrev koden og testene i akseptansekriteriene.
 3. **Gjennomgang.** En annen i gruppa kjørte `bmad-code-review`, der flere KI-gjennomgåere ser på diffen hver for seg, eller `bmad-walkthrough`, og testet i nettleseren på mobil og PC. Hvert funn ble vurdert som rettet, utsatt eller avvist i en «Review Triage Log» i specen.
 4. **Godkjenning** som egen commit, og status `done` i sprint-status.yaml.
 
-Etter epicene kjørte vi retrospektiver med `bmad-retrospective` ([Epic 1](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-1-retro-2026-12-01.md), [2](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-2-retro-2026-12-01.md), [3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-3-retro-2026-12-01.md), [5](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-5-retro-2026-12-04.md)). De ga tiltak med eier, for eksempel ESLint-regler for arkitekturen og felles knappestiler.
+Etter epicene kjørte vi retrospektiver med `bmad-retrospective` ([Epic 1](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-1-retro-2026-12-01.md), [2](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-2-retro-2026-12-01.md), [3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-3-retro-2026-12-01.md), [4](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-4-retro-2026-12-10.md), [5](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-5-retro-2026-12-04.md), [6](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-6-retro-2026-12-10.md)). De ga tiltak med eier, for eksempel ESLint-regler for arkitekturen og felles knappestiler.
 
-Ved slutten av prosjektet hadde `main` 588 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
+Ved slutten av prosjektet hadde `main` over 740 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
 
 | Mål | Resultat |
 |---|---|
@@ -118,11 +118,11 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 ## 3.1 Tekniske utfordringer
 
-**Utfordring 1: Ingen ekte KI-kall**
+**Utfordring 1: Ingen ekte kall til Claude**
 
-- **Problem:** KI-delen er bygget for Claude API, men kontoen hadde ikke kreditt. Det eneste ekte kallet (29.11) ga en feil om for lav kreditt. Faglærer bestemte 30.11 at gruppa ikke skulle betale for API-kall. Dermed kunne vi ikke måle KI-forslagene mot testsettet (story 4.8), og suksesskriteriene for KI (minst 16 av 20 riktige etiketter og 14 av 20 prioriteringer) ble ikke vurdert.
-- **Løsning:** Vi hadde allerede planlagt for at KI kunne mangle, etter tilbakemeldingen på briefen. Appen har en mock for tester og en regelbasert reserveløsning som brukes når KI ikke svarer. Reserveløsningen ble målt mot testsettet: 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer. Begrensningen er dokumentert i [README for KI-testsettet](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md) og [spec 4.3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-3-claude-kallet.md). Øktforslagene i brukertesten kom fra en forberedt importfil, siden reserveløsningen aldri foreslår økter.
-- **KI sin rolle:** KI skrev både integrasjonen, mocken og reserveløsningen, og hjalp oss å skrive begrensningen ærlig. Men KI kunne ikke løse at selve tjenesten ikke var tilgjengelig. Vi har en ferdig integrasjon vi ikke har sett virke med ekte svar.
+- **Problem:** KI-delen er bygget for Claude API, men kontoen hadde ikke kreditt. Det eneste ekte kallet (29.11) ga en feil om for lav kreditt. Faglærer bestemte 30.11 at gruppa ikke skulle betale for API-kall. Dermed ble ikke forslagene fra Claude målt mot testsettet (story 4.8), og suksesskriteriene for KI (minst 16 av 20 riktige etiketter og 14 av 20 prioriteringer) ble ikke vurdert.
+- **Løsning:** Vi hadde allerede planlagt for at KI kunne mangle, etter tilbakemeldingen på briefen. Appen har en mock for tester og en regelbasert reserveløsning som brukes når KI ikke svarer. Reserveløsningen ble målt mot testsettet: 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer. Begrensningen er dokumentert i [README for KI-testsettet](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md) og [spec 4.3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-3-claude-kallet.md). Øktforslagene i brukertesten kom fra en forberedt importfil, siden reserveløsningen aldri foreslår økter. 8.12 koblet vi appen til en gratismodell hos OpenRouter ([story 4.11](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-11-openrouter-proof-of-concept.md)) og fikk ekte KI-forslag på noen fiktive oppgaver. Det viste at KI-veien virker, men det var ikke en måling av kvaliteten.
+- **KI sin rolle:** KI skrev både integrasjonen, mocken og reserveløsningen, og hjalp oss å skrive begrensningen ærlig. Men KI kunne ikke løse at selve tjenesten ikke var tilgjengelig. Integrasjonen med Claude er ferdig, men vi har ikke sett den virke med ekte svar.
 
 **Utfordring 2: Tid, dato og sommertid**
 
@@ -191,7 +191,7 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 - Vi forsto ikke alltid alle detaljene i koden KI skrev, særlig i den store butikken. Enkelte ganger var det også enklere å følge KIs anbefaling, selv om vi ikke forsto hele koden.
 - De fleste funnene fra KI-gjennomgåerne holdt ikke da vi sjekket dem mot koden. For å avvise et funn måtte vi forstå koden godt nok til å si at det var feil, og det kunne vi ikke overlate til KI.
 - KI kunne gjøre skade uten å si fra. Da øktene i story 6.1 ble bygget i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
-- Da KI tok feil, måtte vi finne ut av det selv. I gjennomgangen av 6.6 avviste vi 24 av 25 funn, og det tvang oss til å lese koden. I 6.8 ble koden feil fordi specen var uklar (bad_spec), så vi rettet specen og lot KI lage koden på nytt. Feilen med nattevakter i Kalender og kollisjonsmerket fant ingen KI-gjennomgang. Den fant vi selv i retrospektivet for Epic 5.
+- Da KI tok feil, måtte vi finne ut av det selv. I gjennomgangen av 6.6 avviste vi 24 av 25 funn, og det tvang oss til å lese koden. I 6.8 ble koden feil fordi specen var uklar (bad_spec), så vi rettet specen og lot KI lage koden på nytt. Feilen med nattevakter i Kalender og kollisjonsmerket ble ikke funnet i gjennomgangen av hver story. Den kom først fram i retrospektivet for Epic 5, der vi brukte KI til å se på flere stories samtidig.
 
 **Kreativitet og problemløsning:**
 
