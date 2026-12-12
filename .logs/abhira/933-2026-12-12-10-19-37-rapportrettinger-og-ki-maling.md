@@ -109,3 +109,18 @@ Føre at Lena har godkjent rapportteksten i 2.4 og 7.2 (meldt av Abhira).
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-12 kl. 10:39 — Abhira
+
+### Oppgave
+Slå sammen PR #34, #35 og #36.
+
+### Plan
+- I den rekkefølgen, og deretter Vitest, lint og typesjekk på `main`.
+
+### Resultat
+- Alle tre er slått sammen (93c0a87, 4d4919d, 0bdb6a7) uten konflikter. Ingen av dem hadde en formell godkjenning på GitHub. Lena hadde godkjent målingen, 2.4 og 7.2 (meldt av Abhira).
+- Sjekkene på `main` er kjørt etterpå. E2e er ikke kjørt.
+
+### Åpne punkter
+- Slett grenene til #34, #35 og #36 på GitHub.

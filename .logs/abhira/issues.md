@@ -192,5 +192,5 @@
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — systemprompten og fasiten har ulik regel for prioritet (nærhet til fristen mot konsekvens); nevn det når tallet tolkes
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — rapporten er på om lag 5 200 ord etter kuttet i 2.4 (grense 5 000), og ✏️-avsnittene til Sabrina og Stine mangler
 - [x] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — Lena godkjenner den kortere teksten i 2.4 og den nye setningen i 7.2 (f68ff9d på `docs/rapport-ki-maling`) (løst 2026-12-12)
-- [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — slå sammen PR #34, #35 og #36 i den rekkefølgen, helst før Sabrina og Stine skriver videre i rapporten
+- [x] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — slå sammen PR #34, #35 og #36 i den rekkefølgen, helst før Sabrina og Stine skriver videre i rapporten (løst 2026-12-12)
 - [x] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — når Lena har svart i PR #35: bytt ut «venter på godkjenning fra Lena» i «Spec Change Log» i spec 4.8 og 4.11 (løst 2026-12-12)
