@@ -33,6 +33,7 @@ Pushe rapportrettingene med pull request, og kjøre målingen av KI-forslagene m
 - 0dd5ebd på `feat/ki-maling` (ikke pushet): målingen og en retting i skriptet (`.env.local` ble ikke lest under Vitest; ingen kall var gjort før rettingen).
 - Måling 2026-12-12, `nvidia/nemotron-3.5-super-vl:free`, promptversjon 2: 17 av 20 med KI-svar (oppgave 1, 2 og 8 fikk tidsavbrudd etter 13 s), **16 av 20 etiketter** (mål 16, nådd) og **5 av 20 prioriteringer** (mål 14, ikke nådd). Reserveløsningen har 19 og 15.
 - Av de 12 gale prioriteringene var 9 for høye og 3 for lave. Den eneste gale etiketten er oppgave 19 (studielån: Skole, fasit Privat).
+- Resultatet er ført i README for KI-testsettet og PRD-en (4c2a078 på `feat/ki-maling`) og i rapporten 3.1, 4.2 og 7.2 (2abb303 på `docs/rapport-ki-maling`, som bygger på PR #34). Ikke pushet.
 
 ### Åpne punkter
-- Avklar med Lena, og før så resultatet i README for KI-testsettet, PRD-en og rapporten (3.1, 4.2 og 7.2).
+- Avklar målingen med Lena før grenene pushes. `feat/ki-maling` må inn i `main` før eller sammen med `docs/rapport-ki-maling`, fordi rapporten lenker til målingen.
