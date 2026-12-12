@@ -192,3 +192,4 @@
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — systemprompten og fasiten har ulik regel for prioritet (nærhet til fristen mot konsekvens); nevn det når tallet tolkes
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — rapporten er på om lag 5 200 ord etter kuttet i 2.4 (grense 5 000), og ✏️-avsnittene til Sabrina og Stine mangler
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — Lena godkjenner den kortere teksten i 2.4 og den nye setningen i 7.2 (f68ff9d på `docs/rapport-ki-maling`)
+- [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — slå sammen PR #34, #35 og #36 i den rekkefølgen, helst før Sabrina og Stine skriver videre i rapporten

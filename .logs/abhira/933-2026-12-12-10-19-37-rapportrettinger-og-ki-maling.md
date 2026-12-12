@@ -52,3 +52,17 @@ Korte ned 2.4 i refleksjonsrapporten, fordi rapporten er over ordgrensen på 5 0
 ### Åpne punkter
 - Lena har ansvar for 2.4 og 7.2 og må godkjenne de nye tekstene.
 - Rapporten må trolig kortes med 400–700 ord til når Sabrina og Stine er ferdige. Gjentakelser finnes i 2.2 (pull requests), 3.3 og 4.2 (6.6 og 6.8) og 3.1 (utfordring 3).
+
+## 2026-12-12 kl. 10:33 — Abhira
+
+### Oppgave
+Pushe målingen og de siste rapportendringene med pull requests og Lena som reviewer.
+
+### Plan
+- To PR-er mot `main`, med rekkefølgen i beskrivelsen.
+
+### Resultat
+- PR #35 (`feat/ki-maling`) og PR #36 (`docs/rapport-ki-maling`) er opprettet med Lena som reviewer. Begge kan slås sammen uten konflikter. Spørsmålet om spec 4.11 er stilt i PR #35, og godkjenningen av 2.4 og 7.2 i PR #36.
+
+### Åpne punkter
+- Slå sammen i rekkefølgen #34, #35, #36, helst før Sabrina og Stine skriver videre i rapporten.
