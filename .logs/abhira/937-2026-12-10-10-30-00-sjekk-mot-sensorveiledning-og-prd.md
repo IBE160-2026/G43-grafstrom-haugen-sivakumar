@@ -196,3 +196,19 @@ Rydde grener på GitHub før innleveringen.
 
 ### Åpne punkter
 - Slett grenene til #28, #29, #31 og #32 når de er slått sammen.
+
+## 2026-12-12 kl. 10:12 — Abhira
+
+### Oppgave
+Hente siste versjon av `main` og slette grenen `docs/prosess-oppdatering` lokalt og på GitHub.
+
+### Plan
+- Spole `main` frem og sjekke at grenen er slått sammen før den slettes på GitHub.
+
+### Resultat
+- Lokal `main` er spolt frem fra d464456 til 7bbd59c. Lena slo sammen PR #31 og #32 i dag.
+- `docs/prosess-oppdatering` (a730223, ligger i `main`) er slettet lokalt og på GitHub.
+- Rapporten i `main` sier nå 50 stories, så det punktet er lukket i `issues.md`.
+
+### Åpne punkter
+- Slett `docs/rapport-tall` (PR #32, slått sammen) på GitHub, og grenene til #28 og #29 når de er slått sammen.
