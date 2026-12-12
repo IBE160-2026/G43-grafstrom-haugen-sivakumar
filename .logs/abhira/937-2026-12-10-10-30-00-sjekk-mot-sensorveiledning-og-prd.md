@@ -213,3 +213,18 @@ Hente siste versjon av `main` og slette grenen `docs/prosess-oppdatering` lokalt
 
 ### Åpne punkter
 - Slett grenene til #28 og #29 når de er slått sammen.
+
+## 2026-12-12 kl. 10:44 — Abhira
+
+### Oppgave
+Avklare om sensor har proposal-en.
+
+### Plan
+- Søke i repoet, historikken og sensorveiledningen, og lukke punktet når det er avklart.
+
+### Resultat
+- Abhira opplyser at `proposal.md` var fjorårets innlevering, og at den nå er byttet ut med `product-brief.md`. Briefen ligger i `docs/product-brief.md` og er lenket fra README.
+- Utviklingen fra brief til levert app står i refleksjonsrapporten 2.4 og i `prd-avvik.md`. Punktet er lukket.
+
+### Åpne punkter
+Ingen nye.
