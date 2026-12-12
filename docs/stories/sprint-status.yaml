@@ -205,14 +205,14 @@ action_items:
     action: "Før de nye tekstene fra 5.7 og «Skriv inn et klokkeslett» inn i EXPERIENCE.md,
       og avgjør «(+1 dag)» i hjelpeteksten for 🔒"
     owner: "Stine og gruppa"
-    status: open  # skal være ferdig innen 13.12 (gruppemøtet 2026-12-11, sak 3b)
+    status: in-progress  # gjort av Stine 2026-12-11 på grenen docs/5-7-retro-15: tekstene fra 5.7, «Skriv inn et klokkeslett» og hjelpenavnet «Hva vil du legge inn?» er ført inn i EXPERIENCE.md med tester; «(+1 dag)» avgjort: vises ikke i hjelpeteksten for 🔒; venter på gjennomgang av Sabrina 13.12
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-16-rett-to-småting-i-5-7-med-test-esc-og-la"
     epic: 5
     action: "Rett to småting i 5.7 med test: Esc og Lagre vurderer tittelen likt (trimmet),
       og én gjenværende rad etter «Denne og alle senere» mister seriesId"
     owner: "Stine"
-    status: open  # skal være ferdig innen 13.12 (gruppemøtet 2026-12-11, sak 3b)
+    status: in-progress  # rettet av Stine 2026-12-11 på grenen fix/5-7-retro-16 (spec-5-7-retro-16-…, beslutning B: gjelder alle endringer og slettinger i en serie); venter på gjennomgang av Sabrina 13.12
     ref: "docs/stories/epic-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-17-før-kombinasjonen-nattevakt-i-kalender-o"
     epic: 5

@@ -101,3 +101,18 @@ export function hendelsesfelter(utkast: Hendelsesskjemautkast): Hendelsesfelter 
 export function endretHendelse(hendelse: Hendelse, utkast: Hendelsesskjemautkast): Hendelse {
   return { ...hendelse, ...hendelsesfelter(utkast) };
 }
+
+/**
+ * Om Endre-skjemaet (5.5) er uendret mot `hendelse` når tittelen trimmes som
+ * ved lagring, på begge sider (også en lagret tittel med mellomrom, f.eks.
+ * fra import). Én regel for Lagre, butikken og Esc og tilbakepila, så et
+ * mellomrom foran eller bak tittelen hverken gir valget eller «Forkaste
+ * endringene?». Gjelder bare Endre hendelse: i Ny teller mellomrom
+ * (`likeHendelsesutkast`).
+ */
+export function uendretHendelse(hendelse: Hendelse, utkast: Hendelsesskjemautkast): boolean {
+  return likeHendelsesutkast(
+    utkastFraHendelse(endretHendelse(hendelse, utkast)),
+    utkastFraHendelse(endretHendelse(hendelse, utkastFraHendelse(hendelse))),
+  );
+}
