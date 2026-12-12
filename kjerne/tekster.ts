@@ -106,8 +106,8 @@ export function oppgavePåminnelse(utenNotater: boolean): string {
 /**
  * Feiltekstene ved feltene i skjemaet (EXPERIENCE.md, «Skjemafeil»). Står
  * utenfor seksjonen med fastsatte personverntekster og sjekkes for seg i
- * `tests/kjerne/tekster.test.ts`. `klokkeslett` står ikke i EXPERIENCE.md,
- * men er besluttet i spec 5.3.
+ * `tests/kjerne/tekster.test.ts`. `klokkeslett` (spec 5.3) og feilene ved
+ * «Til og med» (spec 5.7) er ført inn i EXPERIENCE.md (retro-tiltak #15).
  */
 export const SKJEMAFEIL = {
   tomTekst: "Skriv inn hva du skal gjøre",
@@ -122,7 +122,8 @@ export const SKJEMAFEIL = {
 
 /**
  * Hjelpeteksten under «🔒 Skjul tittel for KI» (EXPERIENCE.md), med
- * hendelsens egne klokkeslett, for eksempel «kl. 16:00–22:00».
+ * hendelsens egne klokkeslett, for eksempel «kl. 16:00–22:00». Ved nattevakt
+ * uten «(+1 dag)» (besluttet 2026-12-11, retro-tiltak #15).
  */
 export function hendelseLåsHjelpetekst(start: string, slutt: string): string {
   return `KI får bare vite at du er opptatt kl. ${start}–${slutt}, ikke hva du skal.`;
@@ -209,7 +210,8 @@ export const SLETT_HENDELSE = {
 /**
  * Gjentakende hendelser (FR-46, FR-47, 5.7): feltene i Ny, valget ved Endre
  * og Slett og feltet «Gjentas» i detaljen. Besluttet i spec 5.7 (beslutning
- * 2, 5 og 6), ikke i EXPERIENCE.md. Slettevalget bruker `SLETT_HENDELSE`.
+ * 2, 5 og 6) og ført inn i EXPERIENCE.md (retro-tiltak #15). Slettevalget
+ * bruker `SLETT_HENDELSE`.
  */
 export const GJENTAKELSE = {
   gjenta: "Gjenta",
