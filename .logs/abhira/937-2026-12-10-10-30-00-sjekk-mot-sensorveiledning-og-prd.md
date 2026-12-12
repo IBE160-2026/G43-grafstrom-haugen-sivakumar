@@ -246,3 +246,19 @@ Kjøre hele e2e-suiten på siste `main`, slette grenene til PR #28 og #29 og luk
 
 ### Åpne punkter
 - `las-og-paminnelser.spec.ts:67` og `:85` og `kalender.spec.ts:699` (PC) er ustabile under full e2e-last.
+
+## 2026-12-12 kl. 13:25 — Abhira
+
+### Oppgave
+Sette retro-tiltak 15 og 16 til `done`, og lage forslag til kutt i 2.2, 3.1, 3.3 og 4.2 i refleksjonsrapporten.
+
+### Plan
+- Statusen endres i `sprint-status.yaml`. Kuttene vises Abhira før noe endres i rapporten.
+
+### Resultat
+- e5f7445: tiltak 15 og 16 er `done`, godkjent av Sabrina og slått sammen i PR #29 og #28.
+- Forslaget til kutt er laget, men ikke lagt inn i rapporten.
+- Funn: 4.2 i rapporten sier at forslagene om å endre fasiten for to oppgaver ble tatt ut, men gruppa endret oppgave 6 og 7 til Høy 11.12 (README for KI-testsettet).
+
+### Åpne punkter
+- Rett setningen om fasiten i 4.2 i rapporten.

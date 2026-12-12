@@ -195,3 +195,4 @@
 - [x] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — slå sammen PR #34, #35 og #36 i den rekkefølgen, helst før Sabrina og Stine skriver videre i rapporten (løst 2026-12-12)
 - [x] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — når Lena har svart i PR #35: bytt ut «venter på godkjenning fra Lena» i «Spec Change Log» i spec 4.8 og 4.11 (løst 2026-12-12)
 - [ ] 2026-12-12 [sjekk-mot-sensorveiledning-og-prd](937-2026-12-10-10-30-00-sjekk-mot-sensorveiledning-og-prd.md) — tre e2e-tester på PC er ustabile under full last (`las-og-paminnelser.spec.ts:67` og `:85`, `kalender.spec.ts:699`), men grønne når de kjøres alene
+- [ ] 2026-12-12 [sjekk-mot-sensorveiledning-og-prd](937-2026-12-10-10-30-00-sjekk-mot-sensorveiledning-og-prd.md) — 4.2 i rapporten sier at endringene i fasiten for oppgave 6 og 7 ble tatt ut, men gruppa vedtok dem 11.12: rett setningen
