@@ -262,3 +262,18 @@ Sette retro-tiltak 15 og 16 til `done`, og lage forslag til kutt i 2.2, 3.1, 3.3
 
 ### Åpne punkter
 - Rett setningen om fasiten i 4.2 i rapporten.
+
+## 2026-12-12 kl. 13:29 — Abhira
+
+### Oppgave
+Rette setningen om fasiten i 4.2 i refleksjonsrapporten, og rydde grener.
+
+### Plan
+- Bare 4.2 endres, på en egen lokal gren.
+
+### Resultat
+- 80d2542 på `docs/rapport-fasit-4-2` (ikke pushet): 4.2 sier nå at gruppa vedtok en regel for prioritet før fasiten for de to oppgavene ble endret. Punktet er lukket.
+- PR #37 er slått sammen (827e081). `logg/proposal-avklart` og 12 sammenslåtte lokale grener er slettet. `logg/pr4-merget` (07f8b1d, én logg som ikke lå i `main`) er slettet etter beskjed fra Abhira.
+
+### Åpne punkter
+Ingen nye.
