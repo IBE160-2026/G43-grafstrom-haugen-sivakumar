@@ -81,3 +81,17 @@ Avklare om spec 4.11 må endres etter målingen, og legge inn merknader i PR #35
 
 ### Åpne punkter
 - Når Lena har svart i PR #35: bytt ut «venter på godkjenning fra Lena» i spec 4.8 og 4.11.
+
+## 2026-12-12 kl. 10:36 — Abhira
+
+### Oppgave
+Oppdatere spec 4.8 og 4.11 etter at Lena godkjente målingen (meldt av Abhira).
+
+### Plan
+- Bytte ut «venter på godkjenning fra Lena» i begge specene og pushe til PR #35.
+
+### Resultat
+- db69c9d på `feat/ki-maling` (pushet til PR #35): begge specene sier «godkjent av Lena 2026-12-12». Ingen formell godkjenning er lagt inn på GitHub i PR #33–#36 ennå.
+
+### Åpne punkter
+- Lena trykker «Approve» på PR-ene på GitHub før de slås sammen.
