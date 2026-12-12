@@ -190,4 +190,5 @@
 - [x] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — målingen er kjørt 2026-12-12 (0dd5ebd på `feat/ki-maling`: 16/20 etiketter, 5/20 prioriteringer); før resultatet i README for KI-testsettet, PRD-en og rapporten uansett utfall (løst 2026-12-12)
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — avklar målingen med Lena: spec 4.11 sier at KI-testsettet ikke kjøres mot OpenRouter
 - [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — systemprompten og fasiten har ulik regel for prioritet (nærhet til fristen mot konsekvens); nevn det når tallet tolkes
-- [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — rapporten er på om lag 5 500 ord (grense 5 000), og ✏️-avsnittene til Sabrina og Stine mangler
+- [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — rapporten er på om lag 5 200 ord etter kuttet i 2.4 (grense 5 000), og ✏️-avsnittene til Sabrina og Stine mangler
+- [ ] 2026-12-12 [rapportrettinger-og-ki-maling](933-2026-12-12-10-19-37-rapportrettinger-og-ki-maling.md) — Lena godkjenner den kortere teksten i 2.4 og den nye setningen i 7.2 (f68ff9d på `docs/rapport-ki-maling`)

@@ -37,3 +37,18 @@ Pushe rapportrettingene med pull request, og kjøre målingen av KI-forslagene m
 
 ### Åpne punkter
 - Avklar målingen med Lena før grenene pushes. `feat/ki-maling` må inn i `main` før eller sammen med `docs/rapport-ki-maling`, fordi rapporten lenker til målingen.
+
+## 2026-12-12 kl. 10:32 — Abhira
+
+### Oppgave
+Korte ned 2.4 i refleksjonsrapporten, fordi rapporten er over ordgrensen på 5 000.
+
+### Plan
+- Forslag A–G (brief, PRD, tilbakemelding, KI i planleggingen, FR-58, utvidelsen, brukertesten) vist til Abhira først, og så lagt inn i egen commit som kan reverseres alene.
+
+### Resultat
+- f68ff9d på `docs/rapport-ki-maling` (ikke pushet): 2.4 er kortet fra om lag 1 430 til 950 ord, og hele rapporten fra om lag 5 670 til 5 200. Alle lenker til filer i repoet finnes.
+
+### Åpne punkter
+- Lena har ansvar for 2.4 og 7.2 og må godkjenne de nye tekstene.
+- Rapporten må trolig kortes med 400–700 ord til når Sabrina og Stine er ferdige. Gjentakelser finnes i 2.2 (pull requests), 3.3 og 4.2 (6.6 og 6.8) og 3.1 (utfordring 3).
