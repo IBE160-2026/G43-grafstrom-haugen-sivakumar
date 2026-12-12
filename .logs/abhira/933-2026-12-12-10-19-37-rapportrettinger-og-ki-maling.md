@@ -121,6 +121,7 @@ Slå sammen PR #34, #35 og #36.
 ### Resultat
 - Alle tre er slått sammen (93c0a87, 4d4919d, 0bdb6a7) uten konflikter. Ingen av dem hadde en formell godkjenning på GitHub. Lena hadde godkjent målingen, 2.4 og 7.2 (meldt av Abhira).
 - Sjekkene på `main` er kjørt etterpå. E2e er ikke kjørt.
+- Grenene til #34, #35 og #36 er slettet lokalt og på GitHub. PR #33 slås sammen til slutt, og `logg/grenrydding-12-12` slettes da også.
 
 ### Åpne punkter
-- Slett grenene til #34, #35 og #36 på GitHub.
+Ingen nye.
