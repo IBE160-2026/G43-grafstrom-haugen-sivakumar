@@ -213,3 +213,52 @@ Hente siste versjon av `main` og slette grenen `docs/prosess-oppdatering` lokalt
 
 ### Åpne punkter
 - Slett grenene til #28 og #29 når de er slått sammen.
+
+## 2026-12-12 kl. 10:44 — Abhira
+
+### Oppgave
+Avklare om sensor har proposal-en.
+
+### Plan
+- Søke i repoet, historikken og sensorveiledningen, og lukke punktet når det er avklart.
+
+### Resultat
+- Abhira opplyser at `proposal.md` var fjorårets innlevering, og at den nå er byttet ut med `product-brief.md`. Briefen ligger i `docs/product-brief.md` og er lenket fra README.
+- Utviklingen fra brief til levert app står i refleksjonsrapporten 2.4 og i `prd-avvik.md`. Punktet er lukket.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-12 kl. 13:20 — Abhira
+
+### Oppgave
+Kjøre hele e2e-suiten på siste `main`, slette grenene til PR #28 og #29 og lukke punktene som er løst.
+
+### Plan
+- E2e i repo-mappa på `43062a5` (etter PR #28 og #29), med standard to workers. Tester som feiler, kjøres på nytt alene.
+
+### Resultat
+- Vitest 1388/1388, lint og typesjekk grønne.
+- Hele e2e-suiten (25,7 min): 944 grønne, 52 hoppet over, **3 røde**, alle på PC: `las-og-paminnelser.spec.ts:67` og `:85` (overskriften kom ikke innen 5 s) og `kalender.spec.ts:699` i lys modus (tidsavbrudd på 30 s).
+- De tre er kjørt tre ganger hver på nytt og var grønne hver gang. Begge filene er også grønne i sin helhet på PC (50 grønne, 1 hoppet over). Feilene tyder på treg lasting under full last, ikke en feil i appen. Det finnes altså ingen helt grønn kjøring av hele suiten på denne commiten.
+- `docs/5-7-retro-15` og `fix/5-7-retro-16` er slettet på GitHub. Bare `main` er igjen.
+- Lukket tre punkter: kommentaren i `kjerne/reserve.ts` (rettet av Stine i b00b689), specetellingen (rapporten sier «over 50 specer») og slettingen av grenene.
+
+### Åpne punkter
+- `las-og-paminnelser.spec.ts:67` og `:85` og `kalender.spec.ts:699` (PC) er ustabile under full e2e-last.
+
+## 2026-12-12 kl. 13:25 — Abhira
+
+### Oppgave
+Sette retro-tiltak 15 og 16 til `done`, og lage forslag til kutt i 2.2, 3.1, 3.3 og 4.2 i refleksjonsrapporten.
+
+### Plan
+- Statusen endres i `sprint-status.yaml`. Kuttene vises Abhira før noe endres i rapporten.
+
+### Resultat
+- e5f7445: tiltak 15 og 16 er `done`, godkjent av Sabrina og slått sammen i PR #29 og #28.
+- Forslaget til kutt er laget, men ikke lagt inn i rapporten.
+- Funn: 4.2 i rapporten sier at forslagene om å endre fasiten for to oppgaver ble tatt ut, men gruppa endret oppgave 6 og 7 til Høy 11.12 (README for KI-testsettet).
+
+### Åpne punkter
+- Rett setningen om fasiten i 4.2 i rapporten.
