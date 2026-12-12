@@ -19,3 +19,20 @@ Abhira spurte hva som kan forbedre innleveringen, og ba om at seks feil i reflek
 - Avklar med Lena: spec 4.11 sier at KI-testsettet ikke kjøres mot OpenRouter.
 - Systemprompten vurderer prioritet etter hvor nær fristen er og hvor stor oppgaven er, mens fasiten følger konsekvensen hvis fristen glipper. Nevn det når prioritetstallet tolkes.
 - Rapporten er på om lag 5 500 ord, og grensen er 5 000.
+
+## 2026-12-12 kl. 10:28 — Abhira
+
+### Oppgave
+Pushe rapportrettingene med pull request, og kjøre målingen av KI-forslagene med OpenRouter.
+
+### Plan
+- PR for `docs/rapport-rettinger` med Lena som reviewer. Målingen kjøres én gang etter reglene som ble satt på forhånd.
+
+### Resultat
+- PR #34 (`docs/rapport-rettinger`) mot `main` er opprettet, med Lena som reviewer.
+- 0dd5ebd på `feat/ki-maling` (ikke pushet): målingen og en retting i skriptet (`.env.local` ble ikke lest under Vitest; ingen kall var gjort før rettingen).
+- Måling 2026-12-12, `nvidia/nemotron-3.5-super-vl:free`, promptversjon 2: 17 av 20 med KI-svar (oppgave 1, 2 og 8 fikk tidsavbrudd etter 13 s), **16 av 20 etiketter** (mål 16, nådd) og **5 av 20 prioriteringer** (mål 14, ikke nådd). Reserveløsningen har 19 og 15.
+- Av de 12 gale prioriteringene var 9 for høye og 3 for lave. Den eneste gale etiketten er oppgave 19 (studielån: Skole, fasit Privat).
+
+### Åpne punkter
+- Avklar med Lena, og før så resultatet i README for KI-testsettet, PRD-en og rapporten (3.1, 4.2 og 7.2).
