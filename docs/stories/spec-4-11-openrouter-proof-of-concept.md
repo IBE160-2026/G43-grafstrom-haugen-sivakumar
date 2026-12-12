@@ -125,6 +125,7 @@ Gjennomgang av Stine 2026-12-11 (bmad-code-review på PR #12, `ae3d892` mot `mai
 ## Spec Change Log
 
 - 2026-12-08, gjennomgang runde 1, funn #1 (intent_gap): `KI_LEVERANDØR` leses ikke fra `.env.local`, fordi Next bare godtar `[\w.-]` i nøkkelnavn. Lena valgte `KI_LEVERANDOR`, og navnet er byttet overalt i specen, også i den frosne delen (godkjent av Lena). Unngått tilstand: en proof-of-concept som ikke kan slås på, og som sender data til Claude når `ANTHROPIC_API_KEY` er satt. KEEP: resten av implementeringen (ingen andre funn over low), så koden ble ikke rullet tilbake. Bare navnet og to småfikser endres. Lena valgte også å beholde `strict: true` til et ekte kall har avgjort det.
+- 2026-12-12, etter at storyen var ferdig: KI-testsettet ble likevel kjørt mot OpenRouter, som eget arbeid i PR #35 (venter på godkjenning fra Lena). Resultat: 16 av 20 etiketter og 5 av 20 prioriteringer, se [README for KI-testsettet](../../tests/ki-testsett/README.md#story-48-måling-av-ki-forslagene). Beslutning 3 («KI-testsettet kjøres ikke») gjaldt leveransen i 4.11 og er ikke endret.
 
 ## Review Triage Log
 

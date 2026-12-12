@@ -73,6 +73,8 @@ context:
 
 ## Spec Change Log
 
+- 2026-12-12, etter at storyen var ferdig: det finnes nå et måleskript, `tests/ki-testsett/openrouter.maling.ts` (PR #35, venter på godkjenning fra Lena). Beslutning 1A (ingen måleskript) bygde på at skriptet bare kunne prøves med mock. Gratismodellen fra 4.11 gjorde en ekte måling mulig uten betalte kall. Beslutningen er ikke endret, og Claude er fortsatt ikke målt.
+
 ## Review Triage Log
 
 Gjennomgang 1 (2026-11-30): Blind Hunter (B), Edge Case Hunter (E), Verification Gap (V).

@@ -183,7 +183,7 @@ Integrasjonen med Claude er bygget (`server/claude.ts`, story 4.3) og testet med
   evidence: Kallet 2026-11-29 ble avvist fordi kontoen mangler kreditt (`req_011ChY17U8FtykCdGvy8iBxQ`). Uten nøkkel eller kreditt viser appen de regelbaserte forslagene fra 4.7.
 - source_spec: `docs/stories/spec-4-8-male-ki-forslagene-mot-testsettet.md`
   summary: Måleskript som kjører KI-testsettet (`tests/ki-testsett/testsett.json`) mot ekte Claude, og måling mot suksesskriteriene: etikett ≥ 16/20, prioritet ≥ 14/20, smarte lister 20/20.
-  evidence: Beslutning 1A i spec 4.8: ingen måleskript og ingen betalte kall. I dag er bare reserveløsningen talt opp (README i `tests/ki-testsett/`).
+  evidence: Beslutning 1A i spec 4.8: ingen måleskript og ingen betalte kall. I dag er bare reserveløsningen talt opp (README i `tests/ki-testsett/`). **Delvis løst 2026-12-12** (PR #35): skriptet finnes for OpenRouter, og en gratismodell er målt (16/20 etiketter, 5/20 prioriteringer). Måling mot ekte Claude er fortsatt utsatt.
 - source_spec: `docs/stories/spec-6-5-ki-foreslar-okter.md`
   summary: Hvis 6.5 blir med: mål øktforslagene fra ekte Claude mot planleggingscasene (alle forslag holder FR-49, hvert case får minst én økt).
   evidence: Spec 6.5 bytter måleskriptet med Vitest mot planleggingscasene (begrensning, jf. 4.8). Om 6.5, 6.6 og 6.9 kuttes eller gjøres mindre, venter på gruppa (2026-12-01).
