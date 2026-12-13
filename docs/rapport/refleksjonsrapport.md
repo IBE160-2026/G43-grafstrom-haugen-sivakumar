@@ -80,7 +80,7 @@ Faglærer pekte 12.11 på omfanget som den største risikoen ([tilbakemelding-pr
 
 *1. FR-58 begrunner standarden «titler sendes». Hvordan kom vi fram til avveiningen, hva foreslo KI-assistenten, og hva endret vi selv?*
 
-Titlene på hendelser (for eksempel «Nattevakt») sendes til KI som standard, slik at den kan foreslå bedre økter. KI-assistenten viste konsekvensene: samtykket og personvernerklæringen måtte nevne hendelser, og det måtte finnes en måte å holde en tittel unna på. Gruppa var enig om standarden. Det vi la til selv, var at studenten alltid skal kunne skjule en tittel med 🔒. Vi ville valgt det samme i dag, fordi KI er mindre nyttig uten titlene.
+Titlene på hendelser (for eksempel «Nattevakt») sendes til KI som standard, slik at den kan foreslå bedre økter. KI-assistenten viste konsekvensene: samtykket og personvernerklæringen måtte nevne hendelser, og det måtte finnes en måte å holde en tittel unna på. Gruppa var enig om standarden. KI foreslo først låsen 🔒 for oppgaver. Vi la den til på hendelser også, slik at studenten alltid kan skjule en tittel. Vi ville valgt det samme i dag, fordi KI er mindre nyttig uten titlene.
 
 *2. PRD-en vokste fra briefens «enkle» oppgaveapp til hendelser, økter og kalender. Hvem tok initiativet, og hvordan vurderte vi om vi rakk å teste det?*
 
