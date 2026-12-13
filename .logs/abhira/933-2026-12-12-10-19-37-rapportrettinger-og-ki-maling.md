@@ -141,3 +141,20 @@ Legge inn kuttene i 2.2, 3.1, 3.3 og 4.2 i refleksjonsrapporten, så det blir mi
 ### Åpne punkter
 - Abhira leser gjennom kuttene før de pushes.
 - Sabrina (3.2, 5.1, 5.3, 7.4) og Stine (5.4, 6.1, 6.3, 7.1, 7.4) har ikke lagt inn avsnittene sine på GitHub ennå. De gir trolig 700–900 ord til, så rapporten må kortes mer.
+
+## 2026-12-13 kl. 01:21 — Abhira
+
+### Oppgave
+Sjekke at tallene og det som er hentet fra filene i repoet, er riktig i refleksjonsrapporten, og rette feilene lokalt.
+
+### Plan
+- Hver påstand i kapittel 2–6 sjekkes mot filer, git-historikk og GitHub. Tallene i 5.5 sjekkes mot kildene på nett.
+
+### Resultat
+- Tallene for omfang, tester, måling, brukertest, gjennomganger og forskning stemmer.
+- 51b0a52 på `docs/rapport-kutt` (ikke pushet) retter: 24 avvik tatt inn i PRD-en (2.4), avviket på 30 minutter når klokka stilles tilbake (3.1), oppgave 6 og 7 avgjort 11.12 (3.2), PRD-en validert 11.11 (4.1), ESLint-reglene fra 1.12 (4.1 og 6.2), to slettede tester i økter i Kalender (4.2), KI la fram løsningene for «Fullfør» (4.2), instruksen i `AGENTS.md` kom fra Next.js, og den gamle Next-versjonen fra prosjektmalen (6.2).
+- `epic-5-retro-2026-12-04.md` sier også «overgang til sommertid». Den er ikke endret.
+
+### Åpne punkter
+- Gruppa avklarer FR-58 i 2.4: rapporten sier at vi la til 🔒 selv, men beslutningsloggen for UX viser at KI først foreslo å vurdere en slik markering for hendelser.
+- Gruppa bekrefter det som ikke kan sjekkes i filene: møter omtrent annenhver uke (2.2), og at ingen API-nøkler eller personopplysninger er delt med KI-verktøyet (5.5).
