@@ -20,11 +20,7 @@ Godkjenne og slå sammen PR #42 (Abhiras retting av den ustabile Esc-testen, `re
 - `npm run test:e2e`: 947 grønne, 52 hoppet over, 0 røde og 0 flaky, på 8,8 min med 2 workers. Esc-testen fra PR #42 (`ny-oppgave.spec.ts:303`) var grønn på mobil og PC på første forsøk.
 - Kommentar med resultatet og README-funnene lagt på PR #42: https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/pull/42#issuecomment-7674810011
 - Lukket punktet i `issues.md` om å kjøre hele e2e-suiten og teste README fra en ren klone.
+- README rettet for de fem punktene på grena `docs/readme-fra-ren-klone` (3c9fa6b), med samme tidsangivelse i kommentaren i `playwright.config.ts`: PR #43 (https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/pull/43).
 
 ### Åpne punkter
-- README: rett de fem uklarhetene fra kommentaren på PR #42:
-  1. Nevn advarslene fra `npm install`: eslint 9 er utgått, og npm 11 kjører ikke postinstall-skriptet til `unrs-resolver`.
-  2. Skriv at `npm run dev` stoppes med Ctrl+C, og at serveren kan bli liggende igjen på Windows.
-  3. Skriv at Windows går i hvilemodus på batteri selv om testene jobber, og at tiden før hvilemodus bør økes.
-  4. Juster «15–30 minutter». Kjøringen her tok 8,8 minutter.
-  5. Nevn at Chromium er rundt 150 MB å laste ned på en ny maskin.
+- PR #43 (README-rettingene) må godkjennes av en annen i gruppa før den slås sammen.
