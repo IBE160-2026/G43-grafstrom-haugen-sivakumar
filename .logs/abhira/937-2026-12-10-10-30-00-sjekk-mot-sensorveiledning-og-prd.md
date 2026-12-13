@@ -296,3 +296,21 @@ Ny sjekk av `main` mot sensorveiledningen for del 1. Deretter legge KI-målingen
 
 ### Åpne punkter
 - README sier at e2e-suiten tar 15–20 minutter, men den tok 25,7 minutter 12.12, og tre tester er ustabile under full last.
+
+## 2026-12-13 kl. 12:24 — Abhira
+
+### Oppgave
+Kjøre hele e2e-suiten, øke tidsgrensene i Playwright, lage forslag til kutt i rapporten, og rydde etter PR #39 og #40.
+
+### Plan
+- E2e i en ren klone. Kuttforslagene lages ut fra #39 og #41 slått sammen, uten å endre rapporten.
+
+### Resultat
+- Hele e2e-suiten på 66af19f (19,2 min): 944 grønne, 52 hoppet over, 3 røde på PC (`kalender.spec.ts:342`, `ki-forslag.spec.ts:150` og `:278`). Alle tre var tidsavbrudd mens siden lastet, og alle var grønne fem av fem ganger alene. Det er andre tester enn de tre 12.12, så ustabiliteten gjelder tidsgrensene under full last, ikke bestemte tester. Tidsangivelsen i README (15–20 minutter) stemmer omtrent.
+- a980099 på `fix/e2e-tidsgrenser` (ikke pushet): 60 sekunder per test og 15 per sjekk. Ny full kjøring er startet, resultatet er ikke klart.
+- 27 kuttforslag (927 ord): rapporten går fra om lag 5 510 til 4 590 ord før Stines avsnitt. Ikke lagt inn, gruppa skal bli enig først.
+- PR #39 og #40 er godkjent og slått sammen av Lena. `docs/rapport-kutt` (67b96c5) og `docs/ki-maling-prosess` (0cbe718) er slettet lokalt og på GitHub.
+- Punktet om ulik regel for prioritet er lukket i `issues.md`.
+
+### Åpne punkter
+- Gruppa blir enig om kuttforslagene 1–27. De legges inn etter at PR #41 er slått sammen.
