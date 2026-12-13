@@ -315,6 +315,8 @@ test("endret skjema: tilbakepil spør, Avbryt beholder og Forkast lukker", async
   await expect(forkastDialog(page)).toBeHidden();
   await expect(tekstfelt(page)).toHaveValue("Noe");
 
+  // Fokus går tilbake når dialogen har meldt fra at den er lukket. Før det gjør Esc ingenting.
+  await expect(page.getByRole("button", { name: "Tilbake" })).toBeFocused();
   // Esc i skjemaet spør også, og Esc i dialogen er Avbryt.
   await tekstfelt(page).press("Escape");
   await expect(forkastDialog(page)).toBeVisible();
@@ -322,6 +324,7 @@ test("endret skjema: tilbakepil spør, Avbryt beholder og Forkast lukker", async
   await expect(forkastDialog(page)).toBeHidden();
   await expect(tekstfelt(page)).toHaveValue("Noe");
   await expect(page).toHaveURL(/\/\?ny=oppgave$/);
+  await expect(tekstfelt(page)).toBeFocused();
 
   await page.getByRole("button", { name: "Tilbake" }).click();
   await forkastDialog(page).getByRole("button", { name: "Forkast" }).click();
