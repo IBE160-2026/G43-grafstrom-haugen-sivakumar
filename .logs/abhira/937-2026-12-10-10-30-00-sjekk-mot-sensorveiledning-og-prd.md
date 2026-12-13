@@ -277,3 +277,22 @@ Rette setningen om fasiten i 4.2 i refleksjonsrapporten, og rydde grener.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-13 kl. 11:47 — Abhira
+
+### Oppgave
+Ny sjekk av `main` mot sensorveiledningen for del 1. Deretter legge KI-målingen inn i prosessdokumentet og lukke gamle punkter i `issues.md`.
+
+### Plan
+- Ren klone av `main` (66af19f), bare etter README. Endringene gjøres på grenen `docs/ki-maling-prosess`.
+- Et punkt lukkes bare når repoet viser at det er løst. Abhira ba om at punktene til Lena, Sabrina og Stine også lukkes.
+
+### Resultat
+- Ren klone: `npm install` og `npm run build` uten feil, Vitest 1388/1388, lint og typesjekk grønne. Ingen API-nøkler eller `.env`-filer funnet i historikken.
+- Anslag: skår 4,1–4,8 (A fra 4,5). Kriterium 1 betyr mest. 11 av 38 sammenslåtte PR-er er godkjent på GitHub.
+- 4523632: `docs/prosess-og-ki-bruk.md` har målingen fra 12.12 (16/20 etiketter, 5/20 prioriteringer) som eksempel og under kvalitetssikring.
+- fae1e39: 11 punkter lukket hos Lena (6), Sabrina (3) og Stine (2), hvert med grunn. Ett punkt er lukket hos Abhira (PR #30).
+- Punktet om ulik regel for prioritet i systemprompten og fasiten er løst med 4523632, men står åpent til PR #39 er slått sammen, for å unngå konflikt i `issues.md`.
+
+### Åpne punkter
+- README sier at e2e-suiten tar 15–20 minutter, men den tok 25,7 minutter 12.12, og tre tester er ustabile under full last.
