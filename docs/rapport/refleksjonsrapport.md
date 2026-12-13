@@ -214,6 +214,7 @@ KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som 
 
 - Vi mener det skal være åpent at KI er brukt. Vi har dokumentert promptene ordrett ([docs/prompts/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), [prompts.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md)), om lag 170 sesjonslogger, beslutninger i hver spec og en Review Triage Log for hvert funn fra KI-gjennomgangen. [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md) viser hvor sporene ligger.
 - Commits laget av KI er merket med «Co-Authored-By: Claude».
+- Også denne rapporten startet som et utkast fra Claude Code, som vi har skrevet om og kontrollert.
 - Uten åpenhet kan ingen vurdere hva studentene faktisk kan, og feil i KI-kode kan bli stående fordi ingen vet at de bør se etter dem.
 
 ## 5.3 Påvirkning på læring og kompetanse
