@@ -362,9 +362,10 @@ Rydde i fire av Abhiras åpne punkter før innlevering.
 - Lukket i `issues.md`: kanten på gløden rundt lista (1.5, utsatt til v2), flytting av `tilbakemelding-product-brief.md` (blir liggende) og det eldste punktet om ordgrensen.
 - Punktet om ordgrensen fra 12.12 har fått nye tall.
 - PR #42 er godkjent og slått sammen av Lena. `fix/e2e-esc-test` er slettet lokalt og på GitHub.
+- PR #41 (Sabrinas avsnitt) er godkjent og slått sammen av Abhira. `sabrina-refleksjonsrapport` er slettet på GitHub.
 - Appen legges ikke ut på Vercel: koden trenger ingen endring, men publisering bryter NFR-1 og AD-11, og KI virker bare lokalt.
 - Abhira har bedt faglærer fjerne Vercel-lenken under «About». Punktet lukkes når lenken er borte.
-- Abhira godtar kuttforslagene 15, 16, 17, 18 og 26 (kapittel 4, −121 ord). Ikke lagt inn i rapporten ennå.
+- Abhira godtar kuttforslagene 15, 16, 17, 18 og 26 (kapittel 4, −121 ord). Lagt inn sammen med 27 på `docs/rapport-kutt-2` (9dae5d6 0877fdc), ikke pushet. Rapporten er på om lag 5220 ord.
 
 ### Åpne punkter
 Ingen nye.
