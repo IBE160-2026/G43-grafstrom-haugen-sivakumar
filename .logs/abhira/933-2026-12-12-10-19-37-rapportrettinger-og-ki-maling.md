@@ -125,3 +125,19 @@ Slå sammen PR #34, #35 og #36.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-13 kl. 01:16 — Abhira
+
+### Oppgave
+Legge inn kuttene i 2.2, 3.1, 3.3 og 4.2 i refleksjonsrapporten, så det blir mindre å korte ned søndag kveld.
+
+### Plan
+- Forslag A–K fra 12.12 på en egen lokal gren (L, fasiten i 4.2, kom inn med PR #38). ✏️-avsnittene røres ikke.
+
+### Resultat
+- 838a15e på `docs/rapport-kutt` (ikke pushet): rapporten er kortet fra om lag 5 190 til 4 870 ord. Alle lenker til filer i repoet finnes, og ingen ✏️-linjer er endret.
+- PR #38 er godkjent og slått sammen av Lena 12.12, og grenen er slettet.
+
+### Åpne punkter
+- Abhira leser gjennom kuttene før de pushes.
+- Sabrina (3.2, 5.1, 5.3, 7.4) og Stine (5.4, 6.1, 6.3, 7.1, 7.4) har ikke lagt inn avsnittene sine på GitHub ennå. De gir trolig 700–900 ord til, så rapporten må kortes mer.
