@@ -296,3 +296,56 @@ Ny sjekk av `main` mot sensorveiledningen for del 1. Deretter legge KI-målingen
 
 ### Åpne punkter
 - README sier at e2e-suiten tar 15–20 minutter, men den tok 25,7 minutter 12.12, og tre tester er ustabile under full last.
+
+## 2026-12-13 kl. 12:24 — Abhira
+
+### Oppgave
+Kjøre hele e2e-suiten, øke tidsgrensene i Playwright, lage forslag til kutt i rapporten, og rydde etter PR #39 og #40.
+
+### Plan
+- E2e i en ren klone. Kuttforslagene lages ut fra #39 og #41 slått sammen, uten å endre rapporten.
+
+### Resultat
+- Hele e2e-suiten på 66af19f (19,2 min): 944 grønne, 52 hoppet over, 3 røde på PC (`kalender.spec.ts:342`, `ki-forslag.spec.ts:150` og `:278`), alle grønne fem av fem ganger alene. PC-en var i hvilemodus 11:55–11:57 under kjøringen, se neste seksjon.
+- Lengre tidsgrenser i Playwright ble prøvd, men tatt bort igjen, se neste seksjon.
+- 27 kuttforslag (927 ord): rapporten går fra om lag 5 510 til 4 590 ord før Stines avsnitt. Ikke lagt inn, gruppa skal bli enig først.
+- PR #39 og #40 er godkjent og slått sammen av Lena. `docs/rapport-kutt` (67b96c5) og `docs/ki-maling-prosess` (0cbe718) er slettet lokalt og på GitHub.
+- Punktet om ulik regel for prioritet er lukket i `issues.md`.
+
+### Åpne punkter
+- Gruppa blir enig om kuttforslagene 1–27. De legges inn etter at PR #41 er slått sammen.
+
+## 2026-12-13 kl. 13:24 — Abhira
+
+### Oppgave
+Finne ut hvorfor e2e-tester feiler i full kjøring, og rette det som er galt.
+
+### Plan
+- Full kjøring på `main` med opprinnelige tidsgrenser mens PC-en holdes våken, og sammenligne med strømloggen i Windows.
+
+### Resultat
+- PC-en gikk i hvilemodus under kjøringene 12.12 og 13.12 (på batteri etter 3 minutter). Det er den sannsynlige årsaken til de røde testene da.
+- Full kjøring på 66af19f med PC-en våken (27,2 min): 946 grønne, 52 hoppet over, 1 rød (`ny-oppgave.spec.ts:303` på mobil).
+- 9422b6c på `fix/e2e-esc-test` (ikke pushet): testen trykket Esc før dialogen hadde meldt fra at den var lukket. Den venter nå på fokus. Appen er ikke endret.
+- Den rettede testen er kjørt om lag 300 ganger. Esc-feilen er ikke sett igjen, men 19 kjøringer feilet på noe annet: sidene svarte tregt (to av feilene mangler detaljer). Serveren brukte flere ganger om lag 10 sekunder på et svar mens testnettleserne kjørte, men var rask alene (514 kall). Årsaken er ikke funnet.
+- Hele suiten er ikke kjørt på nytt etter rettingen.
+
+### Åpne punkter
+- E2e kan feile på en belastet PC fordi dev-serveren av og til svarer tregt. Vurder `retries: 1` i `playwright.config.ts` og et råd i README om lader og hvilemodus.
+
+## 2026-12-13 kl. 14:04 — Abhira
+
+### Oppgave
+Legge inn ett nytt forsøk i Playwright og råd i README, kjøre hele suiten og lage pull request.
+
+### Plan
+- Full kjøring av grenen i en ren klone med PC-en våken. Pushes bare hvis ingen tester feiler begge gangene.
+
+### Resultat
+- 88b8493: `retries: 1` i `playwright.config.ts`, og råd i README om lader, hvilemodus og hva «flaky» betyr.
+- Hele e2e-suiten på 88b8493 (12,9 min): 947 grønne, 52 hoppet over, 0 røde, ingen nye forsøk brukt. Etterpå er bare tidsangivelsen endret til 15–30 minutter.
+- Punktet om e2e på en belastet PC er lukket i `issues.md`. Årsaken til at dev-serveren av og til svarer tregt, er ikke funnet.
+- `fix/e2e-esc-test` er pushet med pull request mot `main`, med Lena som reviewer.
+
+### Åpne punkter
+Ingen nye.

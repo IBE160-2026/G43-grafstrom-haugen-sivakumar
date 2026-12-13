@@ -6,9 +6,13 @@ export default defineConfig({
   testDir: "tests/e2e",
   // Én dev-server kompilerer sidene ved første besøk. Med standard antall
   // arbeidere (halvparten av kjernene) blir den overbelastet, og mange tester
-  // får tidsavbrudd på `page.goto`. Med 2 går hele pakken grønt på ca. 5 min.
+  // får tidsavbrudd på `page.goto`. Med 2 tar hele pakken 15–30 min.
   // Overstyr ved behov med `npx playwright test --workers=N`.
   workers: 2,
+  // På en belastet PC svarer dev-serveren av og til tregt, og en tilfeldig
+  // test får tidsavbrudd. Den får ett nytt forsøk og merkes «flaky» i
+  // rapporten. En test som er gal, feiler begge gangene.
+  retries: 1,
   use: {
     baseURL: "http://127.0.0.1:3001",
   },
