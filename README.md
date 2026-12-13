@@ -129,7 +129,7 @@ Playwright starter selv en egen utviklingsserver på port 3001 med falsk KI (`KI
 - **Stopp `npm run dev` først.** Next.js tillater bare én utviklingsserver per prosjektmappe. Kjører appen allerede, stopper testene med «Another next dev server is already running».
 - **Hold PC-en våken.** Ha laderen i, og lukk tunge programmer. Går PC-en i hvilemodus, feiler testene som kjører da.
 - **«flaky» i rapporten** betyr at en test feilet første gang, men gikk bra på andre forsøk. Det skjer av og til når PC-en er belastet.
-- **Hele suiten tar 20–30 minutter** og kjøres både på mobil og PC. Den kan bruke mye minne. Én fil om gangen går raskt:
+- **Hele suiten tar 15–30 minutter** og kjøres både på mobil og PC. Den kan bruke mye minne. Én fil om gangen går raskt:
 
   ```bash
   npx playwright test tests/e2e/ny-oppgave.spec.ts
