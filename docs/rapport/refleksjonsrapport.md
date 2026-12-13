@@ -1,9 +1,5 @@
 # Refleksjonsrapport – Programmering med KI
 
-> **Utkast laget med Claude Code 2026-12-09 fra malen i Canvas og sporene i repoet.**
-
-> Fakta, tall og lenker er hentet fra repoet. Avsnitt merket ✏️ er refleksjon som gruppa må skrive eller bekrefte selv, særlig 7.4, som er individuell. Fjern denne boksen og alle ✏️-merker før levering.
-
 # 1. Gruppeinformasjon
 
 **Gruppenavn:** G43 (repo: `G43-grafstrom-haugen-sivakumar`)
