@@ -134,7 +134,11 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 - **Arbeid direkte på** `main`**.** Rebase-konflikter og feil commit-hasher i loggene. Løsning: pull requests fra 4.12.
 - **Beslutninger som ble liggende.** Noen spørsmål til gruppa sto åpne lenge, for eksempel fasiten for prioritet på oppgave 6 og 7 i testsettet, som først ble avgjort 11.12. Åpne punkter i `issues.md` gjorde at de ikke ble glemt.
 
-✏️ *Legg til egne erfaringer: kommunikasjon, tidspress, hvordan uenighet ble løst.*
+Samarbeidet i gruppen har fungert svært godt gjennom prosjektet. Alle har deltatt aktivt, og kommunikasjonen har vært god både under felles møter i Teams og ved selvstendig arbeid. Dersom noen hadde spørsmål eller behov for hjelp, fikk de raskt svar fra de andre gruppemedlemmene. Vi har hatt gode diskusjoner om utviklingen av appen og har i stor grad vært enige om beslutningene som ble tatt.
+
+Ved starten av utviklingsfasen opplevde vi et visst tidspress, noe som førte til at alle jobbet effektivt med sine tildelte oppgaver. Underveis erfarte vi at utviklingen gikk bedre enn forventet, og at vi lå godt an i forhold til tidsplanen.
+
+Vi klarte også å balansere prosjektarbeidet med eksamener i andre fag ved å arbeide effektivt i periodene vi hadde tilgjengelig. Når enkelte gruppemedlemmer ble ferdige med sine oppgaver, hjalp de andre som hadde mer arbeid igjen. God kommunikasjon, fleksibilitet og felles ansvar for fremdriften har vært viktige faktorer for at samarbeidet fungerte så godt.
 
 ## 3.3 KI-spesifikke utfordringer
 
@@ -208,7 +212,13 @@ KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som 
 
 - Vi er ansvarlige for koden, også den KI skrev. Hver story hadde en menneskelig eier som bestemte valgene i specen, og en annen person som godkjente den. Det er spor etter hvem som tok hvilke beslutninger, i specene, sprint-status.yaml og loggene.
 - Kvalitet sikret vi med tester, gjennomgang og arkitekturregler (se 4.1).
-- Opphavsrett: ✏️ *Diskuter. Hvem eier kode som KI har skrevet? Hva med kode KI kan ha lært fra åpne kilder?*
+- Opphavsrett: Selv om Claude har skrevet store deler av koden, opplever vi prosjektet som vårt eget arbeid. Utviklingen har tatt utgangspunkt i vår egen product brief, hvor vi har beskrevet ideen, behovene og ønsket funksjonalitet. Koden er generert på bakgrunn av konkrete instrukser, eksempler og krav fra gruppen. Vi har gjennomført tester, vurdert resultatene og gjort endringer dersom løsningene ikke har vært tilfredsstillende.
+
+Bruken av KI har effektivisert utviklingsprosessen betydelig, men det er fortsatt gruppens egne ideer, erfaringer og beslutninger som har formet produktet. Samtidig anerkjenner vi at den tekniske utformingen av koden er preget av Claude. Vi mener derfor at det er fullt mulig å utvikle et selvstendig og særpreget produkt ved hjelp av KI.
+
+At KI har skrevet koden, fritar oss imidlertid ikke fra ansvaret for sluttproduktet. Som utviklere må vi kunne stå inne for løsningene vi godkjenner, og ta ansvar for eventuelle feil og mangler.
+
+Når det gjelder opphavsrett, mener vi at ansvaret bør være delt mellom brukerne og utviklerne av KI-verktøyet. Brukerne har et ansvar for hvordan de benytter KI-generert kode, og bør være bevisste på at eksisterende kode kan være underlagt opphavsrett og lisensvilkår. Samtidig mener vi at selskapene som utvikler KI-modellene, har et ansvar for å redusere risikoen for brudd på andres opphavsrett.
 
 ## 5.2 Transparens
 
@@ -219,8 +229,11 @@ KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som 
 
 ## 5.3 Påvirkning på læring og kompetanse
 
-- ✏️ *Hvilke ferdigheter risikerer dere å ikke utvikle? For eksempel å skrive kode fra blankt ark, feilsøke uten hjelp, lese dokumentasjon.*
-- Ferdigheter vi trente mer: å skrive presise krav, å vurdere kode kritisk, å teste og å ta beslutninger.
+Ved bruk av KI i programmering risikerer vi å utvikle mindre kompetanse innen selvstendig kodeskriving, forståelse av programmeringsspråk, feilsøking uten assistanse og lesing av teknisk dokumentasjon. Vi lærer i større grad å bruke KI som utviklingsverktøy enn å skrive kode selv.
+
+Samtidig mener vi at KI-assistert programmering vil bli en stadig viktigere del av fremtidens systemutvikling, og at kompetanse innen bruk av KI derfor er verdifull. Gjennom prosjektet har vi lært mye om systemutvikling, kravspesifikasjoner, testing, feilsøking og prosjektstyring. Når mindre tid brukes på selve kodeskrivingen, får vi mer tid til å sette oss inn i de øvrige delene av utviklingsprosessen.
+
+Vi mener likevel at grunnleggende programmeringskunnskaper er viktige for å kunne forstå, vurdere og korrigere KI-generert kode, samt arbeide selvstendig dersom KI-verktøyet ikke er tilgjengelig.
 
 ## 5.4 Arbeidsmarkedet
 
@@ -282,7 +295,13 @@ KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som 
 
 **Lena S Grafstrom:** Jeg synes dette prosjektet har vært veldig spennende og lærerikt. Jeg har fått bedre innsikt i programmering, i hvordan KI kan brukes til å lage programmer, og i verktøy som VS Code, terminalen og GitHub. Det vanskeligste for meg har vært å koordinere arbeidet og å finne fram i VS Code. Samtidig er jeg positivt overrasket over hvor «enkelt» det er å lage en app med KI i et programmeringsverktøy. Claude har vært flink til å forklare, anbefale og forstå hva vi ønsket og endret underveis, og jeg har lært mye om hvordan jeg bruker KI på best mulig måte. Jeg er også veldig takknemlig for gruppa vår. Vi har samarbeidet godt og hjulpet hverandre, og vi har vært overraskende enige om både hva vi ville lage og veien dit. Prosjektet har vært givende, og det er helt klart noe jeg gjerne vil lære mer om.
 
-**Sabrina Haugen:** ✏️ *Roller i repoet: bygget blant annet 4.3, 4.4, 4.5, 4.6, 6.5, 6.6 og 6.9, og skrev spec 4.1. Gikk gjennom Stines stories, blant annet hele Epic 5.*
+**Sabrina Haugen:** Da jeg startet på IT-studiet, hadde jeg ingen grunnleggende kunnskaper om programmering. Jeg hadde heller aldri brukt verktøy som GitHub eller VS Code. Det var mye nytt å sette seg inn i starten av prosjektet, men gjennom praktisk arbeid, mengdetrening og veiledning fra Claude har jeg fått et godt grunnlag for å utvikle meg videre. Gjentatt bruk av de samme verktøyene og funksjonene har gjort det lettere å forstå hvordan og hvorfor de brukes.
+
+Jeg er stolt av å ha vært en del av en prosjektgruppe som har utviklet en hel app uten tidligere programmeringserfaring. Jeg har fått verdifull erfaring med bruk av KI, gjennomgang og vurdering av kode, selvstendig arbeid og samarbeid i et utviklingsteam. Dette er erfaringer jeg ser på som svært nyttige i fremtidig arbeidsliv. Jeg mestret utviklingen med KI bedre enn jeg hadde forventet, noe som har gitt meg stor mestringsfølelse.
+
+Dersom jeg skulle gjennomført et lignende prosjekt igjen med bedre tid, ville jeg satt meg grundigere inn i koden Claude genererte og utforsket flere av funksjonene i utviklingsverktøyene. Dette ville gitt meg en enda dypere teknisk forståelse.
+
+Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfart at det er viktig å følge aktivt med på arbeidet KI utfører, slik at man selv utvikler kompetanse underveis. Prosjektet har gitt meg en god introduksjon til KI-assistert programmering, og jeg føler meg komfortabel med å bruke Claude i fremtidige utviklingsprosjekter.
 
 **Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi la til et kutt i leveranseskiven, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
 
