@@ -78,7 +78,7 @@
 - [x] 2026-12-08 [prompter](972-2026-12-08-16-46-08-prompter.md) — PR for docs/prompter-stine må godkjennes av en annen i gruppa (løst 2026-12-11: PR #13 slått sammen)
 - [x] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — Lena markerer PR #12 som klar og slår den sammen senest 12.12 (lukket 2026-12-11: PR #12 slått sammen 2026-12-11)
 - [x] 2026-12-11 [gjennomgang-story-4-11](971-2026-12-11-13-48-00-gjennomgang-story-4-11.md) — si fra til Lena at Stines commit `32e3fc2` ligger på `feat/openrouter` (lukket 2026-12-11: PR #12 med commiten er slått sammen 2026-12-11)
-- [ ] 2026-12-11 [retro-tiltak-15-experience](969-2026-12-11-20-20-35-retro-tiltak-15-experience.md) — Sabrina går gjennom #15 søn 13.12; sett `epic-5-retro-item-15` til `done` etter godkjenning
+- [x] 2026-12-11 [retro-tiltak-15-experience](969-2026-12-11-20-20-35-retro-tiltak-15-experience.md) — Sabrina går gjennom #15 søn 13.12; sett `epic-5-retro-item-15` til `done` etter godkjenning (løst 2026-12-13: godkjent av Sabrina, PR #29 slått sammen 2026-12-12)
 - [ ] 2026-12-11 [retro-tiltak-15-experience](969-2026-12-11-20-20-35-retro-tiltak-15-experience.md) — si fra til gruppa at «(+1 dag)» er avgjort: vises ikke i hjelpeteksten for 🔒
-- [ ] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — Sabrina går gjennom #16 søn 13.12; sett `epic-5-retro-item-16` til `done` etter godkjenning
+- [x] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — Sabrina går gjennom #16 søn 13.12; sett `epic-5-retro-item-16` til `done` etter godkjenning (løst 2026-12-13: godkjent av Sabrina, PR #28 slått sammen 2026-12-12)
 - [ ] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — nevn for gruppa: allerede lagrede enslige seriesrader rettes ikke, og en ny serie med sluttdato = dato viser fortsatt «Gjentas»
