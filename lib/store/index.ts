@@ -26,14 +26,7 @@ import {
 } from "@/kjerne/oppgave";
 import { endreSerie, foldUt, slettSerie, validerGjentakelse, validerHendelse, type Omfang } from "@/kjerne/hendelser";
 import { endretØkt, nyØkt, validerØkt, type Øktutkast } from "@/kjerne/okt-utkast";
-import {
-  endretHendelse,
-  hendelsesfelter,
-  likeHendelsesutkast,
-  nyHendelse,
-  utkastFraHendelse,
-  type Hendelsesskjemautkast,
-} from "@/kjerne/hendelsesutkast";
+import { hendelsesfelter, nyHendelse, uendretHendelse, type Hendelsesskjemautkast } from "@/kjerne/hendelsesutkast";
 import { erFastEtikett } from "@/kjerne/prosjekter";
 import type { Forespørsel, KiSvar } from "@/kjerne/ki-kontrakt";
 import {
@@ -161,9 +154,11 @@ export type Tilstand = {
    * trimmet tittel, etter reglene i `endreSerie` (FR-47, 5.7): en
    * enkelthendelse beholder `id`, `createdAt`, `seriesId` og `gjentakelse`.
    * I en serie løsner `"denne"` raden fra serien, og `"senere"` endrer
-   * tittel, tid og 🔒 på radene fra og med datoen. Gir `false` ved ukjent id,
-   * ugyldig utkast, ny dato med `"senere"`, sperret skriving og før
-   * innlasting, og `true` uten å skrive når ingenting er endret. Alle radene
+   * tittel, tid og 🔒 på radene fra og med datoen. En berørt serie som står
+   * igjen med bare én rad, løsnes (`seriesId` og `gjentakelse` blir `null`).
+   * Gir `false` ved ukjent id, ugyldig utkast, ny dato med `"senere"`,
+   * sperret skriving og før innlasting, og `true` uten å skrive når
+   * ingenting er endret (tittelen trimmes på begge sider). Alle radene
    * sjekkes med `hendelseSkjema` før lagring. Rører ikke
    * `visning.hendelsesutkast`.
    */
@@ -171,8 +166,9 @@ export type Tilstand = {
   /**
    * Sletter hendelsen `id` (FR-64, 5.5), eller med `"senere"` også de senere
    * forekomstene i serien (FR-47, 5.7, `slettSerie`). Gir `false` (og endrer
-   * ingenting) ved ukjent id, sperret skriving og før innlasting. Kan ikke
-   * angres.
+   * ingenting) ved ukjent id, sperret skriving og før innlasting. Står serien
+   * igjen med bare én rad, løsnes den (`seriesId` og `gjentakelse` blir
+   * `null`). Kan ikke angres.
    */
   slettHendelse(id: string, omfang?: Omfang): boolean;
   /**
@@ -608,9 +604,7 @@ export function lagButikk({
         const gammel = dokument.hendelser.find((h) => h.id === id);
         if (!gammel) return false;
         // Ingenting endret: ingen skriving, og raden blir i serien.
-        if (likeHendelsesutkast(utkastFraHendelse(gammel), utkastFraHendelse(endretHendelse(gammel, utkast)))) {
-          return true;
-        }
+        if (uendretHendelse(gammel, utkast)) return true;
         const hendelser = endreSerie(dokument.hendelser, id, hendelsesfelter(utkast), omfang, () => crypto.randomUUID());
         // Alt eller ingenting: alle radene sjekkes før lagring.
         if (!hendelser || !hendelser.every((h) => hendelseSkjema.safeParse(h).success)) return false;

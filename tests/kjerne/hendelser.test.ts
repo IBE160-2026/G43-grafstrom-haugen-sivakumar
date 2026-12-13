@@ -412,8 +412,9 @@ describe("endreSerie (5.7)", () => {
     const utenSytten = slettSerie(s, rad(s, "2026-12-17").id, "denne")!;
     const valgt = rad(utenSytten, "2026-12-10");
     const ny = endreSerie(utenSytten, valgt.id, felter(valgt, { start: "19:00" }), "senere", () => "S2")!;
+    // 3. des står alene igjen i S og løsnes (retro-tiltak #16).
     expect(ny.map((h) => [h.dato, h.start, h.seriesId])).toEqual([
-      ["2026-12-03", "18:00", "S"],
+      ["2026-12-03", "18:00", null],
       ["2026-12-10", "19:00", "S2"],
       ["2026-12-24", "19:00", "S2"],
     ]);
@@ -453,6 +454,62 @@ describe("endreSerie (5.7)", () => {
     const t = foldUt({ ...MAL, tittel: "Vakt" }, { hver: "uke", sluttdato: "2026-12-24" }, "T", teller("t"));
     const ny = endreSerie([...s, ...t], s[2].id, felter(s[2], { start: "19:00" }), "senere", () => "S2")!;
     expect(ny.slice(4)).toEqual(t);
+  });
+});
+
+describe("enslig rad mister serien (retro-tiltak #16)", () => {
+  const løsnet = (h: Hendelse): Hendelse => ({ ...h, seriesId: null, gjentakelse: null });
+  /** S med bare 3. og 10. des. */
+  function toRader(): Hendelse[] {
+    return foldUt(MAL, { hver: "uke", sluttdato: "2026-12-10" }, "S", teller("s"));
+  }
+  /** En annen serie med én rad som ikke blir berørt. */
+  const ENSLIG_T: Hendelse = {
+    ...MAL,
+    id: "t",
+    dato: "2026-12-05",
+    seriesId: "T",
+    gjentakelse: { hver: "uke", sluttdato: "2026-12-05" },
+  };
+
+  it("slett Senere på 10. des: 3. des står igjen løsnet", () => {
+    const s = serieS();
+    expect(slettSerie([...s, ENKEL, ENSLIG_T], s[1].id, "senere")).toEqual([løsnet(s[0]), ENKEL, ENSLIG_T]);
+  });
+
+  it("slett Bare denne i serie med to rader: den andre løsnes", () => {
+    const s = toRader();
+    expect(slettSerie([...s, ENSLIG_T], s[1].id, "denne")).toEqual([løsnet(s[0]), ENSLIG_T]);
+  });
+
+  it("slett Bare denne i serie med flere rader: serien beholdes", () => {
+    const s = serieS();
+    expect(slettSerie(s, s[1].id, "denne")!.every((h) => h.seriesId === "S")).toBe(true);
+  });
+
+  it("endre Bare denne i serie med to rader: begge løsnes", () => {
+    const s = toRader();
+    const ny = endreSerie([...s, ENSLIG_T], s[1].id, felter(s[1], { start: "19:00" }), "denne", teller())!;
+    expect(ny).toEqual([løsnet(s[0]), { ...løsnet(s[1]), start: "19:00" }, ENSLIG_T]);
+  });
+
+  it("endre Senere på 10. des: 3. løsnet, 10.–24. i ny felles serie med uendret gjentakelse", () => {
+    const s = serieS();
+    const ny = endreSerie([...s, ENSLIG_T], s[1].id, felter(s[1], { start: "19:00" }), "senere", () => "S2")!;
+    expect(ny).toEqual([
+      løsnet(s[0]),
+      { ...s[1], start: "19:00", seriesId: "S2" },
+      { ...s[2], start: "19:00", seriesId: "S2" },
+      { ...s[3], start: "19:00", seriesId: "S2" },
+      ENSLIG_T,
+    ]);
+  });
+
+  it("endre Senere på siste: 3.–17. med sluttdato 23. des, 24. løsnet", () => {
+    const s = serieS();
+    const ny = endreSerie([...s, ENSLIG_T], s[3].id, felter(s[3], { start: "19:00" }), "senere", () => "S2")!;
+    const avsluttet = (h: Hendelse): Hendelse => ({ ...h, gjentakelse: { hver: "uke", sluttdato: "2026-12-23" } });
+    expect(ny).toEqual([avsluttet(s[0]), avsluttet(s[1]), avsluttet(s[2]), { ...løsnet(s[3]), start: "19:00" }, ENSLIG_T]);
   });
 });
 

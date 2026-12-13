@@ -13,8 +13,8 @@ import type {
  * Ren TypeScript: ingen import fra React, Next eller `lib/`. Ingen klokke,
  * tilfeldighet eller tilstand, så samme tekst gir alltid samme svar.
  *
- * `Årsak` og `Feltnavn` defineres her fordi `kjerne/ki-kontrakt.ts` (4.1) ikke
- * finnes ennå. 4.1 bør importere dem herfra, slik at det bare finnes én liste.
+ * `Årsak` og `Feltnavn` defineres her, og `kjerne/ki-kontrakt.ts` (4.1)
+ * importerer dem herfra, slik at det bare finnes én liste.
  */
 
 type Etikett = z.infer<typeof etikettSkjema>;

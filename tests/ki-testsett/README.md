@@ -19,7 +19,7 @@ Fast testsett for å måle KI-forslagene i dueNext mot suksesskriteriene i [prod
 
 ## Slik vurderes svarene
 
-- **Etikett og prioritet** kommer fra Claude og sammenlignes med forventet verdi. Målet er minst 16 av 20 riktige etiketter og minst 14 av 20 riktige prioriteringer. Målingen mot Claude er ikke kjørt (se [Story 4.8](#story-48-ki-forslagene-er-ikke-målt)).
+- **Etikett og prioritet** kommer fra Claude og sammenlignes med forventet verdi. Målet er minst 16 av 20 riktige etiketter og minst 14 av 20 riktige prioriteringer. Claude er ikke målt, men en gratismodell hos OpenRouter er målt med samme prompt (se [Story 4.8](#story-48-måling-av-ki-forslagene)).
 - **Sammendrag** er fritekst og kan ikke sammenlignes ord for ord. Vurder om Claudes sammendrag er kort, på norsk og sier det samme som eksempelet.
 - **Tidsrom** beregnes av regler, ikke av KI. Beregningen bruker `referansedato` som «i dag», slik at resultatet blir det samme uansett når testen kjøres. Referansedatoen 2026-11-02 er en mandag. Det gir disse tidsrommene:
 
@@ -33,7 +33,7 @@ Fast testsett for å måle KI-forslagene i dueNext mot suksesskriteriene i [prod
 
   Tidsrom skal stemme 20 av 20.
 
-Kjør testsettet på nytt hver gang prompten endres, og noter resultatet, slik at endringer kan sammenlignes. Det gjelder først når gruppa har en nøkkel med kreditt.
+Kjør testsettet på nytt hver gang prompten endres, og noter resultatet, slik at endringer kan sammenlignes. Målingen mot OpenRouter kjøres med `npx vitest run --config vitest.maling.config.mts` og krever `OPENROUTER_API_KEY` i `.env.local`. Den bruker 20 av 50 gratiskall per døgn og er ikke en del av `npm test`.
 
 ## Reserveløsningen
 
@@ -49,9 +49,28 @@ Bommene 2026-11-27: etiketten på oppgave 6 («kontinuasjonseksamen» starter ik
 
 Bommene 2026-12-11, etter at gruppa endret fasiten for oppgave 6 og 7 til Høy (se «Prioritet: regelen som fasiten følger»): etiketten på oppgave 6 som før, og prioriteten på oppgave 5, 8 og 11 (Middels i stedet for Lav), 7 (Middels i stedet for Høy, ingen nøkkelord for prioritet) og 15 (Høy for «i kveld» i stedet for Middels). Oppgave 6 er nå treff på prioritet, så tallet er det samme.
 
-## Story 4.8: KI-forslagene er ikke målt
+## Story 4.8: Måling av KI-forslagene
 
-**Begrensning.** KI-forslagene (etikett og prioritet fra Claude) er ikke målt mot testsettet. Anthropic-kontoen har ikke kreditt, og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. Det eneste ekte kallet (2026-11-29, `req_011ChY17U8FtykCdGvy8iBxQ`) ga `api-feil` fordi kreditten var for lav, se Implementation Notes i [spec 4.3](../../docs/stories/spec-4-3-claude-kallet.md#implementation-notes). Suksesskriteriene for KI (minst 16 av 20 etiketter og 14 av 20 prioriteringer) er derfor ikke vurdert, og Claudes sammendrag er heller ikke vurdert. Det finnes heller ikke noe måleskript: et skript som bare kan prøves med mock, gir ingen tall. Får gruppa kreditt senere, lages skriptet da, og resultatet noteres her med dato og promptversjon.
+### Måling med OpenRouter (2026-12-12)
+
+| Dato | Modell | Promptversjon | Med KI-svar | Riktige etiketter (mål 16) | Riktige prioriteringer (mål 14) |
+|---|---|---|---|---|---|
+| 2026-12-12 | `nvidia/nemotron-3.5-super-vl:free` | 2 | 17 av 20 | **16 av 20**, nådd | **5 av 20**, ikke nådd |
+
+Alle svarene står i [resultatfila](resultater/2026-12-12-nvidia_nemotron-3.5-super-vl_free.json), og skriptet er [openrouter.maling.ts](openrouter.maling.ts). Det bruker samme prompt, tidsfrist og kontroll som appen. Reglene ble satt før målingen: ett kall per oppgave, ingen nye forsøk, og en oppgave uten KI-svar teller som bom.
+
+- **Uten svar:** oppgave 1, 2 og 8 fikk tidsavbrudd etter 13 sekunder. I appen ville de fått regelbaserte forslag.
+- **Etikett:** én av de 17 var gal, oppgave 19 (studielån: Skole, fasit Privat).
+- **Prioritet:** 12 av de 17 var gale. Ni var for høye (3, 5, 9, 11, 12, 13, 15, 16, 17) og tre for lave (6, 14, 19).
+- **Sammendrag:** de 17 er korte, på norsk og sier hva oppgaven går ut på. De er lest gjennom av Claude Code, ikke vurdert av gruppa.
+
+En trolig årsak til de gale prioriteringene er at prompten og fasiten følger ulike regler. Prompten ber KI vurdere hvor nær fristen er og hvor stor oppgaven er, mens fasiten følger konsekvensen hvis fristen glipper. Prompten og fasiten er ikke endret etter målingen.
+
+Dette er én kjøring med én gratismodell. Tallene sier ikke hvordan Claude ville gjort det.
+
+### Claude er ikke målt
+
+**Begrensning.** Forslagene fra Claude (etikett og prioritet) er ikke målt mot testsettet. Anthropic-kontoen har ikke kreditt, og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. Det eneste ekte kallet (2026-11-29, `req_011ChY17U8FtykCdGvy8iBxQ`) ga `api-feil` fordi kreditten var for lav, se Implementation Notes i [spec 4.3](../../docs/stories/spec-4-3-claude-kallet.md#implementation-notes). Suksesskriteriene for KI (minst 16 av 20 etiketter og 14 av 20 prioriteringer) er derfor ikke vurdert for Claude, og Claudes sammendrag er heller ikke vurdert. Får gruppa kreditt senere, kan måleskriptet utvides til Claude, og resultatet noteres over med dato og promptversjon.
 
 **Det appen viser.** Uten svar fra Claude gir appen de regelbaserte forslagene fra `kjerne/reserve.ts`. Den målingen finnes, se [Reserveløsningen](#reserveløsningen): 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer (2026-11-27, kontrollert på nytt 2026-11-30 og etter fasitendringen 2026-12-11 med samme tall). PRD-en har ingen treffgrense for reserveløsningen, bare kravet om at appen virker uten nøkkel. Kjente svakheter i nøkkelordlista (bøyninger, sammensatte ord, «arbeidskrav») rettes ikke i 4.8, siden 4.8 ikke endrer `kjerne/reserve.ts`. De står i `docs/stories/deferred-work.md`.
 

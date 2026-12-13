@@ -47,3 +47,43 @@ På gruppemøtet 11.12: åpne refleksjonsrapporten, sjekke ✏️-lista i sak 5b
 - Fordel ✏️-avsnittene 3.2, 4.1, 4.2, 6.1 og 6.3, som mangler i forslaget under sak 5b.
 - Ordgrensen: 16 ✏️-avsnitt og fire personlige refleksjoner gjenstår med om lag 4 250 ord allerede. Gruppa bør avtale en lengde per avsnitt (forslag: 50–100 ord) og korte ned andre steder.
 - Avklart av Abhira samme dag: `docs/rapport/refleksjonsrapport.md` er versjonen gruppa skriver i, og Teams-dokumentet brukes ikke lenger. Word-fila i `docs/rapport/` er en kopi som ikke holdes oppdatert.
+
+## 2026-12-11 kl. 23:28 — Abhira
+
+### Oppgave
+Skrive Abhiras del av refleksjonsrapporten, kapittel 4.1–4.4, sammen med Claude. Abhira skrev teksten og ba om å få den lagt inn, og Claude fant eksempler i loggene.
+
+### Plan
+- Eksempler til 4.2 hentet fra `.logs/abhira/` (avviste gjennomgangsfunn, slettede tester i 6.1, fasitforslaget i 4.8).
+- Små commits og push ofte, fordi flere skriver i rapporten samtidig.
+
+### Resultat
+- Commits på `main`, alle pushet: 6acd323 (Git og grener i 4.1, eksempler i 4.2), bfffac3 (4.1 Effektivitet uten strekpunkter), e4dd0fb (4.2 Avhengighet og forståelse), b24bb3b (resten av 4.2, 4.3 Sluttresultatet, 4.4).
+- Kapittel 4 har ingen ✏️-merker igjen. Rapporten har 18 ✏️ totalt.
+- En lagring fra VS Code overskrev tilleggene til Claude én gang. Den pushede versjonen ble satt tilbake, og Abhiras endring (uten strekpunkter) ble lagt inn på nytt. Kopier ligger i scratchpad.
+- KI-erklæringen er lagt inn av Stine (sak 5c).
+
+### Åpne punkter
+- Tallet «24 av 25 funn» for 6.6 i 4.2 er ikke bekreftet: specen for 6.6 har 18 funn i triage-loggen (3 rettet, 15 avvist).
+- Personvernsetningen i 4.1 mangler et ord etter «gjennom».
+
+## 2026-12-12 kl. 00:15 — Abhira
+
+### Oppgave
+Sammenligne prosjektet med sensorveiledningen for del 1, rette det som trakk ned, og utdype samtykke-resultatet (3 av 5) i rapporten med testbrukernes egne utsagn og forskning.
+
+### Plan
+- Anslag per kriterium etter skjemaet i sensorveiledningen (kapittel 6).
+- README og prosessdokumentasjon på egen gren med PR til Lena; rapporten rett på `main`.
+- En underagent søkte etter forskning om hvor mange som leser samtykketekster.
+
+### Resultat
+- Anslag del 1: B (4,25), A (4,75–4,85) hvis prosess og funksjonalitet løftes og README-testen mandag går uten avvik.
+- PR #30 (`docs/readme-ki-og-commits`, Lena som gjennomgåer): README viser ekte KI-svar via OpenRouter (Lena 8.12) og at sensor kan teste med egen gratisnøkkel; `.env.example` og avvik 27 åpner for det; `docs/prosess-og-ki-bruk.md` og rapporten 2.4 forklarer hvorfor de fleste commitene ligger i ukene 48–50.
+- Rapporten (16600f3): 2.4 sier at T1, T2 og T5 selv sjelden leser samtykketekster; 5.5 har nytt punkt med Obar og Oeldorf-Hirsch (2020) og Pew Research Center (2023).
+- Ordgrensen tas søndag kveld når alle har skrevet sitt.
+
+### Åpne punkter
+- Lena godkjenner PR #30, særlig at sensor kan slå på OpenRouter (endrer avvik 27).
+- Tallene fra Obar og Oeldorf-Hirsch er bekreftet i pressemeldingen fra University of Connecticut, ikke i selve artikkelen.
+

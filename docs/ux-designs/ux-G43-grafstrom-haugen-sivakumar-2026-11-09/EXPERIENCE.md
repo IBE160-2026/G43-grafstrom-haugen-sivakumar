@@ -90,9 +90,9 @@ Her beskrives oppførselen. Navnene er de samme som i `DESIGN.md` → Components
 | Flytende knapp | `fab` | Oppgaver og Kalender (mobil og nettbrett) | «+ Ny oppgave» åpner skjemaet med Oppgave valgt. Fra Kalender med valgt dag er frist eller dato ferdig utfylt. |
 | Skjema Ny/Endre | – | Egen side (mobil og nettbrett), panel (PC) | Bare oppgavetekst er påkrevd, med hjelpeteksten «Bare oppgaveteksten er påkrevd. Resten kan stå tomt.» **Lagre** lagrer straks (FR-2). KI-forslag kommer *etter* lagring, på detaljen. Tilbakepil eller Esc spør «Forkaste endringene?» bare når noe er endret. |
 | Skjemafelt | `text-field` | Skjema, Innstillinger | Ledetekst over, hjelpetekst og feil under. Innholdet beholdes ved feil. |
-| Velger [Oppgave \| Hendelse] | `segmented-toggle` | Øverst i skjemaet | Bytter feltene uten å miste oppgaveteksten/tittelen. Vises bare ved Ny, ikke ved Endre. |
+| Velger [Oppgave \| Hendelse] | `segmented-toggle` | Øverst i skjemaet | Bytter feltene uten å miste oppgaveteksten/tittelen. Vises bare ved Ny, ikke ved Endre. Skjermleseren leser velgeren som «Hva vil du legge inn?». |
 | Prioritetsvelger | `priority-selector` | Skjema (Oppgave) | Lav / Middels / Høy. Standard er Middels (FR-4). Piltaster flytter valget. |
-| Hendelsesfelt | `text-field` | Skjema (Hendelse) | Tittel, dato, start, slutt, Gjenta: Ingen / Hver uke / Annenhver uke, med sluttdato. Er slutt før start, regnes slutt som neste dag, og tiden vises som «21:00 – 07:30 (+1 dag)». Uregelmessig turnus legges inn én og én. |
+| Hendelsesfelt | `text-field` | Skjema (Hendelse) | Tittel, dato, start, slutt, «Gjenta»: «Ingen» / «Hver uke» / «Annenhver uke». Ved Hver uke og Annenhver uke vises feltet «Til og med» for sluttdatoen. Gjenta vises bare ved Ny, ikke ved Endre. Er slutt før start, regnes slutt som neste dag, og tiden vises som «21:00 – 07:30 (+1 dag)». Uregelmessig turnus legges inn én og én. |
 | Personvernbryter | `privacy-switch` | Nederst i skjemaet | Holder en oppgave helt utenfor KI, eller skjuler tittelen på en hendelse for KI. Se [Personvernbryter](#personvernbryter). |
 | Låsikon | `lock-icon` | Oppgavekort, hendelsesrad, oppgavedetalj, hendelsesdetalj | Vises når 🔒 er på. Skjermlesertekst «Skjult for KI». |
 | KI-påminnelse | `ai-reminder` | Under oppgavetekst i skjemaet, under skrivefeltet (PC) og under tittel på hendelse | Vises bare når KI er på, med teksten som passer innstillingene. Tekstene står i [Personvern og data – fastsatte tekster](#personvern-og-data--fastsatte-tekster). |
@@ -102,7 +102,7 @@ Her beskrives oppførselen. Navnene er de samme som i `DESIGN.md` → Components
 | Ubesvarte forslag | `unanswered-dot` | Oppgavekort | «✦»-prikken vises til alle forslag er besvart (FR-12). |
 | «+ Legg til økt» | `add-session-button` | Oppgavedetalj | Alltid tilgjengelig. Eneste måte å få økter på uten KI. Åpner valg av dag og tid for en ny økt. |
 | Oppgavedetalj | `detail-panel` | Egen side (mobil), panel (PC) | *Endre* åpner skjemaet. *Fullfør* huker av som ringen. *Slett* åpner slettedialogen. Se [mockups/key-detalj.html](mockups/key-detalj.html). |
-| Hendelsesdetalj | `detail-panel` | Egen side (mobil), panel (PC) | *Endre* og *Slett* (FR-64). På en gjentakende hendelse spør appen «Bare denne / Denne og alle senere» (FR-47). Sletting bekreftes. |
+| Hendelsesdetalj | `detail-panel` | Egen side (mobil), panel (PC) | *Endre* og *Slett* (FR-64). En gjentakende hendelse har feltet «Gjentas», for eksempel «Hver uke til og med torsdag 17. des». Ved Endre spør appen «Endre gjentakende hendelse» med teksten «Gjelder endringen bare denne hendelsen, eller også alle senere?» og knappene *Avbryt*, *Bare denne* og *Denne og alle senere* (FR-47). Er datoen endret, er teksten «En ny dato gjelder bare denne hendelsen.», og bare *Avbryt* og *Bare denne* vises. Sletting bekreftes med «Er du sikker? Hendelsen kan ikke gjenopprettes.», med de samme tre knappene på en gjentakende hendelse. Står serien igjen med én hendelse etter en endring eller sletting, blir den en vanlig hendelse uten «Gjentas». |
 | Kalender | `calendar` | Kalender-fanen | Trykk på en dag velger den og viser **dagslista**. Se [Kalender](#kalender). |
 | Kalenderprikk | `calendar-dot` | Kalender (mobil) | Oppgave = `{colors.accent-ink}`, økt = hul ring, hendelse = `{colors.text-muted}`, forfalt = `{colors.warn}`. Dagen har alltid en tekstlig ekvivalent for skjermleser. |
 | Bunnmeny | `bottom-nav` | Mobil | Tre faner. Trykk på aktiv fane ruller til toppen. Ingen badge-tellere. |
@@ -121,7 +121,7 @@ Her beskrives oppførselen. Navnene er de samme som i `DESIGN.md` → Components
 ### Personvernbryter
 
 - **Oppgave: «🔒 Ikke send til KI».** Ingen data til KI og ingen KI i det hele tatt for oppgaven, heller ikke økter eller *Foreslå ny tid* (FR-38).
-- **Hendelse: «🔒 Skjul tittel for KI»**, med hjelpeteksten «KI får bare vite at du er opptatt kl. 14–15, ikke hva du skal.» Klokkeslettene er hendelsens egne.
+- **Hendelse: «🔒 Skjul tittel for KI»**, med hjelpeteksten «KI får bare vite at du er opptatt kl. 14–15, ikke hva du skal.» Klokkeslettene er hendelsens egne. Ved nattevakt står klokkeslettene uten «(+1 dag)», for eksempel «kl. 21:00–07:30» (besluttet 2026-12-11).
 
 ### KI-forslagsboks
 
@@ -162,7 +162,7 @@ Her beskrives oppførselen. Navnene er de samme som i `DESIGN.md` → Components
 | Arkiv | Arkiv | Forklaringen «Fullførte oppgaver ligger her i 7 dager. Så slettes de automatisk.» øverst. Arkivrader med nedtelling (FR-30, FR-31). |
 | Tomt arkiv | Arkiv | «Ingen fullførte oppgaver ennå – hold på! 💪» |
 | Sletting | Alle | Dialogen «Er du sikker? Oppgaven kan ikke gjenopprettes.» (FR-34). Med økter: «Oppgaven og n økter slettes. Det kan ikke angres.» |
-| Skjemafeil | Skjema | Tom oppgavetekst gir «Skriv inn hva du skal gjøre» ved feltet. Ugyldig eller halvt utfylt frist gir «Skriv inn en gyldig dato» ved feltet. Lik start og slutt gir «Slutt må være etter start». Slutt før start er lov og betyr neste dag. |
+| Skjemafeil | Skjema | Tom oppgavetekst gir «Skriv inn hva du skal gjøre» ved feltet. Ugyldig eller halvt utfylt frist gir «Skriv inn en gyldig dato» ved feltet. Tomt eller halvt utfylt klokkeslett gir «Skriv inn et klokkeslett». Lik start og slutt gir «Slutt må være etter start». Slutt før start er lov og betyr neste dag. «Til og med» før datoen gir «Sluttdatoen må være samme dag eller senere», og mer enn ett år etter datoen gir «Velg en sluttdato innen ett år». |
 | Fokus | Alle | Synlig fokusring, `{components.focus-ring}` (2 px i `{colors.accent-ink}`). |
 | Ingen prosjekter | Innstillinger → Prosjekter | «Prosjekter dukker opp her når du skriver dem på en oppgave.» |
 | Lagring feiler | Alle | Banner: «Nettleseren lar ikke appen lagre. Det du skriver nå, forsvinner når du lukker fanen.» Appen virker ellers. Teksten står under Lagringsbanner i Personvern og data – fastsatte tekster. |

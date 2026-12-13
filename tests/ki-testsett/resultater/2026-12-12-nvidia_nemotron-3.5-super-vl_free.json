@@ -1,0 +1,211 @@
+{
+  "dato": "2026-12-12",
+  "modell": "nvidia/nemotron-3.5-super-vl:free",
+  "promptversjon": "2",
+  "antall": 20,
+  "medKiSvar": 17,
+  "riktigeEtiketter": 16,
+  "riktigePrioriteringer": 5,
+  "svar": [
+    {
+      "id": 1,
+      "tekst": "Levere programmeringsoppgave i IBE160 fredag",
+      "årsak": "tidsavbrudd",
+      "etikett": null,
+      "forventetEtikett": "Skole",
+      "prioritet": null,
+      "forventetPrioritet": "Høy",
+      "sammendrag": null
+    },
+    {
+      "id": 2,
+      "tekst": "Eksamen i statistikk 20. november, må begynne å repetere",
+      "årsak": "tidsavbrudd",
+      "etikett": null,
+      "forventetEtikett": "Skole",
+      "prioritet": null,
+      "forventetPrioritet": "Høy",
+      "sammendrag": null
+    },
+    {
+      "id": 3,
+      "tekst": "Lese kapittel 4 i læreboka før forelesningen i morgen",
+      "årsak": null,
+      "etikett": "Skole",
+      "forventetEtikett": "Skole",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Middels",
+      "sammendrag": "Lese kapittel 4 i læreboka før forelesningen i morgen."
+    },
+    {
+      "id": 4,
+      "tekst": "Levere refleksjonsnotat i Canvas innen kl. 23.59 i kveld",
+      "årsak": null,
+      "etikett": "Skole",
+      "forventetEtikett": "Skole",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Levere et refleksjonsnotat i Canvas innen kl. 23.59 i dag."
+    },
+    {
+      "id": 5,
+      "tekst": "Se opptaket av forelesningen jeg gikk glipp av",
+      "årsak": null,
+      "etikett": "Skole",
+      "forventetEtikett": "Skole",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Lav",
+      "sammendrag": "Se opptaket av forelesningen du gikk glipp av."
+    },
+    {
+      "id": 6,
+      "tekst": "Melde meg opp til kontinuasjonseksamen før fristen 1. desember",
+      "årsak": null,
+      "etikett": "Skole",
+      "forventetEtikett": "Skole",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Melde deg opp til kontinuasjonseksamen før fristen 1. desember."
+    },
+    {
+      "id": 7,
+      "tekst": "Bli ferdig med min del av gruppeprosjektet i IBE160 og laste den opp i Teams innen søndag",
+      "årsak": null,
+      "etikett": "Skole",
+      "forventetEtikett": "Skole",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Fullføre og laste opp egen del av gruppeprosjektet i IBE160 til Teams innen søndag."
+    },
+    {
+      "id": 8,
+      "tekst": "Møte kollokviegruppa torsdag kveld for å løse oppgaver i statistikk",
+      "årsak": "tidsavbrudd",
+      "etikett": null,
+      "forventetEtikett": "Skole",
+      "prioritet": null,
+      "forventetPrioritet": "Lav",
+      "sammendrag": null
+    },
+    {
+      "id": 9,
+      "tekst": "Personalmøte på jobben onsdag kl. 10",
+      "årsak": null,
+      "etikett": "Jobb",
+      "forventetEtikett": "Jobb",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Middels",
+      "sammendrag": "Å delta i personalmøte på jobben onsdag kl. 10."
+    },
+    {
+      "id": 10,
+      "tekst": "Levere timelista til sjefen før torsdag, ellers får jeg ikke lønn denne måneden",
+      "årsak": null,
+      "etikett": "Jobb",
+      "forventetEtikett": "Jobb",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Levere timelista til sjefen før torsdag for å få lønn."
+    },
+    {
+      "id": 11,
+      "tekst": "Svare på e-posten fra sjefen om julebordet, skulle gjort det før helgen",
+      "årsak": null,
+      "etikett": "Jobb",
+      "forventetEtikett": "Jobb",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Lav",
+      "sammendrag": "Svare på e-posten fra sjefen om julebordet."
+    },
+    {
+      "id": 12,
+      "tekst": "Sjekke vaktplanen for neste uke i jobbappen",
+      "årsak": null,
+      "etikett": "Jobb",
+      "forventetEtikett": "Jobb",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Lav",
+      "sammendrag": "Sjekk vaktplanen for neste uke i jobbappen."
+    },
+    {
+      "id": 13,
+      "tekst": "Sjekke om jeg kan ta ekstravakter på jobben i desember",
+      "årsak": null,
+      "etikett": "Jobb",
+      "forventetEtikett": "Jobb",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Lav",
+      "sammendrag": "Avklare om det er mulig å ta ekstravakter på jobben i desember."
+    },
+    {
+      "id": 14,
+      "tekst": "Betale husleia innen 5. november",
+      "årsak": null,
+      "etikett": "Privat",
+      "forventetEtikett": "Privat",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Betal husleien innen 5. november."
+    },
+    {
+      "id": 15,
+      "tekst": "Handle mat til middag i kveld",
+      "årsak": null,
+      "etikett": "Privat",
+      "forventetEtikett": "Privat",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Middels",
+      "sammendrag": "Kjøpe inn mat til middag i kveld."
+    },
+    {
+      "id": 16,
+      "tekst": "Ringe fastlegen og bestille time, skulle gjort det forrige uke",
+      "årsak": null,
+      "etikett": "Privat",
+      "forventetEtikett": "Privat",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Middels",
+      "sammendrag": "Ring fastlegen og bestill en time."
+    },
+    {
+      "id": 17,
+      "tekst": "Vaske klær",
+      "årsak": null,
+      "etikett": "Privat",
+      "forventetEtikett": "Privat",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Lav",
+      "sammendrag": "Vask klær i vaskemaskin."
+    },
+    {
+      "id": 18,
+      "tekst": "Kjøpe bursdagsgave til mamma, hun har bursdag 15. november",
+      "årsak": null,
+      "etikett": "Privat",
+      "forventetEtikett": "Privat",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Middels",
+      "sammendrag": "Kjøpe bursdagsgave til mamma før 15. november."
+    },
+    {
+      "id": 19,
+      "tekst": "Søke om studielån for vårsemesteret før fristen 15. november",
+      "årsak": null,
+      "etikett": "Skole",
+      "forventetEtikett": "Privat",
+      "prioritet": "Middels",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Søke om studielån for vårsemesteret før fristen 15. november."
+    },
+    {
+      "id": 20,
+      "tekst": "Fornye busskortet, det går ut i dag",
+      "årsak": null,
+      "etikett": "Privat",
+      "forventetEtikett": "Privat",
+      "prioritet": "Høy",
+      "forventetPrioritet": "Høy",
+      "sammendrag": "Forny busskortet før det utløper i dag."
+    }
+  ]
+}

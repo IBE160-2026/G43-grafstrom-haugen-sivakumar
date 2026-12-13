@@ -24,8 +24,8 @@ import { NYMODUSER, nyOverskrift, type Nymodus } from "@/components/nymodus";
 import { FELT, FELT_FEIL, LEDETEKST, type Feltsjekk } from "@/components/skjemastil";
 import {
   TOMT_HENDELSESUTKAST,
-  endretHendelse,
   likeHendelsesutkast,
+  uendretHendelse,
   utkastFraHendelse,
   type Hendelsesskjemautkast,
 } from "@/kjerne/hendelsesutkast";
@@ -250,7 +250,8 @@ export function EndreOppgaveskjema({
  * Skjemaet «Endre hendelse» (FR-64, 5.5): feltene fra «Ny hendelse», utfylt
  * med hendelsens verdier og uten velger og uten Gjenta. Endringene står i
  * lokal tilstand og rører aldri `visning.hendelsesutkast`. «Endret» måles
- * mot hendelsen slik den var da skjemaet ble åpnet.
+ * mot hendelsen med `uendretHendelse`, med trimmet tittel, likt for Lagre og
+ * for Esc og tilbakepila.
  *
  * Lagre for en forekomst i en serie (FR-47, 5.7): valider, sjekk om noe er
  * endret (uendret lukker uten dialog), vis valget «Endre gjentakende
@@ -267,8 +268,8 @@ export function EndreHendelsesskjema({ hendelse, vedLukk }: { hendelse: Hendelse
 
   function lagre(): boolean {
     if (!(felt.current?.valider() ?? false)) return false;
-    // Som butikken: tittelen trimmes, så et mellomrom bakerst gir ikke valget.
-    if (likeHendelsesutkast(utkastFraHendelse(endretHendelse(hendelse, verdi)), start)) return true;
+    // Som butikken og Esc: tittelen trimmes, så et mellomrom foran eller bak gir ikke valget.
+    if (uendretHendelse(hendelse, verdi)) return true;
     if (iSerie(hendelse)) {
       settVelger(true);
       return false;
@@ -284,7 +285,8 @@ export function EndreHendelsesskjema({ hendelse, vedLukk }: { hendelse: Hendelse
     <>
       <Skjemaramme
         overskrift="Endre hendelse"
-        endret={() => !likeHendelsesutkast(verdi, start) || (felt.current?.ufullstendig() ?? false)}
+        // Som Lagre: tittelen trimmes, så et mellomrom foran eller bak gir ikke «Forkaste endringene?».
+        endret={() => !uendretHendelse(hendelse, verdi) || (felt.current?.ufullstendig() ?? false)}
         vedLagre={lagre}
         vedForkast={() => settVerdi(start)}
         vedLukk={vedLukk}

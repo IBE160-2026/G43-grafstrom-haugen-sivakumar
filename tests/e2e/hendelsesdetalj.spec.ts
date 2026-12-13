@@ -208,6 +208,28 @@ test("uendret: Lagre gir detaljen uten skriving, og Esc lukker Endre uten spørs
   await expect(detalj(page)).toBeVisible();
 });
 
+test("bare mellomrom foran eller bak tittelen: Esc og tilbakepil lukker Endre uten spørsmål og uten skriving", async ({
+  page,
+}) => {
+  await start(page);
+  await åpne(page, "Forelesning");
+  const før = await page.evaluate((n) => localStorage.getItem(n), NØKKEL);
+
+  await endreKnapp(page).click();
+  await felt(page, "Tittel").fill("Forelesning ");
+  await page.keyboard.press("Escape");
+  await expect(forkastDialog(page)).toHaveCount(0);
+  await expect(detaljtittel(page)).toHaveText("Forelesning");
+  await expect(detaljtittel(page)).toBeFocused();
+
+  await endreKnapp(page).click();
+  await felt(page, "Tittel").fill(" Forelesning");
+  await tilbake(page).click();
+  await expect(forkastDialog(page)).toHaveCount(0);
+  await expect(detaljtittel(page)).toHaveText("Forelesning");
+  expect(await page.evaluate((n) => localStorage.getItem(n), NØKKEL)).toBe(før);
+});
+
 test("endret: Esc og tilbakepil spør «Forkaste endringene?», Forkast gir detaljen med gamle verdier", async ({
   page,
 }) => {
@@ -570,6 +592,25 @@ test("serie: Slett → Denne og alle senere sletter fra datoen, og de før får 
   await knapp(slettDialog(page), "Denne og alle senere").click();
   await expect(detalj(page)).toHaveCount(0);
   expect((await lagret(page)).hendelser).toEqual([avsluttet(S[0], "2026-11-17"), avsluttet(S[1], "2026-11-17"), KAMP]);
+});
+
+test("serie: Slett → Denne og alle senere på andre rad lar første stå som enkelthendelse uten «Gjentas»", async ({
+  page,
+}) => {
+  await start(page, [...S, KAMP], "/?hendelse=s2");
+  await slettKnapp(page).click();
+  await knapp(slettDialog(page), "Denne og alle senere").click();
+  await expect(detalj(page)).toHaveCount(0);
+  expect((await lagret(page)).hendelser).toEqual([{ ...S[0], seriesId: null, gjentakelse: null }, KAMP]);
+
+  await page.goto("/?hendelse=s1");
+  await expect(detaljtittel(page)).toHaveText("Trening");
+  await expect(detalj(page).locator("dt", { hasText: "Gjentas" })).toHaveCount(0);
+  await slettKnapp(page).click();
+  await expect(slettDialog(page)).toBeVisible();
+  await expect(knapp(slettDialog(page), "Bare denne")).toHaveCount(0);
+  await expect(knapp(slettDialog(page), "Denne og alle senere")).toHaveCount(0);
+  await expect(knapp(slettDialog(page), "Slett")).toBeVisible();
 });
 
 test("serie: Slett → Denne og alle senere på første sletter hele serien", async ({ page }) => {

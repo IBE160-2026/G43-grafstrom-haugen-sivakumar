@@ -2,7 +2,7 @@
 title: PRD – dueNext
 status: final
 created: 2026-11-02
-updated: 2026-12-11
+updated: 2026-12-12
 ---
 
 # PRD – dueNext
@@ -285,22 +285,22 @@ Realiserer Flyt 3.
   - **Resultat (brukertest 9.12.2026, story 4.9): ikke nådd, 3 av 5.** Abhira var testleder for fem testbrukere ([resultater-4-9.md](../../brukertest/resultater-4-9.md), notatene i [T1–T5](../../brukertest/resultater/T1.md)). T2, T3 og T4 svarte riktig på begge spørsmålene. T1 svarte feil på det første og svarte ikke på det andre, og T5 svarte feil på det første. Alle fem valgte *Ja, bruk KI*, og ingen åpnet personvernerklæringen. Bare T2 leste hele samtykketeksten, T3 og T4 leste den delvis, og T1 og T5 leste den ikke. De to som svarte feil, er de to som ikke leste teksten, mens alle som leste den, helt eller delvis, svarte riktig. Problemet er derfor ikke at teksten er uklar, men at den blir hoppet over, noe som er kjent fra samtykkedialoger. Med fem testbrukere kan testen ikke si om en kortere tekst eller en annen utforming ville fått flere til å lese.
   - **Beslutning (gruppemøtet 11.12.2026):** samtykketeksten endres ikke i v1, fordi den er versjonert og en endring rett før fristen krever ny tekstversjon og nye tester. Å gjøre de to viktigste punktene (hva som sendes til KI, og at det ikke kan slettes fra appen) mer synlige i dialogen er ført som forbedring til v2.
 
-### Status etter v1 (2026-12-11)
+### Status etter v1 (2026-12-12)
 
 Kravene over er ikke endret etter byggingen. Tabellen viser hvordan v1 står mot suksesskriteriene og motmålene.
 
 | Mål | Resultat | Nådd? | Kilde |
 |---|---|---|---|
-| KI-etikett | Ikke målt. Anthropic-kontoen har ikke kreditt, og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. | Ikke målt | [KI-testsettet, story 4.8](../../../tests/ki-testsett/README.md) |
-| KI-prioritet | Ikke målt, av samme grunn. | Ikke målt | Samme |
+| KI-etikett | 16 av 20 med en gratismodell hos OpenRouter (2026-12-12). Tre oppgaver fikk ikke svar i tide og teller som bom. Claude er ikke målt, fordi Anthropic-kontoen ikke har kreditt og faglærer sa 2026-11-30 at gruppa ikke skal betale for API-kall. | Ja med gratismodellen, Claude ikke målt | [KI-testsettet, story 4.8](../../../tests/ki-testsett/README.md#story-48-måling-av-ki-forslagene) |
+| KI-prioritet | 5 av 20 i samme måling. De fleste gale forslagene var for høye. Prompten vurderer hvor nær fristen er, mens fasiten følger konsekvensen hvis fristen glipper. | Nei med gratismodellen, Claude ikke målt | Samme |
 | Smarte lister | 20 av 20 riktige lister i KI-testsettet. | Ja | `tests/kjerne/smarte-lister.test.ts` |
-| Øktforslag | KI-testsettet har 6 planleggingscaser, én med nattevakt. Reglene i FR-49 sjekkes i kjernen, og mock-svarene viser at gyldige økter godtas og at økter som bryter FR-49, forkastes. Økter fra Claude er ikke målt. | Delvis (reglene ja, KI ikke målt) | [Planleggingscaser](../../../tests/ki-testsett/README.md#planleggingscaser), `tests/ki-testsett/planleggingscaser.test.ts` |
+| Øktforslag | KI-testsettet har 6 planleggingscaser, én med nattevakt. Reglene i FR-49 sjekkes i kjernen, og mock-svarene viser at gyldige økter godtas og at økter som bryter FR-49, forkastes. Økter fra en ekte modell er ikke målt. | Delvis (reglene ja, KI ikke målt) | [Planleggingscaser](../../../tests/ki-testsett/README.md#planleggingscaser), `tests/ki-testsett/planleggingscaser.test.ts` |
 | Brukervennlighet | Oppgave og KI-forslag: 5 av 5. Hendelse og økt (skive 3): 5 av 5. Testbrukerne så regelbaserte forslag, ikke forslag fra Claude. | Ja | [Brukertest 4.9 og 6.7](../../brukertest/resultater-4-9.md) |
 | Reserveløsning | Alle funksjoner unntatt KI-forslag, øktforslag og «Foreslå ny tid» virker uten API-nøkkel. E2e-testene kjører uten nøkkel, med mock-KI (`KI_MOCK=1`) og reserveløsningen. Reserveforslagene gir 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer i KI-testsettet (målt 2026-12-11). | Ja | [README](../../../README.md), [reservemålingen](../../../tests/ki-testsett/README.md#reserveløsningen) |
 | Motmål: ikke mer data enn nødvendig | Ikke målt som tall. Reglene i FR-15, FR-38, FR-39 og FR-58 ligger i kjernen og er testet, blant annet at 🔒-oppgaver ikke sendes og at kalenderutdraget bare dekker 14 dager. | Ja (sikret med regler og tester) | `tests/kjerne/ki-forslag.test.ts`, `tests/kjerne/ki-kontroll.test.ts` |
 | Motmål: samtykket forstås | 3 av 5 (mål: minst 4 av 5). Se resultatet og beslutningen over. | Nei | [Brukertest 4.9](../../brukertest/resultater-4-9.md) |
 
-KI-delen er bygget for Claude, men ikke målt med ekte kall. OpenRouter (avvik 27) er bare en proof-of-concept og er ikke brukt til måling.
+KI-delen er bygget for Claude, men Claude er ikke målt med ekte kall. Etikett og prioritet er målt én gang med en gratismodell hos OpenRouter (avvik 27), som er en proof-of-concept. Tallene sier ikke hvordan Claude ville gjort det.
 
 ## Utenfor scope
 

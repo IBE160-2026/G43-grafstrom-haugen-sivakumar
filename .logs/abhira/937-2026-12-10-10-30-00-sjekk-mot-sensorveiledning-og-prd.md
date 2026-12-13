@@ -114,3 +114,238 @@ Gjøre den lette PRD-revisjonen (aksjonspunkt 22 fra retroen for Epic 4), frist 
 ### Åpne punkter
 - Ingen nye.
 
+
+## 2026-12-12 kl. 00:17 — Abhira
+
+### Oppgave
+Abhira spurte hvordan prosjektet ligger an mot sensorveiledningen for del 1, tre dager før fristen.
+
+### Plan
+- Gå gjennom de sju kriteriene på nytt mot `origin/main` (`47d6f24`), også fra en ren klone.
+
+### Resultat
+- Ren klone: `npm install` og `npm run build` uten feil. E2e for seks filer (ny-oppgave, oppgavedetalj, reserve, ki-forslag, ny-hendelse, personvern): 213 grønne, 10 hoppet over. Hele e2e-suiten ble ikke kjørt.
+- I arbeidskopien (`d5e2026`, to commits bak, bare dokumentendringer): Vitest 1364/1364, lint og typesjekk uten feil.
+- Ingen ekte nøkler eller `.env`-filer i historikken. Alle relative lenker i README, prosessoversikten, rapporten og brief-en finnes.
+- 662 av 733 commits er fra 26.11 eller senere. 28 av 30 PR-er er slått sammen, men bare 6 har en formell godkjenning på GitHub. PR #28 og #29 (Stine) er åpne.
+- Anslag: 1 A–B, 2 A–B, 3 A, 4 B, 5 B, 6 A, 7 B. Skår 4,25–4,75, altså sterk B eller A. Kriterium 1 avgjør.
+- Ingen kode eller dokumentasjon er endret.
+
+### Åpne punkter
+- `docs/prosess-og-ki-bruk.md` mangler retrospektivene for Epic 4 og 6, lenke til `resultater-4-9.md` og eksempler fra brukertesten (1c) og 4.11.
+- Proposal ligger ikke i repoet: sjekk at sensor har den, og forklar endringene fra proposal til levert app.
+- Utdatert kommentar øverst i `kjerne/reserve.ts` (står i Stines `issues.md`).
+
+## 2026-12-12 kl. 00:23 — Abhira
+
+### Oppgave
+Oppdatere `docs/prosess-og-ki-bruk.md` på en egen gren, som var det viktigste tiltaket fra sjekken mot sensorveiledningen.
+
+### Plan
+- Hente fakta fra spec 1c, spec 4.11, retrospektivene og brukertestresultatene, og sjekke commit-hasher og lenker.
+
+### Resultat
+- Commit `caa443a` på grenen `docs/prosess-oppdatering`: to nye eksempler på styring av KI (`KI_LEVERANDØR` i 4.11 og «Fullfør» fra brukertesten i 1c), raden om ekte KI-kall oppdatert med OpenRouter, brukertestresultatene, retrospektivene for Epic 4 og 6, lenke til referatet 11.12, 50 stories og omtrent 170 logger.
+- Alle relative lenker i fila finnes, og de fire nye hashene ligger i historikken. Bare dokumentasjon, så testene ble ikke kjørt.
+- Lukket punktet om prosessdokumentet i `issues.md`.
+
+### Åpne punkter
+- Refleksjonsrapporten sier 49 stories to steder (linje 36 og 80), men `epics.md` har 50 etter 4.11.
+
+## 2026-12-12 kl. 00:24 — Abhira
+
+### Oppgave
+Pushe `docs/prosess-oppdatering` med pull request, og rette antall stories i refleksjonsrapporten.
+
+### Plan
+- Pull request for prosessdokumentet uten rapporten. Rapporten rettes på en egen lokal gren, fordi den bare pushes når Abhira sier det uttrykkelig.
+
+### Resultat
+- `2ad55ab` på den lokale grenen `docs/rapport-tall` (fra `main`): 49 → 50 stories tre steder i rapporten (linje 36, 80 og 164). Ikke pushet.
+- `docs/prosess-oppdatering` pushes med pull request mot `main`.
+
+### Åpne punkter
+- Rettingen av antall stories i rapporten ligger bare lokalt til Abhira sier at den kan pushes.
+
+## 2026-12-12 kl. 00:25 — Abhira
+
+### Oppgave
+Pushe rettingen av antall stories i refleksjonsrapporten og lage en pull request. Abhira sa uttrykkelig ja til å pushe rapporten.
+
+### Plan
+- Pushe `docs/rapport-tall`, som bare inneholder rapportendringen.
+
+### Resultat
+- PR #32 mot `main` er opprettet (49 → 50 stories tre steder). Prosessdokumentet ligger i PR #31.
+
+### Åpne punkter
+- Antall specer i rapporten (linje 100 sier 53) telles på nytt når #28 og #29 er slått sammen.
+
+## 2026-12-12 kl. 00:31 — Abhira
+
+### Oppgave
+Rydde grener på GitHub før innleveringen.
+
+### Plan
+- Sjekke hver gren mot `origin/main` og bare slette dem som er slått sammen. Abhira godkjente lista.
+
+### Resultat
+- Lena er lagt til som reviewer på PR #31 og #32.
+- 10 sammenslåtte grener er slettet på GitHub (siste commit i parentes, alle ligger i `main`): `docs/logger-abhira` (8a543b4), `docs/ordgrense-sondag` (10034c0), `docs/prd-revisjon` (8f70c2f), `docs/rapport-lena` (0861192), `docs/readme-ki-og-commits` (df10cdd), `docs/referat-11-12` (a23670c), `docs/refleksjonsrapport` (800a5f0), `feat/1c-fullfor-tilbake` (fe802d4), `logg/gruppemote-11-12` (800a5f0) og `status/4-9-done` (70dafb7).
+- Igjen på GitHub: `main` og grenene til de åpne PR-ene #28, #29, #31 og #32. Lokale grener er ikke slettet.
+
+### Åpne punkter
+- Slett grenene til #28, #29, #31 og #32 når de er slått sammen.
+
+## 2026-12-12 kl. 10:12 — Abhira
+
+### Oppgave
+Hente siste versjon av `main` og slette grenen `docs/prosess-oppdatering` lokalt og på GitHub.
+
+### Plan
+- Spole `main` frem og sjekke at grenen er slått sammen før den slettes på GitHub.
+
+### Resultat
+- Lokal `main` er spolt frem fra d464456 til 7bbd59c. Lena slo sammen PR #31 og #32 i dag.
+- `docs/prosess-oppdatering` (a730223, ligger i `main`) er slettet lokalt og på GitHub.
+- `docs/rapport-tall` (2ad55ab, PR #32, ligger i `main`) er også slettet begge steder.
+- Rapporten i `main` sier nå 50 stories, så det punktet er lukket i `issues.md`.
+
+### Åpne punkter
+- Slett grenene til #28 og #29 når de er slått sammen.
+
+## 2026-12-12 kl. 10:44 — Abhira
+
+### Oppgave
+Avklare om sensor har proposal-en.
+
+### Plan
+- Søke i repoet, historikken og sensorveiledningen, og lukke punktet når det er avklart.
+
+### Resultat
+- Abhira opplyser at `proposal.md` var fjorårets innlevering, og at den nå er byttet ut med `product-brief.md`. Briefen ligger i `docs/product-brief.md` og er lenket fra README.
+- Utviklingen fra brief til levert app står i refleksjonsrapporten 2.4 og i `prd-avvik.md`. Punktet er lukket.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-12 kl. 13:20 — Abhira
+
+### Oppgave
+Kjøre hele e2e-suiten på siste `main`, slette grenene til PR #28 og #29 og lukke punktene som er løst.
+
+### Plan
+- E2e i repo-mappa på `43062a5` (etter PR #28 og #29), med standard to workers. Tester som feiler, kjøres på nytt alene.
+
+### Resultat
+- Vitest 1388/1388, lint og typesjekk grønne.
+- Hele e2e-suiten (25,7 min): 944 grønne, 52 hoppet over, **3 røde**, alle på PC: `las-og-paminnelser.spec.ts:67` og `:85` (overskriften kom ikke innen 5 s) og `kalender.spec.ts:699` i lys modus (tidsavbrudd på 30 s).
+- De tre er kjørt tre ganger hver på nytt og var grønne hver gang. Begge filene er også grønne i sin helhet på PC (50 grønne, 1 hoppet over). Feilene tyder på treg lasting under full last, ikke en feil i appen. Det finnes altså ingen helt grønn kjøring av hele suiten på denne commiten.
+- `docs/5-7-retro-15` og `fix/5-7-retro-16` er slettet på GitHub. Bare `main` er igjen.
+- Lukket tre punkter: kommentaren i `kjerne/reserve.ts` (rettet av Stine i b00b689), specetellingen (rapporten sier «over 50 specer») og slettingen av grenene.
+
+### Åpne punkter
+- `las-og-paminnelser.spec.ts:67` og `:85` og `kalender.spec.ts:699` (PC) er ustabile under full e2e-last.
+
+## 2026-12-12 kl. 13:25 — Abhira
+
+### Oppgave
+Sette retro-tiltak 15 og 16 til `done`, og lage forslag til kutt i 2.2, 3.1, 3.3 og 4.2 i refleksjonsrapporten.
+
+### Plan
+- Statusen endres i `sprint-status.yaml`. Kuttene vises Abhira før noe endres i rapporten.
+
+### Resultat
+- e5f7445: tiltak 15 og 16 er `done`, godkjent av Sabrina og slått sammen i PR #29 og #28.
+- Forslaget til kutt er laget, men ikke lagt inn i rapporten.
+- Funn: 4.2 i rapporten sier at forslagene om å endre fasiten for to oppgaver ble tatt ut, men gruppa endret oppgave 6 og 7 til Høy 11.12 (README for KI-testsettet).
+
+### Åpne punkter
+- Rett setningen om fasiten i 4.2 i rapporten.
+
+## 2026-12-12 kl. 13:29 — Abhira
+
+### Oppgave
+Rette setningen om fasiten i 4.2 i refleksjonsrapporten, og rydde grener.
+
+### Plan
+- Bare 4.2 endres, på en egen lokal gren.
+
+### Resultat
+- 80d2542 på `docs/rapport-fasit-4-2` (ikke pushet): 4.2 sier nå at gruppa vedtok en regel for prioritet før fasiten for de to oppgavene ble endret. Punktet er lukket.
+- PR #37 er slått sammen (827e081). `logg/proposal-avklart` og 12 sammenslåtte lokale grener er slettet. `logg/pr4-merget` (07f8b1d, én logg som ikke lå i `main`) er slettet etter beskjed fra Abhira.
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-13 kl. 11:47 — Abhira
+
+### Oppgave
+Ny sjekk av `main` mot sensorveiledningen for del 1. Deretter legge KI-målingen inn i prosessdokumentet og lukke gamle punkter i `issues.md`.
+
+### Plan
+- Ren klone av `main` (66af19f), bare etter README. Endringene gjøres på grenen `docs/ki-maling-prosess`.
+- Et punkt lukkes bare når repoet viser at det er løst. Abhira ba om at punktene til Lena, Sabrina og Stine også lukkes.
+
+### Resultat
+- Ren klone: `npm install` og `npm run build` uten feil, Vitest 1388/1388, lint og typesjekk grønne. Ingen API-nøkler eller `.env`-filer funnet i historikken.
+- Anslag: skår 4,1–4,8 (A fra 4,5). Kriterium 1 betyr mest. 11 av 38 sammenslåtte PR-er er godkjent på GitHub.
+- 4523632: `docs/prosess-og-ki-bruk.md` har målingen fra 12.12 (16/20 etiketter, 5/20 prioriteringer) som eksempel og under kvalitetssikring.
+- fae1e39: 11 punkter lukket hos Lena (6), Sabrina (3) og Stine (2), hvert med grunn. Ett punkt er lukket hos Abhira (PR #30).
+- Punktet om ulik regel for prioritet i systemprompten og fasiten er løst med 4523632, men står åpent til PR #39 er slått sammen, for å unngå konflikt i `issues.md`.
+
+### Åpne punkter
+- README sier at e2e-suiten tar 15–20 minutter, men den tok 25,7 minutter 12.12, og tre tester er ustabile under full last.
+
+## 2026-12-13 kl. 12:24 — Abhira
+
+### Oppgave
+Kjøre hele e2e-suiten, øke tidsgrensene i Playwright, lage forslag til kutt i rapporten, og rydde etter PR #39 og #40.
+
+### Plan
+- E2e i en ren klone. Kuttforslagene lages ut fra #39 og #41 slått sammen, uten å endre rapporten.
+
+### Resultat
+- Hele e2e-suiten på 66af19f (19,2 min): 944 grønne, 52 hoppet over, 3 røde på PC (`kalender.spec.ts:342`, `ki-forslag.spec.ts:150` og `:278`), alle grønne fem av fem ganger alene. PC-en var i hvilemodus 11:55–11:57 under kjøringen, se neste seksjon.
+- Lengre tidsgrenser i Playwright ble prøvd, men tatt bort igjen, se neste seksjon.
+- 27 kuttforslag (927 ord): rapporten går fra om lag 5 510 til 4 590 ord før Stines avsnitt. Ikke lagt inn, gruppa skal bli enig først.
+- PR #39 og #40 er godkjent og slått sammen av Lena. `docs/rapport-kutt` (67b96c5) og `docs/ki-maling-prosess` (0cbe718) er slettet lokalt og på GitHub.
+- Punktet om ulik regel for prioritet er lukket i `issues.md`.
+
+### Åpne punkter
+- Gruppa blir enig om kuttforslagene 1–27. De legges inn etter at PR #41 er slått sammen.
+
+## 2026-12-13 kl. 13:24 — Abhira
+
+### Oppgave
+Finne ut hvorfor e2e-tester feiler i full kjøring, og rette det som er galt.
+
+### Plan
+- Full kjøring på `main` med opprinnelige tidsgrenser mens PC-en holdes våken, og sammenligne med strømloggen i Windows.
+
+### Resultat
+- PC-en gikk i hvilemodus under kjøringene 12.12 og 13.12 (på batteri etter 3 minutter). Det er den sannsynlige årsaken til de røde testene da.
+- Full kjøring på 66af19f med PC-en våken (27,2 min): 946 grønne, 52 hoppet over, 1 rød (`ny-oppgave.spec.ts:303` på mobil).
+- 9422b6c på `fix/e2e-esc-test` (ikke pushet): testen trykket Esc før dialogen hadde meldt fra at den var lukket. Den venter nå på fokus. Appen er ikke endret.
+- Den rettede testen er kjørt om lag 300 ganger. Esc-feilen er ikke sett igjen, men 19 kjøringer feilet på noe annet: sidene svarte tregt (to av feilene mangler detaljer). Serveren brukte flere ganger om lag 10 sekunder på et svar mens testnettleserne kjørte, men var rask alene (514 kall). Årsaken er ikke funnet.
+- Hele suiten er ikke kjørt på nytt etter rettingen.
+
+### Åpne punkter
+- E2e kan feile på en belastet PC fordi dev-serveren av og til svarer tregt. Vurder `retries: 1` i `playwright.config.ts` og et råd i README om lader og hvilemodus.
+
+## 2026-12-13 kl. 14:04 — Abhira
+
+### Oppgave
+Legge inn ett nytt forsøk i Playwright og råd i README, kjøre hele suiten og lage pull request.
+
+### Plan
+- Full kjøring av grenen i en ren klone med PC-en våken. Pushes bare hvis ingen tester feiler begge gangene.
+
+### Resultat
+- 88b8493: `retries: 1` i `playwright.config.ts`, og råd i README om lader, hvilemodus og hva «flaky» betyr.
+- Hele e2e-suiten på 88b8493 (12,9 min): 947 grønne, 52 hoppet over, 0 røde, ingen nye forsøk brukt. Etterpå er bare tidsangivelsen endret til 15–30 minutter.
+- Punktet om e2e på en belastet PC er lukket i `issues.md`. Årsaken til at dev-serveren av og til svarer tregt, er ikke funnet.
+- `fix/e2e-esc-test` er pushet med pull request mot `main`, med Lena som reviewer.
+
+### Åpne punkter
+Ingen nye.

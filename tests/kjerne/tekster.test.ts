@@ -63,8 +63,8 @@ type Avvik = { sti: string; tekst: string };
 
 /**
  * Konstanter med tekster fra andre deler av EXPERIENCE.md, eller tekster som er
- * besluttet i en spec og ikke står i EXPERIENCE.md (SLETT_HENDELSE, spec 5.5;
- * GJENTAKELSE, spec 5.7).
+ * besluttet i en spec (SLETT_HENDELSE, spec 5.5; GJENTAKELSE, spec 5.7, ført inn
+ * i EXPERIENCE.md 2026-12-11, retro-tiltak #15).
  * FULLFØR_MED_ØKTER (spec 6.3) er setningen fra livsløp rad 4, delt i tittel og
  * tekst, med knappene og entallsformen besluttet i specen.
  * De sjekkes i egne tester.
@@ -605,15 +605,13 @@ describe("fastsatte tekster", () => {
 describe("SKJEMAFEIL (5.3)", () => {
   const skjemafeil = EXPERIENCE.split("\n").find((linje) => linje.startsWith("| Skjemafeil |"));
 
-  it.each(["tomTekst", "dato", "likStart"] as const)("%s står ordrett i raden «Skjemafeil»", (nøkkel) => {
-    expect(skjemafeil).toBeDefined();
-    expect(skjemafeil).toContain(`«${SKJEMAFEIL[nøkkel]}»`);
-  });
-
-  it("«Skriv inn et klokkeslett» er en egen tekst (besluttet i spec 5.3), ikke fra EXPERIENCE.md", () => {
-    expect(SKJEMAFEIL.klokkeslett).toBe("Skriv inn et klokkeslett");
-    expect(EXPERIENCE).not.toContain(SKJEMAFEIL.klokkeslett);
-  });
+  it.each(["tomTekst", "dato", "klokkeslett", "likStart", "sluttdatoFørDato", "sluttdatoForLangt"] as const)(
+    "%s står ordrett i raden «Skjemafeil»",
+    (nøkkel) => {
+      expect(skjemafeil).toBeDefined();
+      expect(skjemafeil).toContain(`«${SKJEMAFEIL[nøkkel]}»`);
+    },
+  );
 });
 
 describe("KI_BOKS (4.6)", () => {
@@ -680,6 +678,29 @@ describe("GJENTAKELSE, gjentakelseTekst og feilene ved «Til og med» (5.7)", ()
     expect(gjentakelseTekst({ hver: "annenhver-uke", sluttdato: "2027-01-14" }, nå)).toBe(
       "Annenhver uke til og med torsdag 14. jan 2027",
     );
+  });
+
+  describe("står ordrett i EXPERIENCE.md (retro-tiltak #15)", () => {
+    const linje = (start: string) => EXPERIENCE.split("\n").find((l) => l.startsWith(start));
+    const felt = linje("| Hendelsesfelt |");
+    const detalj = linje("| Hendelsesdetalj | `detail-panel`");
+
+    it.each(["gjenta", "ingen", "uke", "annenhver-uke", "tilOgMed"] as const)("%s i raden «Hendelsesfelt»", (nøkkel) => {
+      expect(felt).toBeDefined();
+      expect(felt).toContain(`«${GJENTAKELSE[nøkkel]}»`);
+    });
+
+    it.each(["gjentas", "endreTittel", "endreTekst", "nyDatoTekst"] as const)("%s i raden «Hendelsesdetalj»", (nøkkel) => {
+      expect(detalj).toBeDefined();
+      expect(detalj).toContain(`«${GJENTAKELSE[nøkkel]}»`);
+    });
+
+    it("knappene, slettedialogen og eksemplet på «Gjentas» i raden «Hendelsesdetalj»", () => {
+      expect(detalj).toContain(`*${GJENTAKELSE.bareDenne}*`);
+      expect(detalj).toContain(`*${GJENTAKELSE.senere}*`);
+      expect(detalj).toContain(`«${SLETT_HENDELSE.tittel} ${SLETT_HENDELSE.tekst}»`);
+      expect(detalj).toContain(`«${gjentakelseTekst({ hver: "uke", sluttdato: "2026-12-17" }, new Date(2026, 11, 2, 12))}»`);
+    });
   });
 });
 
