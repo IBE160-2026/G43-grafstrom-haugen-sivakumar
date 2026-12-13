@@ -349,3 +349,20 @@ Legge inn ett nytt forsøk i Playwright og råd i README, kjøre hele suiten og 
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-13 kl. 16:05 — Abhira
+
+### Oppgave
+Rydde i fire av Abhiras åpne punkter før innlevering.
+
+### Plan
+- Lukke det som er avgjort eller utsatt, og samle de to punktene om ordgrensen i ett.
+
+### Resultat
+- Lukket i `issues.md`: kanten på gløden rundt lista (1.5, utsatt til v2), flytting av `tilbakemelding-product-brief.md` (blir liggende) og det eldste punktet om ordgrensen.
+- Punktet om ordgrensen fra 12.12 har fått nye tall.
+- PR #42 er godkjent og slått sammen av Lena. `fix/e2e-esc-test` er slettet lokalt og på GitHub.
+- Appen legges ikke ut på Vercel: koden trenger ingen endring, men publisering bryter NFR-1 og AD-11, og KI virker bare lokalt.
+
+### Åpne punkter
+Ingen nye.
