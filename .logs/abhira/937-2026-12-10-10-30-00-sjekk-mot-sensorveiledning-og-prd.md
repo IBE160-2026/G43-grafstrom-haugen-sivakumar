@@ -363,6 +363,7 @@ Rydde i fire av Abhiras åpne punkter før innlevering.
 - Punktet om ordgrensen fra 12.12 har fått nye tall.
 - PR #42 er godkjent og slått sammen av Lena. `fix/e2e-esc-test` er slettet lokalt og på GitHub.
 - Appen legges ikke ut på Vercel: koden trenger ingen endring, men publisering bryter NFR-1 og AD-11, og KI virker bare lokalt.
+- Abhira har bedt faglærer fjerne Vercel-lenken under «About». Punktet lukkes når lenken er borte.
 
 ### Åpne punkter
 Ingen nye.
