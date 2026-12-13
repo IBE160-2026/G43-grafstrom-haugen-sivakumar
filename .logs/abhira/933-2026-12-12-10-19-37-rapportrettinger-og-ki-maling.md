@@ -173,3 +173,17 @@ Føre inn Abhiras avklaringer om FR-58, møtene og deling av data med KI.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-13 kl. 01:25 — Abhira
+
+### Oppgave
+Fjerne utkastboksen øverst i rapporten, og si i 5.2 at rapporten startet som et utkast fra Claude Code.
+
+### Plan
+- Begge endringene på `docs/rapport-kutt`, pushet til PR #39.
+
+### Resultat
+- 8b10040 (boksen) og 03a8a2e (5.2). PR #39 (`docs/rapport-kutt`) er opprettet med Lena som reviewer.
+
+### Åpne punkter
+- Stine sjekker at KI-erklæringen sier at rapporten startet som et KI-utkast.
