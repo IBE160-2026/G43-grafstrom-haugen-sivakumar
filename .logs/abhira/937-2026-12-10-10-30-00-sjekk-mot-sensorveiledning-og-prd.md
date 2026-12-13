@@ -383,6 +383,7 @@ Gjøre rapporten klar for mandag.
 - PR #46 (`docs/rapport-kutt-2`) ble opprettet og lukket igjen etter ønske fra Abhira. Grenen ligger på GitHub.
 - `docs/rapport-stine` (1f544e5) har 5.4, 6.1, 6.3 og 7.1. Tallene er sjekket mot repoet, og grenen kan slås sammen med `docs/rapport-kutt-2` uten konflikter. Ikke slått sammen ennå.
 - Samlet er rapporten på om lag 5 370 ord, og om lag 4 810 med de 18 kuttene som er igjen utenom Sabrinas (23–25).
+- Siste sjekk av appen: Vitest 1388/1388, lint, typesjekk og bygging uten feil. Appkoden er uendret siden full e2e på 88b8493. 5.2 sier nå «promptene som styrte arbeidet», ikke «ordrett», fordi noen korte prompts er utelatt (a6619f3).
 
 ### Åpne punkter
 - Mandag 14.12: Stines 7.4, svar på kuttene, samle rapporten i én pull request, og Sabrina leser over før ettermiddagen.
