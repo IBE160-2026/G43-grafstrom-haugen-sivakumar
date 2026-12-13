@@ -237,9 +237,7 @@ Vi mener likevel at grunnleggende programmeringskunnskaper er viktige for å kun
 
 ## 5.4 Arbeidsmarkedet
 
-✏️ *Utkast (Stine), skriv om med egne ord og fjern merket.*
-
-I prosjektet skrev KI nesten all koden. Vi brukte tiden på å bestemme hva som skulle bygges, velge mellom alternativene KI la fram, gå gjennom koden og teste den. En av oss bygget seks av sju stories i Epic 5 på noen dager, noe som ikke hadde gått uten KI. Vi tror derfor at oppgavene for utviklere flytter seg, mer enn at de forsvinner. Det blir mindre skriving av kode og mer kravarbeid, gjennomgang og testing. Det krever at man forstår koden godt nok til å se når KI tar feil. Det er en risiko for nyutdannede: lærer man aldri å skrive koden selv, blir det vanskeligere å vurdere den. Vi tror arbeidsgivere vil se etter folk som kan styre KI, ikke bare bruke den.
+I prosjektet skrev KI nesten all koden, mens vi bestemte hva som skulle bygges, valgte mellom alternativene og gikk gjennom og testet koden. Epic 5 ble bygget på noen få dager, noe som ikke hadde gått uten KI. Vi tror derfor at utviklerrollen endrer seg mer enn at den forsvinner: mindre skriving av kode, mer kravarbeid, gjennomgang og testing. Det krever at man forstår koden godt nok til å se når KI tar feil. Det er en risiko for nyutdannede som aldri lærer å skrive koden selv.
 
 ## 5.5 Datasikkerhet og personvern
 
@@ -255,7 +253,7 @@ I prosjektet skrev KI nesten all koden. Vi brukte tiden på å bestemme hva som 
 
 - Specene, kommentarene med krav-ID (FR, AD) og testene gjør det mulig å forstå hvorfor koden er som den er, også for andre enn den som laget den.
 - Men KI-kode vokser: butikken ble nesten 900 linjer, og noen mønstre ble kopiert i stedet for gjenbrukt (Esc-lytteren i to detaljvisninger). Retrospektivene fanget dette, men ikke alt er ryddet.
-- Feilsøking: ✏️ *Utkast (Stine), skriv om med egne ord og fjern merket.* Feilene i KI-koden var sjelden krasj. Oftere var koden nesten riktig, med små avvik som var vanskelige å se. Lagre og Esc vurderte for eksempel tittelen ulikt i 5.7, og det ble først funnet i retrospektivet. Grønne tester var heller ikke nok bevis. I 2.5 endret vi koden med vilje på seks steder, og ingen av de 241 e2e-testene ble røde. Testene sjekket altså ikke det vi trodde. Etter det sjekket vi viktige tester med en slik mutasjon før vi godkjente.
+- Feilsøking: Feilene i KI-koden var sjelden krasj, men små avvik som var vanskelige å se. I 5.7 vurderte Lagre og Esc tittelen ulikt, og det ble først oppdaget i retrospektivet. Grønne tester var heller ikke bevis nok. I 2.5 endret vi koden med vilje på seks steder, og ingen av 241 e2e-tester ble røde. Etter det sjekket vi viktige tester på denne måten før vi godkjente.
 
 ## 6.2 Standarder og beste praksis
 
@@ -265,25 +263,17 @@ I prosjektet skrev KI nesten all koden. Vi brukte tiden på å bestemme hva som 
 
 ## 6.3 Fremtidig utvikling
 
-✏️ *Utkast (Stine), skriv om med egne ord og fjern merket.*
-
-Vi tror KI vil skrive en stadig større del av koden, og at verktøyene vil jobbe mer på egen hånd, slik underagentene gjorde i prosjektet vårt. Da blir det viktigere å ha gode rammer rundt KI. Vi anbefaler fire ting:
-- Skriv krav og akseptansekriterier før koden. KI bygger det specen sier, også når specen er feil.
-- La et menneske godkjenne hver endring. KI-gjennomgangene fant ekte feil, men også mange falske.
-- Ha tester som blir røde når logikken fjernes, og sjekk det.
-- Logg beslutningene, så andre kan forstå i ettertid hvorfor koden er som den er.
+Vi tror KI vil skrive en stadig større del av koden og jobbe mer på egen hånd, slik underagentene gjorde hos oss. Da blir rammene rundt KI viktigere. Vi anbefaler å skrive krav og akseptansekriterier før koden, la et menneske godkjenne hver endring, ha tester som blir røde når logikken fjernes, og logge beslutningene så andre forstår i ettertid hvorfor koden er som den er.
 
 # 7. Konklusjon og læring
 
 ## 7.1 Viktigste lærdommer
 
-✏️ *Utkast (Stine), skriv om med egne ord og fjern merket.*
-
-1. **KI er bare så god som specen.** Uklare krav ga feil kode (6.8). Når specen var tydelig og hadde en matrise med kanttilfeller, ble koden som regel riktig første gang.
-2. **Menneskelig gjennomgang er nødvendig.** I gjennomgangen av 6.9 fant KI 32 funn. Bare 5 måtte rettes, og 23 ble avvist med begrunnelse. Det var vi som måtte skille ekte feil fra falske.
-3. **Grønne tester er ikke det samme som riktig kode.** Mutasjonssjekker viste at noen tester aldri kunne feile (se 6.1).
-4. **Planlegg for at KI kan mangle.** Reserveløsningen gjorde at appen virket da kontoen manglet kreditt.
-5. **Omfang og dokumentasjon må styres aktivt.** KI gjør det lett å si ja til mer. Leveranseskivene, sesjonsloggene og lista over åpne punkter holdt oss på sporet og gjorde det mulig å samarbeide.
+1. **KI er bare så god som specen.** Uklare krav ga feil kode (6.8), mens en tydelig spec med kanttilfeller som regel ga riktig kode første gang.
+2. **Et menneske må vurdere funnene.** I gjennomgangen av 6.9 fant KI 32 funn. 5 måtte rettes, og 23 ble avvist.
+3. **Grønne tester er ikke det samme som riktig kode** (se 6.1).
+4. **Planlegg for at KI kan mangle.** Reserveløsningen gjorde at appen virket uten ekte KI-kall.
+5. **Omfanget må styres.** KI gjør det lett å si ja til mer. Leveranseskivene og lista over åpne punkter holdt oss på sporet.
 
 ## 7.2 Hva ville dere gjort annerledes?
 
