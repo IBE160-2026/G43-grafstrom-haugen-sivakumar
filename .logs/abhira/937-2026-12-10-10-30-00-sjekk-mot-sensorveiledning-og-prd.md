@@ -365,7 +365,8 @@ Rydde i fire av Abhiras åpne punkter før innlevering.
 - PR #41 (Sabrinas avsnitt) er godkjent og slått sammen av Abhira. `sabrina-refleksjonsrapport` er slettet på GitHub.
 - Appen legges ikke ut på Vercel: koden trenger ingen endring, men publisering bryter NFR-1 og AD-11, og KI virker bare lokalt.
 - Abhira har bedt faglærer fjerne Vercel-lenken under «About». Punktet lukkes når lenken er borte.
-- Abhira godtar kuttforslagene 15, 16, 17, 18 og 26 (kapittel 4, −121 ord). Lagt inn sammen med 27 på `docs/rapport-kutt-2` (9dae5d6 0877fdc), ikke pushet. Rapporten er på om lag 5220 ord.
+- Abhira godtar kuttforslagene 15, 16, 17, 18 og 26 (kapittel 4, −121 ord). Lagt inn sammen med 27 på `docs/rapport-kutt-2` (9dae5d6 0877fdc), pushet etter ønske fra Abhira. Rapporten er på om lag 5220 ord.
+- Tall, datoer og lenker i rapporten er sjekket mot repoet: ingen feil tall. Fire formuleringer er justert (3782e37): dato 14.12, over 800 commits, «I starten» om Vitest hos Lena (3.1) og leveranseskivene i 7.4 (Abhira). Ikke sjekket: at alle promptene er ordrette (5.2), og selve studien til Obar og Oeldorf-Hirsch (tallene er bekreftet i en artikkel fra UConn).
 
 ### Åpne punkter
 Ingen nye.
