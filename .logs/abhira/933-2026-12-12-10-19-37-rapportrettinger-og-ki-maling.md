@@ -184,6 +184,7 @@ Fjerne utkastboksen øverst i rapporten, og si i 5.2 at rapporten startet som et
 
 ### Resultat
 - 8b10040 (boksen) og 03a8a2e (5.2). PR #39 (`docs/rapport-kutt`) er opprettet med Lena som reviewer.
+- Beskrivelsen av PR #39 er utvidet med de to endringene (boksen er fjernet, og den nye setningen i 5.2). PR-en har ingen konflikter med `main` og venter på Lena.
 
 ### Åpne punkter
 - Stine sjekker at KI-erklæringen sier at rapporten startet som et KI-utkast.
