@@ -306,11 +306,29 @@ Kjøre hele e2e-suiten, øke tidsgrensene i Playwright, lage forslag til kutt i 
 - E2e i en ren klone. Kuttforslagene lages ut fra #39 og #41 slått sammen, uten å endre rapporten.
 
 ### Resultat
-- Hele e2e-suiten på 66af19f (19,2 min): 944 grønne, 52 hoppet over, 3 røde på PC (`kalender.spec.ts:342`, `ki-forslag.spec.ts:150` og `:278`). Alle tre var tidsavbrudd mens siden lastet, og alle var grønne fem av fem ganger alene. Det er andre tester enn de tre 12.12, så ustabiliteten gjelder tidsgrensene under full last, ikke bestemte tester. Tidsangivelsen i README (15–20 minutter) stemmer omtrent.
-- a980099 på `fix/e2e-tidsgrenser` (ikke pushet): 60 sekunder per test og 15 per sjekk. Ny full kjøring er startet, resultatet er ikke klart.
+- Hele e2e-suiten på 66af19f (19,2 min): 944 grønne, 52 hoppet over, 3 røde på PC (`kalender.spec.ts:342`, `ki-forslag.spec.ts:150` og `:278`), alle grønne fem av fem ganger alene. PC-en var i hvilemodus 11:55–11:57 under kjøringen, se neste seksjon.
+- Lengre tidsgrenser i Playwright ble prøvd, men tatt bort igjen, se neste seksjon.
 - 27 kuttforslag (927 ord): rapporten går fra om lag 5 510 til 4 590 ord før Stines avsnitt. Ikke lagt inn, gruppa skal bli enig først.
 - PR #39 og #40 er godkjent og slått sammen av Lena. `docs/rapport-kutt` (67b96c5) og `docs/ki-maling-prosess` (0cbe718) er slettet lokalt og på GitHub.
 - Punktet om ulik regel for prioritet er lukket i `issues.md`.
 
 ### Åpne punkter
 - Gruppa blir enig om kuttforslagene 1–27. De legges inn etter at PR #41 er slått sammen.
+
+## 2026-12-13 kl. 13:24 — Abhira
+
+### Oppgave
+Finne ut hvorfor e2e-tester feiler i full kjøring, og rette det som er galt.
+
+### Plan
+- Full kjøring på `main` med opprinnelige tidsgrenser mens PC-en holdes våken, og sammenligne med strømloggen i Windows.
+
+### Resultat
+- PC-en gikk i hvilemodus under kjøringene 12.12 og 13.12 (på batteri etter 3 minutter). Det er den sannsynlige årsaken til de røde testene da.
+- Full kjøring på 66af19f med PC-en våken (27,2 min): 946 grønne, 52 hoppet over, 1 rød (`ny-oppgave.spec.ts:303` på mobil).
+- 9422b6c på `fix/e2e-esc-test` (ikke pushet): testen trykket Esc før dialogen hadde meldt fra at den var lukket. Den venter nå på fokus. Appen er ikke endret.
+- Den rettede testen er kjørt om lag 300 ganger. Esc-feilen er ikke sett igjen, men 19 kjøringer feilet på noe annet: sidene svarte tregt (to av feilene mangler detaljer). Serveren brukte flere ganger om lag 10 sekunder på et svar mens testnettleserne kjørte, men var rask alene (514 kall). Årsaken er ikke funnet.
+- Hele suiten er ikke kjørt på nytt etter rettingen.
+
+### Åpne punkter
+- E2e kan feile på en belastet PC fordi dev-serveren av og til svarer tregt. Vurder `retries: 1` i `playwright.config.ts` og et råd i README om lader og hvilemodus.
