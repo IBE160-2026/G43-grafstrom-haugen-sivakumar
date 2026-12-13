@@ -37,14 +37,14 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 
 **Verktøy for samarbeid.**
 
-- **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`. Det ga rebase-konflikter når flere jobbet parallelt, og commit-hasher i loggene ble feil etter rebase. Fra 4.12 gikk kodeendringene gjennom en egen gren og en pull request. Noen logger og endringer i denne rapporten ble fortsatt lagt rett på `main`.
+- **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`. Det ga konflikter når flere jobbet samtidig, og feil commit-hasher i loggene. Fra 4.12 gikk kodeendringene gjennom en egen gren og en pull request. Noen logger og endringer i denne rapporten ble fortsatt lagt rett på `main`.
 - **Teams:** til møter og avklaringer.
-- **Zoom:** til brukertesten. «Gi kontroll» i Teams virket ikke med testbrukere utenfor HiMolde, så alle fem testbrukerne styrte testlederens skjerm med fjernstyring i Zoom.
+- **Zoom:** til brukertesten, der testbrukerne styrte testlederens skjerm.
 - **Felles filer i repoet som «issue tracker»:** `.logs/<person>/issues.md` for egne åpne punkter og [deferred-work.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/deferred-work.md) for felles punkter som ble utsatt.
 
-**Samarbeidet i Teams.** Store deler av planleggingen ble gjort på «én skjerm». Abhira delte skjermen i Teams, og vi tok de fleste beslutningene sammen, både i product brief, PRD, design og arkitektur. Vi møttes omtrent annenhver uke og fordelte oppgaver mellom møtene. Fordi alle beslutningene ble tatt sammen og på én PC, var det lite som sto i konflikt i starten. Det ble vanskeligere i implementasjonen. Da delte vi arbeidet mellom oss etter epics og stories, og jobbet hver for oss på egen maskin. Når flere jobbet nesten samtidig, kom `pull` og `push` i konflikt med hverandre. Det var en av grunnene til at vi gikk over til egne grener og pull requests fra 4.12.
+**Samarbeidet i Teams.** I planleggingen delte Abhira skjermen i Teams, og vi tok de fleste beslutningene sammen. Vi møttes omtrent annenhver uke og fordelte oppgaver mellom møtene. Derfor var det få konflikter i starten. Det ble vanskeligere i implementasjonen, da vi jobbet hver for oss på egen maskin.
 
-**Bruk av KI-verktøy.** Alle fire brukte Claude Code i terminalen med metoden BMAD (se 2.3). KI ble brukt i alle faser: til å skrive og validere planleggingsdokumentene, til å skrive spec og kode for hver story, til kodegjennomgang og til retrospektiver. Hver KI-økt ble avsluttet med en sesjonslogg (Oppgave, Plan, Resultat, Åpne punkter) med skillen `sesjonslogg` fra faglærer. Det finnes omtrent 170 slike logger i `.logs/`. Promptene fra øktene ligger i [docs/prompts/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), og en samlet oversikt over sporene står i [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md).
+**Bruk av KI-verktøy.** Alle fire brukte Claude Code i terminalen med metoden BMAD (se 2.3) i alle faser: planlegging, spec og kode, kodegjennomgang og retrospektiver. Hver økt ble avsluttet med en sesjonslogg, omtrent 170 i alt. Promptene ligger i [docs/prompts/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), og [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md) viser hvor sporene ligger.
 
 ## 2.3 Teknologi og verktøy
 
@@ -116,8 +116,8 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 **Utfordring 1: Ingen ekte kall til Claude**
 
 - **Problem:** KI-delen er bygget for Claude API, men kontoen hadde ikke kreditt. Det eneste ekte kallet (29.11) ga en feil om for lav kreditt. Faglærer bestemte 30.11 at gruppa ikke skulle betale for API-kall. Dermed ble ikke forslagene fra Claude målt mot testsettet (story 4.8), der målet var minst 16 av 20 riktige etiketter og 14 av 20 prioriteringer.
-- **Løsning:** Vi hadde allerede planlagt for at KI kunne mangle, etter tilbakemeldingen på briefen. Appen har en mock for tester og en regelbasert reserveløsning som brukes når KI ikke svarer. Reserveløsningen ble målt mot testsettet: 19 av 20 riktige etiketter og 15 av 20 riktige prioriteringer. Begrensningen er dokumentert i [README for KI-testsettet](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md) og [spec 4.3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-3-claude-kallet.md). Øktforslagene i brukertesten kom fra en forberedt importfil, siden reserveløsningen aldri foreslår økter. 8.12 koblet vi appen til en gratismodell hos OpenRouter ([story 4.11](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-11-openrouter-proof-of-concept.md)) og fikk ekte KI-forslag på noen fiktive oppgaver. 12.12 målte vi gratismodellen mot testsettet: 16 av 20 etiketter (nådd) og bare 5 av 20 prioriteringer (ikke nådd). Tre oppgaver fikk ikke svar i tide og teller som bom. Det er én kjøring med én modell og sier ikke hvordan Claude ville gjort det ([målingen](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md)).
-- **KI sin rolle:** KI skrev både integrasjonen, mocken og reserveløsningen, og hjalp oss å skrive begrensningen ærlig. Men KI kunne ikke løse at selve tjenesten ikke var tilgjengelig. Integrasjonen med Claude er ferdig, men vi har ikke sett den virke med ekte svar.
+- **Løsning:** Etter tilbakemeldingen på briefen hadde vi planlagt for at KI kunne mangle. Appen har en mock for tester og en regelbasert reserveløsning, som traff 19 av 20 etiketter og 15 av 20 prioriteringer i testsettet. 8.12 koblet vi appen til en gratismodell hos OpenRouter ([story 4.11](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-11-openrouter-proof-of-concept.md)) og fikk ekte KI-forslag. 12.12 målte vi den mot testsettet: 16 av 20 etiketter (nådd) og bare 5 av 20 prioriteringer (ikke nådd). Det er én kjøring med én modell og sier ikke hvordan Claude ville gjort det ([målingen](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md)).
+- **KI sin rolle:** KI skrev integrasjonen, mocken og reserveløsningen, men kunne ikke løse at tjenesten ikke var tilgjengelig. Integrasjonen med Claude er ferdig, men vi har ikke sett den virke med ekte svar.
 
 **Utfordring 2: Tid, dato og sommertid**
 
@@ -127,9 +127,9 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Utfordring 3: Ulike maskiner og miljøer**
 
-- **Problem:** Lena kunne ikke kjøre Vitest lokalt, fordi Windows Application Control blokkerte en avhengighet (rolldown). En test feilet på Windows på grunn av linjeskift (CRLF), parallelle e2e-tester fikk tidsavbrudd, og Next.js måtte oppgraderes av sikkerhetshensyn rett etter første story. På testdagen var npm-registeret blokkert på det vanlige nettverket.
-- **Løsning:** Færre parallelle e2e-tester (`workers: 2`), tester som tåler begge linjeskift, og et tiltak fra retrospektivet om at hver gjennomgang skal kjøre testene lokalt og skrive resultatet i loggen. Til brukertesten kjørte vi appen fra en egen kopi (git worktree) av den avtalte commiten.
-- **KI sin rolle:** KI var god til å finne årsaken når feilmeldingen var tydelig. Den kunne ikke gjøre noe med at maskinen blokkerte programmet.
+- **Problem:** Lena kunne ikke kjøre Vitest lokalt, fordi Windows blokkerte en avhengighet. En test feilet på Windows på grunn av linjeskift, og parallelle e2e-tester fikk tidsavbrudd.
+- **Løsning:** Færre parallelle e2e-tester, tester som tåler begge linjeskift, og et tiltak om at hver gjennomgang skal kjøre testene og skrive resultatet i loggen.
+- **KI sin rolle:** KI fant årsaken når feilmeldingen var tydelig, men kunne ikke gjøre noe med at maskinen blokkerte programmet.
 
 ## 3.2 Samarbeidsutfordringer
 
@@ -142,7 +142,7 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 ## 3.3 KI-spesifikke utfordringer
 
-- **Mange falske funn i kodegjennomgangen.** KI-gjennomgangene ga ofte mange funn. Mange var feil eller irrelevante. I gjennomgangen av 6.6 ble 1 funn rettet og 24 avvist, og i 4.6 ble 4 rettet og 16 avvist. Vi måtte vurdere hvert funn selv. Det tvang oss til å forstå koden, men det tok tid.
+- **Mange falske funn i kodegjennomgangen.** I gjennomgangen av 6.6 ble 1 funn rettet og 24 avvist, og i 4.6 ble 4 rettet og 16 avvist. Vi måtte vurdere hvert funn selv. Det tvang oss til å forstå koden, men det tok tid.
 - **Feil i bokføringen.** KI skrev noen ganger feil antall avviste funn eller glemte å merke et funn som løst (retro Epic 5). Gjennomgåerne fanget det.
 - **Spec og kode som ikke stemte.** I 6.8 ga første gjennomgang `bad_spec`: specen var uklar, så koden ble feil. Specen ble rettet, og koden ble laget på nytt. Det viste at kvaliteten på koden aldri ble bedre enn specen.
 - **For lett å si ja.** KI gjorde det raskt å legge til funksjoner og skrive ut konsekvenser, og det bidro til at omfanget vokste (se refleksjonsspørsmål 2).
@@ -178,16 +178,15 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 - Mange falske funn i gjennomgangene (se 3.3).
 - De enkle reglene i reserveløsningen traff bedre enn KI-modellen vi målte, særlig på prioritet (15 mot 5 av 20). En trolig årsak er at prompten ber KI se på hvor nær fristen er, mens fasiten følger konsekvensen hvis fristen glipper. Vi endret ikke prompten etterpå for å få bedre tall. Målingen viser hvorfor studenten må kunne endre hvert forslag.
-- Regler som hver for seg var riktige, men som ikke passet sammen (nattevakter i Kalender og kollisjonsmerket).
 - Tekster i koden som ikke var ført inn i UX-dokumentet (retro Epic 5).
 - Vi oppdaget dette med menneskelig gjennomgang, testing i nettleseren og retrospektiver som så på flere stories samtidig.
 
 **Avhengighet og forståelse:**
 
 - Vi forsto ikke alltid alle detaljene i koden KI skrev, særlig i den store butikken. Enkelte ganger var det også enklere å følge KIs anbefaling, selv om vi ikke forsto hele koden.
-- De fleste funnene fra KI-gjennomgåerne holdt ikke da vi sjekket dem mot koden. For å avvise et funn måtte vi forstå koden godt nok til å si at det var feil, og det kunne vi ikke overlate til KI.
+- For å avvise et funn fra KI måtte vi forstå koden godt nok til å si at funnet var feil. Det kunne vi ikke overlate til KI.
 - KI kunne gjøre skade uten å si fra. Da øktene i story 6.1 ble bygget i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
-- Da KI tok feil, måtte vi finne ut av det selv. I gjennomgangen av 6.6 avviste vi 24 av 25 funn, og det tvang oss til å lese koden. I 6.8 ble koden feil fordi specen var uklar (bad_spec), så vi rettet specen og lot KI lage koden på nytt. Feilen med nattevakter i Kalender og kollisjonsmerket ble ikke funnet i gjennomgangen av hver story. Den kom først fram i retrospektivet for Epic 5, der vi brukte KI til å se på flere stories samtidig.
+- Feilen med nattevakter i Kalender og kollisjonsmerket ble ikke funnet i gjennomgangen av hver story. Den kom først fram i retrospektivet for Epic 5, der vi brukte KI til å se på flere stories samtidig.
 
 **Kreativitet og problemløsning:**
 
