@@ -23,4 +23,20 @@ Godkjenne og slå sammen PR #42 (Abhiras retting av den ustabile Esc-testen, `re
 - README rettet for de fem punktene på grena `docs/readme-fra-ren-klone` (3c9fa6b), med samme tidsangivelse i kommentaren i `playwright.config.ts`: PR #43 (https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/pull/43).
 
 ### Åpne punkter
-- PR #43 (README-rettingene) må godkjennes av en annen i gruppa før den slås sammen.
+Ingen.
+
+## 2026-12-13 kl. 16:23 — Lena Grafstrøm
+
+### Oppgave
+Lukke README-punktet etter at PR #43 og #44 ble slått sammen, og slette grenene.
+
+### Plan
+- Sjekke PR #43 og #44, oppdatere `main`, slette grenene lokalt og på GitHub, og lukke punktet i `issues.md`.
+
+### Resultat
+- PR #43 (README) og #44 (logg) ble slått sammen av Abhira kl. 15:19 UTC (566cfdc og c5d72bd). Ingen av dem har en formell godkjenning på GitHub. #44 har en kommentar fra Abhira om at README og hele testsuiten gikk bra i en ren klone på deres PC.
+- Grenene `docs/readme-fra-ren-klone` og `logg/readme-test-13-12` er slettet både lokalt og på GitHub.
+- README-punktet i `issues.md` er lukket.
+
+### Åpne punkter
+Ingen.
