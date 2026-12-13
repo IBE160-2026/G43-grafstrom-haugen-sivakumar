@@ -70,7 +70,7 @@ Planleggingen gikk i fem steg. Hvert steg ble laget med KI, og hvert dokument bl
 
 Faglærer pekte 12.11 på omfanget som den største risikoen ([tilbakemelding-prd.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/tilbakemelding-prd.md)): briefen var «enkel», mens PRD-en hadde fått hendelser, økter og kalender. Vi la derfor inn **tre leveranseskiver**: (1) oppgaver, lister og reserveløsning, (2) personvern og KI-forslag, (3) hendelser, økter og kalender, som skulle kuttes først.
 
-3. **UX** ([DESIGN.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) og [EXPERIENCE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md)). UX-arbeidet 9.–11.11 ga mockups, brukerreiser og fastsatte tekster. Det var her prosjektet vokste mest (se refleksjonsspørsmål 2 under). Valgene som avvek fra PRD-en, 26 i alt, ble samlet i [prd-avvik.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og tatt inn i PRD-en 11.11.
+3. **UX** ([DESIGN.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) og [EXPERIENCE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md)). UX-arbeidet 9.–11.11 ga mockups, brukerreiser og fastsatte tekster. Det var her prosjektet vokste mest (se refleksjonsspørsmål 2 under). De 24 valgene som avvek fra PRD-en, ble samlet i [prd-avvik.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og tatt inn i PRD-en 11.11.
 4. **Arkitektur** ([ARCHITECTURE-SPINE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md)). 17 arkitekturbeslutninger (AD-1 til AD-17), for eksempel at kjernelogikken skal være ren (ingen nettleser-API-er, «nå» sendes inn som parameter) og at bare `lib/storage` får røre `localStorage`. Flere av reglene håndheves av ESLint.
 5. **Epics og stories** ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). 6 epics og 50 stories med akseptansekriterier, arbeidsdeling i spor og en tidsplan fram til 15.12 med et sjekkpunkt 9.12.
 
@@ -121,8 +121,8 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Utfordring 2: Tid, dato og sommertid**
 
-- **Problem:** Hendelser kan gå over midnatt (nattevakter), gjentas hver uke eller annenhver uke, og økter skal ikke kollidere med dem. Tester som avhenger av klokka, blir ustabile, og sommertid gir hull.
-- **Løsning:** Arkitekturen krever at «nå» sendes inn som parameter i kjernen, og Vitest er låst til tidssonen Europe/Oslo. Nattevakter regnes til neste dag. Et kjent hull på 30 minutter ved overgang til sommertid er godtatt og dokumentert. Serier lagres som vanlige rader (maks ett år), slik at resten av appen ikke trengte å forstå serier.
+- **Problem:** Hendelser kan gå over midnatt (nattevakter), gjentas hver uke eller annenhver uke, og økter skal ikke kollidere med dem. Tester som avhenger av klokka, blir ustabile, og overgangen mellom sommertid og vintertid kan gi feil.
+- **Løsning:** Arkitekturen krever at «nå» sendes inn som parameter i kjernen, og Vitest er låst til tidssonen Europe/Oslo. Nattevakter regnes til neste dag. Ett kjent avvik er godtatt og dokumentert: natta klokka stilles tilbake, kan en nattevakt vises igjen i 30 minutter. Serier lagres som vanlige rader (maks ett år), slik at resten av appen ikke trengte å forstå serier.
 - **KI sin rolle:** KI-gjennomgangene fant ekte feil her, blant annet en uendelig løkke etter år 9999 i gjentakende hendelser (5.7), og et femsifret årstall i fristfeltet som ga en Lagre-knapp som ikke gjorde noe (1.6). Samtidig viste retrospektivet for Epic 5 at to regler som hver var riktige, ikke passet sammen: Kalender viser en nattevakt bare på startdagen, mens kollisjonsmerket regner den inn i neste dag. Det fanget ingen av gjennomgangene av de enkelte storyene.
 
 **Utfordring 3: Ulike maskiner og miljøer**
@@ -136,7 +136,7 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 - **Skjev fordeling.** Etter den første fordelingen var to spor ferdige lenge før de to andre. Vi fordelte på nytt 29.11 etter avhengighetene. I Epic 5 bygget Stine seks av sju stories og Sabrina gikk gjennom alle seks. Det ga én gjennomgåer med god oversikt, men også en flaskehals (tiltak 4 i retro Epic 5).
 - **Ujevn dybde i gjennomgangene.** Retrospektivet for Epic 1 viste at Abhira fant feil i 3 av 3 stories hun gikk gjennom, mens Lena ikke fant feil i 5 av 5. En del av forklaringen var at Lena ikke kunne kjøre testene lokalt. Tiltaket ble at hver gjennomgang kjører testene og skriver resultatet i loggen.
 - **Arbeid direkte på** `main`**.** Rebase-konflikter og feil commit-hasher i loggene. Løsning: pull requests fra 4.12.
-- **Beslutninger som ble liggende.** Noen spørsmål til gruppa sto åpne lenge, for eksempel fasiten for prioritet på oppgave 6 og 7 i testsettet. Åpne punkter i `issues.md` gjorde at de ikke ble glemt, men de ble heller ikke alltid avgjort.
+- **Beslutninger som ble liggende.** Noen spørsmål til gruppa sto åpne lenge, for eksempel fasiten for prioritet på oppgave 6 og 7 i testsettet, som først ble avgjort 11.12. Åpne punkter i `issues.md` gjorde at de ikke ble glemt.
 
 ✏️ *Legg til egne erfaringer: kommunikasjon, tidspress, hvordan uenighet ble løst.*
 
@@ -157,7 +157,7 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 **Effektivitet og produktivitet:**
 
 På omtrent tre uker bygget fire studenter en app med 50 planlagte stories, over 1300 enhetstester og over 900 ende-til-ende-tester. Uten KI ville vi ikke rukket skive 3 (hendelser, økter og kalender).
-Planleggingsdokumentene gikk raskt: PRD-en ble laget på én kveld og validert tre ganger - dette muligens fordi vi satt sammen og gjorde arbeidet på én skjerm. 
+Planleggingsdokumentene gikk raskt: første versjon av PRD-en ble laget på én kveld (2.11), muligens fordi vi satt sammen og gjorde arbeidet på én skjerm. Den ble validert tre ganger 11.11. 
 Rutinearbeid gikk raskest: tester, skjemaer, tekster, dokumentasjon og logger.
 
 **Læring og forståelse:**
@@ -170,7 +170,7 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 - Kodegjennomgangen med flere KI-gjennomgåere fant ekte feil, som det femsifrede årstallet (1.6), maskeringen av to telefonnumre etter hverandre (4.10) og den uendelige løkka (5.7).
 - KI foreslo tester som feiler uten rettingen, og automatiske tilgjengelighetstester med axe.
-- Arkitekturreglene ble håndhevet med ESLint, slik at KI-en ikke kunne bryte dem uten at vi så det.
+- Fra 1.12 ble flere av arkitekturreglene håndhevet med ESLint, slik at KI-en ikke kunne bryte dem uten at vi så det.
 
 ## 4.2 Begrensninger og ulemper
 
@@ -185,7 +185,7 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 - Vi forsto ikke alltid alle detaljene i koden KI skrev, særlig i den store butikken. Enkelte ganger var det også enklere å følge KIs anbefaling, selv om vi ikke forsto hele koden.
 - For å avvise et funn fra KI måtte vi forstå koden godt nok til å si at funnet var feil. Det kunne vi ikke overlate til KI.
-- KI kunne gjøre skade uten å si fra. Da øktene i story 6.1 ble bygget i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
+- KI kunne gjøre skade uten å si fra. Da øktene ble lagt inn i Kalender i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
 - Feilen med nattevakter i Kalender og kollisjonsmerket ble ikke funnet i gjennomgangen av hver story. Den kom først fram i retrospektivet for Epic 5, der vi brukte KI til å se på flere stories samtidig.
 
 **Kreativitet og problemløsning:**
@@ -193,7 +193,7 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 - KI la ofte fram ferdige valg (1A, 1B, 2A …). Det gjorde beslutningene raske, men vi tenkte sjeldnere på alternativer som ikke sto på lista.
 - Den kreative utvidelsen (hendelser og økter) kom fra oss, fra brukerreisene vi fortalte. KI begrenset den ikke, men den hjalp oss heller ikke å si nei.
 - KI foreslo å endre fasiten for prioritet på to oppgaver i KI-testsettet (story 4.8). Vi endret den ikke før gruppa selv hadde vedtatt en regel: konsekvensen hvis fristen glipper. Da ble begge endret etter regelen, ikke for å få bedre tall.
-- Knappene «Tilbake» og «Fullfør» i oppgavedetaljen ble endret etter analyse av brukertestene og diskusjon i gruppa, ikke etter et KI-forslag.
+- Brukertesten viste at «Fullfør» i oppgavedetaljen ble misforstått. KI analyserte koden og la fram tre løsninger, og gruppa valgte to av dem på møtet 11.12.
 
 ## 4.3 Sammenligning: Med og uten KI
 
@@ -247,9 +247,9 @@ KI var en positiv faktor fordi vi bygget en prosess rundt den og brukte den som 
 
 ## 6.2 Standarder og beste praksis
 
-- KI fulgte stort sett arkitekturen fordi reglene sto i dokumentene og ble håndhevet med ESLint. Uten slike regler ville den lett brukt `localStorage` eller klokka direkte der det ikke var lov.
-- Prosjektet brukte en ny versjon av Next.js med endringer KI ikke kjente fra treningsdataene. Vi la derfor inn en instruks i `AGENTS.md` om å lese dokumentasjonen som følger med pakken før koden skrives.
-- Next.js måtte oppgraderes av sikkerhetshensyn rett etter første story. KI valgte ikke selv den sikre versjonen.
+- KI fulgte stort sett arkitekturen fordi reglene sto i dokumentene. Fra 1.12 ble flere av dem også håndhevet med ESLint. Uten slike regler ville den lett brukt `localStorage` eller klokka direkte der det ikke var lov.
+- Prosjektet brukte en ny versjon av Next.js med endringer KI ikke kjente fra treningsdataene. Next.js la selv inn en instruks i `AGENTS.md` om å lese dokumentasjonen som følger med pakken før koden skrives, og den beholdt vi.
+- Next.js måtte oppgraderes av sikkerhetshensyn rett etter første story. Den gamle versjonen kom fra prosjektmalen i september, og `npm audit` fant hullene.
 
 ## 6.3 Fremtidig utvikling
 
