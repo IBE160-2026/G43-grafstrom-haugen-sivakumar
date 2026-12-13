@@ -332,3 +332,20 @@ Finne ut hvorfor e2e-tester feiler i full kjøring, og rette det som er galt.
 
 ### Åpne punkter
 - E2e kan feile på en belastet PC fordi dev-serveren av og til svarer tregt. Vurder `retries: 1` i `playwright.config.ts` og et råd i README om lader og hvilemodus.
+
+## 2026-12-13 kl. 14:04 — Abhira
+
+### Oppgave
+Legge inn ett nytt forsøk i Playwright og råd i README, kjøre hele suiten og lage pull request.
+
+### Plan
+- Full kjøring av grenen i en ren klone med PC-en våken. Pushes bare hvis ingen tester feiler begge gangene.
+
+### Resultat
+- 88b8493: `retries: 1` i `playwright.config.ts`, og råd i README om lader, hvilemodus og hva «flaky» betyr.
+- Hele e2e-suiten på 88b8493 (12,9 min): 947 grønne, 52 hoppet over, 0 røde, ingen nye forsøk brukt. Etterpå er bare tidsangivelsen endret til 15–30 minutter.
+- Punktet om e2e på en belastet PC er lukket i `issues.md`. Årsaken til at dev-serveren av og til svarer tregt, er ikke funnet.
+- `fix/e2e-esc-test` er pushet med pull request mot `main`, med Lena som reviewer.
+
+### Åpne punkter
+Ingen nye.
