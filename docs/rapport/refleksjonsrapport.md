@@ -11,7 +11,7 @@
 - Abhira Sivakumar – ✏️ [Student-ID]
 - Stine-Sofie Wisnes Olsen – ✏️ [Student-ID]
 
-**Dato:** 15.12.2026
+**Dato:** 14.12.2026
 
 **Repository:** ✏️ [https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar]
 
@@ -95,7 +95,7 @@ Hver story fulgte samme løp med KI:
 
 Etter epicene kjørte vi retrospektiver med `bmad-retrospective` ([Epic 1](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-1-retro-2026-12-01.md), [2](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-2-retro-2026-12-01.md), [3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-3-retro-2026-12-01.md), [4](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-4-retro-2026-12-10.md), [5](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-5-retro-2026-12-04.md), [6](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-6-retro-2026-12-10.md)). De ga tiltak med eier, for eksempel ESLint-regler for arkitekturen og felles knappestiler.
 
-Ved slutten av prosjektet hadde `main` over 740 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
+Ved slutten av prosjektet hadde `main` over 800 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
 
 | Mål | Resultat |
 |---|---|
@@ -123,7 +123,7 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Utfordring 3: Ulike maskiner og miljøer**
 
-- **Problem:** Lena kunne ikke kjøre Vitest lokalt, fordi Windows blokkerte en avhengighet. En test feilet på Windows på grunn av linjeskift, og parallelle e2e-tester fikk tidsavbrudd.
+- **Problem:** I starten kunne ikke Lena kjøre Vitest lokalt, fordi Windows blokkerte en avhengighet. En test feilet på Windows på grunn av linjeskift, og parallelle e2e-tester fikk tidsavbrudd.
 - **Løsning:** Færre parallelle e2e-tester, tester som tåler begge linjeskift, og et tiltak om at hver gjennomgang skal kjøre testene og skrive resultatet i loggen.
 - **KI sin rolle:** KI fant årsaken når feilmeldingen var tydelig, men kunne ikke gjøre noe med at maskinen blokkerte programmet.
 
@@ -298,7 +298,7 @@ Dersom jeg skulle gjennomført et lignende prosjekt igjen med bedre tid, ville j
 
 Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfart at det er viktig å følge aktivt med på arbeidet KI utfører, slik at man selv utvikler kompetanse underveis. Prosjektet har gitt meg en god introduksjon til KI-assistert programmering, og jeg føler meg komfortabel med å bruke Claude i fremtidige utviklingsprosjekter.
 
-**Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi la til et kutt i leveranseskiven, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
+**Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi delte prosjektet i leveranseskiver, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
 
 **Stine-Sofie Wisnes Olsen:** ✏️ *Roller i repoet: bygget blant annet kjernereglene (2.1, 5.1, 5.2, 6.4), 4.1 og Epic 5 (5.3–5.5, 5.7), og skrev testmanuset for 6.7. Gikk gjennom Sabrinas stories.*
 
