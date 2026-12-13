@@ -291,8 +291,6 @@ Vi mener likevel at grunnleggende programmeringskunnskaper er viktige for å kun
 
 ## 7.4 Personlig refleksjon (individuelt)
 
-✏️ *Hver skriver sin egen. Stikkordene under er bare hva repoet viser om rollen deres, ikke refleksjonen.*
-
 **Lena S Grafstrom:** Jeg synes dette prosjektet har vært veldig spennende og lærerikt. Jeg har fått bedre innsikt i programmering, i hvordan KI kan brukes til å lage programmer, og i verktøy som VS Code, terminalen og GitHub. Det vanskeligste for meg har vært å koordinere arbeidet og å finne fram i VS Code. Samtidig er jeg positivt overrasket over hvor «enkelt» det er å lage en app med KI i et programmeringsverktøy. Claude har vært flink til å forklare, anbefale og forstå hva vi ønsket og endret underveis, og jeg har lært mye om hvordan jeg bruker KI på best mulig måte. Jeg er også veldig takknemlig for gruppa vår. Vi har samarbeidet godt og hjulpet hverandre, og vi har vært overraskende enige om både hva vi ville lage og veien dit. Prosjektet har vært givende, og det er helt klart noe jeg gjerne vil lære mer om.
 
 **Sabrina Haugen:** Da jeg startet på IT-studiet, hadde jeg ingen grunnleggende kunnskaper om programmering. Jeg hadde heller aldri brukt verktøy som GitHub eller VS Code. Det var mye nytt å sette seg inn i starten av prosjektet, men gjennom praktisk arbeid, mengdetrening og veiledning fra Claude har jeg fått et godt grunnlag for å utvikle meg videre. Gjentatt bruk av de samme verktøyene og funksjonene har gjort det lettere å forstå hvordan og hvorfor de brukes.
