@@ -158,3 +158,18 @@ Sjekke at tallene og det som er hentet fra filene i repoet, er riktig i refleksj
 ### Åpne punkter
 - Gruppa avklarer FR-58 i 2.4: rapporten sier at vi la til 🔒 selv, men beslutningsloggen for UX viser at KI først foreslo å vurdere en slik markering for hendelser.
 - Gruppa bekrefter det som ikke kan sjekkes i filene: møter omtrent annenhver uke (2.2), og at ingen API-nøkler eller personopplysninger er delt med KI-verktøyet (5.5).
+
+## 2026-12-13 kl. 01:22 — Abhira
+
+### Oppgave
+Føre inn Abhiras avklaringer om FR-58, møtene og deling av data med KI.
+
+### Plan
+- Rette 2.4. La 2.2 og 5.5 stå, siden de stemmer med det Abhira bekrefter.
+
+### Resultat
+- 5aa55a1 på `docs/rapport-kutt` (ikke pushet): 2.4 sier at KI først foreslo låsen for oppgaver, og at gruppa la den til på hendelser.
+- Abhira bekrefter at gruppa møttes over Teams omtrent annenhver uke (2.2), og at ingen API-nøkler eller personopplysninger er delt med KI-verktøyet (5.5).
+
+### Åpne punkter
+Ingen nye.
