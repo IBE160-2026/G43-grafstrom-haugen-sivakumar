@@ -168,9 +168,9 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 **Kvalitet på koden:**
 
-- Kodegjennomgangen med flere KI-gjennomgåere fant ekte feil, som det femsifrede årstallet (1.6), maskeringen av to telefonnumre etter hverandre (4.10) og den uendelige løkka (5.7).
+- Kodegjennomgangen med KI fant ekte feil (se 3.1), også i maskeringen av to telefonnumre etter hverandre (4.10).
 - KI foreslo tester som feiler uten rettingen, og automatiske tilgjengelighetstester med axe.
-- Fra 1.12 ble flere av arkitekturreglene håndhevet med ESLint, slik at KI-en ikke kunne bryte dem uten at vi så det.
+- Fra 1.12 ble flere av arkitekturreglene håndhevet med ESLint.
 
 ## 4.2 Begrensninger og ulemper
 
@@ -178,29 +178,26 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 - Mange falske funn i gjennomgangene (se 3.3).
 - De enkle reglene i reserveløsningen traff bedre enn KI-modellen vi målte, særlig på prioritet (15 mot 5 av 20). En trolig årsak er at prompten ber KI se på hvor nær fristen er, mens fasiten følger konsekvensen hvis fristen glipper. Vi endret ikke prompten etterpå for å få bedre tall. Målingen viser hvorfor studenten må kunne endre hvert forslag.
-- Tekster i koden som ikke var ført inn i UX-dokumentet (retro Epic 5).
-- Vi oppdaget dette med menneskelig gjennomgang, testing i nettleseren og retrospektiver som så på flere stories samtidig.
 
 **Avhengighet og forståelse:**
 
 - Vi forsto ikke alltid alle detaljene i koden KI skrev, særlig i den store butikken. Enkelte ganger var det også enklere å følge KIs anbefaling, selv om vi ikke forsto hele koden.
 - For å avvise et funn fra KI måtte vi forstå koden godt nok til å si at funnet var feil. Det kunne vi ikke overlate til KI.
 - KI kunne gjøre skade uten å si fra. Da øktene ble lagt inn i Kalender i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
-- Feilen med nattevakter i Kalender og kollisjonsmerket ble ikke funnet i gjennomgangen av hver story. Den kom først fram i retrospektivet for Epic 5, der vi brukte KI til å se på flere stories samtidig.
 
 **Kreativitet og problemløsning:**
 
 - KI la ofte fram ferdige valg (1A, 1B, 2A …). Det gjorde beslutningene raske, men vi tenkte sjeldnere på alternativer som ikke sto på lista.
 - Den kreative utvidelsen (hendelser og økter) kom fra oss, fra brukerreisene vi fortalte. KI begrenset den ikke, men den hjalp oss heller ikke å si nei.
 - KI foreslo å endre fasiten for prioritet på to oppgaver i KI-testsettet (story 4.8). Vi endret den ikke før gruppa selv hadde vedtatt en regel: konsekvensen hvis fristen glipper. Da ble begge endret etter regelen, ikke for å få bedre tall.
-- Brukertesten viste at «Fullfør» i oppgavedetaljen ble misforstått. KI analyserte koden og la fram tre løsninger, og gruppa valgte to av dem på møtet 11.12.
+- Da brukertesten viste at «Fullfør» ble misforstått, la KI fram tre løsninger, og gruppa valgte to av dem.
 
 ## 4.3 Sammenligning: Med og uten KI
 
 - **Hva ville vært annerledes:** Uten KI ville vi laget en mindre app, trolig bare skive 1 og 2 (oppgaver, smarte lister, personvern og KI-forslag), med langt færre tester og mindre dokumentasjon.
 - **Vanskeligere uten KI:** dokumentasjon, tester, personvernvurderinger og tidsreglene for hendelser og økter.
 - **Lettere uten KI:** Vi hadde forstått hver linje bedre, og vi hadde brukt mindre tid på å vurdere funn som var feil. Omfanget ville trolig holdt seg nærmere briefen.
-- **Sluttresultatet:** Med KI ble appen større og bedre testet enn vi kunne laget alene. Det negative var at vi forsto hver del mindre grundig og i dybden. Integrasjonen med Claude har vi aldri sett virke med ekte svar, og butikken ble for stor. Vi mener resultatet er bedre med KI, men det holder fordi vi hadde tester og menneskelig gjennomgang. KI alene hadde absolutt ikke holdt, og det viser arbeidet her.
+- **Sluttresultatet:** Med KI ble appen større og bedre testet enn vi kunne laget alene, men vi forsto hver del mindre grundig. Vi mener resultatet er bedre med KI, men det holder fordi vi hadde tester og menneskelig gjennomgang. KI alene hadde absolutt ikke holdt.
 
 ## 4.4 Samlet vurdering
 
