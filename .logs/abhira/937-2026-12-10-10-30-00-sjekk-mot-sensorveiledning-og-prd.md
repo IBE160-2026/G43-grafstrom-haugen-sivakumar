@@ -404,3 +404,18 @@ Hente siste endringer og samle rapporten med Stines avsnitt.
 
 ### Åpne punkter
 - Én samlet pull request med rapporten, KI-erklæringen (Stine) og student-ID-ene i WISEflow-versjonen.
+
+## 2026-12-14 kl. 17:41 — Abhira
+
+### Oppgave
+Få den ferdige rapporten inn i `main` og sjekke `main` før innlevering.
+
+### Plan
+- Pull request med Lena som reviewer, og siste kontroll etter sammenslåing.
+
+### Resultat
+- PR #48 er godkjent og slått sammen av Lena (32061e9). Sabrina har lest rapporten.
+- Kontroll av `main` på 32061e9: Vitest 1388/1388, lint, typesjekk og bygging uten feil. Appkoden er uendret siden full e2e på 88b8493 (947 grønne, 0 røde), e2e er ikke kjørt på nytt.
+
+### Åpne punkter
+- KI-erklæringen (Stine), student-ID-ene i WISEflow-versjonen og levering innen 15.12. Vercel-lenken under «About» står der fortsatt (ført i `issues.md` fra før).
