@@ -435,3 +435,17 @@ Lukke ferdige åpne punkter før innlevering.
 
 ### Åpne punkter
 - Levere i WISEflow, og Vercel-lenken under «About» (begge står i `issues.md` fra før).
+
+## 2026-12-14 kl. 17:52 — Abhira
+
+### Oppgave
+Lukke leveringspunktet etter innlevering.
+
+### Plan
+- Oppdatere `issues.md`.
+
+### Resultat
+- Gruppa har levert i WISEflow 2026-12-14 (opplyst av Abhira). Punktet fra gruppemøtet 11.12 er lukket.
+
+### Åpne punkter
+- Vercel-lenken under «About» venter på faglærer (står i `issues.md` fra før).
