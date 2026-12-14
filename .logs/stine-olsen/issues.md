@@ -82,3 +82,5 @@
 - [ ] 2026-12-11 [retro-tiltak-15-experience](969-2026-12-11-20-20-35-retro-tiltak-15-experience.md) — si fra til gruppa at «(+1 dag)» er avgjort: vises ikke i hjelpeteksten for 🔒
 - [x] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — Sabrina går gjennom #16 søn 13.12; sett `epic-5-retro-item-16` til `done` etter godkjenning (løst 2026-12-13: godkjent av Sabrina, PR #28 slått sammen 2026-12-12)
 - [ ] 2026-12-11 [retro-tiltak-16-5-7](970-2026-12-11-20-15-26-retro-tiltak-16-5-7.md) — nevn for gruppa: allerede lagrede enslige seriesrader rettes ikke, og en ny serie med sluttdato = dato viser fortsatt «Gjentas»
+- [x] 2026-12-11 [rapport-utkast](967-2026-12-11-20-29-12-rapport-utkast.md) — skriv egen del av 7.4 i refleksjonsrapporten (5.4, 6.1, 6.3 og 7.1 er satt inn 2026-12-13) (løst 2026-12-13: alle avsnittene er satt inn, PR #47)
+- [ ] 2026-12-11 [rapport-utkast](967-2026-12-11-20-29-12-rapport-utkast.md) — KI-erklæringen må nevne at utkastene til rapporten ble laget med Claude Code

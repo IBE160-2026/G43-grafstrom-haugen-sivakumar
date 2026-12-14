@@ -234,7 +234,7 @@ Vi mener likevel at grunnleggende programmeringskunnskaper er viktige for å kun
 
 ## 5.4 Arbeidsmarkedet
 
-- ✏️ *Gruppas egne refleksjoner.* Stikkord fra prosjektet: Rollene vi faktisk hadde, var produkteier (bestemme), gjennomgåer (vurdere) og tester. Selve skrivingen av kode var den delen KI gjorde mest av.
+I prosjektet skrev KI nesten all koden, mens vi bestemte hva som skulle bygges, valgte mellom alternativene og gikk gjennom og testet koden. Epic 5 ble bygget på noen få dager, noe som ikke hadde gått uten KI. Vi tror derfor at utviklerrollen endrer seg mer enn at den forsvinner: mindre skriving av kode, mer kravarbeid, gjennomgang og testing. Det krever at man forstår koden godt nok til å se når KI tar feil. Det er en risiko for nyutdannede som aldri lærer å skrive koden selv.
 
 ## 5.5 Datasikkerhet og personvern
 
@@ -250,7 +250,7 @@ Vi mener likevel at grunnleggende programmeringskunnskaper er viktige for å kun
 
 - Specene, kommentarene med krav-ID (FR, AD) og testene gjør det mulig å forstå hvorfor koden er som den er, også for andre enn den som laget den.
 - Men KI-kode vokser: butikken ble nesten 900 linjer, og noen mønstre ble kopiert i stedet for gjenbrukt (Esc-lytteren i to detaljvisninger). Retrospektivene fanget dette, men ikke alt er ryddet.
-- Feilsøking: ✏️ *Erfaringer med å debugge KI-kode.*
+- Feilsøking: Feilene i KI-koden var sjelden krasj, men små avvik som var vanskelige å se. I 5.7 vurderte Lagre og Esc tittelen ulikt, og det ble først oppdaget i retrospektivet. Grønne tester var heller ikke bevis nok. I 2.5 endret vi koden med vilje på seks steder, og ingen av 241 e2e-tester ble røde. Etter det sjekket vi viktige tester på denne måten før vi godkjente.
 
 ## 6.2 Standarder og beste praksis
 
@@ -260,19 +260,17 @@ Vi mener likevel at grunnleggende programmeringskunnskaper er viktige for å kun
 
 ## 6.3 Fremtidig utvikling
 
-- ✏️ *Gruppas egne refleksjoner.* Forslag til anbefalinger: skriv krav og akseptansekriterier før koden, la et menneske godkjenne alt, ha tester som feiler når logikken fjernes, og logg beslutningene.
+Vi tror KI vil skrive en stadig større del av koden og jobbe mer på egen hånd, slik underagentene gjorde hos oss. Da blir rammene rundt KI viktigere. Vi anbefaler å skrive krav og akseptansekriterier før koden, la et menneske godkjenne hver endring, ha tester som blir røde når logikken fjernes, og logge beslutningene så andre forstår i ettertid hvorfor koden er som den er.
 
 # 7. Konklusjon og læring
 
 ## 7.1 Viktigste lærdommer
 
-✏️ *Velg og omformuler. Forslag fra sporene i repoet:*
-
-1. KI er bare så god som specen. Uklare krav ga feil kode (6.8), og spec før kode lønte seg.
-2. Menneskelig gjennomgang er nødvendig. KI-gjennomgangene fant ekte feil, men også mange falske, og bare et menneske kunne skille dem.
-3. Planlegg for at KI kan mangle. Reserveløsningen reddet appen da vi ikke kunne bruke ekte KI-kall.
-4. Omfang må styres aktivt. KI gjør det lett å si ja til mer, og leveranseskivene med kuttrekkefølge var det som holdt prosjektet på sporet.
-5. Dokumentasjon underveis (logger, beslutninger, issues) gjør det mulig å samarbeide og å forklare i ettertid hva som skjedde.
+1. **KI er bare så god som specen.** Uklare krav ga feil kode (6.8), mens en tydelig spec med kanttilfeller som regel ga riktig kode første gang.
+2. **Et menneske må vurdere funnene.** I gjennomgangen av 6.9 fant KI 32 funn. 5 måtte rettes, og 23 ble avvist.
+3. **Grønne tester er ikke det samme som riktig kode** (se 6.1).
+4. **Planlegg for at KI kan mangle.** Reserveløsningen gjorde at appen virket uten ekte KI-kall.
+5. **Omfanget må styres.** KI gjør det lett å si ja til mer. Leveranseskivene og lista over åpne punkter holdt oss på sporet.
 
 ## 7.2 Hva ville dere gjort annerledes?
 
@@ -300,7 +298,7 @@ Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfa
 
 **Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi delte prosjektet i leveranseskiver, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
 
-**Stine-Sofie Wisnes Olsen:** ✏️ *Roller i repoet: bygget blant annet kjernereglene (2.1, 5.1, 5.2, 6.4), 4.1 og Epic 5 (5.3–5.5, 5.7), og skrev testmanuset for 6.7. Gikk gjennom Sabrinas stories.*
+**Stine-Sofie Wisnes Olsen:** I prosjektet bygget jeg kjernereglene, KI-kontrakten i 4.1 og det meste av Epic 5 med hendelser og gjentakelser, og jeg skrev testmanuset for brukertesten av planleggingen. Det som overrasket meg mest, var hvor effektivt KI er til å lage kode, og at vi nå sitter igjen med en ferdig app. Jeg hadde trodd det skulle være vanskelig å utvikle en app, men med KI har det mest vært tidkrevende. Selv om KI lager koden, har jeg innsett hvor viktig det er at et menneske sjekker den. Jeg spurte ofte KI «hva anbefaler du?», og flere ganger var jeg uenig og endret anbefalingen. Det jeg har lært mest av, er å skrive presise prompter, så vi slapp mye fram og tilbake. Jeg har også lært hvor viktig godt samarbeid og god kommunikasjon i gruppa er, og det tror jeg var avgjørende for at vi ble ferdige i tide. Det jeg er minst fornøyd med, er at jeg skulle ønske jeg forsto mer av koden KI lagde. Prosjektet har vært spennende, og jeg har kjent på mestring. Det viktigste jeg tar med meg, er at KI er et svært godt verktøy, men at ansvaret for koden alltid er mitt.
 
 # 8. Vedlegg
 
