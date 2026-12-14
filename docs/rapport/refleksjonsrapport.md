@@ -306,5 +306,3 @@ Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfa
 - **Testing:** [KI-testsett](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md), [testmanus for brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md), [resultater fra brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md)
 
 **Ordantall:** ca. 4 930 (kapittel 2–7, uten nettadresser)
-
-**Forventet lengde:** 3000–5000 ord
