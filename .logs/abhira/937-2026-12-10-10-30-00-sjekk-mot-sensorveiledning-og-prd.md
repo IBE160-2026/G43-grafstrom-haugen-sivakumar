@@ -349,3 +349,58 @@ Legge inn ett nytt forsøk i Playwright og råd i README, kjøre hele suiten og 
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-13 kl. 16:05 — Abhira
+
+### Oppgave
+Rydde i fire av Abhiras åpne punkter før innlevering.
+
+### Plan
+- Lukke det som er avgjort eller utsatt, og samle de to punktene om ordgrensen i ett.
+
+### Resultat
+- Lukket i `issues.md`: kanten på gløden rundt lista (1.5, utsatt til v2), flytting av `tilbakemelding-product-brief.md` (blir liggende) og det eldste punktet om ordgrensen.
+- Punktet om ordgrensen fra 12.12 har fått nye tall.
+- PR #42 er godkjent og slått sammen av Lena. `fix/e2e-esc-test` er slettet lokalt og på GitHub.
+- PR #41 (Sabrinas avsnitt) er godkjent og slått sammen av Abhira. `sabrina-refleksjonsrapport` er slettet på GitHub.
+- Appen legges ikke ut på Vercel: koden trenger ingen endring, men publisering bryter NFR-1 og AD-11, og KI virker bare lokalt.
+- Abhira har bedt faglærer fjerne Vercel-lenken under «About». Punktet lukkes når lenken er borte.
+- Abhira godtar kuttforslagene 15, 16, 17, 18 og 26 (kapittel 4, −121 ord). Lagt inn sammen med 27 på `docs/rapport-kutt-2` (9dae5d6 0877fdc), pushet etter ønske fra Abhira. Rapporten er på om lag 5220 ord.
+- Tall, datoer og lenker i rapporten er sjekket mot repoet: ingen feil tall. Fire formuleringer er justert (3782e37): dato 14.12, over 800 commits, «I starten» om Vitest hos Lena (3.1) og leveranseskivene i 7.4 (Abhira). Ikke sjekket: at alle promptene er ordrette (5.2), og selve studien til Obar og Oeldorf-Hirsch (tallene er bekreftet i en artikkel fra UConn).
+
+### Åpne punkter
+Ingen nye.
+
+## 2026-12-13 kl. 22:36 — Abhira
+
+### Oppgave
+Gjøre rapporten klar for mandag.
+
+### Plan
+- Sjekke Stines avsnitt og telle ord. Gruppa har utsatt resten til mandag 14.12, så Stine får skrevet ferdig 7.4.
+
+### Resultat
+- PR #46 (`docs/rapport-kutt-2`) ble opprettet og lukket igjen etter ønske fra Abhira. Grenen ligger på GitHub.
+- `docs/rapport-stine` (1f544e5) har 5.4, 6.1, 6.3 og 7.1. Tallene er sjekket mot repoet, og grenen kan slås sammen med `docs/rapport-kutt-2` uten konflikter. Ikke slått sammen ennå.
+- Samlet er rapporten på om lag 5 370 ord, og om lag 4 810 med de 18 kuttene som er igjen utenom Sabrinas (23–25).
+- Siste sjekk av appen: Vitest 1388/1388, lint, typesjekk og bygging uten feil. Appkoden er uendret siden full e2e på 88b8493. 5.2 sier nå «promptene som styrte arbeidet», ikke «ordrett», fordi noen korte prompts er utelatt (a6619f3).
+
+### Åpne punkter
+- Mandag 14.12: Stines 7.4, svar på kuttene, samle rapporten i én pull request, og Sabrina leser over før ettermiddagen.
+
+## 2026-12-14 kl. 17:33 — Abhira
+
+### Oppgave
+Hente siste endringer og samle rapporten med Stines avsnitt.
+
+### Plan
+- Slå `main` inn i `docs/rapport-kutt-2` og prøve kuttene som er igjen i en kopi.
+
+### Resultat
+- Stines del av 7.4 er ferdig. Sabrina slo sammen PR #47 til `main`, og `main` er slått inn i `docs/rapport-kutt-2` lokalt uten konflikter. Ikke pushet.
+- Rapporten er på om lag 5 460 ord, over grensen på 5 000. Med kuttene 1–14 og 19–22 blir den om lag 4 910 (prøvd i en kopi, ikke lagt inn). Sabrinas 23–25 trengs da ikke.
+
+- Gruppa (Abhira, Lena og Stine på Teams) godtok kuttene 1–12, 14 og 19–22. Nr. 13 («Feil i bokføringen») beholdes. Lagt inn i rapporten, som nå er på om lag 4 930 ord (kapittel 2–7). Ordantallet er fylt inn og ✏️-merkene er fjernet. Lenkene til repoet er sjekket.
+
+### Åpne punkter
+- Én samlet pull request med rapporten, KI-erklæringen (Stine) og student-ID-ene i WISEflow-versjonen.

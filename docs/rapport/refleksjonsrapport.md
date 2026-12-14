@@ -6,14 +6,14 @@
 
 **Gruppemedlemmer:**
 
-- Lena S Grafstrom – ✏️ [Student-ID]
-- Sabrina Haugen – ✏️ [Student-ID]
-- Abhira Sivakumar – ✏️ [Student-ID]
-- Stine-Sofie Wisnes Olsen – ✏️ [Student-ID]
+- Lena S Grafstrom – student-ID står i WISEflow-versjonen
+- Sabrina Haugen – student-ID står i WISEflow-versjonen
+- Abhira Sivakumar – student-ID står i WISEflow-versjonen
+- Stine-Sofie Wisnes Olsen – student-ID står i WISEflow-versjonen
 
-**Dato:** 15.12.2026
+**Dato:** 14.12.2026
 
-**Repository:** ✏️ [https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar]
+**Repository:** https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar
 
 # 2. Utviklingsprosessen
 
@@ -29,13 +29,12 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 
 ## 2.2 Arbeidsmetodikk
 
-**Fordeling av oppgaver.** Arbeidet ble delt i 6 epics og 50 stories ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). Stories ble fordelt i fire spor etter avhengigheter, og hver story hadde én eier. Eier og status står i [sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml). 29.11 fordelte vi resten på nytt, fordi to spor var ferdige og to hadde mye igjen («Ny fordeling 2026-11-29» i epics.md). Vi jobbet i par for gjennomganger: Abhira og Lena gikk gjennom hverandres stories, og Sabrina og Stine gjorde det samme. En story var ferdig først når en annen i gruppa hadde godkjent den.
+**Fordeling av oppgaver.** Arbeidet ble delt i 6 epics og 50 stories ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)), fordelt i fire spor. Hver story hadde én eier ([sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml)). Abhira og Lena gikk gjennom hverandres stories, og Sabrina og Stine gjorde det samme. En story var ferdig først når en annen i gruppa hadde godkjent den.
 
 **Verktøy for samarbeid.**
 
-- **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`. Det ga konflikter når flere jobbet samtidig, og feil commit-hasher i loggene. Fra 4.12 gikk kodeendringene gjennom en egen gren og en pull request. Noen logger og endringer i denne rapporten ble fortsatt lagt rett på `main`.
-- **Teams:** til møter og avklaringer.
-- **Zoom:** til brukertesten, der testbrukerne styrte testlederens skjerm.
+- **Git og GitHub:** Fram til 4.12 jobbet vi direkte på `main`, deretter med egne grener og pull requests for koden (se 3.2). Noen logger og endringer i rapporten ble fortsatt lagt rett på `main`.
+- **Teams og Zoom:** Teams til møter og avklaringer, Zoom til brukertesten.
 - **Felles filer i repoet som «issue tracker»:** `.logs/<person>/issues.md` for egne åpne punkter og [deferred-work.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/deferred-work.md) for felles punkter som ble utsatt.
 
 **Samarbeidet i Teams.** I planleggingen delte Abhira skjermen i Teams, og vi tok de fleste beslutningene sammen. Vi møttes omtrent annenhver uke og fordelte oppgaver mellom møtene. Derfor var det få konflikter i starten. Det ble vanskeligere i implementasjonen, da vi jobbet hver for oss på egen maskin.
@@ -50,8 +49,8 @@ Hovedmålet var å la studenten bruke mindre tid på å sortere og prioritere, o
 - **Database:** ingen. Data lagres i nettleseren (`localStorage`) i et versjonert format med migrering (story 1.2). Det var et bevisst valg etter tilbakemeldingen på briefen: innlogging og synkronisering ville gitt mye ekstra arbeid og mer personvernrisiko.
 - **KI i appen:** Claude API (Anthropic), med en mock for testing (`KI_MOCK=1`) og en regelbasert reserveløsning (`kjerne/reserve.ts`)
 - **KI-verktøy i utviklingen:** Claude Code (Claude Opus)
-- **Metode:** BMAD v6, et rammeverk med faste «skills» for hver fase: `bmad-product-brief`, `bmad-prd`, `bmad-ux`, `bmad-architecture`, `bmad-create-epics-and-stories`, `bmad-build`, `bmad-code-review`, `bmad-walkthrough` og `bmad-retrospective`
-- **Testing:** Vitest (enhetstester for kjernen, butikken og serveren), Playwright med axe (ende-til-ende og tilgjengelighet på mobil og PC), og et eget KI-testsett med 20 oppgavetekster og planleggingscaser ([tests/ki-testsett/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md))
+- **Metode:** BMAD v6, et rammeverk med faste «skills» for hver fase, fra product brief til retrospektiv
+- **Testing:** Vitest (enhetstester), Playwright med axe (ende-til-ende og tilgjengelighet på mobil og PC) og et KI-testsett med 20 oppgavetekster ([tests/ki-testsett/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md))
 - **Andre verktøy:** VS Code, Git og GitHub, ESLint (med egne regler som håndhever arkitekturen), Teams og Zoom
 
 ## 2.4 Utviklingsfaser
@@ -62,13 +61,13 @@ Planleggingen gikk i fem steg. Hvert steg ble laget med KI, og hvert dokument bl
 
 1. **Product brief** ([product-brief.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/product-brief.md)). Første versjon beskrev problemet, løsningen og suksesskriteriene. Faglærer ba oss 6.10 om testbare suksesskriterier, en avklaring av innlogging og en plan for når KI ikke svarer ([tilbakemelding-product-brief.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tilbakemelding-product-brief.md)). 29.10 valgte vi Claude API, lokal lagring uten innlogging og et KI-testsett med 20 oppgavetekster.
 
-2. **PRD** ([prd.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prd.md)). PRD-en ble laget 2.11 med `bmad-prd`, og promptene er lagret ordrett ([prompts.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md)). Den ble validert tre ganger. Første runde ga 6 høye funn, blant annet at det var uklart når økter og hendelser var ferdige, og alle ble rettet. Den ferdige PRD-en har 65 funksjonelle og 12 ikke-funksjonelle krav, og krav-ID-ene ble brukt videre i epics, specer og kode.
+2. **PRD** ([prd.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prd.md)). Laget 2.11 med `bmad-prd`, og promptene er lagret ordrett ([prompts.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md)). Den ble validert tre ganger, og første runde ga 6 høye funn som alle ble rettet. PRD-en har 65 funksjonelle og 12 ikke-funksjonelle krav, og krav-ID-ene ble brukt videre i epics, specer og kode.
 
 Faglærer pekte 12.11 på omfanget som den største risikoen ([tilbakemelding-prd.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/tilbakemelding-prd.md)): briefen var «enkel», mens PRD-en hadde fått hendelser, økter og kalender. Vi la derfor inn **tre leveranseskiver**: (1) oppgaver, lister og reserveløsning, (2) personvern og KI-forslag, (3) hendelser, økter og kalender, som skulle kuttes først.
 
-3. **UX** ([DESIGN.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) og [EXPERIENCE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md)). UX-arbeidet 9.–11.11 ga mockups, brukerreiser og fastsatte tekster. Det var her prosjektet vokste mest (se refleksjonsspørsmål 2 under). De 24 valgene som avvek fra PRD-en, ble samlet i [prd-avvik.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og tatt inn i PRD-en 11.11.
-4. **Arkitektur** ([ARCHITECTURE-SPINE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md)). 17 arkitekturbeslutninger (AD-1 til AD-17), for eksempel at kjernelogikken skal være ren (ingen nettleser-API-er, «nå» sendes inn som parameter) og at bare `lib/storage` får røre `localStorage`. Flere av reglene håndheves av ESLint.
-5. **Epics og stories** ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)). 6 epics og 50 stories med akseptansekriterier, arbeidsdeling i spor og en tidsplan fram til 15.12 med et sjekkpunkt 9.12.
+3. **UX** ([DESIGN.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/DESIGN.md) og [EXPERIENCE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/EXPERIENCE.md)). Arbeidet 9.–11.11 ga mockups, brukerreiser og fastsatte tekster. De 24 valgene som avvek fra PRD-en, ble samlet i [prd-avvik.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/ux-designs/ux-G43-grafstrom-haugen-sivakumar-2026-11-09/prd-avvik.md) og tatt inn i PRD-en 11.11.
+4. **Arkitektur** ([ARCHITECTURE-SPINE.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/architecture/architecture-G43-grafstrom-haugen-sivakumar-2026-11-26/ARCHITECTURE-SPINE.md)). 17 beslutninger, for eksempel at kjernelogikken skal være ren, og at bare `lib/storage` får røre `localStorage`.
+5. **Epics og stories** ([epics.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/epics.md)), med akseptansekriterier, arbeidsdeling og en tidsplan fram til 15.12.
 
 **Hvordan vi brukte KI i planleggingen.** KI stilte spørsmål om det vi ikke hadde bestemt, la fram valg med konsekvenser og validerte dokumentene. Vi tok beslutningene. Faglærers tilbakemeldinger var også laget med KI-støtte, men vi vurderte og innarbeidet dem selv.
 
@@ -76,11 +75,11 @@ Faglærer pekte 12.11 på omfanget som den største risikoen ([tilbakemelding-pr
 
 *1. FR-58 begrunner standarden «titler sendes». Hvordan kom vi fram til avveiningen, hva foreslo KI-assistenten, og hva endret vi selv?*
 
-Titlene på hendelser (for eksempel «Nattevakt») sendes til KI som standard, slik at den kan foreslå bedre økter. KI-assistenten viste konsekvensene: samtykket og personvernerklæringen måtte nevne hendelser, og det måtte finnes en måte å holde en tittel unna på. Gruppa var enig om standarden. KI foreslo først låsen 🔒 for oppgaver. Vi la den til på hendelser også, slik at studenten alltid kan skjule en tittel. Vi ville valgt det samme i dag, fordi KI er mindre nyttig uten titlene.
+Titlene på hendelser (for eksempel «Nattevakt») sendes til KI som standard, slik at den kan foreslå bedre økter. KI-assistenten viste konsekvensene: samtykket og personvernerklæringen måtte nevne hendelser, og en tittel måtte kunne holdes unna. Gruppa var enig om standarden. KI foreslo først låsen 🔒 for oppgaver, og vi la den til på hendelser også. Vi ville valgt det samme i dag, fordi KI er mindre nyttig uten titlene.
 
 *2. PRD-en vokste fra briefens «enkle» oppgaveapp til hendelser, økter og kalender. Hvem tok initiativet, og hvordan vurderte vi om vi rakk å teste det?*
 
-Initiativet var vårt. Utvidelsen kom fra brukerreisene vi fortalte i UX-arbeidet, om studenter med vakter, trening og innleveringer. Mange studenter har deltidsjobb, og da holder det ikke å vite hva som haster. Uka må også legges opp slik at det blir tid til oppgavene. KI-assistenten merket at dette gikk utenfor PRD-en, men gjorde det samtidig lett å si ja, fordi den skrev ut konsekvensene raskt. Vi valgte en enkel variant: KI foreslår økter, og studenten godtar eller endrer hver. Om vi rakk å teste det, vurderte vi først etter faglærers tilbakemelding, med leveranseskivene, et sjekkpunkt 9.12 og en egen brukertest (6.7). Alle skivene ble bygget, og i brukertesten klarte alle fem å legge inn en hendelse og godta en økt uten hjelp.
+Initiativet var vårt. Utvidelsen kom fra brukerreisene i UX-arbeidet, om studenter med vakter, trening og innleveringer. Har man deltidsjobb, holder det ikke å vite hva som haster. Uka må også ha plass til oppgavene. KI-assistenten merket at dette gikk utenfor PRD-en, men gjorde det lett å si ja, fordi den skrev ut konsekvensene raskt. Om vi rakk å teste det, vurderte vi først etter faglærers tilbakemelding, med leveranseskivene, et sjekkpunkt 9.12 og en egen brukertest (6.7). Alle skivene ble bygget, og alle fem testbrukerne klarte å legge inn en hendelse og godta en økt uten hjelp.
 
 **Fase 2: Utvikling (26. november – 15. desember)**
 
@@ -88,14 +87,14 @@ Planleggingen ga få og store dokumentcommits, mens hver story ga mange små. De
 
 Hver story fulgte samme løp med KI:
 
-1. **Spec før kode.** `bmad-build` skrev en spec med intensjon, grenser, en I/O-matrise og oppgaver. Spørsmål KI-en ikke kunne avgjøre, ble lagt fram som valg (for eksempel «1A, 2B»), og eieren bestemte. Specen ble låst før koden ble skrevet. Det er over 50 specer i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories).
-2. **Kode og tester.** KI-en skrev koden og testene i akseptansekriteriene.
-3. **Gjennomgang.** En annen i gruppa kjørte `bmad-code-review`, der flere KI-gjennomgåere ser på diffen hver for seg, eller `bmad-walkthrough`, og testet i nettleseren på mobil og PC. Hvert funn ble vurdert som rettet, utsatt eller avvist i en «Review Triage Log» i specen.
-4. **Godkjenning** som egen commit, og status `done` i sprint-status.yaml.
+1. **Spec før kode.** `bmad-build` skrev en spec med intensjon, grenser og oppgaver. Spørsmål KI-en ikke kunne avgjøre, ble lagt fram som valg, og eieren bestemte. Specen ble låst før koden ble skrevet. Det er over 50 specer i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories).
+2. **Kode og tester** etter akseptansekriteriene.
+3. **Gjennomgang.** En annen i gruppa kjørte `bmad-code-review` eller `bmad-walkthrough` og testet i nettleseren. Hvert funn ble ført som rettet, utsatt eller avvist i specen.
+4. **Godkjenning** som egen commit, og status `done`.
 
 Etter epicene kjørte vi retrospektiver med `bmad-retrospective` ([Epic 1](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-1-retro-2026-12-01.md), [2](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-2-retro-2026-12-01.md), [3](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-3-retro-2026-12-01.md), [4](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-4-retro-2026-12-10.md), [5](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-5-retro-2026-12-04.md), [6](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/epic-6-retro-2026-12-10.md)). De ga tiltak med eier, for eksempel ESLint-regler for arkitekturen og felles knappestiler.
 
-Ved slutten av prosjektet hadde `main` over 740 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
+Ved slutten av prosjektet hadde `main` over 800 commits, over 1300 enhetstester og over 900 ende-til-ende-tester som var grønne. Brukertesten (4.9 og 6.7) ble kjørt 9.12 med fem testbrukere ([testmanus-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md)). Abhira var testleder for alle fem, og testbrukerne styrte testlederens skjerm over Zoom. Målet var minst 4 av 5 på hvert punkt:
 
 | Mål | Resultat |
 |---|---|
@@ -103,7 +102,7 @@ Ved slutten av prosjektet hadde `main` over 740 commits, over 1300 enhetstester 
 | Forstå samtykket (riktig svar på begge spørsmålene) | 3 av 5, **ikke nådd** |
 | Legge inn en hendelse og godta en økt uten hjelp innen 5 minutter (6.7) | 5 av 5 (median 2:17), nådd |
 
-De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste den helt eller delvis, svarte riktig. Problemet er altså at teksten blir hoppet over, ikke at den er uklar (se 5.5). Det viktigste funnet i bruken var at tre av fem trykket på *Fullfør* da de ville gå tilbake, slik at oppgaven havnet i Arkiv. Testen har klare begrensninger: forslagene kom fra reserveløsningen og en forberedt importfil, ikke fra ekte KI, og fem testbrukere viser de vanligste problemene, ikke sikre tall. Alle funn står i [resultater-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md).
+De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste den helt eller delvis, svarte riktig (se 5.5). Det viktigste funnet i bruken var at tre av fem trykket på *Fullfør* da de ville gå tilbake, slik at oppgaven havnet i Arkiv. Testen har klare begrensninger: forslagene kom fra reserveløsningen og en importfil, ikke fra ekte KI, og fem testbrukere gir ikke sikre tall. Alle funn står i [resultater-4-9.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md).
 
 # 3. Utfordringer og løsninger
 
@@ -111,28 +110,27 @@ De to som svarte feil om samtykket, hadde ikke lest teksten, mens alle som leste
 
 **Utfordring 1: Ingen ekte kall til Claude**
 
-- **Problem:** KI-delen er bygget for Claude API, men kontoen hadde ikke kreditt. Det eneste ekte kallet (29.11) ga en feil om for lav kreditt. Faglærer bestemte 30.11 at gruppa ikke skulle betale for API-kall. Dermed ble ikke forslagene fra Claude målt mot testsettet (story 4.8), der målet var minst 16 av 20 riktige etiketter og 14 av 20 prioriteringer.
-- **Løsning:** Etter tilbakemeldingen på briefen hadde vi planlagt for at KI kunne mangle. Appen har en mock for tester og en regelbasert reserveløsning, som traff 19 av 20 etiketter og 15 av 20 prioriteringer i testsettet. 8.12 koblet vi appen til en gratismodell hos OpenRouter ([story 4.11](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-11-openrouter-proof-of-concept.md)) og fikk ekte KI-forslag. 12.12 målte vi den mot testsettet: 16 av 20 etiketter (nådd) og bare 5 av 20 prioriteringer (ikke nådd). Det er én kjøring med én modell og sier ikke hvordan Claude ville gjort det ([målingen](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md)).
-- **KI sin rolle:** KI skrev integrasjonen, mocken og reserveløsningen, men kunne ikke løse at tjenesten ikke var tilgjengelig. Integrasjonen med Claude er ferdig, men vi har ikke sett den virke med ekte svar.
+- **Problem:** KI-delen er bygget for Claude API, men kontoen hadde ikke kreditt, og faglærer bestemte 30.11 at vi ikke skulle betale for API-kall. Forslagene fra Claude ble derfor aldri målt mot testsettet, der målet var 16 av 20 riktige etiketter og 14 av 20 prioriteringer.
+- **Løsning:** Vi hadde planlagt for at KI kunne mangle. Den regelbaserte reserveløsningen traff 19 av 20 etiketter og 15 av 20 prioriteringer. 8.12 koblet vi appen til en gratismodell hos OpenRouter ([story 4.11](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/spec-4-11-openrouter-proof-of-concept.md)) og fikk ekte KI-forslag. 12.12 målte vi den: 16 av 20 etiketter (nådd) og bare 5 av 20 prioriteringer (ikke nådd). Det er én kjøring og sier ikke hvordan Claude ville gjort det ([målingen](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md)).
+- **KI sin rolle:** KI skrev integrasjonen, mocken og reserveløsningen, men vi har ikke sett integrasjonen med Claude virke med ekte svar.
 
 **Utfordring 2: Tid, dato og sommertid**
 
-- **Problem:** Hendelser kan gå over midnatt (nattevakter), gjentas hver uke eller annenhver uke, og økter skal ikke kollidere med dem. Tester som avhenger av klokka, blir ustabile, og overgangen mellom sommertid og vintertid kan gi feil.
-- **Løsning:** Arkitekturen krever at «nå» sendes inn som parameter i kjernen, og Vitest er låst til tidssonen Europe/Oslo. Nattevakter regnes til neste dag. Ett kjent avvik er godtatt og dokumentert: natta klokka stilles tilbake, kan en nattevakt vises igjen i 30 minutter. Serier lagres som vanlige rader (maks ett år), slik at resten av appen ikke trengte å forstå serier.
-- **KI sin rolle:** KI-gjennomgangene fant ekte feil her, blant annet en uendelig løkke etter år 9999 i gjentakende hendelser (5.7), og et femsifret årstall i fristfeltet som ga en Lagre-knapp som ikke gjorde noe (1.6). Samtidig viste retrospektivet for Epic 5 at to regler som hver var riktige, ikke passet sammen: Kalender viser en nattevakt bare på startdagen, mens kollisjonsmerket regner den inn i neste dag. Det fanget ingen av gjennomgangene av de enkelte storyene.
+- **Problem:** Hendelser kan gå over midnatt og gjentas, og økter skal ikke kollidere med dem. Tester som avhenger av klokka, blir ustabile, og overgangen mellom sommertid og vintertid kan gi feil.
+- **Løsning:** «Nå» sendes inn som parameter i kjernen, og testene er låst til tidssonen Europe/Oslo. Ett kjent avvik er godtatt og dokumentert: natta klokka stilles tilbake, kan en nattevakt vises igjen i 30 minutter.
+- **KI sin rolle:** KI-gjennomgangene fant ekte feil, blant annet en uendelig løkke i gjentakende hendelser (5.7) og et femsifret årstall som ga en Lagre-knapp som ikke gjorde noe (1.6). Men først retrospektivet for Epic 5 viste at to regler ikke passet sammen: Kalender viser en nattevakt bare på startdagen, mens kollisjonsmerket regner den inn i neste dag.
 
 **Utfordring 3: Ulike maskiner og miljøer**
 
-- **Problem:** Lena kunne ikke kjøre Vitest lokalt, fordi Windows blokkerte en avhengighet. En test feilet på Windows på grunn av linjeskift, og parallelle e2e-tester fikk tidsavbrudd.
+- **Problem:** I starten kunne ikke Lena kjøre Vitest lokalt, fordi Windows blokkerte en avhengighet. En test feilet på Windows på grunn av linjeskift, og parallelle e2e-tester fikk tidsavbrudd.
 - **Løsning:** Færre parallelle e2e-tester, tester som tåler begge linjeskift, og et tiltak om at hver gjennomgang skal kjøre testene og skrive resultatet i loggen.
 - **KI sin rolle:** KI fant årsaken når feilmeldingen var tydelig, men kunne ikke gjøre noe med at maskinen blokkerte programmet.
 
 ## 3.2 Samarbeidsutfordringer
 
-- **Skjev fordeling.** Etter den første fordelingen var to spor ferdige lenge før de to andre. Vi fordelte på nytt 29.11 etter avhengighetene. I Epic 5 bygget Stine seks av sju stories og Sabrina gikk gjennom alle seks. Det ga én gjennomgåer med god oversikt, men også en flaskehals (tiltak 4 i retro Epic 5).
-- **Ujevn dybde i gjennomgangene.** Retrospektivet for Epic 1 viste at Abhira fant feil i 3 av 3 stories hun gikk gjennom, mens Lena ikke fant feil i 5 av 5. En del av forklaringen var at Lena ikke kunne kjøre testene lokalt. Tiltaket ble at hver gjennomgang kjører testene og skriver resultatet i loggen.
-- **Arbeid direkte på** `main`**.** Rebase-konflikter og feil commit-hasher i loggene. Løsning: pull requests fra 4.12.
-- **Beslutninger som ble liggende.** Noen spørsmål til gruppa sto åpne lenge, for eksempel fasiten for prioritet på oppgave 6 og 7 i testsettet, som først ble avgjort 11.12. Åpne punkter i `issues.md` gjorde at de ikke ble glemt.
+- **Skjev fordeling.** To spor var ferdige lenge før de andre, så vi fordelte på nytt 29.11. I Epic 5 bygget Stine seks av sju stories og Sabrina gikk gjennom alle seks. Det ga god oversikt, men også en flaskehals.
+- **Ujevn dybde i gjennomgangene.** Retrospektivet for Epic 1 viste at Abhira fant feil i 3 av 3 stories, mens Lena ikke fant feil i 5 av 5. En del av forklaringen var at Lena ikke kunne kjøre testene lokalt. Tiltaket ble at hver gjennomgang kjører testene og skriver resultatet i loggen.
+- **Arbeid direkte på `main`** ga rebase-konflikter og feil commit-hasher i loggene. Løsningen var pull requests fra 4.12.
 
 Samarbeidet i gruppen har fungert svært godt gjennom prosjektet. Alle har deltatt aktivt, og kommunikasjonen har vært god både under felles møter i Teams og ved selvstendig arbeid. Dersom noen hadde spørsmål eller behov for hjelp, fikk de raskt svar fra de andre gruppemedlemmene. Vi har hatt gode diskusjoner om utviklingen av appen og har i stor grad vært enige om beslutningene som ble tatt.
 
@@ -145,7 +143,6 @@ Vi klarte også å balansere prosjektarbeidet med eksamener i andre fag ved å a
 - **Mange falske funn i kodegjennomgangen.** I gjennomgangen av 6.6 ble 1 funn rettet og 24 avvist, og i 4.6 ble 4 rettet og 16 avvist. Vi måtte vurdere hvert funn selv. Det tvang oss til å forstå koden, men det tok tid.
 - **Feil i bokføringen.** KI skrev noen ganger feil antall avviste funn eller glemte å merke et funn som løst (retro Epic 5). Gjennomgåerne fanget det.
 - **Spec og kode som ikke stemte.** I 6.8 ga første gjennomgang `bad_spec`: specen var uklar, så koden ble feil. Specen ble rettet, og koden ble laget på nytt. Det viste at kvaliteten på koden aldri ble bedre enn specen.
-- **For lett å si ja.** KI gjorde det raskt å legge til funksjoner og skrive ut konsekvenser, og det bidro til at omfanget vokste (se refleksjonsspørsmål 2).
 - **Store filer.** Butikken (`lib/store/index.ts`) vokste til nesten 900 linjer, fordi hver story la til litt. Oppdelingen er satt som tiltak for en eventuell v2.
 
 **Hvordan vi håndterte det:** spec før kode, gjennomgang av et annet menneske, tester som skal feile når logikken fjernes («mutasjonssjekker»), og at vi skrev ned hver beslutning og hvert avvist funn med begrunnelse.
@@ -168,9 +165,9 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 **Kvalitet på koden:**
 
-- Kodegjennomgangen med flere KI-gjennomgåere fant ekte feil, som det femsifrede årstallet (1.6), maskeringen av to telefonnumre etter hverandre (4.10) og den uendelige løkka (5.7).
+- Kodegjennomgangen med KI fant ekte feil (se 3.1), også i maskeringen av to telefonnumre etter hverandre (4.10).
 - KI foreslo tester som feiler uten rettingen, og automatiske tilgjengelighetstester med axe.
-- Fra 1.12 ble flere av arkitekturreglene håndhevet med ESLint, slik at KI-en ikke kunne bryte dem uten at vi så det.
+- Fra 1.12 ble flere av arkitekturreglene håndhevet med ESLint.
 
 ## 4.2 Begrensninger og ulemper
 
@@ -178,29 +175,26 @@ Vi lærte også å bruke Git bedre. I starten jobbet vi direkte på `main`, men 
 
 - Mange falske funn i gjennomgangene (se 3.3).
 - De enkle reglene i reserveløsningen traff bedre enn KI-modellen vi målte, særlig på prioritet (15 mot 5 av 20). En trolig årsak er at prompten ber KI se på hvor nær fristen er, mens fasiten følger konsekvensen hvis fristen glipper. Vi endret ikke prompten etterpå for å få bedre tall. Målingen viser hvorfor studenten må kunne endre hvert forslag.
-- Tekster i koden som ikke var ført inn i UX-dokumentet (retro Epic 5).
-- Vi oppdaget dette med menneskelig gjennomgang, testing i nettleseren og retrospektiver som så på flere stories samtidig.
 
 **Avhengighet og forståelse:**
 
 - Vi forsto ikke alltid alle detaljene i koden KI skrev, særlig i den store butikken. Enkelte ganger var det også enklere å følge KIs anbefaling, selv om vi ikke forsto hele koden.
 - For å avvise et funn fra KI måtte vi forstå koden godt nok til å si at funnet var feil. Det kunne vi ikke overlate til KI.
 - KI kunne gjøre skade uten å si fra. Da øktene ble lagt inn i Kalender i flere deler, slettet KI to tester fra første del. Det ble først oppdaget i gjennomgangen.
-- Feilen med nattevakter i Kalender og kollisjonsmerket ble ikke funnet i gjennomgangen av hver story. Den kom først fram i retrospektivet for Epic 5, der vi brukte KI til å se på flere stories samtidig.
 
 **Kreativitet og problemløsning:**
 
 - KI la ofte fram ferdige valg (1A, 1B, 2A …). Det gjorde beslutningene raske, men vi tenkte sjeldnere på alternativer som ikke sto på lista.
 - Den kreative utvidelsen (hendelser og økter) kom fra oss, fra brukerreisene vi fortalte. KI begrenset den ikke, men den hjalp oss heller ikke å si nei.
 - KI foreslo å endre fasiten for prioritet på to oppgaver i KI-testsettet (story 4.8). Vi endret den ikke før gruppa selv hadde vedtatt en regel: konsekvensen hvis fristen glipper. Da ble begge endret etter regelen, ikke for å få bedre tall.
-- Brukertesten viste at «Fullfør» i oppgavedetaljen ble misforstått. KI analyserte koden og la fram tre løsninger, og gruppa valgte to av dem på møtet 11.12.
+- Da brukertesten viste at «Fullfør» ble misforstått, la KI fram tre løsninger, og gruppa valgte to av dem.
 
 ## 4.3 Sammenligning: Med og uten KI
 
 - **Hva ville vært annerledes:** Uten KI ville vi laget en mindre app, trolig bare skive 1 og 2 (oppgaver, smarte lister, personvern og KI-forslag), med langt færre tester og mindre dokumentasjon.
 - **Vanskeligere uten KI:** dokumentasjon, tester, personvernvurderinger og tidsreglene for hendelser og økter.
 - **Lettere uten KI:** Vi hadde forstått hver linje bedre, og vi hadde brukt mindre tid på å vurdere funn som var feil. Omfanget ville trolig holdt seg nærmere briefen.
-- **Sluttresultatet:** Med KI ble appen større og bedre testet enn vi kunne laget alene. Det negative var at vi forsto hver del mindre grundig og i dybden. Integrasjonen med Claude har vi aldri sett virke med ekte svar, og butikken ble for stor. Vi mener resultatet er bedre med KI, men det holder fordi vi hadde tester og menneskelig gjennomgang. KI alene hadde absolutt ikke holdt, og det viser arbeidet her.
+- **Sluttresultatet:** Med KI ble appen større og bedre testet enn vi kunne laget alene, men vi forsto hver del mindre grundig. Vi mener resultatet er bedre med KI, men det holder fordi vi hadde tester og menneskelig gjennomgang. KI alene hadde absolutt ikke holdt.
 
 ## 4.4 Samlet vurdering
 
@@ -222,7 +216,7 @@ Når det gjelder opphavsrett, mener vi at ansvaret bør være delt mellom bruker
 
 ## 5.2 Transparens
 
-- Vi mener det skal være åpent at KI er brukt. Vi har dokumentert promptene ordrett ([docs/prompts/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), [prompts.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prds/prd-G43-grafstrom-haugen-sivakumar-2026-11-02/prompts.md)), om lag 170 sesjonslogger, beslutninger i hver spec og en Review Triage Log for hvert funn fra KI-gjennomgangen. [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md) viser hvor sporene ligger.
+- Vi mener det skal være åpent at KI er brukt. Promptene som styrte arbeidet, er lagret ([docs/prompts/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts)), og [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md) viser hvor logger, beslutninger og vurderte funn ligger.
 - Commits laget av KI er merket med «Co-Authored-By: Claude».
 - Også denne rapporten startet som et utkast fra Claude Code, som vi har skrevet om og kontrollert.
 - Uten åpenhet kan ingen vurdere hva studentene faktisk kan, og feil i KI-kode kan bli stående fordi ingen vet at de bør se etter dem.
@@ -242,8 +236,8 @@ I prosjektet skrev KI nesten all koden, mens vi bestemte hva som skulle bygges, 
 ## 5.5 Datasikkerhet og personvern
 
 - **Hva vi delte med KI-verktøyet:** kildekoden, planleggingsdokumentene og fiktive testdata. Ingen ekte personopplysninger og ingen API-nøkler (nøkkelen ligger i `.env.local`, som er utelatt fra Git).
-- **I appen:** Personvern var en egen epic (Epic 3). Appen spør om samtykke før noe sendes til KI, sender bare et utdrag (ikke hele lista), maskerer telefonnumre og e-post, lar studenten holde oppgaver og titler unna KI med 🔒, og lagrer alt lokalt. Avveiningen i FR-58 (titler sendes som standard) er beskrevet i 2.4.
-- **Samtykke som ikke blir lest:** I brukertesten forsto bare 3 av 5 samtykket, og tre av fem sa at de sjelden leser samtykketekster. Det stemmer med forskningen. I et eksperiment med 543 studenter hoppet 74 % over personvernerklæringen, og nesten alle godtok vilkår med åpenbart urimelige klausuler ([Obar og Oeldorf-Hirsch, 2020](https://doi.org/10.1080/1369118X.2018.1486870)). I en undersøkelse blant 5 101 amerikanere sa 56 % at de alltid, nesten alltid eller ofte godtar personvernerklæringer uten å lese dem ([Pew Research Center, 2023](https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/)). Et samtykke få leser, er et svakt grunnlag. Derfor er det viktig at appen også verner brukeren uten at teksten er lest: KI kan slås av, 🔒 holder oppgaver unna, og bare et utdrag sendes.
+- **I appen:** Appen spør om samtykke før noe sendes til KI, sender bare et utdrag, maskerer telefonnumre og e-post, lar studenten holde oppgaver og titler unna med 🔒, og lagrer alt lokalt.
+- **Samtykke som ikke blir lest:** I brukertesten forsto bare 3 av 5 samtykket. Det stemmer med forskningen: I et eksperiment med 543 studenter hoppet 74 % over personvernerklæringen ([Obar og Oeldorf-Hirsch, 2020](https://doi.org/10.1080/1369118X.2018.1486870)), og 56 % av 5 101 amerikanere sa at de alltid, nesten alltid eller ofte godtar slike erklæringer uten å lese dem ([Pew Research Center, 2023](https://www.pewresearch.org/internet/2023/10/18/how-americans-view-data-privacy/)). Et samtykke få leser, er et svakt grunnlag. Derfor må appen også verne brukeren uten at teksten er lest.
 - **Begrensning:** v1 skal bare brukes med fiktive data. Spørsmålene om behandlingsansvarlig og overføringsvurdering (TIA) ble derfor trukket (NFR-11).
 - **Risiko ved KI-verktøy:** Koden og dokumentene sendes til en ekstern tjeneste. I et ekte prosjekt må man vite hva tjenesten lagrer, hvor lenge og hvor, og aldri sende hemmeligheter eller persondata.
 
@@ -257,9 +251,9 @@ I prosjektet skrev KI nesten all koden, mens vi bestemte hva som skulle bygges, 
 
 ## 6.2 Standarder og beste praksis
 
-- KI fulgte stort sett arkitekturen fordi reglene sto i dokumentene. Fra 1.12 ble flere av dem også håndhevet med ESLint. Uten slike regler ville den lett brukt `localStorage` eller klokka direkte der det ikke var lov.
-- Prosjektet brukte en ny versjon av Next.js med endringer KI ikke kjente fra treningsdataene. Next.js la selv inn en instruks i `AGENTS.md` om å lese dokumentasjonen som følger med pakken før koden skrives, og den beholdt vi.
-- Next.js måtte oppgraderes av sikkerhetshensyn rett etter første story. Den gamle versjonen kom fra prosjektmalen i september, og `npm audit` fant hullene.
+- KI fulgte stort sett arkitekturen fordi reglene sto i dokumentene og flere ble håndhevet med ESLint. Uten dem ville den lett brukt `localStorage` eller klokka direkte der det ikke var lov.
+- Next.js hadde endringer KI ikke kjente fra treningsdataene. En instruks i `AGENTS.md`, lagt inn av Next.js selv, sier at KI skal lese dokumentasjonen før den skriver kode.
+- Next.js måtte oppgraderes av sikkerhetshensyn rett etter første story. `npm audit` fant hullene.
 
 ## 6.3 Fremtidig utvikling
 
@@ -277,8 +271,8 @@ Vi tror KI vil skrive en stadig større del av koden og jobbe mer på egen hånd
 
 ## 7.2 Hva ville dere gjort annerledes?
 
-- **Tekniske valg:** Vi ville avklart tilgangen til KI før vi bygget KI-delen. Først 29.11 oppdaget vi at kontoen manglet kreditt, og en gratis løsning via OpenRouter kom først 8.12. Med en gratismodell fra starten kunne vi målt KI-forslagene tidlig og oppdaget at prompten og fasiten fulgte ulike regler for prioritet, ikke tre dager før fristen. Vi ville også delt opp butikken (`lib/store/index.ts`) tidlig, før den vokste til nesten 900 linjer.
-- **Bruk av KI:** Vi ville satt tydeligere grenser for omfanget fra starten, fordi KI gjorde det for lett å si ja til mer. Vi ville også latt KI se på flere stories samtidig tidligere. Feilen med nattevakter i Kalender og kollisjonsmerket ble først funnet i retrospektivet, fordi hver gjennomgang bare så på én story.
+- **Tekniske valg:** Vi ville avklart tilgangen til KI før vi bygget KI-delen. Med en gratismodell fra starten kunne vi målt KI-forslagene tidlig og oppdaget at prompten og fasiten fulgte ulike regler for prioritet, ikke tre dager før fristen. Vi ville også delt opp butikken tidlig.
+- **Bruk av KI:** Vi ville satt tydeligere grenser for omfanget fra starten. Vi ville også latt KI se på flere stories samtidig tidligere, fordi feilen med nattevakter først ble funnet i retrospektivet.
 - **Samarbeid og organisering:** Vi er fornøyde med samarbeidet, og med hvordan vi har jobbet sammen siden starten. Vi har jobbet jevnt, både sammen i Teams og hver for oss med daglige oppdateringer til hverandre. Det eneste vi ville endret, er å bruke pull requests fra første dag i stedet for fra 4.12.
 
 ## 7.3 Anbefalinger
@@ -288,8 +282,6 @@ Vi tror KI vil skrive en stadig større del av koden og jobbe mer på egen hånd
 - **Beste praksis vi oppdaget:** spec før kode, gjennomgang i par, sesjonslogger og en felles liste over åpne punkter.
 
 ## 7.4 Personlig refleksjon (individuelt)
-
-✏️ *Hver skriver sin egen. Stikkordene under er bare hva repoet viser om rollen deres, ikke refleksjonen.*
 
 **Lena S Grafstrom:** Jeg synes dette prosjektet har vært veldig spennende og lærerikt. Jeg har fått bedre innsikt i programmering, i hvordan KI kan brukes til å lage programmer, og i verktøy som VS Code, terminalen og GitHub. Det vanskeligste for meg har vært å koordinere arbeidet og å finne fram i VS Code. Samtidig er jeg positivt overrasket over hvor «enkelt» det er å lage en app med KI i et programmeringsverktøy. Claude har vært flink til å forklare, anbefale og forstå hva vi ønsket og endret underveis, og jeg har lært mye om hvordan jeg bruker KI på best mulig måte. Jeg er også veldig takknemlig for gruppa vår. Vi har samarbeidet godt og hjulpet hverandre, og vi har vært overraskende enige om både hva vi ville lage og veien dit. Prosjektet har vært givende, og det er helt klart noe jeg gjerne vil lære mer om.
 
@@ -301,7 +293,7 @@ Dersom jeg skulle gjennomført et lignende prosjekt igjen med bedre tid, ville j
 
 Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfart at det er viktig å følge aktivt med på arbeidet KI utfører, slik at man selv utvikler kompetanse underveis. Prosjektet har gitt meg en god introduksjon til KI-assistert programmering, og jeg føler meg komfortabel med å bruke Claude i fremtidige utviklingsprosjekter.
 
-**Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi la til et kutt i leveranseskiven, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
+**Abhira Sivakumar:** Jeg synes arbeidet med dueNext har vært en fin innføring i hvordan vi bruker KI gjennom en hel systemutvikling fra start til et produkt. Jeg har blant annet lært at utviklingen ikke nødvendigvis handler om at man har fasiten fra starten, med tanke på at flere av valgene vi har tatt underveis, har gjort at vi har måttet ta noen steg tilbake for å unngå at prosjektet ble for stort. Det at vi delte prosjektet i leveranseskiver, gjorde ikke nødvendigvis produktet mindre, men bedre og mer konkret. Jeg merket også at jeg til tider lente meg på KIs avgjørelser i starten, men stilte flere spørsmål til det KI hadde tenkt etter hvert. Det er klart det er en risiko for å bli passiv når man har KI-en som gjerne gir sine egne forslag og anbefalinger. Jeg har lært masse om å jobbe i gruppe i dette faget, og gruppen har gjort en svært god jobb sammen og samarbeidet godt for å få det produktet vi har fått nå, med gode innspill og diskusjoner!
 
 **Stine-Sofie Wisnes Olsen:** I prosjektet bygget jeg kjernereglene, KI-kontrakten i 4.1 og det meste av Epic 5 med hendelser og gjentakelser, og jeg skrev testmanuset for brukertesten av planleggingen. Det som overrasket meg mest, var hvor effektivt KI er til å lage kode, og at vi nå sitter igjen med en ferdig app. Jeg hadde trodd det skulle være vanskelig å utvikle en app, men med KI har det mest vært tidkrevende. Selv om KI lager koden, har jeg innsett hvor viktig det er at et menneske sjekker den. Jeg spurte ofte KI «hva anbefaler du?», og flere ganger var jeg uenig og endret anbefalingen. Det jeg har lært mest av, er å skrive presise prompter, så vi slapp mye fram og tilbake. Jeg har også lært hvor viktig godt samarbeid og god kommunikasjon i gruppa er, og det tror jeg var avgjørende for at vi ble ferdige i tide. Det jeg er minst fornøyd med, er at jeg skulle ønske jeg forsto mer av koden KI lagde. Prosjektet har vært spennende, og jeg har kjent på mestring. Det viktigste jeg tar med meg, er at KI er et svært godt verktøy, men at ansvaret for koden alltid er mitt.
 
@@ -313,6 +305,4 @@ Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfa
 - **Prosess og KI-bruk:** [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md), [prompts](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), [sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml), retrospektiver i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories)
 - **Testing:** [KI-testsett](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md), [testmanus for brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md), [resultater fra brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md)
 
-**Ordantall:** ✏️ [Ca. antall ord, regnes når teksten er ferdig]
-
-**Forventet lengde:** 3000–5000 ord
+**Ordantall:** ca. 4 930 (kapittel 2–7, uten nettadresser)
