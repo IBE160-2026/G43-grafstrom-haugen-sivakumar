@@ -430,6 +430,7 @@ Lukke ferdige åpne punkter før innlevering.
 
 ### Resultat
 - Fire punkter er lukket: ✏️-avsnittene, ordantall og student-ID-er, KI-erklæringen og kuttforslagene.
+- Sabrinas åtte åpne punkter er lukket i `.logs/sabrina-haugen/issues.md`, etter avtale med Sabrina. Tre er utsatt til v2, fire er ikke lenger aktuelle, og ett er dekket av testene. Begrunnelsen står på hvert punkt.
 - Leveringsfila i Markdown er laget utenfor repoet, med student-ID-ene. Teksten er ellers lik rapporten i `main`.
 
 ### Åpne punkter
