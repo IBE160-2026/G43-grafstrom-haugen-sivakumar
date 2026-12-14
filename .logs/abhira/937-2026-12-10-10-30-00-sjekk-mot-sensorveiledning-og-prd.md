@@ -419,3 +419,18 @@ Få den ferdige rapporten inn i `main` og sjekke `main` før innlevering.
 
 ### Åpne punkter
 - KI-erklæringen (Stine), student-ID-ene i WISEflow-versjonen og levering innen 15.12. Vercel-lenken under «About» står der fortsatt (ført i `issues.md` fra før).
+
+## 2026-12-14 kl. 17:50 — Abhira
+
+### Oppgave
+Lukke ferdige åpne punkter før innlevering.
+
+### Plan
+- Gå gjennom `issues.md` og lukke det som er gjort.
+
+### Resultat
+- Fire punkter er lukket: ✏️-avsnittene, ordantall og student-ID-er, KI-erklæringen og kuttforslagene.
+- Leveringsfila i Markdown er laget utenfor repoet, med student-ID-ene. Teksten er ellers lik rapporten i `main`.
+
+### Åpne punkter
+- Levere i WISEflow, og Vercel-lenken under «About» (begge står i `issues.md` fra før).
