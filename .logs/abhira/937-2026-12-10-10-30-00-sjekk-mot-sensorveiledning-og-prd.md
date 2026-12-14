@@ -400,5 +400,7 @@ Hente siste endringer og samle rapporten med Stines avsnitt.
 - Stines del av 7.4 er ferdig. Sabrina slo sammen PR #47 til `main`, og `main` er slått inn i `docs/rapport-kutt-2` lokalt uten konflikter. Ikke pushet.
 - Rapporten er på om lag 5 460 ord, over grensen på 5 000. Med kuttene 1–14 og 19–22 blir den om lag 4 910 (prøvd i en kopi, ikke lagt inn). Sabrinas 23–25 trengs da ikke.
 
+- Gruppa (Abhira, Lena og Stine på Teams) godtok kuttene 1–12, 14 og 19–22. Nr. 13 («Feil i bokføringen») beholdes. Lagt inn i rapporten, som nå er på om lag 4 930 ord (kapittel 2–7). Ordantallet er fylt inn og ✏️-merkene er fjernet. Lenkene til repoet er sjekket.
+
 ### Åpne punkter
-- Svar fra gruppa på kuttene 1–14 og 19–22, og deretter én samlet pull request med rapporten. Står allerede i `issues.md` (ordgrensen).
+- Én samlet pull request med rapporten, KI-erklæringen (Stine) og student-ID-ene i WISEflow-versjonen.
