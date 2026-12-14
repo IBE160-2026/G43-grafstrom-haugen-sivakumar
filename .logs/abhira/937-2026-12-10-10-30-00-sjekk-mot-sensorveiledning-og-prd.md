@@ -387,3 +387,18 @@ Gjøre rapporten klar for mandag.
 
 ### Åpne punkter
 - Mandag 14.12: Stines 7.4, svar på kuttene, samle rapporten i én pull request, og Sabrina leser over før ettermiddagen.
+
+## 2026-12-14 kl. 17:33 — Abhira
+
+### Oppgave
+Hente siste endringer og samle rapporten med Stines avsnitt.
+
+### Plan
+- Slå `main` inn i `docs/rapport-kutt-2` og prøve kuttene som er igjen i en kopi.
+
+### Resultat
+- Stines del av 7.4 er ferdig. Sabrina slo sammen PR #47 til `main`, og `main` er slått inn i `docs/rapport-kutt-2` lokalt uten konflikter. Ikke pushet.
+- Rapporten er på om lag 5 460 ord, over grensen på 5 000. Med kuttene 1–14 og 19–22 blir den om lag 4 910 (prøvd i en kopi, ikke lagt inn). Sabrinas 23–25 trengs da ikke.
+
+### Åpne punkter
+- Svar fra gruppa på kuttene 1–14 og 19–22, og deretter én samlet pull request med rapporten. Står allerede i `issues.md` (ordgrensen).
