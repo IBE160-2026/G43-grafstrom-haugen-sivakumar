@@ -6,14 +6,14 @@
 
 **Gruppemedlemmer:**
 
-- Lena S Grafstrom – ✏️ [Student-ID]
-- Sabrina Haugen – ✏️ [Student-ID]
-- Abhira Sivakumar – ✏️ [Student-ID]
-- Stine-Sofie Wisnes Olsen – ✏️ [Student-ID]
+- Lena S Grafstrom – student-ID står i WISEflow-versjonen
+- Sabrina Haugen – student-ID står i WISEflow-versjonen
+- Abhira Sivakumar – student-ID står i WISEflow-versjonen
+- Stine-Sofie Wisnes Olsen – student-ID står i WISEflow-versjonen
 
 **Dato:** 14.12.2026
 
-**Repository:** ✏️ [https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar]
+**Repository:** https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar
 
 # 2. Utviklingsprosessen
 
@@ -305,6 +305,6 @@ Jeg er likevel svært fornøyd med læringsutbyttet fra prosjektet. Jeg har erfa
 - **Prosess og KI-bruk:** [prosess-og-ki-bruk.md](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/prosess-og-ki-bruk.md), [prompts](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/prompts), [sprint-status.yaml](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/stories/sprint-status.yaml), retrospektiver i [stories/](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/tree/main/docs/stories)
 - **Testing:** [KI-testsett](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/tests/ki-testsett/README.md), [testmanus for brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/testmanus-4-9.md), [resultater fra brukertesten](https://github.com/IBE160-2026/G43-grafstrom-haugen-sivakumar/blob/main/docs/brukertest/resultater-4-9.md)
 
-**Ordantall:** ✏️ [Ca. antall ord, regnes når teksten er ferdig]
+**Ordantall:** ca. 4 930 (kapittel 2–7, uten nettadresser)
 
 **Forventet lengde:** 3000–5000 ord
